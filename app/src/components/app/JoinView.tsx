@@ -1,0 +1,93 @@
+"use client";
+// QR 진입: 익명 로그인 → (초대 링크면 그 크루에 합류) 아니면 새 크루 자동 생성 → 반딧불 맵으로
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Check, Link2 } from "lucide-react";
+import { joinOrCreate, type Me } from "@/lib/me";
+
+export default function JoinView() {
+  const sp = useSearchParams();
+  const invite = sp.get("crew");
+  const n = sp.get("next");
+  const next = n && n.startsWith("/") && !n.startsWith("//") ? n : "/map"; // 바깥 주소로는 보내지 않음
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    joinOrCreate(invite)
+      .then((m) => alive && setMe(m))
+      .catch((e) => alive && setError(String(e?.message || e)));
+    return () => {
+      alive = false;
+    };
+  }, [invite]);
+
+  async function share() {
+    if (!me?.crew) return;
+    const url = `${location.origin}/join?crew=${me.crew.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `줍파민 ${me.crew.name}`, text: "같이 밤 골목 칸 밝혀요", url });
+      else await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      /* 취소 */
+    }
+  }
+
+  return (
+    <main className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-ink px-5 py-8" data-testid="join-page" data-ready={me ? "1" : "0"}>
+      <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-lime/20 blur-3xl" />
+      <div className="relative">
+        <span className="chip chip-od">설치 없는 QR 웹앱</span>
+        <h1 className="font-head mt-5 text-[34px] leading-[1.12] text-white">
+          QR 한 번이면
+          <br />
+          <span className="text-lime">바로 퀘스트</span>
+        </h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">
+          쓰레기를 줍고 찍고, 수거함 QR로 인증하면 골목 칸이 반딧불처럼 켜져요.
+        </p>
+      </div>
+
+      <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">
+        {!me && !error && <p className="text-[15px] text-on-dark2">크루를 준비하는 중…</p>}
+        {error && (
+          <p className="text-[15px] text-coral" role="alert">
+            시작하지 못했어요: {error}
+          </p>
+        )}
+        {me?.crew && (
+          <>
+            <p className="text-[13px] font-bold text-on-dark2">{invite ? "합류한 크루" : "내 크루"}</p>
+            <p className="font-head mt-1 text-[30px] leading-tight text-lime" data-testid="join-crew">
+              {me.crew.name}
+            </p>
+            <p className="mt-1 text-[14px] text-on-dark2">{me.nickname} · 2인 이상 함께 다니기</p>
+            <button
+              onClick={share}
+              className="mt-4 flex h-11 items-center gap-2 rounded-[11px] border border-white/25 px-4 text-[14px] font-bold text-on-dark"
+            >
+              {copied ? <Check className="h-4 w-4 text-lime" /> : <Link2 className="h-4 w-4" />}
+              {copied ? "초대 링크를 보냈어요" : "크루 초대 링크"}
+            </button>
+          </>
+        )}
+      </section>
+
+      <div className="relative mt-8 flex flex-col gap-3">
+        <Link
+          href={next}
+          aria-disabled={!me}
+          data-testid="join-go"
+          className={`flex h-[52px] items-center justify-center rounded-[12px] text-[17px] font-extrabold ${me ? "bg-lime text-ink" : "pointer-events-none bg-white/10 text-on-dark3"}`}
+        >
+          반딧불 맵으로 →
+        </Link>
+        <p className="text-center text-[12.5px] text-on-dark3">위치는 칸 단위로만 · 사진은 인식에만 사용</p>
+      </div>
+    </main>
+  );
+}

@@ -74,9 +74,9 @@ test.describe("반딧불 맵 /risk", () => {
     expect(errors).toEqual([]);
   });
 
-  test("첫 화면에서 반딧불 맵으로 이동", async ({ page }) => {
+  test("첫 화면에서 위험 지도로 이동", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /반딧불 맵 보기/ }).click();
+    await page.getByRole("link", { name: /위험 지도 보기/ }).click();
     await expect(page).toHaveURL(/\/risk$/);
     await expect(page.getByTestId("risk-page")).toBeVisible();
   });

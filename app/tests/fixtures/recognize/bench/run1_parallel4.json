@@ -1,0 +1,1343 @@
+{
+ "date": "2026-11-25T08:17:09.681Z",
+ "results": [
+  {
+   "model": "gemini-flash-lite-latest",
+   "n": 32,
+   "accuracy": 1,
+   "brand": 0.8333333333333334,
+   "errors": 0,
+   "p50": 2084,
+   "p95": 2936,
+   "max": 5760,
+   "lowConf": 0,
+   "misses": [],
+   "rows": [
+    {
+     "file": "can_soda_1.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.99,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 2684
+    },
+    {
+     "file": "can_beer_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2844
+    },
+    {
+     "file": "can_beer_1.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.98,
+     "brand": "VB",
+     "brandOk": null,
+     "ms": 2936
+    },
+    {
+     "file": "can_beer_2.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.85,
+     "brand": "BEER",
+     "brandOk": null,
+     "ms": 3175
+    },
+    {
+     "file": "pet_water_2.jpg",
+     "ok": true,
+     "item": "pet_water",
+     "name": "생수 페트",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2088
+    },
+    {
+     "file": "can_soda_2.jpg",
+     "ok": true,
+     "item": "bottle_glass_other",
+     "name": "유리병(기타)",
+     "conf": 0.95,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 2573
+    },
+    {
+     "file": "pet_soda_2.jpg",
+     "ok": true,
+     "item": "pet_soda",
+     "name": "탄산 페트",
+     "conf": 0.95,
+     "brand": "Lifeguard",
+     "brandOk": null,
+     "ms": 2337
+    },
+    {
+     "file": "bottle_soju_2.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "처음처럼",
+     "brandOk": true,
+     "ms": 1961
+    },
+    {
+     "file": "bottle_beer_0.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.99,
+     "brand": "Corona",
+     "brandOk": false,
+     "ms": 1715
+    },
+    {
+     "file": "bottle_beer_2.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.85,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1718
+    },
+    {
+     "file": "cup_plastic_1.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.98,
+     "brand": "Smoothie King",
+     "brandOk": null,
+     "ms": 1578
+    },
+    {
+     "file": "bottle_soju_1.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "참이슬",
+     "brandOk": null,
+     "ms": 5760
+    },
+    {
+     "file": "cup_plastic_0.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2317
+    },
+    {
+     "file": "cup_plastic_2.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.98,
+     "brand": "스타벅스",
+     "brandOk": true,
+     "ms": 2206
+    },
+    {
+     "file": "cup_paper_2.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1591
+    },
+    {
+     "file": "cup_paper_0.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.85,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2084
+    },
+    {
+     "file": "cigarette_butt_1.jpg",
+     "ok": true,
+     "item": "cigarette_butt",
+     "name": "담배꽁초",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2183
+    },
+    {
+     "file": "cigarette_butt_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.98,
+     "brand": "Coors Light",
+     "brandOk": null,
+     "ms": 2334
+    },
+    {
+     "file": "snack_wrapper_0.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.99,
+     "brand": "Snax",
+     "brandOk": null,
+     "ms": 1976
+    },
+    {
+     "file": "cigarette_pack_0.jpg",
+     "ok": true,
+     "item": "cigarette_pack",
+     "name": "담뱃갑",
+     "conf": 0.98,
+     "brand": "CAPSTAN",
+     "brandOk": null,
+     "ms": 2097
+    },
+    {
+     "file": "snack_wrapper_1.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.98,
+     "brand": "Lays",
+     "brandOk": null,
+     "ms": 1967
+    },
+    {
+     "file": "delivery_container_0.jpg",
+     "ok": true,
+     "item": "delivery_container",
+     "name": "배달 용기",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2712
+    },
+    {
+     "file": "food_box_0.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1969
+    },
+    {
+     "file": "food_box_2.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.98,
+     "brand": "O7FOOD",
+     "brandOk": null,
+     "ms": 2081
+    },
+    {
+     "file": "skewer_chopsticks_0.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1598
+    },
+    {
+     "file": "skewer_chopsticks_1.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.99,
+     "brand": "味丹",
+     "brandOk": null,
+     "ms": 2199
+    },
+    {
+     "file": "makgeolli_1.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": true,
+     "ms": 1711
+    },
+    {
+     "file": "makgeolli_0.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": null,
+     "ms": 1957
+    },
+    {
+     "file": "makgeolli_2.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.99,
+     "brand": "부산생막걸리",
+     "brandOk": null,
+     "ms": 1838
+    },
+    {
+     "file": "lighter_2.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": "JUMBO",
+     "brandOk": null,
+     "ms": 1843
+    },
+    {
+     "file": "lighter_1.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1971
+    },
+    {
+     "file": "mask_1.jpg",
+     "ok": true,
+     "item": "mask",
+     "name": "마스크",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 2084
+    }
+   ]
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "n": 32,
+   "accuracy": 0.96875,
+   "brand": 0.6666666666666666,
+   "errors": 0,
+   "p50": 1590,
+   "p95": 2696,
+   "max": 3689,
+   "lowConf": 0,
+   "misses": [
+    "bottle_beer_2.jpg→cup_paper"
+   ],
+   "rows": [
+    {
+     "file": "can_beer_0.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.85,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1962
+    },
+    {
+     "file": "can_soda_1.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.99,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 2197
+    },
+    {
+     "file": "can_beer_1.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.98,
+     "brand": "VB",
+     "brandOk": null,
+     "ms": 2696
+    },
+    {
+     "file": "can_beer_2.jpg",
+     "ok": true,
+     "item": "can_coffee",
+     "name": "커피 캔",
+     "conf": 0.95,
+     "brand": "레쓰비",
+     "brandOk": null,
+     "ms": 2696
+    },
+    {
+     "file": "can_soda_2.jpg",
+     "ok": true,
+     "item": "bottle_glass_other",
+     "name": "유리병(기타)",
+     "conf": 0.95,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 1609
+    },
+    {
+     "file": "pet_water_2.jpg",
+     "ok": true,
+     "item": "pet_water",
+     "name": "생수 페트",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1616
+    },
+    {
+     "file": "bottle_soju_1.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.98,
+     "brand": "참이슬",
+     "brandOk": null,
+     "ms": 1490
+    },
+    {
+     "file": "pet_soda_2.jpg",
+     "ok": true,
+     "item": "pet_soda",
+     "name": "탄산 페트",
+     "conf": 0.95,
+     "brand": "Lifeguard",
+     "brandOk": null,
+     "ms": 1499
+    },
+    {
+     "file": "bottle_soju_2.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "처음처럼",
+     "brandOk": true,
+     "ms": 1594
+    },
+    {
+     "file": "bottle_beer_2.jpg",
+     "ok": false,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.95,
+     "brand": "Pret",
+     "brandOk": null,
+     "ms": 1468
+    },
+    {
+     "file": "cup_plastic_0.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1590
+    },
+    {
+     "file": "bottle_beer_0.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.99,
+     "brand": "Corona",
+     "brandOk": false,
+     "ms": 2332
+    },
+    {
+     "file": "cup_plastic_1.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.98,
+     "brand": "Smoothie King",
+     "brandOk": null,
+     "ms": 1350
+    },
+    {
+     "file": "cup_plastic_2.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.98,
+     "brand": "Starbucks",
+     "brandOk": false,
+     "ms": 1466
+    },
+    {
+     "file": "cup_paper_0.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.85,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1466
+    },
+    {
+     "file": "cup_paper_2.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1338
+    },
+    {
+     "file": "cigarette_butt_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.98,
+     "brand": "Coors Light",
+     "brandOk": null,
+     "ms": 1590
+    },
+    {
+     "file": "cigarette_butt_1.jpg",
+     "ok": true,
+     "item": "cigarette_butt",
+     "name": "담배꽁초",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1588
+    },
+    {
+     "file": "cigarette_pack_0.jpg",
+     "ok": true,
+     "item": "cigarette_pack",
+     "name": "담뱃갑",
+     "conf": 0.99,
+     "brand": "CAPSTAN",
+     "brandOk": null,
+     "ms": 1584
+    },
+    {
+     "file": "snack_wrapper_0.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.98,
+     "brand": "Snax",
+     "brandOk": null,
+     "ms": 1352
+    },
+    {
+     "file": "snack_wrapper_1.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.98,
+     "brand": "Lays",
+     "brandOk": null,
+     "ms": 1216
+    },
+    {
+     "file": "delivery_container_0.jpg",
+     "ok": true,
+     "item": "delivery_container",
+     "name": "배달 용기",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1469
+    },
+    {
+     "file": "food_box_0.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1587
+    },
+    {
+     "file": "food_box_2.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.98,
+     "brand": "07FOOD",
+     "brandOk": null,
+     "ms": 1954
+    },
+    {
+     "file": "skewer_chopsticks_0.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1713
+    },
+    {
+     "file": "skewer_chopsticks_1.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.98,
+     "brand": "味丹",
+     "brandOk": null,
+     "ms": 1604
+    },
+    {
+     "file": "makgeolli_0.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.99,
+     "brand": "서울장수",
+     "brandOk": null,
+     "ms": 1617
+    },
+    {
+     "file": "makgeolli_1.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": true,
+     "ms": 1607
+    },
+    {
+     "file": "makgeolli_2.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.99,
+     "brand": "부산정관양조장",
+     "brandOk": null,
+     "ms": 1483
+    },
+    {
+     "file": "lighter_1.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 1467
+    },
+    {
+     "file": "lighter_2.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": "JUMBO",
+     "brandOk": null,
+     "ms": 1725
+    },
+    {
+     "file": "mask_1.jpg",
+     "ok": true,
+     "item": "mask",
+     "name": "마스크",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 3689
+    }
+   ]
+  },
+  {
+   "model": "gemini-flash-latest",
+   "n": 32,
+   "accuracy": 1,
+   "brand": 1,
+   "errors": 0,
+   "p50": 6275,
+   "p95": 12187,
+   "max": 29852,
+   "lowConf": 2,
+   "misses": [],
+   "rows": [
+    {
+     "file": "can_soda_1.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.99,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 4412
+    },
+    {
+     "file": "can_beer_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.52,
+     "brand": null,
+     "brandOk": null,
+     "ms": 6263
+    },
+    {
+     "file": "can_beer_1.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.98,
+     "brand": "VB",
+     "brandOk": null,
+     "ms": 7610
+    },
+    {
+     "file": "can_soda_2.jpg",
+     "ok": true,
+     "item": "bottle_glass_other",
+     "name": "유리병(기타)",
+     "conf": 0.95,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 6507
+    },
+    {
+     "file": "pet_soda_2.jpg",
+     "ok": true,
+     "item": "pet_soda",
+     "name": "탄산 페트",
+     "conf": 0.85,
+     "brand": "라이프가드",
+     "brandOk": null,
+     "ms": 4295
+    },
+    {
+     "file": "pet_water_2.jpg",
+     "ok": true,
+     "item": "pet_water",
+     "name": "생수 페트",
+     "conf": 0.92,
+     "brand": null,
+     "brandOk": null,
+     "ms": 7254
+    },
+    {
+     "file": "bottle_soju_1.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "참이슬",
+     "brandOk": null,
+     "ms": 4168
+    },
+    {
+     "file": "bottle_beer_0.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.98,
+     "brand": "코로나",
+     "brandOk": true,
+     "ms": 5128
+    },
+    {
+     "file": "bottle_soju_2.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "처음처럼",
+     "brandOk": true,
+     "ms": 6743
+    },
+    {
+     "file": "cup_plastic_0.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 6275
+    },
+    {
+     "file": "bottle_beer_2.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.65,
+     "brand": null,
+     "brandOk": null,
+     "ms": 12187
+    },
+    {
+     "file": "cup_plastic_1.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.96,
+     "brand": "스무디킹",
+     "brandOk": null,
+     "ms": 9017
+    },
+    {
+     "file": "cup_plastic_2.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": "스타벅스",
+     "brandOk": true,
+     "ms": 3963
+    },
+    {
+     "file": "can_beer_2.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.85,
+     "brand": null,
+     "brandOk": null,
+     "ms": 29852
+    },
+    {
+     "file": "cup_paper_2.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.96,
+     "brand": null,
+     "brandOk": null,
+     "ms": 4992
+    },
+    {
+     "file": "cigarette_butt_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.88,
+     "brand": "쿠어스",
+     "brandOk": null,
+     "ms": 5489
+    },
+    {
+     "file": "cup_paper_0.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.58,
+     "brand": null,
+     "brandOk": null,
+     "ms": 8062
+    },
+    {
+     "file": "cigarette_butt_1.jpg",
+     "ok": true,
+     "item": "cigarette_butt",
+     "name": "담배꽁초",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 7817
+    },
+    {
+     "file": "snack_wrapper_0.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.95,
+     "brand": "Snax",
+     "brandOk": null,
+     "ms": 4774
+    },
+    {
+     "file": "cigarette_pack_0.jpg",
+     "ok": true,
+     "item": "cigarette_pack",
+     "name": "담뱃갑",
+     "conf": 0.95,
+     "brand": "CAPSTAN",
+     "brandOk": null,
+     "ms": 7463
+    },
+    {
+     "file": "snack_wrapper_1.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.98,
+     "brand": "워커스",
+     "brandOk": null,
+     "ms": 6003
+    },
+    {
+     "file": "food_box_0.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.96,
+     "brand": null,
+     "brandOk": null,
+     "ms": 3670
+    },
+    {
+     "file": "delivery_container_0.jpg",
+     "ok": true,
+     "item": "delivery_container",
+     "name": "배달 용기",
+     "conf": 0.88,
+     "brand": null,
+     "brandOk": null,
+     "ms": 10172
+    },
+    {
+     "file": "skewer_chopsticks_1.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.95,
+     "brand": "웨이단",
+     "brandOk": null,
+     "ms": 6128
+    },
+    {
+     "file": "skewer_chopsticks_0.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.97,
+     "brand": "팔방운집",
+     "brandOk": null,
+     "ms": 7726
+    },
+    {
+     "file": "food_box_2.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.96,
+     "brand": null,
+     "brandOk": null,
+     "ms": 9333
+    },
+    {
+     "file": "makgeolli_1.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": true,
+     "ms": 4911
+    },
+    {
+     "file": "lighter_1.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 4892
+    },
+    {
+     "file": "makgeolli_0.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": null,
+     "ms": 8219
+    },
+    {
+     "file": "mask_1.jpg",
+     "ok": true,
+     "item": "mask",
+     "name": "마스크",
+     "conf": 0.96,
+     "brand": null,
+     "brandOk": null,
+     "ms": 4405
+    },
+    {
+     "file": "lighter_2.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": "점보",
+     "brandOk": null,
+     "ms": 7219
+    },
+    {
+     "file": "makgeolli_2.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "부산생막걸리",
+     "brandOk": null,
+     "ms": 17055
+    }
+   ]
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "n": 32,
+   "accuracy": 1,
+   "brand": 1,
+   "errors": 0,
+   "p50": 6009,
+   "p95": 15819,
+   "max": 22198,
+   "lowConf": 1,
+   "misses": [],
+   "rows": [
+    {
+     "file": "can_soda_1.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.99,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 6009
+    },
+    {
+     "file": "can_beer_0.jpg",
+     "ok": true,
+     "item": "can_soda",
+     "name": "탄산음료 캔",
+     "conf": 0.48,
+     "brand": null,
+     "brandOk": null,
+     "ms": 6136
+    },
+    {
+     "file": "can_beer_1.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.96,
+     "brand": "VB",
+     "brandOk": null,
+     "ms": 8954
+    },
+    {
+     "file": "can_soda_2.jpg",
+     "ok": true,
+     "item": "bottle_glass_other",
+     "name": "유리병(기타)",
+     "conf": 0.96,
+     "brand": "코카콜라",
+     "brandOk": true,
+     "ms": 3419
+    },
+    {
+     "file": "bottle_soju_1.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "참이슬",
+     "brandOk": null,
+     "ms": 4033
+    },
+    {
+     "file": "pet_water_2.jpg",
+     "ok": true,
+     "item": "pet_water",
+     "name": "생수 페트",
+     "conf": 0.82,
+     "brand": null,
+     "brandOk": null,
+     "ms": 9411
+    },
+    {
+     "file": "pet_soda_2.jpg",
+     "ok": true,
+     "item": "pet_soda",
+     "name": "탄산 페트",
+     "conf": 0.85,
+     "brand": "라이프가드",
+     "brandOk": null,
+     "ms": 7199
+    },
+    {
+     "file": "bottle_soju_2.jpg",
+     "ok": true,
+     "item": "bottle_soju",
+     "name": "소주병",
+     "conf": 0.99,
+     "brand": "처음처럼",
+     "brandOk": true,
+     "ms": 7077
+    },
+    {
+     "file": "can_beer_2.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.82,
+     "brand": null,
+     "brandOk": null,
+     "ms": 22140
+    },
+    {
+     "file": "bottle_beer_2.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.65,
+     "brand": null,
+     "brandOk": null,
+     "ms": 9770
+    },
+    {
+     "file": "cup_plastic_1.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": "스무디킹",
+     "brandOk": null,
+     "ms": 4640
+    },
+    {
+     "file": "bottle_beer_0.jpg",
+     "ok": true,
+     "item": "bottle_beer",
+     "name": "맥주병",
+     "conf": 0.99,
+     "brand": "코로나",
+     "brandOk": true,
+     "ms": 11603
+    },
+    {
+     "file": "cup_plastic_0.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 8919
+    },
+    {
+     "file": "cup_plastic_2.jpg",
+     "ok": true,
+     "item": "cup_plastic",
+     "name": "플라스틱 컵",
+     "conf": 0.97,
+     "brand": "스타벅스",
+     "brandOk": true,
+     "ms": 4417
+    },
+    {
+     "file": "cup_paper_2.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.95,
+     "brand": null,
+     "brandOk": null,
+     "ms": 6147
+    },
+    {
+     "file": "cigarette_butt_1.jpg",
+     "ok": true,
+     "item": "cigarette_butt",
+     "name": "담배꽁초",
+     "conf": 0.99,
+     "brand": null,
+     "brandOk": null,
+     "ms": 5157
+    },
+    {
+     "file": "cigarette_butt_0.jpg",
+     "ok": true,
+     "item": "can_beer",
+     "name": "맥주 캔",
+     "conf": 0.95,
+     "brand": "쿠어스",
+     "brandOk": null,
+     "ms": 6513
+    },
+    {
+     "file": "cigarette_pack_0.jpg",
+     "ok": true,
+     "item": "cigarette_pack",
+     "name": "담뱃갑",
+     "conf": 0.95,
+     "brand": "CAPSTAN",
+     "brandOk": null,
+     "ms": 4147
+    },
+    {
+     "file": "snack_wrapper_1.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.98,
+     "brand": "워커스",
+     "brandOk": null,
+     "ms": 5512
+    },
+    {
+     "file": "snack_wrapper_0.jpg",
+     "ok": true,
+     "item": "snack_wrapper",
+     "name": "과자 봉지",
+     "conf": 0.95,
+     "brand": "Snax",
+     "brandOk": null,
+     "ms": 6362
+    },
+    {
+     "file": "cup_paper_0.jpg",
+     "ok": true,
+     "item": "cup_paper",
+     "name": "종이컵",
+     "conf": 0.65,
+     "brand": null,
+     "brandOk": null,
+     "ms": 15819
+    },
+    {
+     "file": "food_box_0.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.98,
+     "brand": null,
+     "brandOk": null,
+     "ms": 3685
+    },
+    {
+     "file": "food_box_2.jpg",
+     "ok": true,
+     "item": "food_box",
+     "name": "음식 상자",
+     "conf": 0.98,
+     "brand": null,
+     "brandOk": null,
+     "ms": 4047
+    },
+    {
+     "file": "skewer_chopsticks_0.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.97,
+     "brand": "팔방운집",
+     "brandOk": null,
+     "ms": 7103
+    },
+    {
+     "file": "makgeolli_0.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "서울장수",
+     "brandOk": null,
+     "ms": 5284
+    },
+    {
+     "file": "skewer_chopsticks_1.jpg",
+     "ok": true,
+     "item": "skewer_chopsticks",
+     "name": "꼬치·나무젓가락",
+     "conf": 0.95,
+     "brand": "味丹",
+     "brandOk": null,
+     "ms": 6607
+    },
+    {
+     "file": "makgeolli_1.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.97,
+     "brand": "서울장수",
+     "brandOk": true,
+     "ms": 4288
+    },
+    {
+     "file": "makgeolli_2.jpg",
+     "ok": true,
+     "item": "makgeolli",
+     "name": "막걸리병",
+     "conf": 0.98,
+     "brand": "부산생막걸리",
+     "brandOk": null,
+     "ms": 4642
+    },
+    {
+     "file": "lighter_1.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.98,
+     "brand": null,
+     "brandOk": null,
+     "ms": 4659
+    },
+    {
+     "file": "mask_1.jpg",
+     "ok": true,
+     "item": "mask",
+     "name": "마스크",
+     "conf": 0.98,
+     "brand": null,
+     "brandOk": null,
+     "ms": 3420
+    },
+    {
+     "file": "delivery_container_0.jpg",
+     "ok": true,
+     "item": "delivery_container",
+     "name": "배달 용기",
+     "conf": 0.92,
+     "brand": null,
+     "brandOk": null,
+     "ms": 22198
+    },
+    {
+     "file": "lighter_2.jpg",
+     "ok": true,
+     "item": "lighter",
+     "name": "라이터",
+     "conf": 0.99,
+     "brand": "점보",
+     "brandOk": null,
+     "ms": 6008
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+"use client";
+// 줍기 촬영 → 사진 축소(긴 변 1024px) → 서버 인식(Gemini) → 결과 카드. 덱 12장 ② 줍기 인식 시안.
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { Camera, QrCode, RotateCcw, ScanLine } from "lucide-react";
+import AppShell from "@/components/app/AppShell";
+import ItemIcon from "@/components/app/ItemIcon";
+import { api } from "@/lib/supabase/browser";
+import { stars, type Rarity } from "@/lib/catalog";
+import { useMe } from "@/lib/me";
+
+type Cand = { item: string; confidence: number; name: string; icon: string };
+type Ok = {
+  pickupId: string;
+  result: { brand: string | null; material: string; confidence: number };
+  item: { id: string; name: string; rarity: Rarity; points: number; icon: string };
+  lowConfidence: boolean;
+  candidates: Cand[];
+  ms: number;
+};
+type Fail = { code: string; message: string };
+
+async function shrink(file: File, max = 1024): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error("사진을 열지 못했어요"));
+      i.src = url;
+    });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export default function CaptureView() {
+  const { me } = useMe();
+  const input = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<Ok | null>(null);
+  const [fail, setFail] = useState<Fail | null>(null);
+  const [fixed, setFixed] = useState(false);
+
+  async function onFile(file?: File) {
+    if (!file) return;
+    setRes(null);
+    setFail(null);
+    setFixed(false);
+    setBusy(true);
+    try {
+      const dataUrl = await shrink(file);
+      setPhoto(dataUrl);
+      const r = await api<Ok & Fail>("/api/recognize", { method: "POST", body: JSON.stringify({ image: dataUrl }) });
+      if (r.ok && r.data.pickupId) setRes(r.data);
+      else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인식하지 못했어요" });
+    } catch (e) {
+      setFail({ code: "client", message: String((e as Error).message || e) });
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  async function choose(c: Cand) {
+    if (!res) return;
+    const r = await api<{ item: Ok["item"] }>(`/api/pickups/${res.pickupId}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
+    if (r.ok) {
+      setRes({ ...res, item: r.data.item, lowConfidence: false });
+      setFixed(true);
+    }
+  }
+
+  const pct = res ? Math.round(res.result.confidence * 100) : 0;
+
+  return (
+    <AppShell me={me}>
+      <div className="h-full overflow-y-auto px-4 pb-6" data-testid="capture-page" data-state={busy ? "busy" : res ? "result" : fail ? "fail" : "idle"}>
+        <div className="flex items-center gap-2 pt-1">
+          <ScanLine className="h-5 w-5 text-lime" />
+          <h1 className="font-head text-[20px] text-white">줍기 촬영</h1>
+          <span className="ml-auto text-[12.5px] text-on-dark3">AI 인식</span>
+        </div>
+
+        {/* 사진 + 스캔 테두리 */}
+        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-ink2" data-testid="capture-photo">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="찍은 사진" className="h-full w-full object-cover" />
+          ) : (
+            <div className="grid h-full place-items-center text-center text-[14px] text-on-dark3">
+              주운 쓰레기를 가까이에서
+              <br />한 장 찍어 주세요
+            </div>
+          )}
+          <div aria-hidden className="pointer-events-none absolute inset-[18%] rounded-md border-[3px] border-lime/90 [mask:linear-gradient(#000_0_0)_top/100%_22%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_22%_no-repeat]" />
+          {busy && <div className="absolute inset-0 grid place-items-center bg-ink/60 text-[15px] font-bold text-lime">인식 중…</div>}
+          {res && (
+            <span className="chip chip-lime font-pix absolute right-3 bottom-3" data-testid="tag">
+              {res.item.name} {pct}%
+            </span>
+          )}
+        </div>
+
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          data-testid="capture-input"
+          onChange={(e) => onFile(e.target.files?.[0])}
+        />
+        {!res && (
+          <button
+            onClick={() => input.current?.click()}
+            disabled={busy}
+            className="mt-3 flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink disabled:opacity-50"
+            data-testid="capture-button"
+          >
+            <Camera className="h-5 w-5" /> 쓰레기 찍기
+          </button>
+        )}
+
+        {fail && (
+          <p className="mt-3 rounded-[12px] border border-coral/70 bg-coral/10 px-4 py-3 text-[14px] text-white" role="alert" data-testid="capture-fail">
+            {fail.message}
+          </p>
+        )}
+
+        {/* 인식 결과 카드 */}
+        {res && (
+          <section className="mt-3 rounded-[16px] border border-white/12 bg-white/[0.07] p-4" data-testid="result-card" data-pickup={res.pickupId}>
+            <div className="flex items-center gap-3">
+              <span className="grid h-12 w-12 place-items-center rounded-[12px] bg-lime/15">
+                <ItemIcon name={res.item.icon} className="h-7 w-7 text-lime" />
+              </span>
+              <div>
+                <p className="font-head text-[24px] leading-tight text-white" data-testid="item-name">
+                  {res.item.name}
+                </p>
+                <div className="mt-1 flex items-center gap-1.5">
+                  <span className="chip chip-od h-6 text-[12px]">{res.result.material}</span>
+                  <span className="text-[14px] text-lime">{stars(res.item.rarity)}</span>
+                  <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
+                </div>
+              </div>
+            </div>
+            <p className="mt-3 text-[14px] text-on-dark" data-testid="brand">
+              브랜드 인식: {res.result.brand ? <b className="text-lime">{res.result.brand}</b> : <span className="text-on-dark3">보이지 않음</span>}
+              {fixed && <span className="ml-2 text-on-dark3">(직접 고름)</span>}
+            </p>
+
+            {res.lowConfidence && (
+              <div className="mt-3" data-testid="candidates">
+                <p className="text-[13.5px] font-bold text-on-dark2">확실하지 않아요. 이 중 어느 것인가요?</p>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {res.candidates.map((c) => (
+                    <button
+                      key={c.item}
+                      onClick={() => choose(c)}
+                      className="flex h-[76px] flex-col items-center justify-center gap-1 rounded-[12px] border border-white/20 text-[12.5px] font-bold text-white"
+                      data-testid={`candidate-${c.item}`}
+                    >
+                      <ItemIcon name={c.icon} className="h-6 w-6 text-lime" />
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 flex items-center gap-2 rounded-[12px] border-[1.5px] border-coral bg-coral/15 px-3 py-3" data-testid="pending-bar">
+              <QrCode className="h-5 w-5 flex-none text-coral" />
+              <div className="text-[13.5px] leading-snug text-white">
+                <b>버리기 인증 남음</b>
+                <br />
+                <span className="text-on-dark2">가까운 수거함에 버리고 QR을 휴대폰 카메라로 찍으세요</span>
+              </div>
+              <b className="font-num ml-auto text-[20px] text-coral">1</b>
+            </div>
+          </section>
+        )}
+
+        {res && (
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              onClick={() => input.current?.click()}
+              className="flex h-12 items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark"
+            >
+              <RotateCcw className="h-4 w-4" /> 또 찍기
+            </button>
+            <Link href="/dex" className="flex h-12 items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
+              도감 보기
+            </Link>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

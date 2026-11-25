@@ -3,6 +3,7 @@
 
     python -I pipeline/db.py migrate      supabase/migrations/*.sql 중 아직 안 넣은 것 적용
     python -I pipeline/db.py seed-cells   app/public/data/risk.geojson → public.cells (있으면 갱신)
+    python -I pipeline/db.py seed-bins    시연용 수거함 4개(건대 핵심 골목 칸) 넣기
     python -I pipeline/db.py status       테이블·정책·행 수 확인
 
 접속 정보는 루트 .env.local(SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD)에서 읽고 출력하지 않는다.
@@ -77,6 +78,32 @@ def seed_cells():
         print("cells:", dict(cur.fetchall()))
 
 
+DEMO_BINS = [  # 시연용 수거함: 건대맛의거리 핵심 골목의 가장 위험한 칸 하나씩
+    ("B01", "동일로22길"),
+    ("B02", "아차산로33길"),
+    ("B03", "능동로19길"),
+    ("B04", "능동로13길"),
+]
+
+
+def seed_bins():
+    with connect() as conn, conn.cursor() as cur:
+        for bin_id, road in DEMO_BINS:
+            cur.execute("select id from public.cells where area='kondae' and road=%s order by base_risk desc limit 1", (road,))
+            row = cur.fetchone()
+            if not row:
+                raise SystemExit(f"칸 없음: {road}")
+            cur.execute(
+                """insert into public.bins (id, label, cell_id) values (%s, %s, %s)
+                   on conflict (id) do update set label = excluded.label, cell_id = excluded.cell_id""",
+                (bin_id, road, row[0]),
+            )
+        conn.commit()
+        cur.execute("select id, label, cell_id from public.bins order by id")
+        for r in cur.fetchall():
+            print("  수거함", r)
+
+
 def status():
     with connect() as conn, conn.cursor() as cur:
         cur.execute("""select c.relname, c.relrowsecurity,
@@ -98,4 +125,4 @@ def status():
 
 
 if __name__ == "__main__":
-    {"migrate": migrate, "seed-cells": seed_cells, "status": status}[sys.argv[1]]()
+    {"migrate": migrate, "seed-cells": seed_cells, "seed-bins": seed_bins, "status": status}[sys.argv[1]]()

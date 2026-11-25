@@ -171,4 +171,14 @@ TypeScript · Next.js · Tailwind · shadcn/ui · MapLibre GL · Supabase(Postgr
 - **디자인 판정**: 덱 시안과 **같은 톤 — 일치**(색 토큰·글꼴·부품 대조) → `docs/screens/README.md`
 - **배포 정리(2026-11-25)**: Vercel GitHub 로그인 연결을 jn120918 로 바꾸고 저장소 연결 → main 푸시 = 운영 자동 배포(https://jupamin.vercel.app, 공개), 루트 폴더 app
 - 옛 저장소 `aidatatf/jupamin` 삭제 완료(2026-11-25)
-- **남은 정리**: 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
+- (1단계 남은 정리였던 익명 로그인 · 사진 저장소는 2단계에서 완료)
+
+### 2단계(핵심 흐름) 완료 — 2026-11-25
+- **Supabase**: 익명 로그인 켬(시간당 300). 마이그레이션 `20261125100000_stage2.sql` — 비공개 사진 저장소 `pickups`(본인 폴더만), 호출 기록 `api_calls`, 수집 함수 `collect_pickup`(서버만, 최근 2시간 '대기' 줍기 1건 → 수집 완료 · 포인트 · 칸). `20261125200000_pickup_guard.sql` — 브라우저가 줍기를 직접 못 넣게(AI 인식 거친 서버만), 후보 기록
+- **화면**: `/join`(QR 진입 → 익명 로그인 → 크루 자동 생성, `?crew=` 초대 합류) · `/map`(위험 칸 + 치운 칸 연두 · 방금 켜진 칸 빛 번짐 · 퀘스트 카드 · 크루 리그) · `/capture`(촬영 → 긴 변 1024px 축소 → 인식 → 결과 카드, 확신 60% 미만이면 후보 3개 중 고르기 → '버리기 인증 남음') · `/dex`(30종 도감) · `/bin/[id]?t=`(수거함 QR 인증)
+- **서버 API**: `/api/recognize`(로그인 사용자만 · 1인 분당 6회 · Gemini → 대기 줍기 저장 · 사진 보관) · `/api/pickups/[id]`(후보 안에서만 고치기) · `/api/bins/[id]/verify`(서명 검증 → 수집 · 중복이면 409). Vercel 함수 지역 서울(icn1)
+- **인식 모델**: `gemini-3.1-flash-lite` — 공개 이미지 32장 64회 품목 정확도 100% · p95 2.1초 → `docs/08_인식_모델_비교.md`
+- **수거함**: 시연용 4개(B01 동일로22길 · B02 아차산로33길 · B03 능동로19길 · B04 능동로13길, 각 골목 최고 위험 칸) — `pipeline/db.py seed-bins`, QR 카드 `pipeline/make_qr.py` → `bins/`(git 제외, 서명 포함)
+- **테스트**: `tests/flow.spec.ts` — 접속 → 크루 → 촬영 → 인식 → 후보 밖 품목 고치기 거절 → 수거함 인증 → 칸 연두 확인 → 같은 QR 중복 막힘 → 도감 수집 · 틀린 서명 거절
+- **디자인 판정**: 덱 12장 시안과 **같은 톤 — 일치** → `docs/screens/README.md` 2단계 · `docs/screens/stage2_vs_deck.png`
+- **본선 전 할 일**: 테스트가 운영 DB 에 남긴 크루·줍기 정리 · 테스트 사진을 실제 시연 소품 사진으로 교체해 다시 비교 · 기획안 6-1(Claude → Gemini) 수정 후 12/7 까지 재제출

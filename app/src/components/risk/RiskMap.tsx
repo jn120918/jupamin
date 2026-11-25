@@ -19,16 +19,22 @@ type Props = {
   padding: { top: number; bottom: number; left: number; right: number };
   onSelect: (id: string) => void;
   onReady: () => void;
+  /** 치운 칸(연두로 켜짐) — 참여자 반딧불 맵 */
+  litIds?: string[];
+  /** 방금 켜진 칸: 빛이 번지며 그 칸으로 이동 */
+  pulseId?: string | null;
 };
 
-export default function RiskMap({ data, area, hour, focusId, padding, onSelect, onReady }: Props) {
+const litFilter = (ids: string[]) => ["in", ["get", "id"], ["literal", ids]] as never;
+
+export default function RiskMap({ data, area, hour, focusId, padding, onSelect, onReady, litIds = [], pulseId = null }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const loaded = useRef(false);
-  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady });
+  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId });
   // 지도 이벤트 안에서 쓸 최신 값(렌더가 끝난 뒤 맞춤)
   useEffect(() => {
-    latest.current = { area, hour, focusId, padding, onSelect, onReady };
+    latest.current = { area, hour, focusId, padding, onSelect, onReady, litIds, pulseId };
   });
 
   // 지도 만들기(한 번)
@@ -73,6 +79,28 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
         source: "risk",
         paint: { "line-color": "#0F1522", "line-width": 1.2 },
       });
+      // 치운 칸: 연두 채움 + 빛 번짐(docs/07 1장 '치운 칸')
+      m.addLayer({
+        id: "lit-glow",
+        type: "line",
+        source: "risk",
+        filter: litFilter(latest.current.litIds),
+        paint: { "line-color": "#D2F54A", "line-width": 7, "line-blur": 5, "line-opacity": 0.55 },
+      });
+      m.addLayer({
+        id: "lit-fill",
+        type: "fill",
+        source: "risk",
+        filter: litFilter(latest.current.litIds),
+        paint: { "fill-color": "#D2F54A", "fill-opacity": 0.92 },
+      });
+      m.addLayer({
+        id: "pulse",
+        type: "line",
+        source: "risk",
+        filter: ["==", ["get", "id"], latest.current.pulseId ?? ""],
+        paint: { "line-color": "#D2F54A", "line-width": 4, "line-blur": 2 },
+      });
       m.addLayer({
         id: "risk-focus",
         type: "line",
@@ -88,7 +116,31 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
       box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       loaded.current = true;
       latest.current.onReady();
+      if (latest.current.pulseId) startPulse(latest.current.pulseId);
     });
+
+    // 방금 켜진 칸: 그 칸으로 이동하고 테두리 빛이 3번 번진다(움직임 줄이기 설정이면 이동만)
+    function startPulse(id: string) {
+      const f = data.features.find((x) => x.properties.id === id);
+      if (f) {
+        const ring = f.geometry.coordinates[0];
+        const c = ring.slice(0, -1).reduce((a, [x, y]) => [a[0] + x / (ring.length - 1), a[1] + y / (ring.length - 1)], [0, 0]);
+        m.easeTo({ center: c as [number, number], zoom: Math.max(m.getZoom(), 16.2), duration: 900 });
+      }
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        if (!map.current) return;
+        const k = (t - t0) / 600;
+        if (k > 3) {
+          m.setPaintProperty("pulse", "line-width", 4);
+          return;
+        }
+        m.setPaintProperty("pulse", "line-width", 4 + 14 * Math.abs(Math.sin(k * Math.PI)));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
 
     return () => {
       m.remove();
@@ -113,6 +165,15 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
     if (!m || !loaded.current) return;
     m.setFilter("risk-focus", ["==", ["get", "id"], focusId ?? ""]);
   }, [focusId]);
+
+  // 치운 칸 목록이 바뀌면 다시 그림
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded.current) return;
+    m.setFilter("lit-fill", litFilter(litIds));
+    m.setFilter("lit-glow", litFilter(litIds));
+    m.setFilter("pulse", ["==", ["get", "id"], pulseId ?? ""]);
+  }, [litIds, pulseId]);
 
   // 구역 바꾸면 그 구역으로 이동
   useEffect(() => {

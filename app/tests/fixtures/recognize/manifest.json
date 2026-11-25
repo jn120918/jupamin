@@ -1,0 +1,385 @@
+{
+ "note": "위키미디어 공용 이미지(라이선스는 각 항목). 정답(accept)은 사람이 사진을 보고 붙임. 2026-11-25",
+ "images": [
+  {
+   "file": "can_beer_0.jpg",
+   "accept": [
+    "can_beer",
+    "can_soda",
+    "can_coffee",
+    "energy_drink"
+   ],
+   "brand": null,
+   "title": "File:Crushed beer can on asphalt.jpg",
+   "author": "Kotivalo",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Crushed_beer_can_on_asphalt.jpg"
+  },
+  {
+   "file": "can_beer_1.jpg",
+   "accept": [
+    "can_beer",
+    "can_soda",
+    "can_coffee",
+    "energy_drink"
+   ],
+   "brand": null,
+   "title": "File:Crushed Victoria Bitter beer cans littering Tuvalu.jpg",
+   "author": "Michael Coghlan",
+   "license": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Crushed_Victoria_Bitter_beer_cans_littering_Tuvalu.jpg"
+  },
+  {
+   "file": "can_beer_2.jpg",
+   "accept": [
+    "can_beer",
+    "can_soda",
+    "can_coffee",
+    "energy_drink"
+   ],
+   "brand": null,
+   "title": "File:Cincinnati Bengals beer can (31760832322).jpg",
+   "author": "dankeck",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cincinnati_Bengals_beer_can_(31760832322).jpg"
+  },
+  {
+   "file": "can_soda_1.jpg",
+   "accept": [
+    "can_beer",
+    "can_soda",
+    "can_coffee",
+    "energy_drink"
+   ],
+   "brand": "코카콜라",
+   "title": "File:Coca-cola 50cl can - Italia.jpg",
+   "author": "M0tty",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Coca-cola_50cl_can_-_Italia.jpg"
+  },
+  {
+   "file": "can_soda_2.jpg",
+   "accept": [
+    "bottle_glass_other",
+    "bottle_beer"
+   ],
+   "brand": "코카콜라",
+   "title": "File:15-09-26-RalfR-WLC-0098 - Coca-Cola glass bottle (Germany).jpg",
+   "author": "Ralf Roletschek",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_(Germany).jpg"
+  },
+  {
+   "file": "pet_water_2.jpg",
+   "accept": [
+    "pet_water",
+    "pet_soda",
+    "pet_tea"
+   ],
+   "brand": null,
+   "title": "File:Littered plastic bottle on a water body.jpg",
+   "author": "Kwameghana(Bright Kwame Ayisi)",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Littered_plastic_bottle_on_a_water_body.jpg"
+  },
+  {
+   "file": "pet_soda_2.jpg",
+   "accept": [
+    "pet_water",
+    "pet_soda",
+    "pet_tea"
+   ],
+   "brand": null,
+   "title": "File:Camouflage Soda Bottle (2627194138).jpg",
+   "author": "ptrktn",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Camouflage_Soda_Bottle_(2627194138).jpg"
+  },
+  {
+   "file": "bottle_soju_1.jpg",
+   "accept": [
+    "bottle_soju",
+    "bottle_glass_other"
+   ],
+   "brand": null,
+   "title": "File:Soju bottles in a glass recycling bin, near apartment complex, in Korea.jpg",
+   "author": "Piotrus",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Soju_bottles_in_a_glass_recycling_bin,_near_apartment_complex,_in_Korea.jpg"
+  },
+  {
+   "file": "bottle_soju_2.jpg",
+   "accept": [
+    "bottle_soju"
+   ],
+   "brand": "처음처럼",
+   "title": "File:Bottle soju.jpg",
+   "author": "https://pixabay.com/es/users/gteddy-6775613/",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bottle_soju.jpg"
+  },
+  {
+   "file": "bottle_beer_0.jpg",
+   "accept": [
+    "bottle_beer",
+    "bottle_glass_other"
+   ],
+   "brand": "코로나",
+   "title": "File:London Bridge dumped empty beer bottle City of London England.jpg",
+   "author": "Acabashi",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:London_Bridge_dumped_empty_beer_bottle_City_of_London_England.jpg"
+  },
+  {
+   "file": "bottle_beer_2.jpg",
+   "accept": [
+    "bottle_beer",
+    "bottle_glass_other",
+    "cup_plastic"
+   ],
+   "brand": null,
+   "title": "File:London Bridge dumped empty beer bottles City of London England.jpg",
+   "author": "Acabashi",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:London_Bridge_dumped_empty_beer_bottles_City_of_London_England.jpg"
+  },
+  {
+   "file": "cup_plastic_0.jpg",
+   "accept": [
+    "cup_plastic"
+   ],
+   "brand": null,
+   "title": "File:Red Plastic Cup (33925091012).jpg",
+   "author": "Laurel L. Russwurm from Canada",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Red_Plastic_Cup_(33925091012).jpg"
+  },
+  {
+   "file": "cup_plastic_1.jpg",
+   "accept": [
+    "cup_plastic"
+   ],
+   "brand": null,
+   "title": "File:Smoothie King crushed plastic cup.jpg",
+   "author": "Visviva",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Smoothie_King_crushed_plastic_cup.jpg"
+  },
+  {
+   "file": "cup_plastic_2.jpg",
+   "accept": [
+    "cup_plastic"
+   ],
+   "brand": "스타벅스",
+   "title": "File:Een weggegooide plastic Starbucks verpakking in een greppel langs de weg.jpg",
+   "author": "Donk A",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Een_weggegooide_plastic_Starbucks_verpakking_in_een_greppel_langs_de_weg.jpg"
+  },
+  {
+   "file": "cup_paper_0.jpg",
+   "accept": [
+    "cup_paper",
+    "pet_water"
+   ],
+   "brand": null,
+   "title": "File:202606 PET bottle and paper cup on Shalun beach.jpg",
+   "author": "Junyu-K",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:202606_PET_bottle_and_paper_cup_on_Shalun_beach.jpg"
+  },
+  {
+   "file": "cup_paper_2.jpg",
+   "accept": [
+    "cup_paper"
+   ],
+   "brand": null,
+   "title": "File:Smiling paper coffee cup.jpg",
+   "author": "Henry Söderlund",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Smiling_paper_coffee_cup.jpg"
+  },
+  {
+   "file": "cigarette_butt_0.jpg",
+   "accept": [
+    "can_beer",
+    "can_soda",
+    "can_coffee",
+    "energy_drink",
+    "cigarette_butt"
+   ],
+   "brand": null,
+   "title": "File:Beer and Cig.jpg",
+   "author": "Goodsun56",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Beer_and_Cig.jpg"
+  },
+  {
+   "file": "cigarette_butt_1.jpg",
+   "accept": [
+    "cigarette_butt"
+   ],
+   "brand": null,
+   "title": "File:ZigarettenstummelNotfallzentrum 8506.jpg",
+   "author": "Túrelio",
+   "license": "CC BY-SA 3.0 de",
+   "source": "https://commons.wikimedia.org/wiki/File:ZigarettenstummelNotfallzentrum_8506.jpg"
+  },
+  {
+   "file": "cigarette_pack_0.jpg",
+   "accept": [
+    "cigarette_pack"
+   ],
+   "brand": null,
+   "title": "File:Cigarette packet (AM 2016.44.1-14).jpg",
+   "author": "W.D and H.O. Wills (New Zealand) Ltd",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cigarette_packet_(AM_2016.44.1-14).jpg"
+  },
+  {
+   "file": "snack_wrapper_0.jpg",
+   "accept": [
+    "snack_wrapper",
+    "candy_wrapper"
+   ],
+   "brand": null,
+   "title": "File:Snax Tayto potato crisp packet.jpg",
+   "author": "Smirkybec",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Snax_Tayto_potato_crisp_packet.jpg"
+  },
+  {
+   "file": "snack_wrapper_1.jpg",
+   "accept": [
+    "snack_wrapper",
+    "candy_wrapper"
+   ],
+   "brand": null,
+   "title": "File:Crisp packet (561483893).jpg",
+   "author": "allen watkin from London, UK",
+   "license": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Crisp_packet_(561483893).jpg"
+  },
+  {
+   "file": "delivery_container_0.jpg",
+   "accept": [
+    "delivery_container"
+   ],
+   "brand": null,
+   "title": "File:Takeaway Indo-Chinese vegetarian Manchurian gravy and hakka noodles in black containers in Gurugram, India 01.jpg",
+   "author": "Dev Jadiya",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Takeaway_Indo-Chinese_vegetarian_Manchurian_gravy_and_hakka_noodles_in_black_containers_in_Gurugram,_India_01.jpg"
+  },
+  {
+   "file": "food_box_0.jpg",
+   "accept": [
+    "food_box"
+   ],
+   "brand": null,
+   "title": "File:New Year's litter - geograph.org.uk - 1110211.jpg",
+   "author": "Graham Horn",
+   "license": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:New_Year%27s_litter_-_geograph.org.uk_-_1110211.jpg"
+  },
+  {
+   "file": "food_box_2.jpg",
+   "accept": [
+    "food_box"
+   ],
+   "brand": null,
+   "title": "File:Smaakelijk.jpg",
+   "author": "Klever",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Smaakelijk.jpg"
+  },
+  {
+   "file": "skewer_chopsticks_0.jpg",
+   "accept": [
+    "skewer_chopsticks"
+   ],
+   "brand": null,
+   "title": "File:Bafang Yunji packaged disposable chopstick 20161014.jpg",
+   "author": "Solomon203",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bafang_Yunji_packaged_disposable_chopstick_20161014.jpg"
+  },
+  {
+   "file": "skewer_chopsticks_1.jpg",
+   "accept": [
+    "skewer_chopsticks"
+   ],
+   "brand": null,
+   "title": "File:Vedan Enterprise packaged disposable chopstick 20170612.jpg",
+   "author": "Solomon203",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vedan_Enterprise_packaged_disposable_chopstick_20170612.jpg"
+  },
+  {
+   "file": "makgeolli_0.jpg",
+   "accept": [
+    "makgeolli"
+   ],
+   "brand": null,
+   "title": "File:Different makgeolli bottles.jpg",
+   "author": "Walnussbäumchen",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Different_makgeolli_bottles.jpg"
+  },
+  {
+   "file": "makgeolli_1.jpg",
+   "accept": [
+    "makgeolli"
+   ],
+   "brand": "서울장수",
+   "title": "File:Makgeolli bottle by ayustety.jpg",
+   "author": "ayustety from Seoul",
+   "license": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Makgeolli_bottle_by_ayustety.jpg"
+  },
+  {
+   "file": "makgeolli_2.jpg",
+   "accept": [
+    "makgeolli"
+   ],
+   "brand": null,
+   "title": "File:Makgeolli bottle.jpg",
+   "author": "Brücke-Osteuropa",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Makgeolli_bottle.jpg"
+  },
+  {
+   "file": "lighter_1.jpg",
+   "accept": [
+    "lighter"
+   ],
+   "brand": null,
+   "title": "File:Cricket Lighter isolated.jpg",
+   "author": "This photo was taken by Anton Zelenov.\nPlease credit this with : Photo : Anton Zelenov in the immediate vicinity of the ",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cricket_Lighter_isolated.jpg"
+  },
+  {
+   "file": "lighter_2.jpg",
+   "accept": [
+    "lighter"
+   ],
+   "brand": null,
+   "title": "File:Match Lighter.jpg",
+   "author": "GTSPACE",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Match_Lighter.jpg"
+  },
+  {
+   "file": "mask_1.jpg",
+   "accept": [
+    "mask"
+   ],
+   "brand": null,
+   "title": "File:Discarded face mask, Cairn Wood - geograph.org.uk - 6724766.jpg",
+   "author": "Rossographer",
+   "license": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Discarded_face_mask,_Cairn_Wood_-_geograph.org.uk_-_6724766.jpg"
+  }
+ ]
+}

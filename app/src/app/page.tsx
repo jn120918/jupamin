@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// 1단계 임시 첫 화면 — 2단계에서 QR 진입(/join)으로 바뀐다
+// 첫 화면 — 현장에서는 QR 이 /join 으로 바로 연다
 export default function Home() {
   return (
     <main className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-ink px-6 py-10">
@@ -21,10 +21,16 @@ export default function Home() {
       </div>
       <div className="flex flex-col gap-3">
         <Link
-          href="/risk"
+          href="/join"
           className="flex h-[52px] items-center justify-center rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
         >
-          반딧불 맵 보기 →
+          시작하기 →
+        </Link>
+        <Link
+          href="/risk"
+          className="flex h-12 items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark"
+        >
+          위험 지도 보기
         </Link>
         <p className="text-center text-[13px] text-on-dark3">본선 MVP 준비 중 · 팀 으라차차</p>
       </div>

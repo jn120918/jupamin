@@ -1,0 +1,80 @@
+"use client";
+// 참여자 정보: 익명 로그인 → 멤버·크루 확인/생성. 크루 점수는 Supabase crew_scores 집계.
+import { useCallback, useEffect, useState } from "react";
+import { ensureSession, supabase } from "@/lib/supabase/browser";
+
+export type Crew = { id: string; name: string; color: string };
+export type CrewScore = { crew_id: string; name: string; color: string; cells: number; pickups: number; points: number };
+export type Me = { userId: string; nickname: string | null; crew: Crew | null };
+
+const ADJ = ["새벽", "반딧불", "골목", "달빛", "화양", "한밤", "별빛", "네온"];
+const NOUN = ["세탁소", "줍줍단", "순찰대", "레이드", "청소부", "런크루", "탐험대", "수집가"];
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+export const randomCrewName = () => `${pick(ADJ)}${pick(NOUN)} ${Math.floor(10 + Math.random() * 90)}`;
+export const randomNickname = () => `줍는 사람 ${Math.floor(1000 + Math.random() * 9000)}`;
+
+export async function loadMe(): Promise<Me> {
+  const s = await ensureSession();
+  const sb = supabase();
+  const { data: m } = await sb.from("members").select("nickname, crew_id, crews(id, name, color)").eq("user_id", s.user.id).maybeSingle();
+  const crew = (m?.crews as unknown as Crew | null) ?? null;
+  return { userId: s.user.id, nickname: m?.nickname ?? null, crew };
+}
+
+/** /join: 크루 합류(초대 crew id) 또는 새 크루 만들기 */
+export async function joinOrCreate(inviteCrewId: string | null): Promise<Me> {
+  const me = await loadMe();
+  const sb = supabase();
+  if (inviteCrewId && me.crew?.id !== inviteCrewId) {
+    const { data: c } = await sb.from("crews").select("id, name, color").eq("id", inviteCrewId).maybeSingle();
+    if (c) {
+      await sb.from("members").upsert({ user_id: me.userId, crew_id: c.id, nickname: me.nickname ?? randomNickname() });
+      return { ...me, crew: c as Crew };
+    }
+  }
+  if (me.crew) return me;
+  const { data: crew, error } = await sb.from("crews").insert({ name: randomCrewName() }).select("id, name, color").single();
+  if (error || !crew) throw new Error(error?.message || "크루를 만들지 못했어요");
+  const nickname = me.nickname ?? randomNickname();
+  const { error: e2 } = await sb.from("members").upsert({ user_id: me.userId, crew_id: crew.id, nickname });
+  if (e2) throw new Error(e2.message);
+  return { userId: me.userId, nickname, crew: crew as Crew };
+}
+
+export async function loadScores(): Promise<CrewScore[]> {
+  const { data } = await supabase().rpc("crew_scores", { p_raid: null });
+  return (data as CrewScore[]) ?? [];
+}
+
+export async function loadLitCells(): Promise<string[]> {
+  const { data } = await supabase().rpc("lit_cells", { p_raid: null });
+  return ((data as { cell_id: string }[]) ?? []).map((r) => r.cell_id);
+}
+
+/** 화면에서 쓰는 훅: 멤버가 없으면 /join 으로 보낸다 */
+export function useMe(redirectIfNoCrew = true) {
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = useCallback(async () => {
+    try {
+      const m = await loadMe();
+      if (!m.crew && redirectIfNoCrew) {
+        window.location.replace(`/join?next=${encodeURIComponent(location.pathname + location.search)}`);
+        return;
+      }
+      setMe(m);
+    } catch (e) {
+      setError(String((e as Error).message || e));
+    }
+  }, [redirectIfNoCrew]);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (alive) await refresh();
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [refresh]);
+  return { me, error, refresh };
+}
