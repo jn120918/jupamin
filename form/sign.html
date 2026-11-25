@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서명 그리기</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F2F3EE; font-family: "맑은 고딕", "Malgun Gothic", sans-serif; color: #141A26; }
+  .box { width: min(760px, 94vw); }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 0 0 14px; color: #5E6676; font-size: 15px; }
+  canvas { display: block; width: 100%; aspect-ratio: 3 / 1; background: #fff; border: 2px solid #1F2A5A; border-radius: 12px; touch-action: none; cursor: crosshair; }
+  .guide { position: relative; }
+  .guide span { position: absolute; left: 16px; bottom: 14px; font-size: 13px; color: #B4BCCB; pointer-events: none; }
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  button { font: inherit; font-size: 16px; font-weight: 700; padding: 12px 22px; border-radius: 10px; border: 0; cursor: pointer; }
+  .clear { background: #E2E5DC; color: #3B4354; }
+  .save { background: #1F2A5A; color: #fff; margin-left: auto; }
+  .msg { margin-top: 12px; font-size: 15px; color: #45700A; min-height: 22px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>대표자 서명 — 이충기</h1>
+  <p>아래 흰 칸에 마우스나 터치패드로 서명하고 <b>저장</b>을 누르세요. 다시 하려면 <b>지우기</b>.</p>
+  <div class="guide"><canvas id="c" width="1500" height="500"></canvas><span>여기에 서명</span></div>
+  <div class="row">
+    <button class="clear" id="clear">지우기</button>
+    <button class="save" id="save">저장 (signature.png)</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+  const c = document.getElementById('c'), g = c.getContext('2d');
+  let drawing = false, last = null, inked = false;
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111';
+  const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height, p: e.pressure || 0.5 }; };
+  c.addEventListener('pointerdown', e => { drawing = true; last = pos(e); c.setPointerCapture(e.pointerId); document.querySelector('.guide span').style.display = 'none'; });
+  c.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+    g.lineWidth = 7 + (e.pointerType === 'pen' ? p.p * 6 : 0);
+    g.beginPath(); g.moveTo(last.x, last.y);
+    const mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2;
+    g.quadraticCurveTo(last.x, last.y, mx, my); g.lineTo(p.x, p.y); g.stroke();
+    last = p; inked = true;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => c.addEventListener(t, () => { drawing = false; }));
+  document.getElementById('clear').onclick = () => { g.clearRect(0, 0, c.width, c.height); inked = false; document.getElementById('msg').textContent = ''; document.querySelector('.guide span').style.display = ''; };
+  document.getElementById('save').onclick = () => {
+    if (!inked) { document.getElementById('msg').textContent = '먼저 서명을 그려 주세요.'; return; }
+    // 그린 부분만 잘라 투명 배경 PNG로 저장
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    }
+    const pad = 12; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.width, x1 + pad); y1 = Math.min(c.height, y1 + pad);
+    const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0;
+    o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    const a = document.createElement('a'); a.download = 'signature.png'; a.href = o.toDataURL('image/png'); a.click();
+    document.getElementById('msg').textContent = '저장했어요. 다운로드 폴더의 signature.png 를 확인하고 Claude에게 "저장했어"라고 알려 주세요.';
+  };
+</script>
+</body>
+</html>

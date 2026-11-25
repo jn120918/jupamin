@@ -1,0 +1,123 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x720">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 목차 — 표지 골목을 크게 흐린 밤빛 위에 '오늘 밝힐 다섯 칸'. 주인공은 가로로 이어진 벌집 줄(육각 5칸, 아직 모두 꺼짐 = 테두리만).
+     칸마다 단계 번호(픽셀) · 이름 · 내용 2줄 · 쪽 칩 · 평가 칩. 오른쪽 위 HUD 밝힌 칸 0/5. 아래 유리 띠: 대회가 기대한 결과물 → 장 번호. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; }
+  .sh { position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+    background: linear-gradient(180deg, rgba(15,21,34,.70) 0%, rgba(15,21,34,.38) 42%, rgba(15,21,34,.46) 70%, rgba(15,21,34,.86) 100%); }
+
+  .ttl { left: 60px; top: 50px; font-size: 64px; }
+  .lead { position: absolute; left: 66px; top: 140px; font-size: 19px; color: var(--on-dark); white-space: nowrap; }
+  .lead b { color: #fff; font-weight: 800; }
+  .lead em { font-style: normal; color: var(--lime); font-weight: 800; }
+
+  /* HUD: 밝힌 칸 0/5 */
+  .hud { right: 64px; top: 56px; width: 292px; height: 96px; border-radius: 20px; padding: 16px 20px 0 20px; }
+  .hud .h { display: flex; align-items: center; white-space: nowrap; }
+  .hud .h b { font-size: 14.5px; color: #fff; }
+  .hud .h .n { margin-left: auto; font-size: 20px; color: var(--lime); }
+  .hud svg { position: absolute; left: 20px; top: 50px; }
+
+  /* 벌집 줄 */
+  svg.comb { position: absolute; left: 0; top: 0; }
+  .cell { position: absolute; width: 224px; text-align: center; }
+  .cell .no { font-size: 14px; color: var(--lime); white-space: nowrap; }
+  .cell .nm { margin-top: 4px; font-size: 38px; line-height: 1.08; color: #fff; white-space: nowrap; }
+  .cell .ds { margin-top: 9px; font-size: 14.5px; line-height: 1.45; font-weight: 600; color: var(--on-dark); white-space: nowrap; }
+  .cell .cc { margin-top: 11px; display: flex; justify-content: center; gap: 6px; }
+  .cell .cc .chip { height: 24px; font-size: 12.5px; }
+
+  /* 대회가 기대한 결과물 */
+  .exp { left: 88px; top: 568px; width: 1104px; height: 80px; border-radius: 18px; }
+  .exp .lb { position: absolute; left: 22px; top: 0; height: 80px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+  .exp .lb b { font-size: 16px; color: #fff; }
+  .exp .lb span { margin-top: 4px; font-size: 12px; color: var(--on-dark2); }
+  .exp .vl { position: absolute; left: 196px; top: 18px; width: 1px; height: 44px; background: rgba(255,255,255,.24); }
+  .exp .row { position: absolute; left: 222px; right: 26px; top: 0; height: 80px; display: flex; align-items: center; justify-content: space-between; }
+  .it { position: relative; height: 80px; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .it .ck { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; }
+  .it .ck svg { width: 15px; height: 15px; color: var(--ink); stroke-width: 3.2; }
+  .it .tx b { display: block; font-size: 14.5px; color: #fff; font-weight: 800; }
+  .it .tx span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--on-dark2); }
+  .it .tx span em { font-style: normal; color: var(--lime); font-weight: 800; }
+
+  .foot { position: absolute; left: 66px; top: 676px; font-size: 14px; color: var(--on-dark2); white-space: nowrap; display: flex; gap: 14px; align-items: center; }
+  .foot b { color: #fff; font-weight: 800; }
+  .foot i { display: block; width: 1px; height: 12px; background: rgba(255,255,255,.4); }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/c01_toc_bg.jpg">
+  <div class="sh"></div>
+
+  <div class="cap ttl" data-head data-stroke="0F1522:6:5">오늘 밝힐 다섯 칸</div>
+  <div class="lead">발표 순서 = <b>서울 밤 지도</b>의 <em>칸을 하나씩 밝히는</em> 순서</div>
+
+  <div class="glass hud">
+    <div class="h"><b>밝힌 칸</b><span class="n" data-num>0 / 5</span></div>
+    <svg width="252" height="34" viewBox="0 0 252 34" id="hudhex"></svg>
+  </div>
+
+  <svg class="comb" id="comb" width="1280" height="720"></svg>
+  <div id="cells"></div>
+
+  <div class="glass exp" id="exp">
+    <div class="lb"><b>대회가 기대한 결과물</b><span>어느 장에서 보여 주는지</span></div>
+    <div class="vl"></div>
+    <div class="row" id="exprow"></div>
+  </div>
+
+  <div class="foot"><b>팀 으라차차</b><i></i><span>예선 기획안</span><i></i><span>2026. 12.</span></div>
+  <div class="ai" style="right:28px; top:690px">연출 이미지(생성형 AI)</div>
+</div>
+<script>
+(() => {
+  // ── 벌집 줄: flat-top 육각 5칸, 홀수 칸은 위 · 짝수 칸은 아래(지그재그로 맞물림)
+  const Rt = 140, R = 132, DX = 1.5 * Rt, DY = Rt * Math.sqrt(3) / 2;
+  const X0 = 220, YH = 308;
+  const S = [
+    { no: '1단계', nm: '어둠', ds: ['건대 골목·한강 밤 쓰레기', '처벌 중심 규제'], pg: '4~8장', ev: '타당성' },
+    { no: '2단계', nm: '퀘스트', ds: ['청년이 줍는 게임', '클린 레이드'], pg: '9~15장', ev: '창의성' },
+    { no: '3단계', nm: '엔진', ds: ['열린데이터 10종 위험 지수', '사전 분석'], pg: '16~18장', ev: '완성도' },
+    { no: '4단계', nm: '레이드', ds: ['본선 MVP', '실증·성과 지표'], pg: '19~21장', ev: '완성도·실증' },
+    { no: '5단계', nm: '정화', ds: ['가격 근거, 기업 리포트', 'PoC, 제도 6건'], pg: '22~26장', ev: '사업성·제도' },
+  ];
+  const hex = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  let g = '';
+  const host = document.getElementById('cells');
+  S.forEach((s, i) => {
+    const cx = X0 + DX * i, cy = YH + (i % 2 ? DY : 0);
+    g += `<polygon points="${hex(cx, cy, R)}" fill="rgba(15,21,34,0.74)" stroke="rgba(210,245,74,0.85)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += `<polygon points="${hex(cx, cy, R - 9)}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>`;
+    const d = document.createElement('div'); d.className = 'cell';
+    d.style.left = (cx - 112) + 'px'; d.style.top = (cy - 86) + "px";
+    d.innerHTML = `<div class="no" data-pix>${s.no}</div><div class="nm" data-head>${s.nm}</div>` +
+      `<div class="ds">${s.ds[0]}<br>${s.ds[1]}</div>` +
+      `<div class="cc"><span class="chip od">${s.pg}</span><span class="chip l">${s.ev}</span></div>`;
+    host.appendChild(d);
+  });
+  document.getElementById('comb').innerHTML = g;
+
+  // ── HUD 빈 칸 다섯
+  let h = '';
+  for (let i = 0; i < 5; i++) h += `<polygon points="${hex(18 + i * 46, 17, 17)}" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.55)" stroke-width="1.6"/>`;
+  document.getElementById('hudhex').innerHTML = h;
+
+  // ── 대회가 기대한 결과물
+  const E = [
+    ['누가·어디서', '이용 대상·장소', '10장'],
+    ['열린데이터 결합', '10종', '4~8, 16~17장'],
+    ['Working MVP', '심사위원 체험', '19장'],
+    ['실증 계획', '장소·기간·지표', '20~21장'],
+    ['정책·제도 개선', '근거 데이터', '26장'],
+  ];
+  const exp = document.getElementById('exprow');
+  E.forEach(([t, s, p], i) => {
+    const d = document.createElement('div'); d.className = 'it';
+    d.innerHTML = `<span class="ck"><i data-lucide="check"></i></span><span class="tx"><b>${t}</b><span>${s} <em>→ ${p}</em></span></span>`;
+    exp.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

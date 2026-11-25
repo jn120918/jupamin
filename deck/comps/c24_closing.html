@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x720">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 마무리 — 표지의 거울. 표지 '줍파민' + 유리 퀘스트 카드(칸 정화 3/5) → 여기 '정화 완료!' + 흰 결과 카드(칸 5/5).
+     바탕은 크루 단체 셀카를 흐린 보케로, 반딧불 점 몇 개. 오른쪽 결과 카드: 셀카 + 오늘의 정화 결과 + 육각 5칸 모두 켜짐 + 예시 숫자 + 공유. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; }
+  .sh1 { position: absolute; left: 0; top: 0; width: 780px; height: 720px;
+    background: linear-gradient(90deg, rgba(15,21,34,.90) 0%, rgba(15,21,34,.70) 52%, rgba(15,21,34,0) 100%); }
+  .sh2 { position: absolute; left: 0; top: 580px; width: 1280px; height: 140px; background: linear-gradient(180deg, rgba(15,21,34,0) 0%, rgba(15,21,34,.6) 100%); }
+  svg.ff { position: absolute; left: 0; top: 0; }
+  .top { position: absolute; left: 64px; top: 54px; display: flex; gap: 8px; }
+  .top .chip { height: 28px; font-size: 13.5px; padding: 0 12px; }
+  .pre { position: absolute; left: 66px; top: 114px; font-size: 32px; color: #fff; white-space: nowrap; }
+  .ttl { position: absolute; left: 58px; top: 158px; font-size: 118px; line-height: 1.04; color: var(--lime); white-space: nowrap; letter-spacing: -0.03em; }
+  .slo { position: absolute; left: 66px; top: 318px; font-size: 30px; line-height: 1.36; color: #fff; white-space: nowrap; }
+  .slo em { font-style: normal; color: var(--lime); }
+  .loop { position: absolute; left: 66px; top: 422px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .loop .chip { height: 30px; font-size: 14px; padding: 0 12px; background: rgba(255,255,255,.14); color: #fff; }
+  .loop .chip.l { background: var(--lime); color: var(--ink); }
+  .loop .chip svg { width: 15px; height: 15px; }
+  .loop .ar { display: flex; color: #B4BCCB; }
+  .loop .ar svg { width: 18px; height: 18px; }
+  .thx { position: absolute; left: 62px; top: 506px; font-size: 66px; line-height: 1; color: #fff; white-space: nowrap; }
+  .foot { position: absolute; left: 66px; top: 668px; font-size: 14px; color: var(--on-dark2); white-space: nowrap; display: flex; gap: 14px; align-items: center; }
+  .foot b { color: #fff; font-weight: 800; }
+  .foot i { display: block; width: 1px; height: 12px; background: rgba(255,255,255,.4); }
+
+  /* 결과 카드 */
+  .rc { position: absolute; left: 662px; top: 70px; width: 556px; height: 584px; border-radius: 22px; background: #F7F8F3; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .rc .hd { position: absolute; left: 20px; right: 20px; top: 16px; height: 30px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .rc .hd b { font-size: 21px; color: var(--lime-d); }
+  .rc .hd span.t { font-size: 15px; font-weight: 800; color: var(--text); }
+  .rc .hd .chip { height: 24px; font-size: 12px; }
+  .rc .hd .chip.first { margin-left: auto; }
+  .main { position: absolute; left: 680px; top: 124px; width: 520px; height: 270px; border-radius: 14px; object-position: 50% 30%; }
+  .crew { position: absolute; left: 680px; top: 352px; width: 520px; height: 42px; border-radius: 0 0 14px 14px; background: rgba(15,21,34,.86);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; white-space: nowrap; }
+  .crew .chip { height: 24px; font-size: 12.5px; }
+  .crew b { font-size: 19px; color: #fff; }
+  .crew span.s { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--on-dark2); }
+  .stk { position: absolute; left: 1046px; top: 140px; height: 44px; padding: 0 16px; border-radius: 99px; background: var(--lime); color: var(--ink);
+    font-size: 22px; display: flex; align-items: center; white-space: nowrap; border: 3px solid var(--ink); box-shadow: 0 6px 0 rgba(15,21,34,.55); }
+
+  .lit { position: absolute; left: 682px; top: 410px; width: 516px; height: 64px; display: flex; align-items: center; gap: 14px; }
+  .lit svg { flex: none; }
+  .lit .tx { white-space: nowrap; }
+  .lit .tx span { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .lit .tx b { display: block; font-size: 26px; line-height: 1.05; color: var(--text); }
+  .lit .ok { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 99px; background: var(--ink); color: var(--lime); font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lit .ok svg { width: 15px; height: 15px; stroke-width: 3; }
+
+  .sts { position: absolute; left: 682px; top: 488px; width: 516px; height: 74px; display: flex; gap: 8px; }
+  .sts .s { flex: 1; border-radius: 12px; background: #fff; border: 1px solid var(--line); padding: 11px 12px 0 12px; white-space: nowrap; }
+  .sts .s b { display: block; font-size: 25px; line-height: 1; color: var(--text); }
+  .sts .s b small { font-size: 13px; margin-left: 1px; }
+  .sts .s span { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .sts .s span svg { width: 13px; height: 13px; color: var(--lime-d); }
+  .bt { position: absolute; left: 682px; top: 586px; width: 516px; height: 44px; display: flex; align-items: center; gap: 6px; }
+  .bt .chip { height: 26px; font-size: 12.5px; }
+  .bt .note { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .share { margin-left: auto; height: 42px; padding: 0 22px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap; border: 2px solid var(--ink); }
+  .share svg { width: 17px; height: 17px; stroke-width: 2.6; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/c24_bg.jpg">
+  <div class="sh1"></div><div class="sh2"></div>
+  <svg class="ff" id="ff" width="1280" height="720"></svg>
+
+  <div class="top"><span class="chip l">2026 서울 야간경제 활성화 해커톤</span><span class="chip od">02 공공 상생</span></div>
+  <div class="pre" data-head>다섯 칸, 모두 밝혔어요</div>
+  <div class="ttl" data-head data-stroke="0F1522:7:7">정화 완료!</div>
+  <div class="slo" data-head>오늘 밤 건대 골목 <em>한 칸</em>부터<br>달빛야장 25곳과 <em>서울의 밤</em>까지</div>
+  <div class="loop"><span class="chip"><i data-lucide="map-pin"></i>퀘스트</span><span class="ar"><i data-lucide="arrow-right"></i></span>
+    <span class="chip"><i data-lucide="camera"></i>줍기</span><span class="ar"><i data-lucide="arrow-right"></i></span>
+    <span class="chip"><i data-lucide="sparkles"></i>정화</span><span class="ar"><i data-lucide="arrow-right"></i></span>
+    <span class="chip l"><i data-lucide="beer"></i>골목 2차</span></div>
+  <div class="thx" data-head>감사합니다</div>
+  <div class="foot"><b>팀 으라차차</b><i></i><span>예선 기획안</span><i></i><span>2026. 12.</span></div>
+
+  <div class="rc">
+    <div class="hd"><b data-head>줍파민</b><span class="t">오늘의 정화 결과</span><span class="chip first">건대맛의거리</span></div>
+  </div>
+  <img data-photo class="ph main" src="../assets/art/selfie.jpg">
+  <div class="crew"><span class="chip l">크루</span><b data-head>새벽세탁소</b><span class="s">금요일 밤, 동일로22길</span></div>
+  <div class="stk" data-pop>칸 정화!</div>
+
+  <div class="lit">
+    <svg width="236" height="50" viewBox="0 0 236 50" id="lithex"></svg>
+    <span class="tx"><span>밝힌 칸</span><b data-num>5 / 5</b></span>
+    <span class="ok"><i data-lucide="check"></i>정화 완료</span>
+  </div>
+  <div class="sts">
+    <div class="s"><b data-num>12<small>/12</small></b><span><i data-lucide="hexagon"></i>칸 정화</span></div>
+    <div class="s"><b data-num>18.4<small>kg</small></b><span><i data-lucide="weight"></i>수거</span></div>
+    <div class="s"><b data-num>4<small>명</small></b><span><i data-lucide="users-round"></i>크루</span></div>
+    <div class="s"><b data-num>4<small>장</small></b><span><i data-lucide="ticket"></i>골목 쿠폰</span></div>
+  </div>
+  <div class="bt"><span class="chip hy">화면 시안, 숫자는 예시</span><span class="share"><i data-lucide="share-2"></i>공유</span></div>
+
+  <div class="ai" style="right:28px; top:690px">연출 이미지(생성형 AI)</div>
+</div>
+<script>
+(() => {
+  const hex = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  // 밝힌 칸 5/5 — 벌집 줄(지그재그)
+  let h = '';
+  for (let i = 0; i < 5; i++) h += `<polygon points="${hex(24 + i * 47, i % 2 ? 31 : 19, 22)}" fill="#D2F54A" stroke="#0F1522" stroke-width="2.5" stroke-linejoin="round"/>`;
+  document.getElementById('lithex').innerHTML = h;
+  // 반딧불 점
+  const P = [[612, 96, 5], [604, 300, 3.5], [630, 560, 4.5], [1248, 120, 4], [1250, 400, 5.5], [1238, 636, 3.5], [770, 686, 4], [990, 34, 4.5], [520, 612, 3], [1120, 690, 3.5], [700, 38, 3]];
+  let g = '';
+  P.forEach(([x, y, r]) => {
+    g += `<circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="rgba(210,245,74,0.12)"/>`;
+    g += `<circle cx="${x}" cy="${y}" r="${r}" fill="#D2F54A"/>`;
+  });
+  document.getElementById('ff').innerHTML = g;
+})();
+</script></body></html>

@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 대·중견기업 PoC 후보 8곳 — 위 줄: 먼저 제안할 세 축(행사 한화 · 퀘스트 한국코카콜라 · 인증 수퍼빈)을 크게, 왜를 큰 숫자로.
+     아래 줄: 나머지 다섯 업종(주류 · 담배 · 배달 · 편의점 · 통신). 카드마다 업종 육각 아이콘 · 이름(글자만, 로고 없음) · 왜 · 실증. */
+  .top { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .top .chip { height: 26px; font-size: 13px; padding: 0 12px; }
+  .top span.t { font-size: 13.5px; color: var(--on-dark2); }
+  .lg { position: absolute; right: 0; top: 3px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: var(--on-dark2); }
+  .lg .chip { height: 24px; font-size: 12.5px; }
+
+  .pc { position: absolute; border-radius: 14px; background: var(--ink2); border: 1px solid rgba(255,255,255,.08); }
+  .pc.go { border: 2px solid var(--lime); background: #1D2738; }
+  .pc .hx { position: absolute; left: 14px; top: 14px; }
+  .pc .hx svg.lucide { position: absolute; }
+  .pc .ind { position: absolute; font-size: 12.5px; font-weight: 700; color: var(--on-dark2); white-space: nowrap; }
+  .pc .nm { position: absolute; color: #fff; white-space: nowrap; }
+  .pc .ax { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .pc .ax .chip { height: 24px; font-size: 12.5px; }
+  .pc .ax .px { font-size: 13px; color: var(--lime); }
+  .pc .why { position: absolute; left: 16px; right: 14px; font-size: 13px; line-height: 1.5; color: var(--on-dark); white-space: nowrap; }
+  .pc .why .k { display: inline-block; width: 26px; font-size: 11.5px; font-weight: 800; color: var(--on-dark3); }
+  .pc .big { position: absolute; left: 16px; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .pc .big .v { font-size: 36px; line-height: 1; color: var(--lime); }
+  .pc .big .v small { font-size: 17px; margin-left: 2px; }
+  .pc .big .c { font-size: 13px; color: var(--on-dark2); }
+  .pc .poc { position: absolute; left: 12px; right: 12px; bottom: 12px; border-radius: 9px; background: rgba(255,255,255,.06); padding: 7px 10px 0 10px; }
+  .pc .poc .k { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--lime); white-space: nowrap; }
+  .pc .poc .k svg { width: 12px; height: 12px; }
+  .pc .poc .x { margin-top: 2px; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .pc.go .poc { background: rgba(210,245,74,.10); display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 38px; }
+  .pc.go .poc .x { margin-top: 0; font-size: 14px; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="top"><span class="chip hy">협업 후보, 의사 확인 전</span><span class="t">쓰레기가 나오는 업종마다 실증 시나리오 하나, 이름은 공개 자료 기준</span></div>
+  <div class="lg"><span class="chip l">먼저 제안</span><span>행사·퀘스트·인증 세 축부터</span></div>
+  <div id="grid"></div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>PoC</div>
+    <div class="bar"><span class="num" data-num>8<small>곳</small></span><span class="tail">행사, 음료, 주류, 담배, 회수기, 배달, 편의점, 통신</span>
+      <span class="basis">후보, 협업 의사 확인 전</span></div>
+  </div>
+  <div class="k-basis on">근거: 뉴데일리(2026.9.7.) 불꽃축제 밤샘 수거, 원더플 캠페인 시즌 6 발표(2025.7.), 뉴시스(2026.4.16.) 한강 배달 용기, 음식점 인허가(OA-23059) 편의점, 생활인구(OA-23016) 서울시·KT 공동 저작물</div>
+</div>
+<script>
+(() => {
+  const host = document.getElementById('grid'), a2 = host.parentElement;
+  const hex = (w, h, go) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="${w * .25},1.5 ${w * .75},1.5 ${w - 1.5},${h / 2} ${w * .75},${h - 1.5} ${w * .25},${h - 1.5} 1.5,${h / 2}"`
+    + ` fill="${go ? '#D2F54A' : 'rgba(255,255,255,0.08)'}" stroke="${go ? '#D2F54A' : 'rgba(255,255,255,0.45)'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const add = (html, cls, st) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, st); d.innerHTML = html; a2.insertBefore(d, host); return d; };
+
+  // 위 줄: 먼저 제안 3곳
+  const GO = [
+    { ic: 'party-popper', ind: '행사 주최', nm: '한화', ax: '행사 축', v: '1,200', u: '명', c: '임직원 밤샘 수거, 2026 불꽃축제', poc: '2027 불꽃축제 레이드, 수거 인력·시간 비교' },
+    { ic: 'cup-soda', ind: '음료', nm: '한국코카콜라', ax: '퀘스트 축', v: '15.5만', u: '명', c: '원더플 6시즌 참여, 91톤 회수', poc: '캔·페트 도감 퀘스트 공동 운영' },
+    { ic: 'recycle', ind: '회수기', nm: '수퍼빈', ax: '인증 축', v: '680', u: '여 대', c: 'AI 회수기, 포인트 체계', poc: '버리기 인증 인프라, 회수 데이터 연동' },
+  ];
+  const W1 = (1280 - 24) / 3;
+  GO.forEach((d, i) => {
+    add(`<div class="hx">${hex(46, 40, true)}<i data-lucide="${d.ic}" style="left:12px; top:9px; width:22px; height:22px; color:#0F1522"></i></div>`
+      + `<span class="ind" style="left:72px; top:15px">${d.ind}</span><span class="nm" data-head style="left:72px; top:33px; font-size:22px">${d.nm}</span>`
+      + `<div class="ax"><span class="px" data-pix>${d.ax}</span><span class="chip l">먼저 제안</span></div>`
+      + `<div class="big" style="top:80px"><span class="v" data-num>${d.v}<small>${d.u}</small></span><span class="c">${d.c}</span></div>`
+      + `<div class="poc"><span class="k"><i data-lucide="flask-conical"></i>실증</span><span class="x">${d.poc}</span></div>`,
+      'pc go', { left: (i * (W1 + 12)) + 'px', top: '42px', width: W1 + 'px', height: '190px' });
+  });
+
+  // 아래 줄: 다섯 업종
+  const R = [
+    { ic: 'beer', ind: '주류', nm: '오비맥주·하이트진로·롯데칠성', fs: 15, w: ['건대 밤 술집 주력 상품', '병·캔이 골목 쓰레기로'], poc: '건대맛의거리 리턴 퀘스트' },
+    { ic: 'cigarette', ind: '담배', nm: 'KT&G·한국필립모리스', fs: 16.5, w: ['본선 장소 운영사, 지자체 꽁초 수거함', '2026.11. 성수 정화 활동'], poc: '꽁초 퀘스트, 흡연 핫스팟' },
+    { ic: 'bike', ind: '배달', nm: '배민·쿠팡이츠', fs: 17, w: ['한강공원 쓰레기 60~70%가', '배달 용기'], poc: '뚝섬 배달존 용기 반납 퀘스트' },
+    { ic: 'store', ind: '편의점', nm: 'GS리테일·BGF리테일', fs: 16.5, w: ['건대 골목 편의점 15곳', '포인트 리워드 사용처'], poc: '편의점 앞 클린 퀘스트' },
+    { ic: 'radio-tower', ind: '통신', nm: 'KT', fs: 17, w: ['생활인구 데이터 공동 보유', '서울시·KT 공동 저작물'], poc: '데이터 파트너, 예측 고도화' },
+  ];
+  const W2 = (1280 - 48) / 5;
+  R.forEach((d, i) => {
+    add(`<div class="hx">${hex(38, 33, false)}<i data-lucide="${d.ic}" style="left:10px; top:7.5px; width:18px; height:18px; color:#EEF2F6"></i></div>`
+      + `<span class="ind" style="left:62px; top:22px">${d.ind}</span>`
+      + `<span class="nm" data-head style="left:16px; top:58px; font-size:${d.fs}px">${d.nm}</span>`
+      + `<div class="why" style="top:88px">${d.w.join('<br>')}</div>`
+      + `<div class="poc" style="height:46px"><span class="k"><i data-lucide="flask-conical"></i>실증</span><div class="x">${d.poc}</div></div>`,
+      'pc', { left: (i * (W2 + 12)) + 'px', top: '244px', width: W2 + 'px', height: '202px' });
+  });
+})();
+</script></body></html>

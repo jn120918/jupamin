@@ -1,0 +1,160 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 술집 128곳, 골목 휴지통 0개 — 왼쪽: 건대 일대 반딧불 맵 미리보기(실데이터 쓰레기 위험 지수 v0, 칸 한 변 40m)
+     + 밤 술집(흰 점) · 편의점(연두 네모) · 가로휴지통(연두 핀, 대로변). 오른쪽: 골목 10개 도로 점수판 + 대로변 휴지통 목록. */
+  .mp, .sb, .bl { position: absolute; }
+  .mp { left: 0; top: 0; width: 640px; height: 446px; background: var(--ink2); border-radius: 16px; border: 1px solid rgba(255,255,255,.06); }
+  .mp .hd { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .mp .hd b { font-size: 16px; color: #fff; }
+  .mp .hd .chip { height: 22px; font-size: 11.5px; background: rgba(255,255,255,.12); }
+  .mapwrap { position: absolute; left: 186px; top: 54px; }
+  .lgd { position: absolute; left: 22px; top: 64px; width: 150px; }
+  .lgd .it { display: flex; align-items: center; gap: 8px; height: 26px; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .lgd .it i { display: block; flex: none; }
+  .ramp { margin-top: 6px; width: 140px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #26324A 0%, #7A4A4A 50%, #FF6B45 100%); }
+  .rampl { display: flex; justify-content: space-between; width: 140px; margin-top: 4px; font-size: 11px; color: var(--on-dark3); }
+  .lgd .ttl { font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .lgd .note { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--on-dark3); white-space: nowrap; }
+  .mk { position: absolute; display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #fff; }
+  .mk.st { height: 22px; padding: 0 8px; border-radius: 6px; background: rgba(15,21,34,.82); border: 1px solid rgba(255,255,255,.3); }
+  .mk.st i.dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .zone { position: absolute; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--coral-d); color: #fff; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; border: 2px solid #fff; }
+  .zone svg { width: 14px; height: 14px; }
+
+  .sb { left: 664px; top: 0; width: 616px; height: 214px; padding: 18px 22px 0 22px; background: var(--ink2); border-radius: 16px; border: 1px solid rgba(255,255,255,.06); }
+  .sb .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sb .h b { font-size: 16px; color: #fff; }
+  .sb .h .chip { height: 22px; font-size: 11.5px; background: rgba(255,255,255,.12); }
+  .cells { position: absolute; left: 22px; right: 22px; top: 62px; display: flex; gap: 10px; }
+  .cl { flex: 1; height: 132px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); padding: 14px 14px 0 14px; position: relative; }
+  .cl .v { font-size: 46px; line-height: 1; color: #fff; white-space: nowrap; }
+  .cl .v small { font-size: 18px; margin-left: 2px; }
+  .cl .l { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--on-dark2); white-space: nowrap; }
+  .cl .s { position: absolute; left: 14px; bottom: 12px; font-size: 11px; color: #AEB6C4; white-space: nowrap; }
+  .cl.zero { background: rgba(255,107,69,.14); border: 2px solid var(--coral); }
+  .cl.zero .v { color: var(--coral); }
+  .cl.zero .l { color: #fff; }
+  .cl.zero .s { color: #C9CFDA; }
+
+  .bl { left: 664px; top: 228px; width: 616px; height: 218px; padding: 16px 22px 0 22px; background: var(--ink2); border-radius: 16px; border: 1px solid rgba(255,255,255,.06); }
+  .bl .h { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .bl .h span { font-weight: 500; font-size: 12px; color: var(--on-dark3); margin-left: 6px; }
+  .br { position: absolute; left: 22px; right: 22px; height: 30px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .br .ic { flex: none; width: 26px; height: 26px; border-radius: 7px; background: rgba(210,245,74,.16); display: grid; place-items: center; }
+  .br .ic svg { width: 15px; height: 15px; color: var(--lime); }
+  .br b { font-size: 13.5px; color: #fff; white-space: nowrap; }
+  .br span { font-size: 12px; color: var(--on-dark3); white-space: nowrap; }
+  .br .ty { margin-left: auto; height: 22px; padding: 0 8px; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 11.5px; color: var(--on-dark2); display: flex; align-items: center; white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="mp" id="mp">
+    <div class="hd"><b>건대 일대 쓰레기 위험 지수 v0</b><span class="chip">실데이터</span><span class="chip">칸 한 변 40m</span></div>
+    <div class="lgd">
+      <div class="ttl">위험 지수(칸)</div>
+      <div class="ramp"></div><div class="rampl"><span>낮음</span><span>높음</span></div>
+      <div style="height:12px"></div>
+      <div class="it"><i style="width:8px;height:8px;border-radius:50%;background:#fff"></i>밤 술집</div>
+      <div class="it"><i style="width:8px;height:8px;background:#D2F54A"></i>편의점</div>
+      <div class="it"><svg width="14" height="18" viewBox="0 0 34 44"><path d="M17 42 C 15 37 3 27 3 17 A 14 14 0 0 1 31 17 C 31 27 19 37 17 42 Z" fill="#D2F54A" stroke="#0F1522" stroke-width="3"/></svg>가로휴지통</div>
+      <div class="note">입력: 음식점 인허가,<br>휴지통 위치(2가지)<br>엔진 완성본은 10종</div>
+    </div>
+    <div class="mapwrap" id="mw" data-pic></div>
+  </div>
+
+  <div class="sb">
+    <div class="h"><b>건대맛의거리 골목 10개 도로</b><span class="chip">도로 음식점 80% 이상이 화양동</span></div>
+    <div class="cells">
+      <div class="cl"><div class="v" data-num>597</div><div class="l">영업 중 음식점</div><div class="s">일반·휴게음식점</div></div>
+      <div class="cl"><div class="v" data-num>128</div><div class="l">밤 술집</div><div class="s">호프·소주방·감성주점 등</div></div>
+      <div class="cl"><div class="v" data-num>15</div><div class="l">편의점</div><div class="s">캔·페트 쓰레기 출처</div></div>
+      <div class="cl zero"><div class="v" data-num>0<small>개</small></div><div class="l">가로휴지통</div><div class="s">2025.11. 설치정보</div></div>
+    </div>
+  </div>
+
+  <div class="bl" id="bl">
+    <div class="h">근처 휴지통은 대로변 5곳 안팎<span>건대입구역 주변, 도로명 주소 기준</span></div>
+    <style>
+      .bl .br { height: 28px; }
+      .ev { position: absolute; left: 22px; right: 22px; top: 128px; }
+      .ev .eh { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+      .ev .eh .chip { height: 21px; font-size: 11.5px; }
+      .ev .eh span:last-child { font-size: 12px; color: var(--on-dark3); }
+      .ev .el { margin-top: 3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .ev .el svg { width: 12px; height: 12px; color: var(--lime); flex: none; }
+      .ev .el span { font-size: 12.5px; color: #fff; }
+      .ev .el em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--on-dark3); }
+    </style>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>휴지통 공백</div>
+    <div class="bar"><span class="num" data-num>0<small>개</small></span><span class="tail">술집 128곳이 있는 골목 10개 도로의 가로휴지통</span>
+      <span class="basis">화양동 전체 음식점 1,033곳, 밤 술집 156곳</span></div>
+  </div>
+  <div class="k-basis on">출처: 서울시 일반음식점(OA-23056)·휴게음식점(OA-23059) 인허가 2026.11.24. 영업 중, 가로휴지통 설치정보(OA-15069) 2025.11. 휴지통 위치는 도로명 주소로 근사, 위험 지수 v0 = 밤 술집 3 + 편의점 2 + 기타 음식점 0.3</div>
+</div>
+<script>
+(() => {
+  const M = D.map, s = Math.min(440 / M.w, 384 / M.h), W = M.w * s, H = M.h * s;
+  const X = x => x * s, Y = y => H - y * s;
+  const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+  const col = v => {
+    if (v < 0.03) return 'rgba(38,50,74,0.55)';
+    const t = Math.pow(v, 0.55), c0 = [42, 53, 80], c1 = [255, 107, 69];
+    return `rgb(${lerp(c0[0], c1[0], t)},${lerp(c0[1], c1[1], t)},${lerp(c0[2], c1[2], t)})`;
+  };
+  const r = M.R * s;
+  let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for (const c of M.cells) {
+    const cx = X(c.x), cy = Y(c.y), p = [];
+    for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * 0.94 * Math.cos(a)).toFixed(1)},${(cy + r * 0.94 * Math.sin(a)).toFixed(1)}`); }
+    g += `<polygon points="${p.join(' ')}" fill="${col(c.s)}"/>`;
+  }
+  for (const [x, y, k] of M.pts) {
+    if (k === 'n') g += `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.1" fill="#FFFFFF" fill-opacity="0.92"/>`;
+    else g += `<rect x="${(X(x) - 2.6).toFixed(1)}" y="${(Y(y) - 2.6).toFixed(1)}" width="5.2" height="5.2" fill="#D2F54A"/>`;
+  }
+  g += '</svg>';
+  const mw = document.getElementById('mw'); mw.style.width = W + 'px'; mw.style.height = H + 'px'; mw.innerHTML = g;
+  const mp = document.getElementById('mp'), ox = 186, oy = 54;
+  // 휴지통 핀(지도 안에 있는 것만)
+  M.bins.filter(b => b.in).forEach(b => {
+    const p = document.createElement('div'); p.className = 'pin'; p.dataset.c = '#D2F54A';
+    p.style.left = (ox + X(b.x)) + 'px'; p.style.top = (oy + Y(b.y)) + 'px'; p.style.transform = 'scale(.62)'; p.style.transformOrigin = '50% 100%';
+    p.innerHTML = '<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 42 C 15 37 3 27 3 17 A 14 14 0 0 1 31 17 C 31 27 19 37 17 42 Z" fill="#D2F54A" stroke="#0F1522" stroke-width="3"/></svg>';
+    p.setAttribute('data-pic', ''); mp.appendChild(p);
+  });
+  // 역 표시
+  const st = document.createElement('div'); st.className = 'mk st'; st.innerHTML = '<i class="dot"></i>건대입구역';
+  st.style.left = (ox + X(M.station.x) - 96) + 'px'; st.style.top = (oy + Y(M.station.y) - 6) + 'px'; mp.appendChild(st);
+  // 골목 밀집 구역 표시(가장 뜨거운 칸 근처)
+  const hot = [...M.cells].sort((a, b) => b.s - a.s)[0];
+  const z = document.createElement('div'); z.className = 'zone'; z.innerHTML = '<i data-lucide="trash-2"></i>골목 휴지통 0개';
+  z.style.left = (ox + X(hot.x) - 150) + 'px'; z.style.top = (oy + Y(hot.y) - 64) + 'px'; mp.appendChild(z);
+
+  // 대로변 휴지통 목록(3줄로 묶음) + 현장 기록 2줄
+  const bl = document.getElementById('bl');
+  const ROWS = [
+    ['train-front', '건대입구역 5번 출구', '아차산로 244', '지하철역 입구'],
+    ['bus', '건대입구역사거리 정류장', '능동로 110', '정류소'],
+    ['map-pin', '건국대 앞·광진문화예술회관', '능동로 90~120, 3곳', '도로변·정류소'],
+  ];
+  ROWS.forEach(([ic, b, a, t], i) => {
+    const d = document.createElement('div'); d.className = 'br'; d.style.top = (42 + i * 28) + 'px';
+    d.innerHTML = `<span class="ic"><i data-lucide="${ic}"></i></span><b>${b}</b><span>${a}</span><span class="ty">${t}</span>`;
+    bl.appendChild(d);
+  });
+  const ev = document.createElement('div'); ev.className = 'ev';
+  ev.innerHTML = `<div class="eh"><span class="chip l">현장 기록</span><span>그 골목의 실제 모습</span></div>`
+    + `<div class="el"><i data-lucide="quote"></i><span>모퉁이마다 취객이 버린 일회용컵·캔 수북, 담배꽁초 민원 다발 지역</span><em>서울신문(2022.8.23.)</em></div>`
+    + `<div class="el"><i data-lucide="quote"></i><span>아침 7시 구청장·주민 40여 명이 맛의거리 600m 청소</span><em>같은 기사</em></div>`
+    + `<div class="el"><i data-lucide="quote"></i><span>무단투기 막는 거울, 쓰레기 투기 금지 구역 안내문 설치</span><em>내 손안에 서울(2025.1.17.)</em></div>`;
+  bl.appendChild(ev);
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

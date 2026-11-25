@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 누가, 어디서 — 왼쪽: '어디서' 약도(한강 + 7호선 건대입구 ●━● 뚝섬유원지 한 정거장, 시범 권역 두 장소 카드,
+     점선 확장 핀 홍대 서교동 · 여의도). 오른쪽: '누가' 5줄 표(누구 / 쓰는 것 / 얻는 것), 청년 크루 줄을 연두로. */
+  .mp { left: 0; top: 0; width: 560px; height: 446px; }
+  .hd { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .hd b { font-size: 16.5px; color: var(--text); }
+  .hd .chip { height: 23px; font-size: 12px; }
+  svg.geo { position: absolute; left: 0; top: 0; }
+  .stn { position: absolute; font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .one { position: absolute; height: 26px; padding: 0 10px; border-radius: 99px; background: var(--ink); color: var(--lime); font-size: 12.5px; font-weight: 800;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .one svg { width: 13px; height: 13px; }
+  .pl { position: absolute; width: 206px; padding: 11px 14px 0 14px; border-radius: 12px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 4px 0 rgba(15,21,34,.12); }
+  .pl .t { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .pl .t b { font-size: 16px; color: var(--text); }
+  .pl .t span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .pl .f { margin-top: 7px; font-size: 13px; line-height: 1.55; color: var(--text2); white-space: nowrap; }
+  .pl .f b { color: var(--text); font-weight: 800; }
+  .pl .f b.c { color: var(--coral-d); }
+  .pl .no { position: absolute; right: 10px; top: 10px; height: 20px; padding: 0 7px; font-size: 11px; }
+  .ex { position: absolute; padding: 6px 10px 7px 10px; border-radius: 9px; background: #fff; border: 1.5px dashed #9AA0AB; white-space: nowrap; }
+  .ex b { display: block; font-size: 13.5px; color: var(--text); }
+  .ex span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .ex span em { font-style: normal; color: var(--lime-d); font-weight: 800; }
+  .rv { position: absolute; font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+
+  /* 누가 표 */
+  .wh { left: 580px; top: 0; width: 700px; height: 446px; }
+  .colh { position: absolute; top: 54px; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .tr { position: absolute; left: 14px; right: 14px; border-top: 1px solid var(--line2); }
+  .tr.me { border-top: 0; border-radius: 12px; background: var(--lime-50); border: 2px solid var(--ink); }
+  .tr .ic { position: absolute; left: 10px; width: 36px; height: 36px; border-radius: 10px; background: var(--paper); display: grid; place-items: center; color: var(--ink); }
+  .tr .ic svg { width: 18px; height: 18px; }
+  .tr.me .ic { background: var(--lime); border: 2px solid var(--ink); }
+  .tr .nm { position: absolute; left: 58px; white-space: nowrap; }
+  .tr .nm b { display: flex; align-items: center; gap: 6px; font-size: 15.5px; color: var(--text); }
+  .tr .nm b .chip { height: 21px; padding: 0 8px; font-size: 11.5px; }
+  .tr .nm span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); font-weight: 600; }
+  .tr .use { position: absolute; left: 292px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tr .use i, .tr .use svg { width: 16px; height: 16px; color: var(--text2); flex: none; }
+  .tr .use span { font-size: 13.5px; line-height: 1.4; font-weight: 700; color: var(--text); }
+  .tr .get { position: absolute; left: 470px; font-size: 13.5px; line-height: 1.45; color: var(--text2); white-space: nowrap; }
+  .tr.me .get { color: var(--text); font-weight: 700; }
+  .zl { position: absolute; font-size: 12.5px; font-weight: 800; color: var(--lime-d); white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- 어디서 -->
+  <div class="card mp" id="mp">
+    <div class="hd"><b data-head>어디서</b><span class="chip">시범 2곳</span><span class="chip o">점선은 다음 단계</span></div>
+    <svg class="geo" width="560" height="446" viewBox="0 0 560 446">
+      <!-- 한강 -->
+      <path d="M -10 372 C 80 356, 150 392, 250 378 S 430 334, 570 352" fill="none" stroke="#E3E5DD" stroke-width="34"/>
+      <!-- 여의도(섬) -->
+      <ellipse cx="104" cy="372" rx="46" ry="11" fill="#FFFFFF" stroke="#C3C8BD" stroke-width="1.5"/>
+      <!-- 시범 권역(육각 한 칸) -->
+      <polygon points="418,205 351,321 217,321 150,205 217,89 351,89" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2.5"/>
+      <!-- 7호선: 이어지는 구간(점선) + 시범 구간(연두) -->
+      <path d="M 312 60 L 302 116" fill="none" stroke="#9AA0AB" stroke-width="5" stroke-dasharray="7 6" stroke-linecap="round"/>
+      <path d="M 286 290 L 276 400" fill="none" stroke="#9AA0AB" stroke-width="5" stroke-dasharray="7 6" stroke-linecap="round"/>
+      <path d="M 302 116 L 286 290" fill="none" stroke="#0F1522" stroke-width="14" stroke-linecap="round"/>
+      <path d="M 302 116 L 286 290" fill="none" stroke="#D2F54A" stroke-width="8" stroke-linecap="round"/>
+      <!-- 장소 카드 잇는 선 -->
+      <line x1="302" y1="116" x2="338" y2="116" stroke="#0F1522" stroke-width="2"/>
+      <line x1="286" y1="290" x2="338" y2="290" stroke="#0F1522" stroke-width="2"/>
+      <circle cx="302" cy="116" r="10" fill="#FFFFFF" stroke="#0F1522" stroke-width="3.5"/>
+      <circle cx="286" cy="290" r="10" fill="#FFFFFF" stroke="#0F1522" stroke-width="3.5"/>
+      <!-- 확장 핀(점선) -->
+      <path d="M 62 118 C 60 113 48 103 48 93 A 14 14 0 0 1 76 93 C 76 103 64 113 62 118 Z" fill="#FFFFFF" stroke="#5E6676" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="62" cy="93" r="4.5" fill="#5E6676"/>
+      <path d="M 104 366 C 102 361 90 351 90 341 A 14 14 0 0 1 118 341 C 118 351 106 361 104 366 Z" fill="#FFFFFF" stroke="#5E6676" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="104" cy="341" r="4.5" fill="#5E6676"/>
+    </svg>
+    <div class="stn" style="left:222px; top:124px">건대입구</div>
+    <div class="stn" style="left:200px; top:262px">뚝섬유원지</div>
+    <div class="one" style="left:246px; top:190px"><i data-lucide="train-front"></i>7호선 한 정거장</div>
+    <div class="rv" style="left:488px; top:368px">한강</div>
+    <div class="zl" style="left:150px; top:66px">시범 권역</div>
+
+    <div class="pl" style="left:338px; top:62px">
+      <div class="t"><b data-head>건대맛의거리</b><span>화양동</span></div>
+      <div class="f">밤 청년 생활인구 <b>서울 5위</b><br>골목 10개 도로 휴지통 <b class="c">0개</b><br>달빛야장 선정지</div>
+    </div>
+    <div class="pl" style="left:338px; top:236px">
+      <div class="t"><b data-head>뚝섬한강공원</b><span>광진구</span></div>
+      <div class="f">2023년 <b>589톤</b>, 한강공원 <b>2위</b><br>배달존 운영 중</div>
+    </div>
+
+    <div class="ex" style="left:14px; top:126px"><b>홍대 서교동</b><span><em>확장</em> 밤 청년 1위</span></div>
+    <div class="ex" style="left:22px; top:276px"><b>여의도</b><span><em>행사 모드</em> 불꽃축제</span></div>
+  </div>
+
+  <!-- 누가 -->
+  <div class="card wh">
+    <div class="hd"><b data-head>누가</b><span class="chip o">다섯 이용자, 쓰는 화면이 다름</span></div>
+    <div class="colh" style="left:72px">누구</div>
+    <div class="colh" style="left:306px">쓰는 것</div>
+    <div class="colh" style="left:484px">얻는 것</div>
+
+    <div class="tr me" style="top:76px; height:82px">
+      <span class="ic" style="top:21px"><i data-lucide="users-round"></i></span>
+      <div class="nm" style="top:12px"><b data-head>청년 크루<span class="chip" style="color:var(--lime)">핵심 이용자</span></b><span>건국대·세종대 등 광진구 대학생<br>건대입구에 오는 19~34세 크루</span></div>
+      <div class="use" style="top:18px"><i data-lucide="qr-code"></i><span>QR 웹앱<br><small style="font-size:12px; font-weight:600; color:var(--muted)">설치 없이</small></span></div>
+      <div class="get" style="top:17px">골목 쿠폰·브랜드 굿즈<br>1365 봉사시간·시즌 배지</div>
+    </div>
+    <div class="tr" style="top:166px; height:68px">
+      <span class="ic" style="top:16px"><i data-lucide="store"></i></span>
+      <div class="nm" style="top:12px"><b data-head>상인</b><span>건대맛의거리 상인회</span></div>
+      <div class="use" style="top:14px"><i data-lucide="ticket"></i><span>쿠폰 등록<br>가게 앞 퀘스트</span></div>
+      <div class="get" style="top:14px">손님 유입<br>상생협약 점검 실적</div>
+    </div>
+    <div class="tr" style="top:234px; height:68px">
+      <span class="ic" style="top:16px"><i data-lucide="landmark"></i></span>
+      <div class="nm" style="top:12px"><b data-head>광진구</b><span>청소행정과·청결기동대</span></div>
+      <div class="use" style="top:24px"><i data-lucide="layout-dashboard"></i><span>운영 대시보드</span></div>
+      <div class="get" style="top:14px">위험 지수·배치 추천<br>효과 리포트</div>
+    </div>
+    <div class="tr" style="top:302px; height:68px">
+      <span class="ic" style="top:16px"><i data-lucide="building-2"></i></span>
+      <div class="nm" style="top:12px"><b data-head>후원 기업</b><span>음료·주류·담배·배달·편의점</span></div>
+      <div class="use" style="top:24px"><i data-lucide="chart-column"></i><span>브랜드 대시보드</span></div>
+      <div class="get" style="top:14px">자사 쓰레기 리포트<br>ESG 실적</div>
+    </div>
+    <div class="tr" style="top:370px; height:68px">
+      <span class="ic" style="top:16px"><i data-lucide="party-popper"></i></span>
+      <div class="nm" style="top:12px"><b data-head>행사 주최사</b><span>불꽃축제 등 한강 행사</span></div>
+      <div class="use" style="top:24px"><i data-lucide="monitor-play"></i><span>레이드 콘솔</span></div>
+      <div class="get" style="top:14px">수거 인력 절감<br>행사폐기물 감량계획 실적</div>
+    </div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>시범</div>
+    <div class="bar"><span class="num" data-num>2<small>곳</small></span><span class="tail">건대맛의거리와 뚝섬한강공원, 7호선 한 정거장</span>
+      <span class="basis">확장: 홍대, 달빛야장 25곳</span></div>
+  </div>
+  <div class="k-basis">출처: 행정동별 서울 생활인구(OA-23016) 2026.10. 금·토 21~02시, 가로휴지통 설치정보(OA-15069) 2025.11., 한강공원 쓰레기 처리량(OA-22371) 2023., 약도는 위치 관계만 나타냄</div>
+</div></body></html>

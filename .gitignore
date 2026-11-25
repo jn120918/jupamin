@@ -1,0 +1,29 @@
+# 비밀값
+.env
+.env*.local
+.secrets/
+
+# 도구·빌드 산출물
+node_modules/
+.next/
+.vercel/
+.playwright-mcp/
+__pycache__/
+deck/out/
+~$*
+
+# 원본 공공데이터(용량 큼) — 가공 결과만 저장소에 둠
+data/*
+!data/osm/
+
+# 개인 서명 이미지
+form/img/signature.png
+
+# 생성 산출물(서명 포함 제출본 · 대용량 발표 파일) — 로컬에만 보관
+form/*.pdf
+form/*.docx
+!form/서식_원본.docx
+deck/*.pptx
+deck/*.pdf
+deck/assets/native/
+deck/assets/glass/

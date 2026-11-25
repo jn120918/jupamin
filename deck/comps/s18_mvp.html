@@ -1,0 +1,160 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 본선 MVP — 불꽃축제 레이드 밤(흐린 보케) 위 유리 큐시트: 5분 시간 막대(역할별 색) + 6줄 진행표 + 구현 기술 줄.
+     오른쪽: 선명한 크루 사진 창(완주!) + 유리 일정 3점(기획안 → 사전 개발 → 본선 무박 2일). 바닥 결론 띠. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; object-fit: cover; }
+
+  .cue { left: 18px; top: 18px; width: 838px; height: 410px; background: linear-gradient(135deg, rgba(40,52,76,.62) 0%, rgba(15,21,34,.56) 100%); }
+  .cue .hd { position: absolute; left: 22px; top: 16px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .cue .hd .lv { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(210,245,74,.25); }
+  .cue .hd b { font-size: 20px; color: #fff; }
+  .cue .hd .chip { height: 24px; font-size: 12.5px; }
+  .rl { position: absolute; right: 20px; top: 17px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .rl .l { font-size: 12.5px; color: var(--on-dark2); margin-right: 2px; }
+
+  /* 역할 칩: 심사위원(연두) · 관람객(흰 반투명) · 운영(테두리) */
+  .ro { display: inline-flex; align-items: center; height: 23px; padding: 0 9px; border-radius: 99px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .ro.j { background: var(--lime); color: var(--ink); }
+  .ro.a { background: rgba(255,255,255,.2); color: #fff; }
+  .ro.o { background: transparent; color: var(--on-dark); border: 1px solid rgba(255,255,255,.5); }
+
+  /* 시간 막대: 600px = 300초 */
+  .tot { position: absolute; left: 22px; top: 52px; font-size: 42px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .tot small { font-size: 19px; margin-left: 2px; }
+  .seg { position: absolute; top: 58px; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .seg.j { background: var(--lime); color: var(--ink); }
+  .seg.ja { background: #A9C53E; color: var(--ink); }
+  .seg.o { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+  .tk { position: absolute; top: 94px; width: 50px; margin-left: -25px; text-align: center; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .fin { position: absolute; left: 742px; top: 53px; width: 76px; height: 40px; border-radius: 10px; border: 2px solid var(--lime); color: var(--lime);
+    font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+  .fin svg { width: 15px; height: 15px; stroke-width: 2.6; }
+
+  /* 진행표 */
+  .row { position: absolute; left: 22px; right: 20px; height: 40px; display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,.14); }
+  .row .t { width: 116px; flex: none; font-size: 16.5px; color: var(--lime); white-space: nowrap; }
+  .row .s { width: 110px; flex: none; font-size: 16px; color: #fff; white-space: nowrap; }
+  .row .w { width: 122px; flex: none; display: flex; gap: 4px; }
+  .row .c { flex: 1; font-size: 14px; color: #fff; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+  .row .c .ar { color: var(--on-dark2); }
+  .row .c .chip { height: 23px; font-size: 12.5px; padding: 0 9px; }
+  .row .c svg.hx1 { flex: none; }
+
+  .foot { position: absolute; left: 22px; right: 20px; top: 368px; height: 30px; display: flex; align-items: center; gap: 5px; white-space: nowrap;
+    border-top: 1px dashed rgba(255,255,255,.32); padding-top: 9px; box-sizing: content-box; }
+  .foot b { font-size: 13.5px; color: var(--lime); font-weight: 800; margin-right: 6px; }
+  .foot .chip { height: 26px; font-size: 12.5px; padding: 0 9px; background: rgba(255,255,255,.14); color: #fff; }
+  .foot .chip svg { width: 13px; height: 13px; color: var(--lime); }
+
+  /* 오른쪽 사진 창 */
+  .shot { position: absolute; left: 872px; top: 18px; width: 390px; height: 226px; border-radius: 14px; object-fit: cover; object-position: 50% 30%; }
+  .shot-sh { position: absolute; left: 872px; top: 150px; width: 390px; height: 94px; border-radius: 0 0 14px 14px;
+    background: linear-gradient(180deg, rgba(15,21,34,0) 0%, rgba(15,21,34,.66) 100%); }
+  .shot-l { position: absolute; left: 872px; top: 18px; width: 390px; height: 226px; border-radius: 14px; border: 2px solid rgba(255,255,255,.78); }
+  .rec { position: absolute; left: 886px; top: 32px; height: 26px; padding: 0 10px 0 9px; border-radius: 8px; background: rgba(15,21,34,.8); color: #fff;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .rec i.d { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+  .cap1 { left: 890px; top: 176px; font-size: 46px; }
+
+  /* 일정 3점 */
+  .sch { left: 872px; top: 256px; width: 390px; height: 172px; }
+  .sch .h { position: absolute; left: 20px; top: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sch .h b { font-size: 17px; color: #fff; }
+  .sch .h .chip { height: 22px; font-size: 11.5px; }
+  .sch .vl { position: absolute; left: 27px; top: 56px; width: 2px; height: 80px; background: linear-gradient(180deg, rgba(210,245,74,.35), rgba(210,245,74,.95)); }
+  .st { position: absolute; left: 20px; right: 16px; height: 38px; }
+  .st .d { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #26324A; border: 3px solid var(--lime); }
+  .st .dt { position: absolute; left: 28px; top: 1px; font-size: 15px; color: var(--lime); white-space: nowrap; }
+  .st .x { position: absolute; left: 124px; top: 0; font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .st .x small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--on-dark2); }
+  .st.on .d { background: var(--lime); }
+
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/s18_mvp_bg.jpg">
+
+  <div class="glass cue" data-blur="12">
+    <div class="hd"><span class="lv"></span><b data-head>본선 시연 큐시트</b><span class="chip l">심사위원 체험 5분</span></div>
+    <div class="rl"><span class="l">역할</span><span class="ro j">심사위원</span><span class="ro a">관람객</span><span class="ro o">운영</span></div>
+
+    <div class="tot" data-num>5<small>분</small></div>
+    <div class="seg j" style="left:132px; width:58px">QR</div>
+    <div class="seg j" style="left:192px; width:178px">미니 레이드</div>
+    <div class="seg j" style="left:372px; width:78px">버리기</div>
+    <div class="seg ja" style="left:452px; width:78px">순위</div>
+    <div class="seg o" style="left:532px; width:118px">실데이터 지도</div>
+    <div class="seg o" style="left:652px; width:80px">대시보드</div>
+    <div class="fin"><i data-lucide="flag"></i>완주</div>
+    <div class="tk" data-num style="left:132px">0:00</div>
+    <div class="tk" data-num style="left:192px">0:30</div>
+    <div class="tk" data-num style="left:372px">2:00</div>
+    <div class="tk" data-num style="left:452px">2:40</div>
+    <div class="tk" data-num style="left:532px">3:20</div>
+    <div class="tk" data-num style="left:652px">4:20</div>
+    <div class="tk" data-num style="left:732px">5:00</div>
+
+    <div class="row" style="top:124px">
+      <span class="t" data-num>0:00~0:30</span><span class="s" data-head>QR 접속</span>
+      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="c"><span>설치 없이 웹앱 실행, 심사위원별 크루 자동 생성</span></span>
+    </div>
+    <div class="row" style="top:164px">
+      <span class="t" data-num>0:30~2:00</span><span class="s" data-head>미니 레이드</span>
+      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="c"><span>캔·컵·페트병·꽁초 모형 줍고 촬영</span><span class="ar">→</span><span class="chip l">AI 품목·브랜드 인식</span></span>
+    </div>
+    <div class="row" style="top:204px">
+      <span class="t" data-num>2:00~2:40</span><span class="s" data-head>버리기 인증</span>
+      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="c"><span>시연용 수거함 QR</span><span class="ar">→</span>
+        <svg class="hx1" width="22" height="19" viewBox="0 0 22 19"><polygon points="5.5,0 16.5,0 22,9.5 16.5,19 5.5,19 0,9.5" fill="#D2F54A"/></svg><span>화면 속 칸이 밝아짐</span></span>
+    </div>
+    <div class="row" style="top:244px">
+      <span class="t" data-num>2:40~3:20</span><span class="s" data-head>실시간 순위</span>
+      <span class="w"><span class="ro j">심사위원</span><span class="ro a">관람객</span></span>
+      <span class="c"><span>무대 화면에 심사위원·관람객 크루 순위</span></span>
+    </div>
+    <div class="row" style="top:284px">
+      <span class="t" data-num>3:20~4:20</span><span class="s" data-head>실데이터 지도</span>
+      <span class="w"><span class="ro o">운영</span></span>
+      <span class="c"><span>건대맛의거리·뚝섬 위험 지수, 시간대 슬라이더</span></span>
+    </div>
+    <div class="row" style="top:324px">
+      <span class="t" data-num>4:20~5:00</span><span class="s" data-head>대시보드</span>
+      <span class="w"><span class="ro o">운영</span></span>
+      <span class="c"><span>방금 결과가 반영된 구청·브랜드 대시보드</span></span>
+    </div>
+    <div class="foot"><b>구현</b>
+      <span class="chip"><i data-lucide="smartphone"></i>웹앱(PWA)</span>
+      <span class="chip"><i data-lucide="hexagon"></i>육각 격자(한 변 약 40m)</span>
+      <span class="chip"><i data-lucide="scan-eye"></i>비전 AI(TACO 등) + 멀티모달 판별</span>
+      <span class="chip"><i data-lucide="database"></i>열린데이터 API 파이프라인</span>
+      <span class="chip"><i data-lucide="radio"></i>실시간 동기화</span></div>
+  </div>
+
+  <img data-photo class="shot" src="../assets/art/s18_mvp_crew.jpg">
+  <div class="shot-sh"></div>
+  <div class="shot-l"></div>
+  <div class="rec"><i class="d"></i>레이드 모드</div>
+  <div class="cap cap1" data-head data-stroke="0F1522:6:5">완주!</div>
+  <div class="ai" style="left:1108px; top:214px">연출 이미지(생성형 AI)</div>
+
+  <div class="glass sch" data-blur="14">
+    <div class="h"><b data-head>본선까지</b><span class="chip od">사전 개발 허용 공지 11.23.</span></div>
+    <div class="vl"></div>
+    <div class="st" style="top:48px"><span class="d"></span><span class="dt" data-num>~12.7.</span><span class="x">기획안 제출<small>위험 지수 v0(건대·뚝섬)</small></span></div>
+    <div class="st" style="top:88px"><span class="d"></span><span class="dt" data-num>12.8.~17.</span><span class="x">핵심 흐름 사전 개발<small>촬영, 인식, 인증, 도감, 반딧불 맵</small></span></div>
+    <div class="st on" style="top:128px"><span class="d"></span><span class="dt" data-num>12.18.~19.</span><span class="x">본선 무박 2일<small>레이드 모드·실데이터 연결·리허설</small></span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>본선</div>
+    <div class="bar"><span class="num" data-num>5<small>분</small></span><span class="tail">심사위원 한 판 완주 기준</span>
+      <span class="basis">앱 설치 없이 QR</span></div>
+  </div>
+  <div class="k-basis on">본선 2026.12.18.~19. 무박 2일, 사전 개발 허용 공지(2026.11.23.), 시연 모형은 위생 처리한 빈 용기, 화면은 시안</div>
+</div></body></html>

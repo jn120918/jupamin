@@ -1,0 +1,158 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 클린 파트너 리포트 — 왼쪽: 기업이 매달 받는 웹 리포트 화면 시안(핵심 지표 4, 어디서(건대 실지도 칸 위 회수량), 언제(시간대), 무엇이(품목) + 다음 달 추천).
+     오른쪽: 기업이 받는 것 3 · 공개 범위 3(부정 노출 걱정을 덜어 주는 장치). 숫자는 모두 예시. */
+  .win { position: absolute; left: 0; top: 0; width: 864px; height: 446px; border-radius: 16px; background: #EEF1EA; overflow: hidden; }
+  .bar0 { position: absolute; left: 0; top: 0; right: 0; height: 36px; background: #DDE2D6; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+  .bar0 i.d { display: block; width: 10px; height: 10px; border-radius: 50%; }
+  .bar0 .url { margin-left: 10px; height: 22px; padding: 0 12px; border-radius: 99px; background: #fff; font-size: 12px; color: var(--text2); display: flex; align-items: center; white-space: nowrap; }
+  .bar0 .chip { height: 21px; font-size: 11px; }
+  .bar0 .chip:first-of-type { margin-left: auto; }
+  .hdr { position: absolute; left: 18px; right: 18px; top: 46px; height: 44px; display: flex; align-items: center; gap: 10px; }
+  .hdr .lg { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 20px; display: grid; place-items: center; }
+  .hdr .nm { font-size: 21px; color: var(--text); white-space: nowrap; }
+  .hdr .bd { height: 26px; padding: 0 10px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .hdr .bd svg { width: 14px; height: 14px; }
+  .hdr .pd { margin-left: auto; font-size: 12.5px; color: var(--text2); white-space: nowrap; }
+  .hdr .dl { height: 30px; padding: 0 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hdr .dl svg { width: 14px; height: 14px; color: var(--lime); }
+  .kp { position: absolute; left: 18px; right: 18px; top: 100px; height: 76px; display: flex; gap: 10px; }
+  .kp .k { flex: 1; border-radius: 10px; background: #fff; padding: 10px 14px 0 14px; }
+  .kp .k b { display: block; font-size: 27px; line-height: 1; color: var(--text); white-space: nowrap; }
+  .kp .k b small { font-size: 14px; margin-left: 1px; }
+  .kp .k span { display: block; margin-top: 7px; font-size: 12.5px; color: var(--text2); white-space: nowrap; }
+  .kp .k .up { position: absolute; }
+  .pn { position: absolute; top: 188px; height: 244px; border-radius: 10px; background: #fff; padding: 11px 14px 0 14px; }
+  .pn .t { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .pn .t span { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+  .mapw { position: absolute; left: 48px; top: 40px; }
+  .tag1 { position: absolute; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tag1 b { color: var(--lime); }
+  svg.hb { position: absolute; left: 14px; top: 40px; }
+  .mix { position: absolute; left: 14px; right: 14px; top: 40px; }
+  .mix .sbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; }
+  .mix .sbar i { display: block; height: 22px; }
+  .mix .lgx { margin-top: 8px; display: flex; gap: 12px; font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .mix .lgx span { display: flex; align-items: center; gap: 5px; }
+  .mix .lgx i { display: block; width: 10px; height: 10px; border-radius: 3px; }
+  .mix .lgx b { color: var(--text); }
+  .nx { position: absolute; left: 14px; right: 14px; top: 112px; height: 118px; border-radius: 10px; background: var(--ink); padding: 11px 13px 0 13px; color: #fff; }
+  .nx .h { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; white-space: nowrap; color: var(--lime); }
+  .nx .h svg { width: 14px; height: 14px; }
+  .nx .m { margin-top: 8px; font-size: 14px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+  .nx .s { margin-top: 6px; font-size: 11.5px; color: var(--on-dark2); white-space: nowrap; }
+
+  .side { position: absolute; left: 880px; width: 400px; border-radius: 16px; background: var(--ink2); border: 1px solid rgba(255,255,255,.06); padding: 16px 18px 0 18px; }
+  .side .h { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .side .h .chip { height: 21px; font-size: 11px; }
+  .gv { margin-top: 10px; display: flex; align-items: center; gap: 10px; height: 44px; border-top: 1px solid rgba(255,255,255,.08); }
+  .gv .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; background: rgba(210,245,74,.16); display: grid; place-items: center; }
+  .gv .ic svg { width: 16px; height: 16px; color: var(--lime); }
+  .gv b { display: block; font-size: 13.5px; color: #fff; white-space: nowrap; }
+  .gv span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--on-dark2); white-space: nowrap; }
+  .gv + .gv { margin-top: 0; }
+  .sc { display: flex; align-items: center; gap: 8px; height: 38px; border-top: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+  .sc .lv { flex: none; width: 86px; height: 22px; border-radius: 6px; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .sc span { font-size: 13px; color: #fff; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="win" id="win">
+    <div class="bar0"><i class="d" style="background:#FF6B45"></i><i class="d" style="background:#E8C21A"></i><i class="d" style="background:#9AA0AB"></i>
+      <span class="url">줍파민 클린 파트너 리포트</span><span class="chip">화면 시안</span><span class="chip c">숫자는 예시</span></div>
+    <div class="hdr">
+      <span class="lg" data-head>A</span><span class="nm" data-head>브랜드 A</span>
+      <span class="bd"><i data-lucide="badge-check"></i>클린 파트너</span>
+      <span class="pd">2027년 4월, 건대맛의거리·뚝섬</span>
+      <span class="dl"><i data-lucide="download"></i>ESG 요약 내려받기</span>
+    </div>
+    <div class="kp">
+      <div class="k"><b data-num>1,240<small>개</small></b><span>회수한 자사 포장재</span></div>
+      <div class="k"><b data-num>86<small>kg</small></b><span>재활용으로 보낸 양</span></div>
+      <div class="k"><b data-num>38<small>팀</small></b><span>퀘스트 참여 크루</span></div>
+      <div class="k"><b data-num>214<small>칸</small></b><span>밝힌 칸(정화)</span></div>
+    </div>
+    <div class="pn" style="left:18px; width:318px" id="pmap">
+      <div class="t">어디서 회수됐나<span>건대 실지도 칸 위 예시</span></div>
+      <div class="mapw" id="mw" data-pic></div>
+    </div>
+    <div class="pn" style="left:346px; width:236px" id="ptime">
+      <div class="t">언제<span>시간대별 비중</span></div>
+      <svg class="hb" id="hb" width="208" height="196"></svg>
+    </div>
+    <div class="pn" style="left:592px; width:254px">
+      <div class="t">무엇이<span>품목 구성</span></div>
+      <div class="mix">
+        <div class="sbar"><i style="width:52%; background:#45700A"></i><i style="width:31%; background:#A9C96A"></i><i style="width:17%; background:#C9CFC2"></i></div>
+        <div class="lgx"><span><i style="background:#45700A"></i>캔 <b>52%</b></span><span><i style="background:#A9C96A"></i>페트 <b>31%</b></span><span><i style="background:#C9CFC2"></i>컵 <b>17%</b></span></div>
+      </div>
+      <div class="nx">
+        <div class="h"><i data-lucide="sparkles"></i>다음 달 추천 퀘스트</div>
+        <div class="m">동일로22길·아차산로33길<br>금요일 23시, 캔 퀘스트 2배</div>
+        <div class="s">회수가 몰린 칸과 시간대 기준</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side" style="top:0; height:226px">
+    <div class="h">기업이 받는 것</div>
+    <div class="gv"><span class="ic"><i data-lucide="file-check-2"></i></span><span><b>ESG·생산자책임 실적 근거</b><span>회수량·재활용 kg을 지역·월별로</span></span></div>
+    <div class="gv"><span class="ic"><i data-lucide="users-round"></i></span><span><b>청년과 만나는 접점</b><span>참여 크루, 봉사시간, 숏폼 카드 공유</span></span></div>
+    <div class="gv"><span class="ic"><i data-lucide="map-pinned"></i></span><span><b>다음 캠페인 지역 선택</b><span>회수가 몰린 칸·시간대 추천</span></span></div>
+    <div class="gv"><span class="ic"><i data-lucide="scale"></i></span><span><b>제도에 먼저 올라타기</b><span>서울형 생산자 참여제(P1) 선제 참여 실적</span></span></div>
+  </div>
+  <div class="side" style="top:240px; height:206px">
+    <div class="h">공개 범위<span class="chip l">부정 노출 걱정 덜기</span></div>
+    <div class="sc" style="margin-top:10px"><span class="lv" style="background:rgba(210,245,74,.18); color:#D2F54A">모두에게</span><span>품목·재질 단위 지도만 공개</span></div>
+    <div class="sc"><span class="lv" style="background:rgba(255,255,255,.12); color:#EEF2F6">참여 기업만</span><span>자사 브랜드 수치는 비공개 리포트로</span></div>
+    <div class="sc"><span class="lv" style="background:rgba(255,107,69,.2); color:#FFB39E">저장 안 함</span><span>개인 위치(칸 단위만), 얼굴·번호판</span></div>
+    <div class="sc"><span class="lv" style="background:rgba(210,245,74,.18); color:#D2F54A">배지</span><span>참여 기업에 '클린 파트너' 인증</span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>리포트</div>
+    <div class="bar"><span class="num" data-num>월 1회</span><span class="tail">자사 포장재가 어디서, 언제, 얼마나 회수됐는지</span>
+      <span class="basis">화면 시안, 숫자는 예시</span></div>
+  </div>
+  <div class="k-basis on">지도 칸은 실제 건대 일대 음식점 인허가 데이터로 만든 칸(한 변 40m) 위에 회수량을 예시로 칠한 것. 공개 범위는 기획안 4-9 리스크 대응 기준</div>
+</div>
+<script>
+(() => {
+  // 어디서: 실제 칸 배치 위에 회수량(예시 = 위험 지수 비례)을 연두로
+  const M = D.map, s = Math.min(290 / M.w, 192 / M.h), W = M.w * s, H = M.h * s;
+  const X = x => x * s, Y = y => H - y * s, r = M.R * s;
+  const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+  const col = v => {
+    if (v < 0.03) return '#E3E6DE';
+    const t = Math.pow(v, 0.6), c0 = [222, 238, 180], c1 = [69, 112, 10];
+    return `rgb(${lerp(c0[0], c1[0], t)},${lerp(c0[1], c1[1], t)},${lerp(c0[2], c1[2], t)})`;
+  };
+  let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for (const c of M.cells) {
+    const cx = X(c.x), cy = Y(c.y), p = [];
+    for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * 0.92 * Math.cos(a)).toFixed(1)},${(cy + r * 0.92 * Math.sin(a)).toFixed(1)}`); }
+    g += `<polygon points="${p.join(' ')}" fill="${col(c.s)}"/>`;
+  }
+  g += '</svg>';
+  const mw = document.getElementById('mw'); mw.style.width = W + 'px'; mw.style.height = H + 'px'; mw.innerHTML = g;
+  const hot = [...M.cells].sort((a, b) => b.s - a.s)[0];
+  const tg = document.createElement('div'); tg.className = 'tag1'; tg.innerHTML = '<b>1위</b> 동일로22길 일대';
+  tg.style.left = (48 + X(hot.x) - 40) + 'px'; tg.style.top = (40 + Y(hot.y) - 34) + 'px'; document.getElementById('pmap').appendChild(tg);
+
+  // 언제: 21~03시 비중(예시)
+  const V = [['21시', 9], ['22시', 15], ['23시', 23], ['0시', 26], ['1시', 17], ['2시', 10]];
+  const hb = document.getElementById('hb'), BW = 24, GAP = 10, Y0 = 168, SC = 5.2;
+  let h = `<line x1="0" x2="208" y1="${Y0}" y2="${Y0}" stroke="#D5D8CE" stroke-width="1"/>`;
+  V.forEach(([lb, v], i) => {
+    const x = 6 + i * (BW + GAP), bh = v * SC, peak = v === 26;
+    h += `<rect x="${x}" y="${Y0 - bh}" width="${BW}" height="${bh}" rx="4" fill="${peak ? '#45700A' : '#BFD98A'}"/>`;
+    h += `<text x="${x + BW / 2}" y="${Y0 - bh - 6}" font-size="11.5" font-weight="800" fill="#141A26" text-anchor="middle">${v}%</text>`;
+    h += `<text x="${x + BW / 2}" y="${Y0 + 16}" font-size="11" fill="#5E6676" text-anchor="middle">${lb}</text>`;
+  });
+  hb.innerHTML = h;
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

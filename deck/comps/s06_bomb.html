@@ -1,0 +1,134 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 축제 하룻밤 49톤, 뚝섬 한 해 589톤 — 불꽃축제 직후 한강공원(연출 이미지) 위에 유리 카드 셋.
+     ① 왼쪽 위: 2026 서울세계불꽃축제 49톤 · 100만 명 · 밤샘 수거 1,300명. ② 오른쪽: 뚝섬한강공원 월별 쓰레기 24개월 막대(2023년 연두).
+     ③ 오른쪽 아래: 배달 용기 60~70%, 뚝섬 주말 하루 4톤 이상. 잔디 위 자막 하나. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; object-fit: cover; object-position: 50% 72%; }
+  .sh1 { position: absolute; left: 0; top: 0; width: 620px; height: 446px; border-radius: 16px 0 0 16px;
+    background: linear-gradient(90deg, rgba(15,21,34,.72) 0%, rgba(15,21,34,.40) 60%, rgba(15,21,34,0) 100%); }
+  .sh2 { position: absolute; left: 0; top: 0; width: 1280px; height: 150px; border-radius: 16px 16px 0 0;
+    background: linear-gradient(180deg, rgba(15,21,34,.62) 0%, rgba(15,21,34,0) 100%); }
+  .sh3 { position: absolute; left: 700px; top: 0; width: 580px; height: 446px; border-radius: 0 16px 16px 0;
+    background: linear-gradient(90deg, rgba(15,21,34,0) 0%, rgba(15,21,34,.45) 40%, rgba(15,21,34,.55) 100%); }
+
+  /* ① 불꽃축제 */
+  .fw { left: 20px; top: 20px; width: 372px; height: 236px; padding: 18px 22px 0 22px; background: linear-gradient(135deg, rgba(40,52,76,.62) 0%, rgba(15,21,34,.56) 100%); }
+  .fw .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .fw .h b { font-size: 15.5px; color: #fff; }
+  .fw .h .chip { height: 22px; font-size: 11.5px; background: rgba(255,255,255,.16); }
+  .fw .v { position: absolute; left: 22px; top: 52px; font-size: 70px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .fw .v small { font-size: 28px; margin-left: 3px; }
+  .fw .vl { position: absolute; left: 206px; top: 64px; font-size: 13.5px; line-height: 1.45; font-weight: 700; color: var(--on-dark); white-space: nowrap; }
+  .fw .rw { position: absolute; left: 22px; right: 22px; height: 30px; display: flex; align-items: center; gap: 9px; white-space: nowrap; border-top: 1px solid rgba(255,255,255,.14); }
+  .fw .rw .ic { flex: none; width: 24px; height: 24px; border-radius: 7px; background: rgba(210,245,74,.16); display: grid; place-items: center; }
+  .fw .rw .ic svg { width: 14px; height: 14px; color: var(--lime); }
+  .fw .rw b { font-size: 18px; color: #fff; }
+  .fw .rw span { font-size: 13px; font-weight: 700; color: var(--on-dark); }
+  .fw .sub { position: absolute; left: 55px; top: 206px; font-size: 12px; color: var(--on-dark2); white-space: nowrap; }
+  .src { position: absolute; font-size: 11px; color: var(--on-dark2); white-space: nowrap; }
+
+  /* ② 뚝섬 월별 */
+  .tk { left: 790px; top: 20px; width: 470px; height: 290px; padding: 16px 20px 0 20px; background: linear-gradient(135deg, rgba(40,52,76,.62) 0%, rgba(15,21,34,.56) 100%); }
+  .tk .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .tk .h b { font-size: 15.5px; color: #fff; }
+  .tk .h span { font-size: 12px; color: var(--on-dark2); }
+  .tk .cs { position: absolute; left: 20px; top: 46px; display: flex; gap: 6px; }
+  .tk .cs .chip { height: 24px; font-size: 12.5px; }
+  .tk .cs .chip.od { color: #fff; border-color: rgba(255,255,255,.45); }
+  svg.bars { position: absolute; left: 0; top: 0; }
+  .bl { position: absolute; font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .bl em { font-style: normal; color: var(--lime); }
+  .bl { line-height: 1.3; }
+  .yl { position: absolute; top: 254px; font-size: 12.5px; font-weight: 700; color: var(--on-dark); white-space: nowrap; }
+  .yl b { font-weight: 800; }
+
+  /* ③ 배달 용기 + 서울 '청소' 불편신고(두 줄) */
+  .dl { left: 790px; top: 320px; width: 470px; height: 112px; padding: 10px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, rgba(40,52,76,.70) 0%, rgba(15,21,34,.64) 100%); }
+  .dl .r { display: flex; align-items: center; gap: 12px; }
+  .dl .r + .r { padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+  .dl .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--coral-d); display: grid; place-items: center; }
+  .dl .ic svg { width: 19px; height: 19px; color: #fff; }
+  .dl .v { flex: none; width: 104px; font-size: 30px; line-height: 1; color: #fff; white-space: nowrap; }
+  .dl .v small { font-size: 15px; margin-left: 1px; }
+  .dl .tx { white-space: nowrap; }
+  .dl .tx b { display: block; font-size: 13.5px; color: #fff; }
+  .dl .tx span { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--on-dark); }
+  .dl .tx span em { font-style: normal; color: var(--lime); }
+
+  .cp { left: 412px; top: 300px; font-size: 40px; color: #fff; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/riverside.jpg">
+  <div class="sh1"></div><div class="sh2"></div><div class="sh3"></div>
+
+  <div class="glass fw">
+    <div class="h"><b>2026 서울세계불꽃축제</b><span class="chip">여의도 한강공원</span></div>
+    <div class="v" data-num>49<small>톤</small></div>
+    <div class="vl">이틀간 나온<br>축제 쓰레기</div>
+    <div class="rw" style="top:138px"><span class="ic"><i data-lucide="users-round"></i></span><b data-num>100만 명</b><span>관람객</span></div>
+    <div class="rw" style="top:172px"><span class="ic"><i data-lucide="moon"></i></span><b data-num>1,300명</b><span>밤샘 수거 인력</span></div>
+    <div class="sub">한화 임직원 1,200명 + 서울시·용역 100명</div>
+  </div>
+
+  <div class="glass tk" id="tk">
+    <div class="h"><b>뚝섬한강공원 월별 쓰레기</b><span>2022.1.~2023.12., 단위 톤</span></div>
+    <div class="cs"><span class="chip l">2023년 589톤</span><span class="chip od">한강공원 11곳 중 2위, 1위 여의도 867톤</span></div>
+    <svg class="bars" id="bars" width="470" height="290"></svg>
+  </div>
+
+  <div class="glass dl">
+    <div class="r"><span class="ic"><i data-lucide="package-open"></i></span><span class="v" data-num>60~70<small>%</small></span>
+      <span class="tx"><b>한강공원 쓰레기 중 배달 용기</b><span>뚝섬은 주말 하루 <em>4톤 이상</em></span></span></div>
+    <div class="r"><span class="ic"><i data-lucide="megaphone"></i></span><span class="v" data-num>2.2<small>배</small></span>
+      <span class="tx"><b>서울 '청소' 불편신고, 4~11월 월평균이 한겨울의</b><span>2025년 5,607건 vs 2,518건, 한 해 <em>55,321건</em></span></span></div>
+  </div>
+
+  <div class="cap cp" data-head data-stroke="0F1522:6:5">이걸 밤새 치웠다…</div>
+  <div class="ai" style="left:20px; top:414px">연출 이미지(생성형 AI)</div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>뚝섬</div>
+    <div class="bar"><span class="num" data-num>589<small>톤</small></span><span class="tail">2023년 뚝섬한강공원 쓰레기, 한강공원 2위</span>
+      <span class="basis">OA-22371, 건대입구에서 7호선 한 정거장</span></div>
+  </div>
+  <div class="k-basis on">출처: 불꽃축제 뉴데일리(2026.9.7.), 배달 용기 뉴시스(2026.4.16.), 한강공원 쓰레기 처리현황(OA-22371) 2022.1.~2023.12., 스마트 불편신고 분야별(OA-12051) 2025 청소 분야(서울 전체)</div>
+</div>
+<script>
+(() => {
+  const T = D.hangang.ttuk, M = D.hangang.months;
+  const tk = document.getElementById('tk');
+  const X0 = 22, X1 = 448, YB = 244, HMAX = 138, vmax = 102;
+  const pitch = (X1 - X0) / T.length, bw = pitch * 0.66, GAP = 8;
+  let g = '';
+  g += `<line x1="${X0}" x2="${X1 + GAP}" y1="${YB + 0.5}" y2="${YB + 0.5}" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>`;
+  for (const v of [50, 100]) {
+    const y = YB - HMAX * v / vmax;
+    g += `<line x1="${X0}" x2="${X1 + GAP}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3 4"/>`;
+    g += `<text x="${X1 + GAP + 2}" y="${y + 4}" font-size="10.5" fill="#B4BCCB" text-anchor="end" dx="0">${v}</text>`;
+  }
+  const bx = i => X0 + pitch * i + (i >= 12 ? GAP : 0) + (pitch - bw) / 2;
+  T.forEach((v, i) => {
+    const h = HMAX * v / vmax, y = YB - h;
+    const col = i >= 12 ? '#D2F54A' : 'rgba(255,255,255,0.55)';
+    g += `<rect x="${bx(i).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>`;
+  });
+  // 최대 · 최소 표시
+  const iMax = M.indexOf('2022-05'), iMin = M.indexOf('2022-02');
+  g += `<circle cx="${(bx(iMax) + bw / 2).toFixed(1)}" cy="${(YB - HMAX * T[iMax] / vmax - 7).toFixed(1)}" r="3" fill="#FF6B45"/>`;
+  const mx = bx(iMin) + bw / 2, my = YB - HMAX * T[iMin] / vmax;
+  g += `<line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${YB - 90}" y2="${(my - 4).toFixed(1)}" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+  g += `<circle cx="${mx.toFixed(1)}" cy="${(my - 7).toFixed(1)}" r="3" fill="#FFFFFF"/>`;
+  document.getElementById('bars').innerHTML = g;
+  const lab = (html, l, t, cls) => { const d = document.createElement('div'); d.className = cls || 'bl'; d.innerHTML = html; d.style.left = l + 'px'; d.style.top = t + 'px'; tk.appendChild(d); };
+  lab('2022.5. <em data-num>102톤</em> 최대', bx(iMax) + bw / 2 + 8, YB - HMAX * T[iMax] / vmax - 16);
+  lab('2022.2.<br>9톤 최소', X0 - 2, YB - 126);
+  lab('<b>2022년</b> 542톤', X0 + pitch * 6 - 42, 252, 'yl');
+  lab('<b>2023년</b> 589톤', X0 + pitch * 18 + GAP - 42, 252, 'yl');
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

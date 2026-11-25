@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* 줍파민 디자인 토큰 — docs/07_디자인_가이드.md (예선 덱 deck/comps/kit.css 와 같은 값) */
+@theme {
+  --color-ink: #0f1522;
+  --color-ink2: #1a2333;
+  --color-ink3: #26324a;
+  --color-night-line: #34405c;
+  --color-on-dark: #eef2f6;
+  --color-on-dark2: #b4bccb;
+  --color-on-dark3: #8791a4;
+  --color-lime: #d2f54a;
+  --color-lime-d: #45700a;
+  --color-lime-50: #eef9c8;
+  --color-coral: #ff6b45;
+  --color-coral-d: #c93c1b;
+  --color-coral-50: #ffe4db;
+  --color-paper: #f2f3ee;
+  --color-line: #d5d8ce;
+  --color-text: #141a26;
+  --color-muted: #5e6676;
+}
+
+@theme inline {
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+  --font-head: var(--font-paperlogy), var(--font-pretendard), sans-serif;
+  --font-num: var(--font-wanted), var(--font-pretendard), sans-serif;
+  --font-pix: var(--font-galmuri), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .font-head {
+    letter-spacing: -0.02em;
+  }
+  .font-num {
+    letter-spacing: -0.03em;
+  }
+  /* 유리 카드 — 어두운 화면 위에 떠 있는 패널 */
+  .glass {
+    background: linear-gradient(135deg, rgba(40, 52, 76, 0.72) 0%, rgba(15, 21, 34, 0.66) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 14px 34px rgba(4, 7, 14, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .chip-lime {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  .chip-coral {
+    background: var(--color-coral-d);
+    color: #fff;
+  }
+  .chip-od {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: var(--color-on-dark2);
+  }
+  .chip-hy {
+    background: var(--color-coral-50);
+    color: #a8331a;
+  }
+}
+
+/* 시간대 슬라이더 — 연두 손잡이 */
+input[type="range"].hour-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+}
+input[type="range"].hour-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+input[type="range"].hour-range::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+input[type="range"].hour-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--color-lime);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 6px rgba(210, 245, 74, 0.22);
+}
+input[type="range"].hour-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-lime);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 6px rgba(210, 245, 74, 0.22);
+}
+
+/* 지도 출처 표시를 어두운 톤에 맞춤 */
+.maplibregl-ctrl-attrib {
+  background: rgba(15, 21, 34, 0.7) !important;
+  color: var(--color-on-dark3) !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-on-dark2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 위험 지도: 지도 출처 표시를 아래 시간대 패널 위로 올림(OpenStreetMap 출처 표시 의무) */
+[data-testid="risk-page"] .maplibregl-ctrl-bottom-right,
+[data-testid="risk-page"] .maplibregl-ctrl-bottom-left {
+  bottom: 262px;
+}

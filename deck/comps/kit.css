@@ -1,0 +1,87 @@
+/* 줍파민 — 장면 공통. 「반딧불 맵」: 어두운 건대 골목 사진 + 유리 카드(게임 UI) + 육각 칸이 하나씩 켜지는 지도.
+   서체 표지(native.py FONTS): data-head 페이퍼로지 8 ExtraBold(제목 · 자막) · data-num 원티드 산스 ExtraBlack(숫자)
+     · data-pix 갈무리11 Bold(게임 HUD · 도감 번호, 작게) · data-pop 베이글 팻 원(스티커 말, 드물게)
+   유리: <div class="glass" …> → kit.js 가 밑에 흐린 사진 조각(assets/glass/<장면>_<n>.jpg, tools/glass.py 가 구움)을 깐다.
+   자막 윤곽: data-stroke="0F1522:6:3" (색:윤곽 px:아래 그림자 px) → PPT 글자 윤곽선(hooks.py), 편집 가능. */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+[data-head] { font-family: 'PLX', 'Paperlogy 8 ExtraBold', Pretendard, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+[data-num] { font-family: 'WSX', 'Wanted Sans ExtraBlack', Pretendard, sans-serif; font-weight: 900; letter-spacing: -0.03em; }
+[data-pix] { font-family: 'GMB', 'Galmuri11 Bold', monospace; font-weight: 700; letter-spacing: 0; }
+[data-pop] { font-family: 'BFO', 'Bagel Fat One', Pretendard, sans-serif; font-weight: 400; letter-spacing: 0; }
+
+:root {
+  --ink: #0F1522; --ink2: #1A2333; --ink3: #26324A; --night-line: #34405C;
+  --paper: #F2F3EE; --pan: #E7E9E1; --line: #D5D8CE; --line2: #E3E5DD;
+  --text: #141A26; --text2: #3B4354; --muted: #5E6676; --faint: #9AA0AB;
+  --on-dark: #EEF2F6; --on-dark2: #B4BCCB; --on-dark3: #8791A4;
+  --lime: #D2F54A; --lime-d: #45700A; --lime-50: #EEF9C8; --lime-glow: rgba(210, 245, 74, .22);
+  --coral: #FF6B45; --coral-d: #C93C1B; --coral-50: #FFE4DB;
+  --sky: #7CC8FF;
+  --r: 14px;
+  --sh: 0 1px 2px rgba(15, 21, 34, .06), 0 8px 22px rgba(15, 21, 34, .10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: Pretendard, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; letter-spacing: -0.015em; word-break: keep-all; background: transparent; }
+svg.lucide { stroke-width: 2; }
+.a2 { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+
+/* 사진 */
+.ph { position: absolute; object-fit: cover; }
+.ai { position: absolute; height: 20px; padding: 0 8px; border-radius: 5px; background: rgba(15, 21, 34, .62); font-size: 10.5px; color: rgba(238, 242, 246, .9);
+  display: flex; align-items: center; white-space: nowrap; }
+.k-basis { position: absolute; font-size: 11px; color: #4B5263; white-space: nowrap; }
+.k-basis.on { color: var(--on-dark3); }
+
+/* 유리 카드 — 어두운 밤 사진 위(기본) · 밝은 사진 위(.lt) */
+.glass { position: absolute; border-radius: 18px; color: var(--on-dark);
+  background: linear-gradient(135deg, rgba(40, 52, 76, .52) 0%, rgba(15, 21, 34, .42) 100%);
+  border: 1px solid rgba(255, 255, 255, .32); box-shadow: 0 14px 34px rgba(4, 7, 14, .40); }
+.glass.lt { color: var(--text); background: linear-gradient(135deg, rgba(255, 255, 255, .74) 0%, rgba(255, 255, 255, .50) 100%);
+  border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 12px 30px rgba(15, 21, 34, .18); }
+.glass-under { position: absolute; object-fit: cover; }
+
+/* 자막(사진 위 큰 말) — data-head + data-stroke 를 같이 단다 */
+.cap { position: absolute; color: var(--lime); line-height: 1.12; white-space: nowrap; }
+.cap.w { color: #fff; } .cap.c { color: var(--coral); }
+
+/* 칩 */
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+  white-space: nowrap; letter-spacing: -.02em; background: var(--ink); color: #fff; }
+.chip svg { width: 13px; height: 13px; flex: none; }
+.chip.l { background: var(--lime); color: var(--ink); } .chip.c { background: var(--coral-d); color: #fff; }
+.chip.o { background: transparent; color: var(--text2); border: 1px solid var(--line); }
+.chip.od { background: transparent; color: var(--on-dark2); border: 1px solid rgba(255, 255, 255, .35); }
+.chip.g { background: #E2E5DC; color: var(--muted); }
+.chip.hy { background: var(--coral-50); color: #A8331A; }   /* 가정 · 가설 */
+
+/* 카드(밝은 장) */
+.card { position: absolute; background: #fff; border-radius: var(--r); box-shadow: var(--sh); }
+.card.dk { background: var(--ink2); box-shadow: 0 10px 26px rgba(0, 0, 0, .28); color: var(--on-dark); }
+
+/* 결론 띠(하단 자막): 연두 머리 칸 + 먹 띠 + 연두 큰 숫자 */
+.k-lower { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; display: flex; align-items: stretch; }
+.k-lower .tab { flex: none; border-radius: 12px 0 0 12px; background: var(--lime); color: var(--ink); display: flex; align-items: center; padding: 0 16px 0 18px; font-size: 17px; white-space: nowrap; }
+.k-lower .bar { flex: 1; border-radius: 0 12px 12px 0; background: var(--ink2); border: 1px solid rgba(255, 255, 255, .07); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 24px 0 20px; }
+.k-lower .num { font-size: 34px; color: var(--lime); line-height: 1; white-space: nowrap; }
+.k-lower .num small { font-size: 17px; margin-left: 2px; }
+.k-lower .tail { font-size: 18.5px; font-weight: 700; white-space: nowrap; }
+.k-lower .basis { margin-left: auto; font-size: 11px; color: #8E97A8; white-space: nowrap; }
+
+/* 육각 칸(장면 안 HTML 육각) — clip-path 대신 SVG 로 그린다(변환기 호환) */
+.hx { position: absolute; }
+
+/* 사람 아이콘 */
+.pp { display: inline-block; width: 14px; height: 22px; position: relative; }
+.pp::before { content: ''; position: absolute; left: 3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pp::after { content: ''; position: absolute; left: 0; top: 10px; width: 14px; height: 12px; border-radius: 7px 7px 2px 2px; background: currentColor; }
+
+/* 지도 핀 · 번호 */
+.pin { position: absolute; width: 34px; height: 44px; margin: -44px 0 0 -17px; }
+.pin svg { position: absolute; left: 0; top: 0; }
+.pin b { position: absolute; left: 0; top: 5px; width: 34px; height: 24px; display: grid; place-items: center; color: var(--ink); font-size: 15px; font-weight: 800; }
+.num-c { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 800; flex: none; }
+:root { --pin: #D2F54A; --pin-line: #0F1522; }
+
+/* 교정 줄(kit.js data-strike) */
+.del { position: relative; white-space: nowrap; color: var(--faint); }
+.del-line { position: absolute; height: 0; border-top: 3px solid var(--coral); transform-origin: left center; }

@@ -1,0 +1,143 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 가격 근거 — 왼쪽: 상품 3개의 가격을 '아껴 주는 비용'에 맞댄 계산 카드. 가운데: 브랜드 퀘스트 1건 3,000만 원의 쓰임(쌓은 막대 + 내역).
+     오른쪽: 시장 크기 동심 육각(첫해 2.9억 → 서울 연 26억 → 전국·해외). 모든 단가·규모는 가정. */
+  .col { position: absolute; top: 0; height: 446px; }
+  .hd { position: absolute; left: 20px; top: 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .hd b { font-size: 16px; color: var(--text); }
+  .hd .chip { height: 22px; font-size: 11.5px; }
+
+  /* 왼쪽: 가격 카드 */
+  .pc { position: absolute; left: 16px; right: 16px; height: 124px; border-radius: 12px; background: #fff; border: 1px solid var(--line2); padding: 12px 14px 0 14px; }
+  .pc .t { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .pc .t .ic { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--lime-50); display: grid; place-items: center; }
+  .pc .t .ic svg { width: 16px; height: 16px; color: var(--lime-d); }
+  .pc .t b { font-size: 14.5px; color: var(--text); }
+  .pc .t .p { margin-left: auto; font-size: 22px; line-height: 1; color: var(--text); white-space: nowrap; }
+  .pc .t .p small { font-size: 12px; margin-left: 1px; }
+  .pc .eq { margin-top: 8px; font-size: 12px; color: var(--text2); white-space: nowrap; line-height: 1.55; }
+  .pc .eq b { color: var(--text); font-weight: 800; }
+  .pc .vs { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 24px; border-radius: 6px; background: var(--lime-50); display: flex; align-items: center; gap: 6px; padding: 0 10px;
+    font-size: 12px; font-weight: 800; color: #2E4A06; white-space: nowrap; }
+  .pc .vs svg { width: 13px; height: 13px; flex: none; }
+
+  /* 가운데: 비용 구조 */
+  .sb { position: absolute; left: 20px; top: 58px; width: 380px; height: 30px; display: flex; border-radius: 8px; overflow: hidden; }
+  .sb i { display: block; height: 30px; }
+  .ls { position: absolute; left: 20px; right: 20px; top: 104px; }
+  .ls .r { display: flex; align-items: center; gap: 9px; height: 30px; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+  .ls .r i { flex: none; width: 12px; height: 12px; border-radius: 3px; display: block; }
+  .ls .r span { font-size: 13px; color: var(--text2); }
+  .ls .r b { margin-left: auto; font-size: 15px; color: var(--text); }
+  .ls .r em { width: 40px; text-align: right; font-style: normal; font-size: 12px; color: var(--muted); }
+  .ls .r.keep span { color: var(--text); font-weight: 800; }
+  .um { position: absolute; left: 20px; right: 20px; top: 300px; display: flex; gap: 8px; }
+  .um .u { flex: 1; height: 62px; border-radius: 10px; background: var(--pan); padding: 9px 12px 0 12px; }
+  .um .u b { display: block; font-size: 20px; line-height: 1; color: var(--text); white-space: nowrap; }
+  .um .u b small { font-size: 11.5px; margin-left: 1px; }
+  .um .u span { display: block; margin-top: 6px; font-size: 11.5px; color: var(--text2); white-space: nowrap; }
+  .tax { position: absolute; left: 20px; right: 20px; top: 376px; height: 52px; border-radius: 10px; background: var(--ink); color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .tax svg { width: 18px; height: 18px; color: var(--lime); flex: none; }
+  .tax b { font-size: 14px; white-space: nowrap; }
+  .tax span { font-size: 12px; color: var(--on-dark2); white-space: nowrap; }
+
+  /* 오른쪽: 시장 크기 */
+  svg.mk { position: absolute; left: 0; top: 0; }
+  .ml { position: absolute; white-space: nowrap; text-align: center; }
+  .ml .v { font-size: 26px; line-height: 1; color: var(--text); }
+  .ml .v small { font-size: 13px; margin-left: 1px; }
+  .ml .s { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text2); }
+  .mb { position: absolute; left: 20px; right: 20px; top: 312px; }
+  .mb .r { display: flex; align-items: center; gap: 6px; height: 24px; white-space: nowrap; font-size: 12px; color: var(--text2); }
+  .mb .r b { margin-left: auto; font-size: 13px; color: var(--text); }
+  .mb .r i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--lime-d); display: block; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- 왼쪽: 가격 근거 -->
+  <div class="card col" style="left:0; width:404px">
+    <div class="hd"><b>가격 = 아껴 주는 비용</b><span class="chip hy">모두 가정</span></div>
+    <div class="pc" style="top:54px">
+      <div class="t"><span class="ic"><i data-lucide="party-popper"></i></span><b>행사 클린 레이드 1회</b><span class="p" data-num>5,000<small>만 원</small></span></div>
+      <div class="eq">밤샘 수거 <b>1,300명 × 8시간</b> = 10,400시간<br>30% 절감 <b>3,120시간</b> × 야간 시급 <b>15,480원</b></div>
+      <div class="vs"><i data-lucide="equal"></i>약 4,830만 원의 수거 노동 + 감량계획 성과 리포트</div>
+    </div>
+    <div class="pc" style="top:186px">
+      <div class="t"><span class="ic"><i data-lucide="landmark"></i></span><b>자치구 대시보드 1년</b><span class="p" data-num>2,400<small>만 원</small></span></div>
+      <div class="eq">청소 인력 1명 최저 연 인건비 <b>2,588만 원</b><br>(2026 최저임금 월 2,156,880원 × 12)</div>
+      <div class="vs"><i data-lucide="chevrons-down"></i>인력 1명분보다 싸게 청결기동대 150명 배치 추천</div>
+    </div>
+    <div class="pc" style="top:318px">
+      <div class="t"><span class="ic"><i data-lucide="tag"></i></span><b>브랜드 퀘스트 4주·1구역</b><span class="p" data-num>3,000<small>만 원</small></span></div>
+      <div class="eq">원가 <b>2,500만 원</b> + 남는 돈 <b>500만 원</b><br>청년 300명 참여 기준, 쓰임은 가운데 표</div>
+      <div class="vs"><i data-lucide="arrow-right"></i>청년 1명 만나는 데 10만 원, 보상의 40%가 골목으로</div>
+    </div>
+  </div>
+
+  <!-- 가운데: 비용 구조 -->
+  <div class="card col" style="left:420px; width:420px" id="cost">
+    <div class="hd"><b>브랜드 퀘스트 1건, 3,000만 원의 쓰임</b></div>
+    <div class="sb" id="sb"></div>
+    <div class="ls" id="ls"></div>
+    <div class="um">
+      <div class="u"><b data-num>10<small>만 원</small></b><span>청년 1명 만나는 비용</span></div>
+      <div class="u"><b data-num>17<small>%</small></b><span>남는 돈(운영사)</span></div>
+      <div class="u"><b data-num>1,200<small>만 원</small></b><span>골목 쿠폰·굿즈로</span></div>
+    </div>
+    <div class="tax"><i data-lucide="badge-check"></i><b>서울시 세금 0원</b><span>보상 재원은 브랜드 예산, 쿠폰은 같은 골목 가게에서</span></div>
+  </div>
+
+  <!-- 오른쪽: 시장 크기 -->
+  <div class="card col" style="left:856px; width:424px" id="mkt">
+    <div class="hd"><b>시장 크기</b><span class="chip hy">가정</span></div>
+    <svg class="mk" id="mk" width="424" height="310"></svg>
+    <div class="mb">
+      <div class="r"><i></i><span>달빛야장 25곳 × 연 2회 브랜드 퀘스트</span><b data-num>15억</b></div>
+      <div class="r"><i></i><span>서울 25개 구 대시보드</span><b data-num>6억</b></div>
+      <div class="r"><i></i><span>서울 대형 야간 행사 연 10회 레이드</span><b data-num>5억</b></div>
+      <div class="r" style="border-top:1px solid var(--line); margin-top:4px; padding-top:4px"><span style="font-weight:800; color:var(--text)">서울만, 연</span><b data-num style="font-size:16px">26억 원</b></div>
+    </div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>가격 근거</div>
+    <div class="bar"><span class="num" data-num>4,830<small>만</small></span><span class="tail">레이드 1회가 아껴 주는 밤샘 수거 비용</span>
+      <span class="basis">2026 최저임금 10,320원 × 야간 1.5배, 가정</span></div>
+  </div>
+  <div class="k-basis">근거: 2026년 최저임금 시간당 10,320원·월 2,156,880원(최저임금위원회), 야간근로 가산 50%(근로기준법), 불꽃축제 밤샘 수거 1,300명(뉴데일리 2026.9.7.). 8시간·30% 절감·참여 300명·행사 연 10회·단가는 가정</div>
+</div>
+<script>
+(() => {
+  // 비용 구조(만 원)
+  const C = [
+    ['청년 보상(골목 쿠폰·굿즈)', 1200, '#D2F54A'],
+    ['거점 운영·키트·수거 처리', 600, '#A9C96A'],
+    ['AI·서버·리포트 제작', 250, '#8AA3B8'],
+    ['보험·안전', 150, '#C9CFC2'],
+    ['영업·공통비', 300, '#B9BEC6'],
+    ['남는 돈', 500, '#0F1522'],
+  ];
+  const sb = document.getElementById('sb'), ls = document.getElementById('ls');
+  C.forEach(([n, v, c], i) => {
+    const seg = document.createElement('i'); seg.style.width = (380 * v / 3000) + 'px'; seg.style.background = c; sb.appendChild(seg);
+    const r = document.createElement('div'); r.className = 'r' + (i === C.length - 1 ? ' keep' : '');
+    r.innerHTML = `<i style="background:${c}"></i><span>${n}</span><b data-num>${v.toLocaleString()}만</b><em>${Math.round(v / 30)}%</em>`;
+    ls.appendChild(r);
+  });
+
+  // 시장 크기: 동심 육각
+  const svg = document.getElementById('mk'), cx = 212, cy = 160;
+  const hex = (r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * 0.86 * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  svg.innerHTML =
+    `<polygon points="${hex(160)}" fill="rgba(210,245,74,0.14)" stroke="#45700A" stroke-width="1.5" stroke-dasharray="5 4"/>` +
+    `<polygon points="${hex(112)}" fill="rgba(210,245,74,0.38)" stroke="#45700A" stroke-width="1.5"/>` +
+    `<polygon points="${hex(58)}" fill="#D2F54A" stroke="#0F1522" stroke-width="2"/>`;
+  const host = document.getElementById('mkt');
+  const lab = (html, t) => { const d = document.createElement('div'); d.className = 'ml'; d.style.left = '0px'; d.style.width = '424px'; d.style.top = t + 'px'; d.innerHTML = html; host.appendChild(d); };
+  lab('<div class="s" style="margin-top:0; color:#3B4354">전국·해외 확장</div>', 252);
+  lab('<div style="display:flex; justify-content:center; align-items:baseline; gap:6px"><span class="v" data-num>26<small>억/년</small></span><span class="s" style="margin-top:0">서울 전체</span></div>', 76);
+  lab('<div class="v" data-num>2.9<small>억</small></div><div class="s" style="margin-top:2px; font-size:11.5px">첫해 서울 시범</div>', 138);
+})();
+</script></body></html>

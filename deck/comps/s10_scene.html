@@ -1,0 +1,94 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 새벽세탁소의 금요일 밤 — 사진 다섯 컷(가운데 22:20 줍고 찍기가 가장 크게, 양끝으로 작아지는 리듬).
+     첫 컷 위엔 유리 알림(21:30), 끝 컷 위엔 유리 '다음 날' 카드. 가운데 세 컷에 짧은 자막.
+     아래 시간 레일: 21:30 알림 → 23:30 골목 2차, 시각(연두)과 두 줄 설명. */
+  .ph { border-radius: 14px; }
+  .c-a { left: 0; top: 44px; width: 206px; height: 284px; object-position: 50% 50%; }
+  .c-b { left: 218px; top: 22px; width: 240px; height: 328px; object-position: 70% 50%; }
+  .c-c { left: 470px; top: 0; width: 330px; height: 372px; object-position: 82% 50%; }
+  .c-d { left: 812px; top: 22px; width: 240px; height: 328px; object-position: 21% 50%; }
+  .c-e { left: 1064px; top: 44px; width: 216px; height: 284px; object-position: 26% 50%; }
+  .fade { position: absolute; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, rgba(15,21,34,0) 0%, rgba(15,21,34,.72) 100%); }
+  .fadet { position: absolute; border-radius: 14px 14px 0 0; background: linear-gradient(180deg, rgba(15,21,34,.55) 0%, rgba(15,21,34,0) 100%); }
+
+  .cap.s { font-size: 25px; }
+  .cap.m { font-size: 38px; }
+
+  /* 유리 알림 · 다음 날 카드 */
+  .nt { left: 8px; top: 54px; width: 190px; height: 94px; border-radius: 16px; padding: 11px 12px 0 12px; background: rgba(26,35,51,.76); }
+  .nt .h { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .nt .h i.lv { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+  .nt .h b { font-size: 12px; color: #fff; font-weight: 800; }
+  .nt .h span { margin-left: auto; font-size: 12.5px; color: #fff; }
+  .nt .t { margin-top: 6px; font-size: 15px; color: #fff; white-space: nowrap; }
+  .nt .m { margin-top: 7px; display: flex; gap: 5px; }
+  .nt .m .chip { height: 21px; padding: 0 8px; font-size: 11.5px; }
+  .nx { left: 1072px; top: 230px; width: 200px; height: 90px; border-radius: 16px; padding: 10px 12px 0 12px; background: rgba(26,35,51,.78); }
+  .nx .k { font-size: 13px; color: var(--lime); white-space: nowrap; }
+  .nx .r { margin-top: 5px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .nx .r svg { width: 14px; height: 14px; color: var(--lime); flex: none; }
+
+  /* 시간 레일 */
+  .rl { position: absolute; left: 103px; top: 385px; width: 1069px; height: 4px; border-radius: 2px; background: var(--lime); }
+  .dot { position: absolute; top: 380px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); border: 3px solid var(--lime); }
+  .dot.big { top: 377px; width: 20px; height: 20px; margin-left: -10px; background: var(--lime); border: 3px solid #fff; }
+  .tm { position: absolute; top: 400px; width: 120px; margin-left: -60px; text-align: center; font-size: 21px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .ds { position: absolute; top: 426px; width: 300px; margin-left: -150px; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--on-dark2); white-space: nowrap; }
+  .ds b { color: #fff; font-weight: 800; }
+</style></head><body><div class="a2">
+  <img data-photo class="ph c-a" src="../assets/art/s10_scene_a.jpg">
+  <img data-photo class="ph c-b" src="../assets/art/kit.jpg">
+  <img data-photo class="ph c-c" src="../assets/art/pickup.jpg">
+  <img data-photo class="ph c-d" src="../assets/art/drop.jpg">
+  <img data-photo class="ph c-e" src="../assets/art/second.jpg">
+  <div class="fade" style="left:218px; top:250px; width:240px; height:100px"></div>
+  <div class="fadet" style="left:470px; top:0; width:330px; height:90px"></div>
+  <div class="fade" style="left:812px; top:250px; width:240px; height:100px"></div>
+  <div class="fadet" style="left:1064px; top:44px; width:216px; height:80px"></div>
+
+  <!-- 21:30 알림 -->
+  <div class="glass nt">
+    <div class="h"><i class="lv"></i><b>줍파민</b><span data-num>21:30</span></div>
+    <div class="t" data-head>동일로22길 위험 높음</div>
+    <div class="m"><span class="chip l">캔·페트 2배</span><span class="chip c">오늘 밤</span></div>
+  </div>
+
+  <!-- 자막 -->
+  <div class="cap w s" data-head data-stroke="0F1522:3:3" style="left:236px; top:300px">장비 장착</div>
+  <div class="cap m" data-head data-stroke="0F1522:4:4" style="left:492px; top:20px">이거 레어!</div>
+  <div class="cap s" data-head data-stroke="0F1522:3:3" style="left:830px; top:300px">칸 정화!</div>
+  <div class="cap w s" data-head data-stroke="0F1522:3:3" style="left:1080px; top:58px; font-size:22px">2차는 쿠폰으로</div>
+
+  <!-- 다음 날 -->
+  <div class="glass nx">
+    <div class="k" data-pix>다음 날</div>
+    <div class="r"><i data-lucide="images"></i>전후 비교 카드</div>
+    <div class="r"><i data-lucide="trophy"></i>주간 리그 순위</div>
+  </div>
+  <div class="ai" style="left:8px; top:300px">연출 이미지(생성형 AI)</div>
+
+  <!-- 시간 레일 -->
+  <div class="rl"></div>
+  <div class="dot" style="left:103px"></div><div class="dot" style="left:338px"></div><div class="dot big" style="left:635px"></div>
+  <div class="dot" style="left:932px"></div><div class="dot" style="left:1172px"></div>
+  <div class="tm" data-num style="left:103px">21:30</div>
+  <div class="tm" data-num style="left:338px">22:00</div>
+  <div class="tm" data-num style="left:635px">22:20</div>
+  <div class="tm" data-num style="left:932px">22:50</div>
+  <div class="tm" data-num style="left:1172px">23:30</div>
+  <div class="ds" style="left:103px; width:206px; margin-left:-103px">앱 알림, 동일로22길 위험<br><b>캔·페트 퀘스트 2배</b></div>
+  <div class="ds" style="left:338px">건대입구역 5번 출구 파트너 거점<br><b>집게·장갑·봉투 키트</b></div>
+  <div class="ds" style="left:635px">어두운 칸에서 줍는 순간 촬영<br><b>AI가 품목·브랜드 인식</b></div>
+  <div class="ds" style="left:932px">거점 수거함에 버리며 QR 인증<br><b>수집 완료, 칸이 밝아짐</b></div>
+  <div class="ds" style="left:1172px; width:216px; margin-left:-108px">포인트로 달빛야장 2차 할인<br><b>1365 봉사시간 신청</b></div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>한 판</div>
+    <div class="bar"><span class="num" data-num>2<small>시간</small></span><span class="tail">알림부터 골목 2차까지, 치운 칸은 밝아짐</span>
+      <span class="basis">이용 장면 예시, 건대 금요일</span></div>
+  </div>
+</div></body></html>

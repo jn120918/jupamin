@@ -1,0 +1,257 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 청년 화면 네 장 — 골목 줍기 장면(pickup)을 흐리게 구운 밤빛 위에 유리 휴대폰 4대(높이를 엇갈리게).
+     왼쪽: QR 한 장 → 1번 휴대폰. 화면: 1 반딧불 맵 · 2 줍기 인식(카메라) · 3 도감 · 4 크루 리그. 숫자는 모두 예시. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 540px; border-radius: 16px; object-fit: cover; }
+  .sh { position: absolute; left: 0; top: 0; width: 1280px; height: 540px; border-radius: 16px; background: rgba(15,21,34,.22); }
+
+  /* 왼쪽 QR */
+  .lh { position: absolute; left: 22px; top: 22px; font-size: 19px; color: #fff; white-space: nowrap; }
+  .qr { left: 22px; top: 60px; width: 196px; height: 214px; border-radius: 22px; padding: 16px 16px 0 16px; }
+  .qr .code { position: absolute; left: 41px; top: 16px; width: 114px; height: 114px; border-radius: 12px; background: #fff; }
+  .qr .t1 { position: absolute; left: 0; right: 0; top: 142px; text-align: center; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .qr .t2 { position: absolute; left: 14px; right: 14px; top: 166px; height: 32px; border-radius: 10px; background: var(--lime); color: var(--ink); font-size: 13.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .arw { position: absolute; left: 222px; top: 150px; width: 34px; height: 34px; color: var(--lime); }
+  .arw svg { width: 34px; height: 34px; stroke-width: 2.6; }
+  .fact { position: absolute; left: 22px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .fact .ic { width: 34px; height: 34px; border-radius: 10px; background: rgba(15,21,34,.72); border: 1px solid rgba(255,255,255,.25); display: grid; place-items: center; color: var(--lime); flex: none; }
+  .fact .ic svg { width: 17px; height: 17px; }
+  .fact span { font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.35; }
+
+  /* 휴대폰 */
+  .phone { width: 220px; height: 380px; border-radius: 34px; }
+  .scr { position: absolute; width: 204px; height: 364px; border-radius: 27px; background: rgba(12,17,28,.88); color: #fff; }
+  .scr .notch { position: absolute; left: 72px; top: 9px; width: 60px; height: 16px; border-radius: 9px; background: #000; }
+  .scr .sb { position: absolute; left: 20px; right: 18px; top: 9px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .scr .sb svg { width: 14px; height: 14px; }
+  .scr .in { position: absolute; left: 14px; right: 14px; top: 36px; bottom: 14px; }
+  .row { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hd1 { font-size: 13px; font-weight: 800; color: #fff; }
+  .lv { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); flex: none; }
+  .sm { font-size: 12px; color: var(--on-dark2); white-space: nowrap; }
+  .btn { position: absolute; left: 0; right: 0; height: 36px; border-radius: 11px; background: var(--lime); color: var(--ink); font-size: 14.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+  .btn svg { width: 16px; height: 16px; stroke-width: 2.6; }
+  .chp { height: 21px; padding: 0 8px; font-size: 12px; }
+  .ex { margin-left: auto; height: 20px; padding: 0 7px; font-size: 11px; background: var(--coral-d); }
+  .box { position: absolute; left: 0; right: 0; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+
+  /* 1 지도 */
+  .map { position: absolute; left: 0; top: 24px; width: 176px; height: 150px; border-radius: 10px; background: #141C2B; }
+  .q .t { position: absolute; left: 12px; top: 10px; font-size: 15px; color: #fff; white-space: nowrap; }
+  .q .cs { position: absolute; left: 12px; top: 38px; display: flex; gap: 5px; }
+  .lgd { position: absolute; left: 6px; top: 130px; display: flex; gap: 8px; font-size: 12px; color: var(--on-dark2); white-space: nowrap; }
+  .lgd span { display: flex; align-items: center; gap: 3px; }
+  .lgd i { display: block; width: 9px; height: 9px; border-radius: 2px; }
+
+  /* 2 인식 */
+  .cam { position: absolute; left: 0; top: 24px; width: 176px; height: 160px; border-radius: 10px; object-fit: cover; }
+  .scan { position: absolute; left: 65px; top: 117px; }
+  .tagc { position: absolute; left: 114px; top: 119px; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 12px; display: flex; align-items: center; white-space: nowrap; }
+  .rc .t { position: absolute; left: 12px; top: 9px; font-size: 18px; color: #fff; white-space: nowrap; }
+  .rc .cs { position: absolute; left: 12px; top: 38px; display: flex; gap: 5px; align-items: center; }
+  .rc .cs .pt { height: 22px; padding: 0 7px; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 13px; display: flex; align-items: center; }
+  .rc .b { position: absolute; left: 12px; top: 66px; font-size: 12.5px; color: var(--on-dark); white-space: nowrap; }
+  .rc .b b { color: var(--lime); font-weight: 800; }
+  .left1 { position: absolute; left: 0; right: 0; height: 38px; border-radius: 11px; background: rgba(255,107,69,.16); border: 1.5px solid var(--coral);
+    display: flex; align-items: center; gap: 7px; padding: 0 10px; white-space: nowrap; }
+  .left1 svg { width: 16px; height: 16px; color: var(--coral); flex: none; }
+  .left1 span { font-size: 13px; font-weight: 800; color: #fff; }
+  .left1 b { margin-left: auto; font-size: 16px; color: var(--coral); }
+
+  /* 3 도감 */
+  .pbar { position: absolute; left: 0; right: 0; top: 24px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); }
+  .pbar i { display: block; width: 40%; height: 6px; border-radius: 3px; background: var(--lime); }
+  .dex { position: absolute; left: 0; top: 40px; width: 176px; }
+  .cell { position: absolute; width: 54px; height: 62px; border-radius: 9px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+  .cell svg { position: absolute; left: 16px; top: 7px; width: 22px; height: 22px; color: var(--lime); }
+  .cell .n { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .cell .s { position: absolute; left: 0; right: 0; top: 45px; text-align: center; font-size: 12px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .cell.e { background: transparent; border: 1.5px dashed rgba(255,255,255,.3); }
+  .cell.e .n { top: 16px; font-size: 22px; color: rgba(255,255,255,.45); }
+  .cell.lim { border: 1.5px dashed var(--coral); background: rgba(255,107,69,.10); }
+  .cell.lim .s { color: var(--coral); }
+  .ltd .t { position: absolute; left: 12px; top: 9px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .ltd .t em { font-style: normal; color: var(--coral); }
+  .ltd .s2 { position: absolute; left: 12px; top: 31px; font-size: 12px; color: var(--on-dark2); white-space: nowrap; }
+
+  /* 4 리그 */
+  .lg { position: absolute; left: 0; right: 0; height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 9px; white-space: nowrap; }
+  .lg .r { width: 16px; text-align: center; font-size: 15px; color: var(--on-dark2); }
+  .lg .nm { font-size: 13px; font-weight: 700; color: #fff; }
+  .lg .k { margin-left: auto; font-size: 12px; color: var(--on-dark2); }
+  .lg .p { width: 48px; text-align: right; font-size: 13px; font-weight: 800; color: #fff; }
+  .lg.me { background: var(--lime); }
+  .lg.me .r, .lg.me .nm, .lg.me .k, .lg.me .p { color: var(--ink); }
+  .lg.me .nm { font-weight: 800; }
+
+  /* 휴대폰 아래 설명 */
+  .cp { position: absolute; width: 220px; white-space: nowrap; }
+  .cp .r1 { display: flex; align-items: center; gap: 8px; }
+  .cp .r1 .num-c { background: var(--lime); color: var(--ink); width: 24px; height: 24px; font-size: 13px; }
+  .cp .r1 b { font-size: 17px; font-weight: 400; color: #fff; }
+  .cp .r1 .chip { margin-left: auto; height: 21px; padding: 0 8px; font-size: 11.5px; background: rgba(15,21,34,.8); color: var(--on-dark2); border: 1px solid rgba(255,255,255,.3); }
+  .cp .r2 { margin-top: 5px; font-size: 13.5px; color: var(--on-dark); }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/s11_phone_bg.jpg">
+  <div class="sh"></div>
+
+  <!-- 왼쪽: QR -->
+  <div class="lh" data-head>앱 설치 없이 QR 웹앱</div>
+  <div class="glass qr">
+    <div class="code" id="qr" data-pic></div>
+    <div class="t1">키트 거점·수거함·가게 앞</div>
+    <div class="t2">찍으면 바로 반딧불 맵</div>
+  </div>
+  <div class="arw" data-over><i data-lucide="arrow-right"></i></div>
+  <div class="fact" style="top:298px"><span class="ic"><i data-lucide="smartphone"></i></span><span>설치 없는 웹앱<br>카메라·위치만 사용</span></div>
+  <div class="fact" style="top:352px"><span class="ic"><i data-lucide="hexagon"></i></span><span>위치는 칸 단위만 기록<br>얼굴은 자동 흐림</span></div>
+
+  <!-- 1 반딧불 맵 -->
+  <div class="glass phone" style="left:258px; top:0"></div>
+  <div class="scr" style="left:266px; top:8px">
+    <span class="notch"></span><div class="sb"><span data-num>21:40</span><i data-lucide="battery-medium"></i></div>
+    <div class="in">
+      <div class="row" style="top:0"><span class="lv"></span><span class="hd1">반딧불 맵</span><span class="sm" style="margin-left:auto">건대 금요일</span></div>
+      <div class="map" id="map" data-pic></div>
+      <div class="box q" style="top:184px; height:66px">
+        <div class="t" data-head>동일로22길 위험 높음</div>
+        <div class="cs"><span class="chip c chp">칸 5개</span><span class="chip l chp">캔·페트 2배</span></div>
+      </div>
+      <div class="btn" style="top:262px">퀘스트 수락<i data-lucide="arrow-right"></i></div>
+    </div>
+  </div>
+
+  <!-- 2 줍기 인식 -->
+  <div class="glass phone" style="left:525px; top:24px"></div>
+  <div class="scr" style="left:533px; top:32px">
+    <span class="notch"></span><div class="sb"><span data-num>22:20</span><i data-lucide="battery-medium"></i></div>
+    <div class="in">
+      <div class="row" style="top:0"><i data-lucide="camera" style="width:15px;height:15px;color:var(--lime)"></i><span class="hd1">줍기 촬영</span><span class="sm" style="margin-left:auto">AI 인식</span></div>
+      <img data-photo class="cam" src="../assets/art/s11_phone_cam.jpg">
+      <svg class="scan" width="46" height="66" viewBox="0 0 46 66">
+        <polyline points="2,13 2,2 13,2" fill="none" stroke="#D2F54A" stroke-width="3"/>
+        <polyline points="33,2 44,2 44,13" fill="none" stroke="#D2F54A" stroke-width="3"/>
+        <polyline points="2,51 2,64 13,64" fill="none" stroke="#D2F54A" stroke-width="3"/>
+        <polyline points="33,64 44,64 44,51" fill="none" stroke="#D2F54A" stroke-width="3"/>
+      </svg>
+      <div class="tagc" data-pix>캔 98%</div>
+      <div class="box rc" style="top:192px; height:88px">
+        <div class="t" data-head>알루미늄 캔</div>
+        <div class="cs"><span class="chip g chp" style="background:rgba(255,255,255,.14); color:#fff">음료</span><span class="chip chp" style="background:transparent; color:var(--lime); padding:0 2px; font-size:14px">★★</span><span class="pt" data-pix>+30P</span></div>
+        <div class="b">브랜드 인식: <b>브랜드 A</b></div>
+      </div>
+      <div class="left1" style="top:288px"><i data-lucide="package-check"></i><span>버리기 인증 남음</span><b data-num>1</b></div>
+    </div>
+  </div>
+
+  <!-- 3 도감 -->
+  <div class="glass phone" style="left:792px; top:0"></div>
+  <div class="scr" style="left:800px; top:8px">
+    <span class="notch"></span><div class="sb"><span data-num>22:55</span><i data-lucide="battery-medium"></i></div>
+    <div class="in">
+      <div class="row" style="top:-2px"><i data-lucide="book-open" style="width:15px;height:15px;color:var(--lime)"></i><span class="hd1">도감</span>
+        <span style="margin-left:auto; font-size:15px; color:var(--lime)" data-num>12<small style="font-size:12px; color:var(--on-dark2)">/30</small></span></div>
+      <div class="pbar"><i></i></div>
+      <div class="dex">
+        <div class="cell" style="left:0; top:0"><i data-lucide="cup-soda"></i><span class="n">컵</span><span class="s">★</span></div>
+        <div class="cell" style="left:61px; top:0"><i data-lucide="cylinder"></i><span class="n">캔</span><span class="s">★★</span></div>
+        <div class="cell" style="left:122px; top:0"><i data-lucide="cigarette"></i><span class="n">꽁초</span><span class="s">★</span></div>
+        <div class="cell" style="left:0; top:69px"><i data-lucide="milk"></i><span class="n">페트</span><span class="s">★</span></div>
+        <div class="cell e" style="left:61px; top:69px"><span class="n">?</span></div>
+        <div class="cell" style="left:122px; top:69px"><i data-lucide="package"></i><span class="n">용기</span><span class="s">★</span></div>
+        <div class="cell" style="left:0; top:138px"><i data-lucide="wine"></i><span class="n">병</span><span class="s">★★</span></div>
+        <div class="cell e" style="left:61px; top:138px"><span class="n">?</span></div>
+        <div class="cell e lim" style="left:122px; top:138px"><span class="n" style="color:var(--coral)">?</span><span class="s">★★★</span></div>
+      </div>
+      <div class="box ltd" style="top:254px; height:56px">
+        <div class="t"><em>★★★</em>이번 주 한정</div>
+        <div class="s2">지역 한정 품목, 1종 남음</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 크루 리그 -->
+  <div class="glass phone" style="left:1060px; top:24px"></div>
+  <div class="scr" style="left:1068px; top:32px">
+    <span class="notch"></span><div class="sb"><span data-num>23:30</span><i data-lucide="battery-medium"></i></div>
+    <div class="in">
+      <div class="row" style="top:0"><i data-lucide="trophy" style="width:15px;height:15px;color:var(--lime)"></i><span class="hd1">크루 리그</span><span class="chip ex">예시</span></div>
+      <div class="row" style="top:24px"><span data-head style="font-size:15px">이번 주 광진구 리그</span></div>
+      <div class="lg" style="top:52px"><span class="r" data-num>1</span><span class="nm">세종 줍줍단</span><span class="k">21칸</span><span class="p">2,610</span></div>
+      <div class="lg me" style="top:88px"><span class="r" data-num>2</span><span class="nm">새벽세탁소</span><span class="k">18칸</span><span class="p">2,340</span></div>
+      <div class="lg" style="top:124px"><span class="r" data-num>3</span><span class="nm">화양 러닝</span><span class="k">15칸</span><span class="p">1,980</span></div>
+      <div class="lg" style="top:160px"><span class="r" data-num>4</span><span class="nm">자양 야간반</span><span class="k">12칸</span><span class="p">1,520</span></div>
+      <div class="lg" style="top:196px"><span class="r" data-num>5</span><span class="nm">군자 클린즈</span><span class="k">9칸</span><span class="p">1,130</span></div>
+      <div class="row" style="top:240px"><i data-lucide="trending-up" style="width:15px;height:15px;color:var(--lime)"></i><span class="sm" style="color:#fff">1위까지 270P</span><span class="sm" style="margin-left:auto">정화 칸·P</span></div>
+      <div class="btn" style="top:272px"><i data-lucide="send"></i>이번 주 기록 공유</div>
+    </div>
+  </div>
+
+  <!-- 설명 -->
+  <div class="cp" style="left:258px; top:390px"><div class="r1"><span class="num-c">1</span><b data-head>반딧불 맵</b><span class="chip">화면 시안</span></div>
+    <div class="r2">위험 칸은 코랄, 치운 칸은 연두</div></div>
+  <div class="cp" style="left:525px; top:414px"><div class="r1"><span class="num-c">2</span><b data-head>줍기 인식</b><span class="chip">화면 시안</span></div>
+    <div class="r2">사진 한 장으로 품목·재질·브랜드</div></div>
+  <div class="cp" style="left:792px; top:390px"><div class="r1"><span class="num-c">3</span><b data-head>도감</b><span class="chip">화면 시안</span></div>
+    <div class="r2">품목 약 30종, 희귀도와 한정</div></div>
+  <div class="cp" style="left:1060px; top:414px"><div class="r1"><span class="num-c">4</span><b data-head>크루 리그</b><span class="chip">화면 시안</span></div>
+    <div class="r2">이번 주 구 대항 순위</div></div>
+
+  <div class="ai" style="left:22px; top:446px">연출 이미지(생성형 AI)</div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>설치 0</div>
+    <div class="bar"><span class="num" data-num>4<small>화면</small></span><span class="tail">지도, 인식, 도감, 리그를 QR 웹앱 하나로</span>
+      <span class="basis">화면 시안, 숫자는 예시</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  // 반딧불 맵: flat-top 육각 격자. 가운데 코랄 덩어리(동일로22길 위험), 왼쪽 아래 연두(치운 칸), 나머지 꺼짐.
+  const R = 10.5, W = 176, H = 150, dx = R * 1.5, dy = R * Math.sqrt(3);
+  const hot = new Set(['5,2', '6,2', '5,3', '6,3', '7,3', '6,4', '4,3']);
+  const warm = new Set(['4,2', '7,2', '5,4', '7,4', '8,3', '3,3', '6,1']);
+  const lit = new Set(['1,4', '2,4', '1,5', '2,5', '3,5', '0,5', '2,3', '3,4']);
+  let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for (let c = 0; c < 12; c++) for (let r = 0; r < 8; r++) {
+    const cx = 8 + c * dx, cy = 6 + r * dy + (c % 2 ? dy / 2 : 0);
+    if (cx > W - 4 || cy > H - 4) continue;
+    const k = `${c},${r}`, p = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; p.push(`${(cx + R * 0.9 * Math.cos(a)).toFixed(1)},${(cy + R * 0.9 * Math.sin(a)).toFixed(1)}`); }
+    let fill = 'rgba(255,255,255,0.05)', st = 'rgba(255,255,255,0.22)';
+    if (hot.has(k)) { fill = '#FF6B45'; st = '#FF6B45'; }
+    else if (warm.has(k)) { fill = 'rgba(255,107,69,0.45)'; st = 'rgba(255,107,69,0.6)'; }
+    else if (lit.has(k)) { fill = '#D2F54A'; st = '#D2F54A'; }
+    g += `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${st}" stroke-width="1.2"/>`;
+  }
+  // 퀘스트 핀
+  const px = 8 + 6 * dx, py = 6 + 3 * dy - 4;
+  g += `<g transform="translate(${px - 11},${py - 30})"><path d="M11 29 C 10 26 2 19 2 12 A 9 9 0 0 1 20 12 C 20 19 12 26 11 29 Z" fill="#D2F54A" stroke="#0F1522" stroke-width="2"/><circle cx="11" cy="12" r="3.5" fill="#0F1522"/></g>`;
+  g += '</svg>';
+  document.getElementById('map').innerHTML = g;
+
+  // QR(장식용 무늬)
+  const N = 21, S = 4.4, O = 11;
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let q = `<svg width="114" height="114" viewBox="0 0 114 114">`;
+  const fin = (x, y) => `<rect x="${O + x * S}" y="${O + y * S}" width="${7 * S}" height="${7 * S}" fill="#0F1522"/><rect x="${O + (x + 1) * S}" y="${O + (y + 1) * S}" width="${5 * S}" height="${5 * S}" fill="#fff"/><rect x="${O + (x + 2) * S}" y="${O + (y + 2) * S}" width="${3 * S}" height="${3 * S}" fill="#0F1522"/>`;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const inF = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+    if (inF) continue;
+    if (x >= 8 && x <= 12 && y >= 8 && y <= 12) continue;
+    if (rnd() < 0.5) q += `<rect x="${O + x * S}" y="${O + y * S}" width="${S}" height="${S}" fill="#0F1522"/>`;
+  }
+  q += fin(0, 0) + fin(14, 0) + fin(0, 14);
+  // 가운데 육각 로고
+  const c0 = O + 10.5 * S, rr = 11, pp = [];
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; pp.push(`${(c0 + rr * Math.cos(a)).toFixed(1)},${(c0 + rr * Math.sin(a)).toFixed(1)}`); }
+  q += `<polygon points="${pp.join(' ')}" fill="#D2F54A" stroke="#0F1522" stroke-width="2"/>`;
+  q += '</svg>';
+  document.getElementById('qr').innerHTML = q;
+})();
+</script></body></html>

@@ -1,0 +1,130 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 어뷰징·안전 — 왼쪽: 회수기에 휴대폰을 대는 하은(연출 이미지, drop.jpg 자른 것) + 2단계 인증 흐름 3칸(줍기 촬영 → 버리기 인증 → 칸 청결도)
+     + '둘 다 해야 수집 완료' 괄호 + 먹 띠 '보상 기준: 주운 개수(줄 긋기) → 칸 청결도 결과'. 오른쪽: 위험 ↔ 설계 5줄 표. */
+  .pic { left: 0; top: 0; width: 540px; height: 206px; border-radius: 14px; object-position: 50% 50%; }
+  .tag1 { position: absolute; left: 14px; top: 14px; height: 28px; padding: 0 12px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 13.5px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; border: 2px solid var(--ink); }
+  .tag1 svg { width: 15px; height: 15px; stroke-width: 2.4; }
+
+  .stp { position: absolute; top: 218px; width: 162px; height: 118px; }
+  .stp .s { position: absolute; left: 12px; top: 12px; height: 21px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; white-space: nowrap; }
+  .stp .s.l { background: var(--lime); color: var(--ink); }
+  .stp .ic { position: absolute; right: 12px; top: 10px; width: 40px; height: 36px; }
+  .stp .ic svg.f { position: absolute; left: 0; top: 0; }
+  .stp .ic svg.lucide { position: absolute; left: 11px; top: 9px; width: 18px; height: 18px; color: var(--ink); stroke-width: 2.2; }
+  .stp b { position: absolute; left: 12px; top: 54px; font-size: 17px; color: var(--text); white-space: nowrap; }
+  .stp .t { position: absolute; left: 12px; top: 82px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .chev { position: absolute; top: 262px; width: 18px; height: 28px; }
+  .brk { position: absolute; left: 0; top: 340px; }
+  .brl { position: absolute; top: 351px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .brl.lp { top: 348px; height: 24px; padding: 0 9px; border-radius: 6px; background: var(--lime); color: var(--ink); display: flex; align-items: center; font-size: 13px; }
+
+  .rw { position: absolute; left: 0; top: 380px; width: 540px; height: 66px; border-radius: 14px; background: var(--ink); display: flex; align-items: center; gap: 12px; padding: 0 18px; white-space: nowrap; }
+  .rw .chip { height: 26px; font-size: 13px; flex: none; }
+  .rw .ln { display: flex; align-items: center; gap: 10px; }
+  .rw .del { font-size: 17px; color: #8791A4; }
+  .rw svg.lucide { width: 18px; height: 18px; color: var(--lime); stroke-width: 2.6; flex: none; }
+  .rw b { font-size: 19px; color: var(--lime); }
+  .rw span.e { font-size: 15px; font-weight: 700; color: #fff; }
+  .rw .cap2 { margin-left: auto; height: 26px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35); font-size: 12.5px; font-weight: 700; color: var(--on-dark2); display: flex; align-items: center; }
+
+  /* 표 */
+  .tb { left: 560px; top: 0; width: 720px; height: 446px; }
+  .th { position: absolute; top: 16px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .th b { font-size: 15px; }
+  .th svg { width: 16px; height: 16px; stroke-width: 2.4; }
+  .thl { position: absolute; left: 16px; right: 16px; top: 48px; height: 2px; background: var(--ink); }
+  .rr { position: absolute; left: 16px; right: 16px; height: 78px; }
+  .rr .ln { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line2); }
+  .rr .ic { position: absolute; left: 4px; top: 20px; width: 38px; height: 38px; border-radius: 50%; background: var(--coral-50); display: grid; place-items: center; }
+  .rr .ic svg { width: 19px; height: 19px; color: var(--coral-d); stroke-width: 2.3; }
+  .rr .rk { position: absolute; left: 52px; top: 0; height: 78px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .rr .to { position: absolute; left: 236px; top: 29px; width: 20px; height: 20px; color: var(--lime-d); stroke-width: 2.6; }
+  .rr .ds { position: absolute; left: 270px; top: 0; height: 78px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+  .rr .ds div { font-size: 13.5px; color: var(--text2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .rr .ds div i.dt { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime-d); flex: none; }
+  .rr .ds .chip { height: 21px; font-size: 11.5px; }
+  .rr .ref { position: absolute; right: 2px; top: 26px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="ph pic" src="../assets/art/s17_trust_drop.jpg">
+  <div class="tag1"><i data-lucide="qr-code"></i>버리기 인증</div>
+  <div class="ai" style="right:752px; top:178px">연출 이미지(생성형 AI)</div>
+
+  <!-- 2단계 인증 흐름 -->
+  <div class="card stp" id="st1" style="left:0">
+    <span class="s">1차 인증</span><span class="ic" data-ic="camera"></span>
+    <b data-head>줍기 촬영</b><div class="t">AI가 품목·브랜드 인식</div>
+  </div>
+  <svg class="chev" style="left:166px" viewBox="0 0 18 28"><polygon points="3,4 15,14 3,24 3,18 8,14 3,10" fill="#0F1522"/></svg>
+  <div class="card stp" id="st2" style="left:189px">
+    <span class="s">2차 인증</span><span class="ic" data-ic="scan-qr-code"></span>
+    <b data-head>버리기 인증</b><div class="t">수거함 QR·회수기</div>
+  </div>
+  <svg class="chev" style="left:355px" viewBox="0 0 18 28"><polygon points="3,4 15,14 3,24 3,18 8,14 3,10" fill="#0F1522"/></svg>
+  <div class="card stp" id="st3" style="left:378px">
+    <span class="s l">결과</span>
+    <svg style="position:absolute; right:12px; top:12px" width="70" height="30" viewBox="0 0 70 30">
+      <polygon points="7,1 21,1 28,15 21,29 7,29 0,15" fill="#FF6B45"/>
+      <polygon points="33,11 41,15 33,19" fill="#5E6676"/>
+      <polygon points="49,1 63,1 70,15 63,29 49,29 42,15" fill="#D2F54A" stroke="#0F1522" stroke-width="2"/>
+    </svg>
+    <b data-head>칸 청결도</b><div class="t">전후 사진 비교로 판정</div>
+  </div>
+  <svg class="brk" width="540" height="14" viewBox="0 0 540 14">
+    <polyline points="4,1 4,9 347,9 347,1" fill="none" stroke="#0F1522" stroke-width="2"/>
+    <polyline points="381,1 381,9 536,9 536,1" fill="none" stroke="#45700A" stroke-width="2"/>
+  </svg>
+  <div class="brl" style="left:110px; color:var(--text)">둘 다 해야 수집 완료</div>
+  <div class="brl lp" style="left:396px">밝아진 칸만큼 보상</div>
+
+  <div class="rw">
+    <span class="chip l">보상 기준</span>
+    <span class="ln"><span class="del" data-strike="0" data-sw="2.5" data-nolegi>주운 개수</span><i data-lucide="arrow-right"></i><b data-head>칸 청결도 결과</b><span class="e" style="margin-left:-5px">에 비례</span></span>
+    <span class="cap2">1인 일일 상한</span>
+  </div>
+
+  <!-- 위험 ↔ 설계 -->
+  <div class="card tb" id="tb">
+    <div class="th" style="left:22px; color:var(--coral-d)"><i data-lucide="triangle-alert"></i><b>이런 위험</b></div>
+    <div class="th" style="left:286px; color:var(--lime-d)"><i data-lucide="shield-check"></i><b>이렇게 막음</b></div>
+    <div class="thl"></div>
+  </div>
+
+  <div class="k-basis">기준: 예선 기획안 4-3 어뷰징·안전 설계. 사진은 회수기 버리기 인증 장면 연출</div>
+  <div class="k-lower">
+    <div class="tab" data-head>어뷰징</div>
+    <div class="bar"><span class="num" data-num>0<small>P</small></span><span class="tail">지정 구역 밖, 생활 쓰레기 유형은 0점</span>
+      <span class="basis">보상은 칸 청결도에 비례</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  // 단계 아이콘: 육각(연두 옅은) 안 lucide
+  const HEX = '<svg class="f" width="40" height="36" viewBox="0 0 40 36"><polygon points="10,1 30,1 39,18 30,35 10,35 1,18" fill="#EEF9C8" stroke="#0F1522" stroke-width="2"/></svg>';
+  document.querySelectorAll('.stp .ic[data-ic]').forEach((e) => { e.innerHTML = HEX + `<i data-lucide="${e.dataset.ic}"></i>`; });
+
+  const R = [
+    ['house', '집 쓰레기로 포인트 벌기', [['지정 핫스팟·21~03시에만 보상, 1인 일일 상한'], ['종량제 봉투·음식물은', '0P']], '보상 기준'],
+    ['copy', '같은 쓰레기 반복 촬영', [['줍기와 버리기 2단계 인증'], ['중복 이미지·위치·시간 검증']], '1차·2차 인증'],
+    ['moon', '야간 안전', [['차도·공사장 제외 구역, 장갑·집게 키트'], ['2인 이상 크루 권장, 미성년자 22시 이후 제한·보호자 동의']], ''],
+    ['trash-2', '주운 쓰레기 처리', [['파트너 거점 수거함, 구청 줍깅 봉투'], ['레이드는 주최 측 수거 거점']], '2차 인증'],
+    ['eye-off', '개인정보', [['위치는 칸 단위로만 저장'], ['사진 속 얼굴·번호판 자동 흐림']], ''],
+  ];
+  const tb = document.getElementById('tb');
+  R.forEach(([ic, rk, ds, ref], i) => {
+    const d = document.createElement('div'); d.className = 'rr'; d.style.top = (54 + i * 78) + 'px';
+    d.innerHTML = `<span class="ic"><i data-lucide="${ic}"></i></span><span class="rk">${rk}</span><i data-lucide="arrow-right" class="to"></i>`
+      + `<div class="ds">${ds.map(([t, c]) => `<div><i class="dt"></i><span>${t}</span>${c ? `<span class="chip c">${c}</span>` : ''}</div>`).join('')}</div>`
+      + (ref ? `<span class="ref">${ref}</span>` : '') + (i < R.length - 1 ? '<div class="ln"></div>' : '');
+    tb.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

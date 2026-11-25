@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x720">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 2단계 전환 — 골목에서 줍는 크루(pickup) 전면. 사진 왼쪽 35% 의 어두운 벽 · 보케에 큰 자막과 부제,
+     그 아래 유리 카드 '이 판이 바꾸는 것'(옛 방식은 흐리게 지우고 → 연두 새 방식). 쭈그려 캔을 찍는 하은은 가리지 않는다. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; object-position: 50% 50%; }
+  .sh1 { position: absolute; left: 0; top: 0; width: 780px; height: 720px;
+    background: linear-gradient(90deg, rgba(15,21,34,.92) 0%, rgba(15,21,34,.78) 40%, rgba(15,21,34,0) 100%); }
+  .sh2 { position: absolute; left: 0; top: 0; width: 1280px; height: 140px; background: linear-gradient(180deg, rgba(15,21,34,.5) 0%, rgba(15,21,34,0) 100%); }
+
+  /* 단계 태그 */
+  .tg { position: absolute; left: 56px; top: 48px; display: flex; height: 40px; white-space: nowrap; }
+  .tg .t { display: flex; align-items: center; padding: 0 14px; background: var(--lime); color: var(--ink); font-size: 19px; border-radius: 8px 0 0 8px; }
+  .tg .p { display: flex; align-items: center; padding: 0 16px; background: var(--ink); color: #fff; font-size: 19px; border-radius: 0 8px 8px 0; border: 1px solid rgba(255,255,255,.18); border-left: 0; }
+
+  .c1 { left: 60px; top: 138px; font-size: 52px; }
+  .c2 { left: 54px; top: 204px; font-size: 92px; letter-spacing: -0.02em; }
+  .sub { position: absolute; left: 60px; top: 338px; white-space: nowrap; }
+  .sub .k { font-size: 15px; font-weight: 800; color: var(--lime); }
+  .sub .r { margin-top: 8px; font-size: 21px; line-height: 1.5; font-weight: 700; color: #fff; }
+  .sub .r em { font-style: normal; color: var(--on-dark2); font-weight: 600; }
+
+  /* 유리 카드 */
+  .lab { left: 56px; top: 478px; width: 412px; height: 206px; border-radius: 22px; padding: 18px 24px 0 24px; }
+  .lab .h { display: flex; align-items: center; gap: 8px; font-size: 18px; color: #fff; white-space: nowrap; }
+  .lab .h .lv { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); }
+  .lab .r { position: absolute; left: 24px; right: 24px; height: 37px; display: flex; align-items: center; white-space: nowrap;
+    border-top: 1px solid rgba(255,255,255,.16); }
+  .lab .r .ic { width: 26px; height: 26px; border-radius: 7px; background: rgba(255,255,255,.12); display: grid; place-items: center; color: var(--on-dark2); flex: none; }
+  .lab .r .ic svg { width: 15px; height: 15px; }
+  .lab .r .o { margin-left: 12px; width: 92px; font-size: 15px; font-weight: 600; color: var(--on-dark3); }
+  .lab .r .ar { display: flex; color: var(--on-dark3); }
+  .lab .r .ar svg { width: 16px; height: 16px; }
+  .lab .r b { margin-left: auto; font-size: 18px; font-weight: 800; color: var(--lime); }
+  .lab .r .del { color: var(--on-dark2); }
+  .lab .r .del-line { border-top-color: rgba(255,107,69,.85); }
+
+  /* 캔 인식 표시(게임 화면이 골목 위에 뜬 느낌) */
+  .scan { position: absolute; left: 842px; top: 662px; }
+  .hit { position: absolute; left: 892px; top: 664px; height: 26px; padding: 0 10px; border-radius: 7px; background: var(--lime); color: var(--ink);
+    font-size: 14px; display: flex; align-items: center; white-space: nowrap; box-shadow: 0 4px 0 rgba(15,21,34,.55); }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/pickup.jpg">
+  <div class="sh1"></div><div class="sh2"></div>
+
+  <div class="tg"><span class="t" data-head>2단계</span><span class="p" data-head>퀘스트</span></div>
+
+  <div class="cap w c1" data-head data-stroke="0F1522:5:4">버리던 사람이</div>
+  <div class="cap c2" data-head data-stroke="0F1522:8:7">줍는 사람으로</div>
+
+  <div class="sub">
+    <div class="k" data-head>줍파민</div>
+    <div class="r">청년은 게임처럼 줍고<br>기업은 치우는 비용을 나누고<br>서울시는 <span style="color:var(--lime)">데이터</span>를 얻는 밤</div>
+  </div>
+
+  <div class="glass lab">
+    <div class="h" data-head><span class="lv"></span>이 판이 바꾸는 것</div>
+    <div class="r" style="top:54px"><span class="ic"><i data-lucide="gavel"></i></span><span class="o"><span class="del" data-strike="0" data-sw="2" data-nolegi>처벌</span></span><span class="ar"><i data-lucide="arrow-right"></i></span><b data-head>참여</b></div>
+    <div class="r" style="top:91px"><span class="ic"><i data-lucide="landmark"></i></span><span class="o"><span class="del" data-strike="0" data-sw="2" data-nolegi>세금</span></span><span class="ar"><i data-lucide="arrow-right"></i></span><b data-head>분담</b></div>
+    <div class="r" style="top:128px"><span class="ic"><i data-lucide="eye"></i></span><span class="o"><span class="del" data-strike="0" data-sw="2" data-nolegi>감</span></span><span class="ar"><i data-lucide="arrow-right"></i></span><b data-head>데이터</b></div>
+    <div class="r" style="top:165px"><span class="ic"><i data-lucide="calendar"></i></span><span class="o"><span class="del" data-strike="0" data-sw="2" data-nolegi>1회 행사</span></span><span class="ar"><i data-lucide="arrow-right"></i></span><b data-head>상시 리그</b></div>
+  </div>
+
+  <svg class="scan" width="46" height="56" viewBox="0 0 46 56" data-over>
+    <polyline points="2,12 2,2 12,2" fill="none" stroke="#D2F54A" stroke-width="3"/>
+    <polyline points="34,2 44,2 44,12" fill="none" stroke="#D2F54A" stroke-width="3"/>
+    <polyline points="2,44 2,54 12,54" fill="none" stroke="#D2F54A" stroke-width="3"/>
+    <polyline points="34,54 44,54 44,44" fill="none" stroke="#D2F54A" stroke-width="3"/>
+  </svg>
+  <div class="hit" data-pix data-over>캔 +30P</div>
+
+  <div class="ai" style="right:28px; top:690px">연출 이미지(생성형 AI)</div>
+</div></body></html>

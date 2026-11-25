@@ -1,0 +1,107 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 차이 — 흰 비교표 하나. 행 = 비슷한 서비스 5 + 줍파민(먹 띠). 열 = 판을 이루는 다섯 칸(육각 머리표).
+     값: ○ 있음 · △ 일부 · – 없음 또는 확인 안 됨(공개 자료 기준 우리 판단). 줍파민 줄은 다섯 칸이 모두 켜진 연두 육각. */
+  .tb { left: 0; top: 0; width: 1280px; height: 446px; }
+  .hd { position: absolute; left: 0; top: 0; width: 1280px; height: 84px; }
+  .hd .c { position: absolute; top: 10px; width: 110px; text-align: center; }
+  .hd .c .hx { position: relative; display: block; margin: 0 auto; width: 34px; height: 30px; }
+  .hd .c .hx svg.f { position: absolute; left: 0; top: 0; }
+  .hd .c .hx svg.lucide { position: absolute; left: 9px; top: 7px; width: 16px; height: 16px; color: var(--ink); stroke-width: 2.2; }
+  .hd .c span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.3; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .hd .n { position: absolute; left: 26px; top: 56px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .hd .y { position: absolute; left: 826px; top: 56px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .lg { position: absolute; right: 22px; top: 16px; display: flex; gap: 14px; align-items: center; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .lg span { display: flex; align-items: center; gap: 6px; }
+  .hl { position: absolute; left: 16px; right: 16px; top: 84px; height: 2px; background: var(--ink); }
+
+  .r { position: absolute; left: 16px; width: 1248px; height: 54px; }
+  .r .ln { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line2); }
+  .r .nm { position: absolute; left: 10px; top: 0; height: 54px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+  .r .nm b { font-size: 15.5px; color: var(--text); }
+  .r .nm span { margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .r .k { position: absolute; top: 0; width: 110px; height: 54px; display: grid; place-items: center; }
+  .r .y { position: absolute; left: 810px; top: 0; height: 54px; display: flex; align-items: center; font-size: 14px; color: var(--text2); white-space: nowrap; }
+
+  /* 표시 */
+  .o { display: block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ink); }
+  .d { display: block; width: 14px; height: 3px; border-radius: 2px; background: #C9CDC2; }
+  .lg .o { width: 14px; height: 14px; border-width: 2.5px; } .lg .d { width: 10px; }
+
+  /* 줍파민 줄 */
+  .me { position: absolute; left: 10px; top: 372px; width: 1260px; height: 62px; border-radius: 12px; background: var(--ink); }
+  .me .nm { position: absolute; left: 16px; top: 0; height: 62px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .me .nm b { font-size: 22px; color: var(--lime); }
+  .me .nm .chip { height: 21px; font-size: 11px; background: rgba(255,255,255,.14); }
+  .me .k { position: absolute; top: 0; width: 110px; height: 62px; display: grid; place-items: center; }
+  .me .y { position: absolute; left: 816px; top: 0; height: 62px; display: flex; align-items: center; font-size: 14.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .stk { position: absolute; left: 1096px; top: 340px; height: 40px; padding: 0 16px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 19px;
+    display: flex; align-items: center; white-space: nowrap; border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(15,21,34,.85); }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="card tb"></div>
+  <div class="hd" id="hd">
+    <div class="n">비교 대상</div>
+    <div class="y">그들은</div>
+    <div class="lg"><span><i class="o"></i>있음</span><span><svg width="15" height="14" viewBox="0 0 15 14"><polygon points="7.5,1.5 13.5,12.5 1.5,12.5" fill="none" stroke="#7D8390" stroke-width="2.2" stroke-linejoin="round"/></svg>일부</span><span><i class="d"></i>없음 또는 확인 안 됨</span></div>
+  </div>
+  <div class="hl"></div>
+  <div id="rows"></div>
+
+  <div class="me" id="me">
+    <div class="nm"><b data-head>줍파민</b><span class="chip">우리 기획</span></div>
+    <div class="y">청년 퀘스트, 브랜드 지도, 기업 분담을 한 판에</div>
+  </div>
+  <div class="stk" data-pop>다섯 칸 점등!</div>
+
+  <div class="k-basis">공개 자료 기준 우리 판단. Litterati·Pirika 누리집, 코카콜라 원더플 캠페인 시즌 6 발표(2025.7.), 서울시 줍깅 서포터즈 모집 공고</div>
+  <div class="k-lower">
+    <div class="tab" data-head>차이</div>
+    <div class="bar"><span class="num" data-num>5<small>칸</small></span><span class="tail">비교 대상 중 다섯 칸을 모두 채운 곳은 줍파민</span>
+      <span class="basis">공개 자료 기준</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const X = [240, 350, 460, 570, 680];        // 열 왼쪽(행 기준, 행은 left 16)
+  const HEX = (w, h, fill, stroke, sw) => {
+    const a = w * 0.25;
+    return `<svg class="f" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="${a},${sw / 2} ${w - a},${sw / 2} ${w - sw / 2},${h / 2} ${w - a},${h - sw / 2} ${a},${h - sw / 2} ${sw / 2},${h / 2}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''}/></svg>`;
+  };
+  // 머리표: 육각 안 아이콘 + 두 줄 이름
+  const COLS = [['moon-star', '야간 핫스팟', '예측'], ['tag', '브랜드 쓰레기', '데이터'], ['store', '골목 소비로', '돌아가는 보상'], ['party-popper', '행사', '레이드'], ['landmark', '서울 제도', '연계']];
+  const hd = document.getElementById('hd');
+  COLS.forEach(([ic, a, b], j) => {
+    hd.insertAdjacentHTML('beforeend', `<div class="c" style="left:${16 + X[j]}px"><span class="hx">${HEX(34, 30, '#EEF9C8', '#0F1522', 2)}<i data-lucide="${ic}"></i></span><span>${a}<br>${b}</span></div>`);
+  });
+  // o = 있음, t = 일부, d = 없음·확인 안 됨
+  const R = [
+    ['Litterati', '미국, 줍기 사진 앱', 'doddd', '사진 태깅 1,600만 건+, 도시 협업'],
+    ['Pirika', '일본, 줍기 기록 앱', 'tdddt', '137개국 4.7억 개, 시부야구 협업, 차량 센서 쓰레기 지도'],
+    ['코카콜라 원더플', '브랜드 회수 캠페인', 'dtddd', '단일 브랜드 페트 회수, 15.5만 명'],
+    ['서울시 줍깅 서포터즈', '시민 참여 행사', 'ddddt', '분기 1회 행사, 1365 인증'],
+    ['AI 전화 민원 중재', '같은 주제 타 서비스', 'ddddt', '소음·쓰레기 민원 중재'],
+  ];
+  const TRI = '<svg width="24" height="22" viewBox="0 0 24 22"><polygon points="12,2 22,20 2,20" fill="none" stroke="#7D8390" stroke-width="3" stroke-linejoin="round"/></svg>';
+  const host = document.getElementById('rows');
+  R.forEach(([n, s, m, y], i) => {
+    const top = 90 + i * 54;
+    let h = `<div class="r" style="top:${top}px"><div class="nm"><b>${n}</b><span>${s}</span></div>`;
+    [...m].forEach((v, j) => {
+      const mark = v === 'o' ? '<i class="o"></i>' : v === 't' ? TRI : '<i class="d"></i>';
+      h += `<div class="k" style="left:${X[j]}px">${mark}</div>`;
+    });
+    h += `<div class="y">${y}</div>${i < R.length - 1 ? '<div class="ln"></div>' : ''}</div>`;
+    host.insertAdjacentHTML('beforeend', h);
+  });
+  // 줍파민: 다섯 칸 모두 켜진 연두 육각 + 먹 ○
+  const me = document.getElementById('me');
+  X.forEach((x) => {
+    me.insertAdjacentHTML('beforeend', `<div class="k" style="left:${x + 6}px"><svg width="44" height="38" viewBox="0 0 44 38"><polygon points="11,1 33,1 43,19 33,37 11,37 1,19" fill="#D2F54A"/><circle cx="22" cy="19" r="8.5" fill="none" stroke="#0F1522" stroke-width="3.2"/></svg></div>`);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

@@ -1,0 +1,143 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 왜 건대인가 — 왼쪽: 서울 427개 행정동 금·토 밤 20~39세 생활인구 순위 막대(화양동 5위 연두, 서교동 1위, 성수 4개 동은 아래 흐리게),
+     서울 중앙값 세로 점선. 오른쪽 위: S-DoT 시간대 곡선(화양동 vs 성수, 하루 최고치 = 100), 퀘스트 시간 띠.
+     오른쪽 아래: 밤 인구 중 20~39세 비중(화양동 64.0% 서울 2위). 바닥 결론 띠. */
+  .rk { left: 0; top: 0; width: 700px; height: 446px; }
+  .hd { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .hd b { font-size: 16.5px; color: var(--text); }
+  .hd .chip { height: 23px; font-size: 12px; }
+  .row { position: absolute; left: 24px; right: 24px; height: 24px; }
+  .row .n { position: absolute; left: 30px; top: 3px; width: 128px; font-size: 13.5px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+  .row .r { position: absolute; left: 0; top: 2px; width: 24px; font-size: 13px; color: var(--faint); white-space: nowrap; text-align: right; }
+  .row .b { position: absolute; left: 164px; top: 4px; height: 16px; border-radius: 8px; background: #D5D8CE; }
+  .row .v { position: absolute; top: 0; padding: 0 3px; background: #fff; font-size: 14px; color: var(--text2); white-space: nowrap; }
+  .row.me .n { color: var(--text); font-weight: 800; } .row.me .r { color: var(--text); font-weight: 800; }
+  .row.me .b { background: var(--lime); border: 2px solid var(--ink); height: 20px; top: 2px; border-radius: 10px; }
+  .row.me .v { color: var(--text); font-size: 15px; }
+  .row.top .b { background: #9AA0AB; }
+  .row.ss .n, .row.ss .v, .row.ss .r { color: #A6ABB4; } .row.ss .b { background: #E3E5DD; }
+  .gap { position: absolute; left: 54px; top: 268px; font-size: 14px; color: var(--faint); white-space: nowrap; letter-spacing: .3em; }
+  .med { position: absolute; top: 62px; height: 360px; border-left: 2px dashed #B9BEC6; }
+  .medl { position: absolute; top: 418px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .call { position: absolute; height: 26px; padding: 0 10px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .call b { color: var(--lime); font-weight: 800; }
+  .tagx { position: absolute; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; white-space: nowrap; }
+
+  .ln { left: 724px; top: 0; width: 556px; height: 270px; }
+  svg.plot { position: absolute; left: 0; top: 0; }
+  .lg { position: absolute; right: 22px; top: 22px; display: flex; gap: 14px; font-size: 12.5px; color: var(--text2); white-space: nowrap; }
+  .lg span { display: flex; align-items: center; gap: 6px; }
+  .lg i { display: block; width: 18px; height: 4px; border-radius: 2px; }
+  .lab { position: absolute; white-space: nowrap; }
+  .lab.bx { background: #fff; padding: 3px 7px 4px 7px; border-radius: 7px; box-shadow: 0 2px 8px rgba(15,21,34,.10); }
+  .big { font-size: 26px; line-height: 1.05; color: var(--text); }
+  .big small { font-size: 15px; margin-left: 1px; }
+  .lab .t2 { font-size: 12.5px; font-weight: 700; color: var(--text2); margin-left: 4px; }
+  .lab .s { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .qt { position: absolute; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--ink); color: var(--lime); font-size: 11px; display: flex; align-items: center; white-space: nowrap; }
+
+  .sh { left: 724px; top: 286px; width: 556px; height: 160px; padding: 18px 22px 0 22px; }
+  .sh .t { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .sh .t span { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .hb { position: absolute; left: 22px; right: 22px; height: 30px; }
+  .hb .n { position: absolute; left: 0; top: 5px; width: 104px; font-size: 13.5px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+  .hb .b { position: absolute; left: 110px; top: 6px; height: 18px; border-radius: 9px; background: #D5D8CE; }
+  .hb .v { position: absolute; top: 0; font-size: 22px; color: var(--text2); white-space: nowrap; }
+  .hb .v small { font-size: 12px; }
+  .hb.me .n { color: var(--text); font-weight: 800; } .hb.me .b { background: var(--lime); border: 2px solid var(--ink); } .hb.me .v { color: var(--text); }
+  .hb .rk2 { position: absolute; top: 3px; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="card rk" id="rk">
+    <div class="hd"><b>금·토 밤 20~39세 생활인구</b><span class="chip">서울 427개 행정동</span><span class="chip o">21~02시 평균, 2026.10.</span></div>
+  </div>
+
+  <div class="card ln" id="ln">
+    <div class="hd"><b>밤까지 붐비는 정도</b></div>
+    <div class="lg"><span><i style="background:var(--ink)"></i>화양동(건대)</span><span><i style="background:#A6ABB4"></i>성수</span></div>
+    <svg class="plot" id="plot" width="556" height="270"></svg>
+  </div>
+
+  <div class="card sh">
+    <div class="t">밤 인구 중 20~39세 비중<span>금·토 21~02시, 2026.10.</span></div>
+    <div class="hb me" style="top:58px"><span class="n">화양동(건대)</span><span class="b" style="width:250px"></span><span class="v" data-num style="left:372px">64.0<small>%</small></span>
+      <span class="chip l rk2" style="left:448px; height:24px">서울 2위</span></div>
+    <div class="hb" style="top:104px"><span class="n">서울 중앙값</span><span class="b" style="width:111px"></span><span class="v" data-num style="left:233px">28.3<small>%</small></span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>건대의 밤</div>
+    <div class="bar"><span class="num" data-num>5<small>위</small></span><span class="tail">금·토 밤 청년 생활인구, 서울 427개 동 중</span>
+      <span class="basis">22,124명, 서울 중앙값의 3.4배</span></div>
+  </div>
+  <div class="k-basis">출처: 행정동별 서울 생활인구 250m(OA-23016) 2026.10. 금·토 21~02시 평균, 스마트서울 S-DoT 유동인구(OA-15964) 2026.11.9.~15. 화양동 센서 2곳 합, 성수 센서 3곳 합</div>
+</div>
+<script>
+(() => {
+  // ── 순위 막대
+  const R = D.rank, host = document.getElementById('rk');
+  const rows = [...R.top.slice(0, 7).map(r => ({...r, k: r.r === 5 ? 'me' : (r.r === 1 ? 'top' : '')})), null, ...R.seongsu.map(r => ({...r, k: 'ss'}))];
+  const vmax = R.top[0].v, BW = 390, X0 = 24 + 164;
+  const bx = v => BW * v / vmax;
+  let y = 60;
+  rows.forEach(r => {
+    if (!r) { const g = document.createElement('div'); g.className = 'gap'; g.textContent = '⋯'; g.style.top = (y + 2) + 'px'; host.appendChild(g); y += 30; return; }
+    const d = document.createElement('div');
+    d.className = 'row ' + r.k; d.style.top = y + 'px';
+    const nm = r.name.replace(/종로1.2.3.4가동/, '종로1~4가동');
+    d.innerHTML = `<span class="r" data-num>${r.r}</span><span class="n">${nm}</span><span class="b" style="width:${bx(r.v)}px"></span>` +
+      `<span class="v" data-num style="left:${164 + bx(r.v) + 8}px">${r.v.toLocaleString()}</span>`;
+    host.appendChild(d);
+    if (r.k === 'me') {
+      const c = document.createElement('div'); c.className = 'call';
+      c.innerHTML = `<i data-lucide="map-pin" style="width:13px;height:13px;color:#D2F54A"></i>건대 <b>시범지</b>`;
+      c.style.left = (X0 + bx(r.v) + 76) + 'px'; c.style.top = (y - 1) + 'px'; host.appendChild(c);
+    }
+    if (r.k === 'top') {
+      const c = document.createElement('div'); c.className = 'tagx'; c.style.background = '#E2E5DC'; c.style.color = '#3B4354';
+      c.textContent = '확장 후보(홍대)'; c.style.left = (X0 + bx(r.v) - 108) + 'px'; c.style.top = (y + 1) + 'px'; host.appendChild(c);
+    }
+    y += r.k === 'me' ? 32 : 28;
+  });
+  const ss = document.createElement('div'); ss.className = 'tagx'; ss.style.background = 'var(--coral-50)'; ss.style.color = '#A8331A';
+  ss.textContent = '처음 후보였던 성수 4개 동'; ss.style.left = (X0 + bx(R.seongsu[0].v) + 70) + 'px'; ss.style.top = '306px'; host.appendChild(ss);
+  // 서울 중앙값
+  const mx = X0 + bx(R.median);
+  const m = document.createElement('div'); m.className = 'med'; m.style.left = mx + 'px'; host.appendChild(m);
+  const ml = document.createElement('div'); ml.className = 'medl'; ml.textContent = `서울 중앙값 ${R.median.toLocaleString()}명`; ml.style.left = (mx - 46) + 'px'; host.appendChild(ml);
+
+  // ── 시간대 곡선
+  const S = D.sdot, svg = document.getElementById('plot');
+  const X1 = 54, X2 = 530, Y0 = 226, Y1 = 70;
+  const x = h => X1 + (X2 - X1) * h / 23, yv = v => Y0 - (Y0 - Y1) * v / 100;
+  let g = '';
+  // 퀘스트 시간 띠(21~23시, 0~2시)
+  g += `<rect x="${x(21) - 6}" y="${Y1 - 8}" width="${x(23) - x(21) + 12}" height="${Y0 - Y1 + 8}" rx="4" fill="rgba(210,245,74,0.30)"/>`;
+  g += `<rect x="${x(0)}" y="${Y1 - 8}" width="${x(2) - x(0) + 6}" height="${Y0 - Y1 + 8}" rx="4" fill="rgba(210,245,74,0.30)"/>`;
+  for (const v of [0, 50, 100]) {
+    g += `<line x1="${X1}" x2="${X2}" y1="${yv(v)}" y2="${yv(v)}" stroke="#E3E5DD" stroke-width="1"/>`;
+    g += `<text x="${X1 - 8}" y="${yv(v) + 4}" font-size="11" fill="#9AA0AB" text-anchor="end">${v}</text>`;
+  }
+  for (const h of [0, 6, 12, 22]) g += `<text x="${x(h)}" y="${Y0 + 18}" font-size="11.5" fill="#5E6676" text-anchor="middle">${h}시</text>`;
+  const line = (arr, col, w, dash) => `<polyline points="${arr.map((v, h) => `${x(h)},${yv(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+  g += line(S.ss, '#A6ABB4', 3, true);
+  g += line(S.hy, '#0F1522', 4, false);
+  g += `<line x1="${x(22)}" x2="${x(22)}" y1="${Y1 - 6}" y2="${Y0}" stroke="#0F1522" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  g += `<circle cx="${x(22)}" cy="${yv(S.hy[22])}" r="6" fill="#D2F54A" stroke="#0F1522" stroke-width="2.5"/>`;
+  g += `<circle cx="${x(22)}" cy="${yv(S.ss[22])}" r="5" fill="#fff" stroke="#A6ABB4" stroke-width="2.5"/>`;
+  svg.innerHTML = g;
+  const ln = document.getElementById('ln');
+  const lab = (html, l, t) => { const d = document.createElement('div'); d.className = 'lab bx'; d.style.left = l + 'px'; d.style.top = t + 'px'; d.innerHTML = html; ln.appendChild(d); };
+  lab(`<span class="s" style="margin:0 0 2px 0">밤 10시 유지율</span>`
+    + `<div><span class="big" data-num>${Math.round(S.hy[22])}<small>%</small></span><span class="t2">화양동</span></div>`
+    + `<div><span class="big" data-num style="color:#8C929C">${Math.round(S.ss[22])}<small>%</small></span><span class="t2">성수</span></div>`, x(2) + 14, 62);
+  const q = document.createElement('div'); q.className = 'qt'; q.setAttribute('data-pix', ''); q.textContent = '퀘스트 시간'; q.style.left = (x(21) - 40) + 'px'; q.style.top = '232px'; ln.appendChild(q);
+  const n = document.createElement('div'); n.className = 'lab'; n.innerHTML = '<span class="s">하루 최고치 = 100</span>'; n.style.left = '24px'; n.style.top = '44px'; ln.appendChild(n);
+})();
+</script></body></html>

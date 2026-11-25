@@ -1,0 +1,139 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 과태료는 군중 앞에서 힘을 못 써요 — 주인공: '세 사람과 빈자리' 도식(가운데 코랄 육각 '밤 쓰레기', 둘레 네 자리 중
+     포장재를 만든 기업 자리만 점선 코랄로 비어 있음). 왼쪽 아래: 지금의 규제 = 한 사람을 잡는 구조(금천구 조례 예) + 골목 쓰레기 사진.
+     오른쪽: 지금 바뀌는 규제 세로 타임라인 4개, 줄마다 '줍파민이 쓰는 기회'. */
+  .dg { left: 0; top: 0; width: 700px; height: 288px; }
+  .hd { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .hd b { font-size: 16.5px; color: var(--text); }
+  .hd .chip { height: 23px; font-size: 12px; }
+  svg.ln { position: absolute; left: 0; top: 0; }
+  .ctr { position: absolute; width: 120px; text-align: center; white-space: nowrap; }
+  .ctr i { display: block; margin: 0 auto; width: 24px; height: 24px; color: #fff; }
+  .ctr svg { display: block; margin: 0 auto; width: 24px; height: 24px; color: var(--ink); }
+  .ctr b { display: block; margin-top: 4px; font-size: 19px; line-height: 1.1; color: var(--ink); }
+  .st { position: absolute; width: 226px; height: 86px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); padding: 0 14px;
+    display: flex; align-items: center; gap: 12px; }
+  .st .av { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+  .st .av svg { width: 23px; height: 23px; color: #fff; }
+  .st .tx { white-space: nowrap; }
+  .st .tx span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .st .tx b { display: block; margin-top: 2px; font-size: 16px; color: var(--text); }
+  .st .vb { position: absolute; right: 12px; top: 10px; height: 21px; padding: 0 8px; border-radius: 99px; background: #E2E5DC; color: var(--text2); font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; white-space: nowrap; }
+  .st.empty { background: rgba(255,107,69,.06); border: 2px dashed var(--coral); }
+  .st.empty .av { background: transparent; border: 2px dashed var(--coral-d); }
+  .st.empty .av svg { color: var(--coral-d); }
+  .st.empty .tx b { color: var(--coral-d); }
+  .st.empty .vb { background: var(--coral-d); color: #fff; }
+
+  .rg { left: 0; top: 302px; width: 452px; height: 144px; padding: 16px 20px 0 20px; }
+  .rg .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .rg .h b { font-size: 15px; color: var(--text); }
+  .rg .h .chip { height: 22px; font-size: 11.5px; }
+  .rg .ss { position: absolute; left: 20px; right: 20px; top: 50px; display: flex; }
+  .rg .s { flex: 1; padding-left: 12px; border-left: 1px solid var(--line2); white-space: nowrap; }
+  .rg .s:first-child { padding-left: 0; border-left: none; }
+  .rg .s b { display: block; font-size: 26px; line-height: 1; color: var(--text); }
+  .rg .s b small { font-size: 14px; margin-left: 1px; }
+  .rg .s span { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .rg .ft { position: absolute; left: 20px; right: 20px; top: 108px; height: 26px; border-radius: 7px; background: var(--coral-50); color: #A8331A;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; }
+  .rg .ft svg { width: 14px; height: 14px; }
+  .ph1 { left: 466px; top: 302px; width: 234px; height: 144px; border-radius: 14px; object-position: 50% 55%; }
+  .phc { position: absolute; left: 478px; top: 314px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--coral-d); color: #fff; font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; white-space: nowrap; }
+
+  .tl { left: 720px; top: 0; width: 560px; height: 446px; }
+  .rail { position: absolute; left: 108px; top: 70px; width: 3px; height: 330px; background: var(--line); border-radius: 2px; }
+  .ev { position: absolute; left: 0; right: 0; height: 92px; }
+  .ev .dt { position: absolute; left: 22px; top: 2px; width: 76px; font-size: 17px; color: var(--text); white-space: nowrap; }
+  .ev .dot { position: absolute; left: 102px; top: 4px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
+  .ev .t { position: absolute; left: 132px; top: 0; font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .ev .s { position: absolute; left: 132px; top: 24px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .ev .op { position: absolute; left: 132px; top: 48px; height: 26px; padding: 0 10px 0 8px; border-radius: 7px; background: var(--lime-50); border: 1px solid #C9E37A;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12.5px; font-weight: 800; color: var(--lime-d); }
+  .ev .op svg { width: 14px; height: 14px; color: var(--lime-d); stroke-width: 2.6; }
+  .ev .op span { color: var(--text2); font-weight: 700; }
+  .k-basis { left: 0; top: 456px; color: #4B5263; }
+</style></head><body><div class="a2">
+  <div class="card dg" id="dg">
+    <div class="hd"><b>세 사람과 빈자리</b><span class="chip">밤 쓰레기 한 봉지를 둘러싼 네 자리</span></div>
+    <svg class="ln" id="ln" width="700" height="288"></svg>
+  </div>
+
+  <div class="card rg">
+    <div class="h"><b>지금의 규제 = 한 사람을 잡는 구조</b><span class="chip o">금천구 조례 예</span></div>
+    <div class="ss">
+      <div class="s"><b data-num>5<small>만 원</small></b><span>꽁초 과태료</span></div>
+      <div class="s"><b data-num>100<small>만 원</small></b><span>사업장 쓰레기 투기</span></div>
+      <div class="s"><b data-num>40<small>%</small></b><span>신고 포상금(과태료 대비)</span></div>
+    </div>
+    <div class="ft"><i data-lucide="users-round"></i>100만 명이 한꺼번에 흩어지는 해산 시간엔 작동 안 함</div>
+  </div>
+  <img data-photo class="ph ph1" src="../assets/art/s07_why_trash.jpg">
+  <div class="phc">버리고 간 자리</div>
+  <div class="ai" style="left:572px; top:418px">연출 이미지(생성형 AI)</div>
+
+  <div class="card tl" id="tl">
+    <div class="hd"><b>지금 바뀌는 규제</b><span class="chip l">줍파민이 쓰는 기회</span></div>
+    <div class="rail"></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>빈자리</div>
+    <div class="bar"><span class="num" data-num>4<small>번째</small></span><span class="tail">포장재를 만든 기업은 청소 비용에서 빠져 있음</span>
+      <span class="basis">우리 분석, 규제 출처는 발표 노트</span></div>
+  </div>
+  <div class="k-basis">출처: 금천구 조례(과태료·포상금), 컵 가격 지불제 뉴시스(2025.12.), 직매립 금지·행사폐기물 표준 조례안 서울시, 달빛상품권 서울신문(2026.9.10.)</div>
+</div>
+<script>
+(() => {
+  // ── 세 사람과 빈자리
+  const dg = document.getElementById('dg');
+  const CX = 350, CY = 166, R = 66;
+  const hex = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  const S = [
+    { x: 22, y: 64, ic: 'user-round', a: '버리는 사람', b: '손님', v: '버림' },
+    { x: 452, y: 64, ic: 'brush', a: '치우는 사람', b: '미화원·봉사자', v: '치움' },
+    { x: 22, y: 180, ic: 'wallet', a: '돈 내는 사람', b: '세금·주최사', v: '비용' },
+    { x: 452, y: 180, ic: 'factory', a: '포장재를 만든', b: '기업', v: '빈자리', empty: true },
+  ];
+  let g = '';
+  S.forEach(s => {
+    const sx = s.x < CX ? s.x + 226 : s.x, sy = s.y + 43;
+    const ex = CX + (s.x < CX ? -R * 0.78 : R * 0.78), ey = CY + (s.y < CY - 40 ? -R * 0.42 : R * 0.42);
+    g += `<line x1="${sx}" y1="${sy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${s.empty ? '#FF6B45' : '#9AA0AB'}" stroke-width="${s.empty ? 2.5 : 2}"${s.empty ? ' stroke-dasharray="6 5"' : ''}/>`;
+  });
+  g += `<polygon points="${hex(CX, CY, R + 8)}" fill="rgba(255,107,69,0.16)"/>`;
+  g += `<polygon points="${hex(CX, CY, R)}" fill="#FF6B45" stroke="#C93C1B" stroke-width="2"/>`;
+  document.getElementById('ln').innerHTML = g;
+  S.forEach(s => {
+    const d = document.createElement('div'); d.className = 'st' + (s.empty ? ' empty' : '');
+    d.style.left = s.x + 'px'; d.style.top = s.y + 'px';
+    d.innerHTML = `<span class="av"><i data-lucide="${s.ic}"></i></span><span class="tx"><span>${s.a}</span><b data-head>${s.b}</b></span><span class="vb">${s.v}</span>`;
+    dg.appendChild(d);
+  });
+  const c = document.createElement('div'); c.className = 'ctr'; c.style.left = (CX - 60) + 'px'; c.style.top = (CY - 30) + 'px';
+  c.innerHTML = '<i data-lucide="trash-2"></i><b data-head>밤 쓰레기</b>'; dg.appendChild(c);
+
+  // ── 지금 바뀌는 규제
+  const E = [
+    ['2025.12', '일회용컵, 컵 가격 지불제로 전환', '지자체 조례로 보증금제 자율 시행 가능', '보증금 특구', '야장·한강 배달존'],
+    ['2026.1', '수도권 생활폐기물 직매립 금지', '감량이 서울시 정책의 최우선 과제', '감량 수요', '구청 대시보드'],
+    ['2026.3', '행사폐기물 감량 표준 조례안, 25개 구 배포', '행사 전 감량계획 수립 의무', '클린업 계획', '레이드 성과 리포트'],
+    ['2026.9', '달빛상품권 예산 10.57억 원 전액 삭감', '시의회 결정, 세금 없이 골목 소비를 늘릴 방법 필요', '민간 재원 매칭', '브랜드 퀘스트 보상'],
+  ];
+  const tl = document.getElementById('tl');
+  E.forEach(([dt, t, s, op, w], i) => {
+    const d = document.createElement('div'); d.className = 'ev'; d.style.top = (68 + i * 92) + 'px';
+    d.innerHTML = `<span class="dt" data-num>${dt}</span><span class="dot"></span><span class="t">${t}</span><span class="s">${s}</span>` +
+      `<span class="op"><i data-lucide="arrow-right"></i>${op}<span>${w}</span></span>`;
+    tl.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

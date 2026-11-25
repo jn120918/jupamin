@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x720">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 표지 — 건대맛의거리를 걸어오는 연두 비니 크루(연출 이미지) 위에 타이틀 '줍파민'(연두 + 먹 외곽 + 아래 그림자),
+     왼쪽 아래 유리 퀘스트 카드(게임 UI 가 실제 골목 위에 뜬 모습). 전봇대 밑 컵 · 캔 위에 '여기 줍줍!' 스티커. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; object-position: 50% 50%; }
+  .sh1 { position: absolute; left: 0; top: 0; width: 760px; height: 720px;
+    background: linear-gradient(90deg, rgba(15,21,34,.93) 0%, rgba(15,21,34,.76) 44%, rgba(15,21,34,0) 100%); }
+  .sh2 { position: absolute; left: 0; top: 560px; width: 1280px; height: 160px; background: linear-gradient(180deg, rgba(15,21,34,0) 0%, rgba(15,21,34,.72) 100%); }
+  .top { position: absolute; left: 64px; top: 54px; display: flex; gap: 8px; }
+  .top .chip { height: 28px; font-size: 13.5px; padding: 0 12px; }
+  .pre { position: absolute; left: 66px; top: 116px; font-size: 32px; color: #fff; white-space: nowrap; }
+  .ttl { position: absolute; left: 58px; top: 160px; font-size: 140px; line-height: 1.02; color: var(--lime); white-space: nowrap; letter-spacing: -0.03em; }
+  .sub { position: absolute; left: 66px; top: 330px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .sub b { font-size: 23px; color: #fff; font-weight: 800; }
+  .sub i { display: block; width: 2px; height: 20px; background: rgba(255,255,255,.5); }
+  .tag { position: absolute; left: 66px; top: 376px; font-size: 17px; line-height: 1.6; color: var(--on-dark2); white-space: nowrap; }
+  .tag em { font-style: normal; color: var(--lime); font-weight: 800; }
+
+  /* 유리 퀘스트 카드 */
+  .qc { left: 64px; top: 452px; width: 420px; height: 190px; padding: 18px 20px 0 20px; }
+  .qc .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .qc .h .lv { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(210,245,74,.25); }
+  .qc .h b { font-size: 14px; color: #fff; }
+  .qc .h .tm { margin-left: auto; font-size: 12px; color: var(--on-dark2); }
+  .qc .t { margin-top: 10px; font-size: 25px; color: #fff; white-space: nowrap; }
+  .qc .m { margin-top: 9px; display: flex; gap: 6px; }
+  .qc .m .chip { height: 25px; font-size: 13px; background: rgba(255,255,255,.16); color: #fff; }
+  .qc .m .chip.l { background: var(--lime); color: var(--ink); }
+  .qc .m .chip.c { background: var(--coral-d); color: #fff; }
+  .qc .f { position: absolute; left: 20px; right: 20px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .qc .cells { display: flex; gap: 4px; }
+  .qc .f small { font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .qc .f small b { color: var(--lime); font-weight: 800; }
+  .qc .go { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .qc .go svg { width: 16px; height: 16px; stroke-width: 2.6; }
+
+  /* 스티커: 여기 줍줍! */
+  .stk { position: absolute; left: 506px; top: 548px; height: 44px; padding: 0 16px; border-radius: 99px; background: var(--coral); color: #fff;
+    font-size: 22px; display: flex; align-items: center; white-space: nowrap; border: 3px solid #fff; box-shadow: 0 6px 0 rgba(15,21,34,.55); }
+  .stk-tail { position: absolute; left: 552px; top: 589px; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 15px solid #fff; }
+
+  .foot { position: absolute; left: 66px; top: 668px; font-size: 14px; color: var(--on-dark2); white-space: nowrap; display: flex; gap: 14px; align-items: center; }
+  .foot b { color: #fff; font-weight: 800; }
+  .foot i { display: block; width: 1px; height: 12px; background: rgba(255,255,255,.4); }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/cover.jpg">
+  <div class="sh1"></div><div class="sh2"></div>
+
+  <div class="top"><span class="chip l">2026 서울 야간경제 활성화 해커톤</span><span class="chip od">02 공공 상생</span></div>
+  <div class="pre" data-head>서울의 밤을 줍는 도파민</div>
+  <div class="ttl" data-head data-stroke="0F1522:7:7">줍파민</div>
+  <div class="sub"><b>밤 쓰레기 줍기 게임</b><i></i><b>브랜드 쓰레기 지도</b></div>
+  <div class="tag">건대맛의거리 술집 128곳, 골목 휴지통 0개<br>오늘 밤 그 골목부터 <em>한 칸씩 밝혀요</em></div>
+
+  <div class="glass qc">
+    <div class="h"><span class="lv"></span><b>오늘의 퀘스트</b><span class="tm">지금 건대</span></div>
+    <div class="t" data-head>동일로22길 칸 정화</div>
+    <div class="m"><span class="chip">22:00~02:00</span><span class="chip l">캔·페트 2배</span><span class="chip c">위험 높음</span></div>
+    <div class="f">
+      <svg class="cells" width="118" height="24" viewBox="0 0 118 24">
+        <polygon points="5,0 17,0 22,12 17,24 5,24 0,12" fill="#D2F54A"/>
+        <polygon points="29,0 41,0 46,12 41,24 29,24 24,12" fill="#D2F54A"/>
+        <polygon points="53,0 65,0 70,12 65,24 53,24 48,12" fill="#D2F54A"/>
+        <polygon points="77,0 89,0 94,12 89,24 77,24 72,12" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+        <polygon points="101,0 113,0 118,12 113,24 101,24 96,12" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+      </svg>
+      <small>칸 정화 <b>3/5</b></small>
+      <span class="go">퀘스트 수락 <i data-lucide="arrow-right"></i></span>
+    </div>
+  </div>
+
+  <div class="stk" data-pop data-over>여기 줍줍!</div><div class="stk-tail" data-over></div>
+
+  <div class="foot"><b>팀 으라차차</b><i></i><span>예선 기획안</span><i></i><span>2026. 12.</span></div>
+  <div class="ai" style="right:28px; top:690px">연출 이미지(생성형 AI)</div>
+</div></body></html>

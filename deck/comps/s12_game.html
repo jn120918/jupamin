@@ -1,0 +1,156 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 왜 계속 줍게 되나 — 왼쪽: 한 판의 고리(육각 7칸이 원을 따라 돎, 칸 정화만 연두, 가운데 먹 육각 '한 판 · 반복').
+     오른쪽 위: 보상 사다리 4단(계단). 오른쪽 아래: 도감 카드 4장(마지막은 이번 주 한정 '?') + 먹 카드 '청년은 이미 줍고 싶어 함'. */
+  .lp { left: 0; top: 0; width: 500px; height: 446px; }
+  .hd { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .hd b { font-size: 16.5px; color: var(--text); }
+  .hd .chip { height: 23px; font-size: 12px; }
+  svg.ring { position: absolute; left: 0; top: 0; }
+  .st { position: absolute; width: 100px; margin-left: -50px; text-align: center; white-space: nowrap; }
+  .st svg { width: 20px; height: 20px; color: var(--ink); }
+  .st b { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .st em { display: block; font-style: normal; font-size: 13px; color: var(--lime-d); }
+  .ctr { position: absolute; left: 190px; top: 206px; width: 120px; text-align: center; white-space: nowrap; }
+  .ctr b { display: block; font-size: 26px; color: #fff; line-height: 1.1; }
+  .ctr span { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13.5px; font-weight: 800; color: var(--lime); }
+  .ctr span svg { width: 14px; height: 14px; stroke-width: 2.6; }
+  .ltag { position: absolute; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: var(--lime); font-size: 13px; display: flex; align-items: center; white-space: nowrap; }
+
+  /* 보상 사다리 */
+  .rw { left: 520px; top: 0; width: 760px; height: 206px; }
+  .stp { position: absolute; bottom: 16px; width: 168px; border-radius: 10px 10px 4px 4px; }
+  .stp .tx { position: absolute; left: 12px; top: 10px; right: 10px; white-space: nowrap; }
+  .tx .n { font-size: 13px; color: var(--lime-d); }
+  .tx .k { margin-left: 6px; font-size: 12.5px; font-weight: 800; color: var(--lime-d); }
+  .tx b { display: block; margin-top: 3px; font-size: 15.5px; color: var(--text); }
+  .tx .s { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .tx .aw { position: absolute; right: 2px; top: 92px; width: 40px; height: 40px; color: var(--lime); stroke-width: 1.8; }
+  .up { position: absolute; left: 22px; top: 56px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .up svg { width: 15px; height: 15px; color: var(--lime-d); }
+
+  /* 도감 카드 */
+  .dx { left: 520px; top: 220px; width: 480px; height: 226px; }
+  .dc { position: absolute; top: 60px; width: 102px; height: 150px; border-radius: 12px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 4px 0 rgba(15,21,34,.14); }
+  .dc .no { position: absolute; left: 9px; top: 7px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .dc svg.hx6 { position: absolute; left: 24px; top: 28px; }
+  .dc .ic { position: absolute; left: 39px; top: 41px; width: 24px; height: 24px; color: var(--ink); }
+  .dc .ic svg { width: 24px; height: 24px; }
+  .dc .nm { position: absolute; left: 0; right: 0; top: 94px; text-align: center; font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .dc .sr { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 15px; line-height: 1; color: var(--ink); white-space: nowrap; letter-spacing: 1px; }
+  .dc .sr i { font-style: normal; color: #D5D8CE; }
+  .dc.q { border: 2px dashed var(--coral-d); background: var(--coral-50); box-shadow: none; }
+  .dc.q .no { color: #A8331A; }
+  .dc.q .qq { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 40px; line-height: 1; color: var(--coral-d); }
+  .dc.q .nm { color: #A8331A; }
+  .dc.q .sr { color: #A8331A; }
+
+  /* 근거 카드 */
+  .ev { left: 1016px; top: 220px; width: 264px; height: 226px; padding: 16px 18px 0 18px; }
+  .ev .h { font-size: 15px; color: #fff; white-space: nowrap; }
+  .ev .big { margin-top: 10px; font-size: 36px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .ev .big small { font-size: 17px; margin-left: 2px; }
+  .ev .s { margin-top: 5px; font-size: 12.5px; line-height: 1.45; color: var(--on-dark2); white-space: nowrap; }
+  .ev .s b { color: #fff; font-weight: 800; }
+  .ev .ln { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+  .ev .r { margin-top: 8px; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--on-dark); white-space: nowrap; }
+  .ev .r svg { width: 14px; height: 14px; color: var(--lime); flex: none; }
+  .ev .r b { color: var(--lime); }
+  .ev .w { position: absolute; left: 18px; bottom: 14px; font-size: 12.5px; font-weight: 800; color: var(--coral); white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- 한 판의 고리 -->
+  <div class="card lp" id="lp">
+    <div class="hd"><b data-head>한 판의 고리</b><span class="chip">7칸</span><span class="chip o">시계 방향</span></div>
+    <svg class="ring" id="ring" width="500" height="446" viewBox="0 0 500 446"></svg>
+    <div class="ctr"><b data-head>한 판</b><span><i data-lucide="refresh-cw"></i>반복</span></div>
+  </div>
+
+  <!-- 보상 사다리 -->
+  <div class="card rw">
+    <div class="hd"><b data-head>보상 사다리</b><span class="chip">4단</span><span class="chip o">위로 갈수록 오래 남음</span></div>
+    <div class="up"><i data-lucide="trending-up"></i>즉시 쓰는 혜택에서 명예까지</div>
+
+    <div class="stp" style="left:22px; height:76px; background:var(--lime-50); border:1.5px solid #C9D7A0">
+      <div class="tx"><span class="n" data-pix>1단</span><span class="k">즉시</span><b data-head>골목 쿠폰</b><span class="s">같은 골목 가게에서</span></div></div>
+    <div class="stp" style="left:200px; height:104px; background:#E3F49A; border:1.5px solid #BFD66A">
+      <div class="tx"><span class="n" data-pix>2단</span><span class="k">선물</span><b data-head>브랜드 굿즈</b><span class="s">기프티콘</span></div></div>
+    <div class="stp" style="left:378px; height:132px; background:var(--lime); border:1.5px solid var(--ink)">
+      <div class="tx"><span class="n" data-pix style="color:var(--ink)">3단</span><span class="k" style="color:var(--ink)">공식 인정</span><b data-head>1365 봉사시간</b><span class="s" style="color:var(--text2)">손목닥터9988 포인트</span></div></div>
+    <div class="stp" style="left:556px; height:160px; background:var(--ink)">
+      <div class="tx"><span class="n" data-pix style="color:var(--lime)">4단</span><span class="k" style="color:var(--lime)">명예</span><b data-head style="color:#fff">시즌 배지</b><span class="s" style="color:var(--on-dark2)">시즌 랭킹</span>
+      <i data-lucide="award" class="aw"></i></div></div>
+  </div>
+
+  <!-- 도감 -->
+  <div class="card dx">
+    <div class="hd"><b data-head>도감 카드</b><span class="chip o">품목 약 30종 × 브랜드 변형</span></div>
+    <div class="dc" style="left:20px"><span class="no" data-pix>No.01</span>
+      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
+      <span class="ic"><i data-lucide="cup-soda"></i></span><div class="nm">플라스틱 컵</div><div class="sr">★<i data-nolegi>★★</i></div></div>
+    <div class="dc" style="left:133px"><span class="no" data-pix>No.02</span>
+      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
+      <span class="ic"><i data-lucide="cylinder"></i></span><div class="nm">알루미늄 캔</div><div class="sr">★★<i data-nolegi>★</i></div></div>
+    <div class="dc" style="left:246px"><span class="no" data-pix>No.03</span>
+      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
+      <span class="ic"><i data-lucide="cigarette"></i></span><div class="nm">담배꽁초</div><div class="sr">★<i data-nolegi>★★</i></div></div>
+    <div class="dc q" style="left:359px"><span class="no" data-pix>No.??</span>
+      <div class="qq" data-num>?</div><div class="nm">이번 주 한정</div><div class="sr">★★★</div></div>
+  </div>
+
+  <!-- 근거 -->
+  <div class="card dk ev">
+    <div class="h" data-head>청년은 이미 줍고 싶어 함</div>
+    <div class="big" data-num>15.5<small>만 명</small></div>
+    <div class="s">코카콜라 원더플 참여, 2020년부터<br>플라스틱 <b>91톤</b> 수거</div>
+    <div class="ln"></div>
+    <div class="r"><i data-lucide="footprints"></i>러닝순찰대 <b>10크루 200명</b></div>
+    <div class="r"><i data-lucide="hand-heart"></i>서울시 줍깅 서포터즈</div>
+    <div class="w">다만 1회성 행사에 머묾</div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>보상</div>
+    <div class="bar"><span class="num" data-num>4<small>단</small></span><span class="tail">골목 쿠폰부터 시즌 배지까지</span>
+      <span class="basis">원더플 캠페인 시즌 6 발표(2025.7.)</span></div>
+  </div>
+  <div class="k-basis">출처: 한국코카콜라 원더플 캠페인 시즌 6(2025.7.), 내 손안에 서울(러닝순찰대), 서울시 줍깅 서포터즈 모집 공고. 도감 품목·희귀도는 설계 예시</div>
+</div>
+<script>
+(() => {
+  // 한 판의 고리: 반지름 150 원 위 육각 7칸(flat-top, R=48), 칸 사이 시계 방향 화살촉, 가운데 먹 육각
+  const CX = 250, CY = 246, RR = 150, HR = 48;
+  const steps = [
+    ['map-pin', '퀘스트 수락'], ['camera', '줍기 촬영'], ['scan-line', 'AI 인식'], ['package-check', '버리기 인증'],
+    ['sparkles', '칸 정화'], ['ticket', '보상'], ['share-2', '공유']];
+  const hex = (x, y, r) => { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; p.push(`${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  let g = `<circle cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="#D5D8CE" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  const pos = steps.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 7; return [CX + RR * Math.cos(a), CY + RR * Math.sin(a), a]; });
+  // 화살촉(칸과 칸 사이 가운데)
+  for (let i = 0; i < 7; i++) {
+    const a = pos[i][2] + Math.PI / 7, x = CX + RR * Math.cos(a), y = CY + RR * Math.sin(a), t = a + Math.PI / 2;
+    const s = 9, p1 = [x + s * Math.cos(t), y + s * Math.sin(t)], p2 = [x - s * 0.7 * Math.cos(t) + s * 0.8 * Math.cos(a), y - s * 0.7 * Math.sin(t) + s * 0.8 * Math.sin(a)],
+      p3 = [x - s * 0.7 * Math.cos(t) - s * 0.8 * Math.cos(a), y - s * 0.7 * Math.sin(t) - s * 0.8 * Math.sin(a)];
+    g += `<polygon points="${p1.map(v => v.toFixed(1)).join(',')} ${p2.map(v => v.toFixed(1)).join(',')} ${p3.map(v => v.toFixed(1)).join(',')}" fill="#0F1522"/>`;
+  }
+  pos.forEach(([x, y], i) => {
+    const on = i === 4;
+    g += `<polygon points="${hex(x + 2, y + 4, HR)}" fill="rgba(15,21,34,0.12)"/>`;
+    g += `<polygon points="${hex(x, y, HR)}" fill="${on ? '#D2F54A' : '#FFFFFF'}" stroke="#0F1522" stroke-width="2.5"/>`;
+  });
+  g += `<polygon points="${hex(CX, CY, 66)}" fill="#0F1522"/>`;
+  document.getElementById('ring').innerHTML = g;
+  const lp = document.getElementById('lp');
+  pos.forEach(([x, y], i) => {
+    const d = document.createElement('div'); d.className = 'st'; d.style.left = x + 'px'; d.style.top = (y - 30) + 'px';
+    d.innerHTML = `<i data-lucide="${steps[i][0]}"></i><b>${steps[i][1]}</b><em data-pix>${String(i + 1).padStart(2, '0')}</em>`;
+    lp.appendChild(d);
+  });
+  const t = document.createElement('div'); t.className = 'ltag'; t.setAttribute('data-pix', ''); t.textContent = '칸이 밝아짐';
+  t.style.left = (pos[4][0] - 150) + 'px'; t.style.top = (pos[4][1] - 11) + 'px'; lp.appendChild(t);
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

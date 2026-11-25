@@ -1,0 +1,165 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 실증 4단계 — 가로 노선(먹 테두리 + 연두 속선) 위 4정거장. 0 사전(위) → 1 시범 4주(아래 먹 카드 크게, 위엔 금·토 8밤 육각 달력)
+     → 2 행사 레이드(위) → 3 확장(아래). 왼쪽 아래 '왜 이 두 곳부터' 메모, 오른쪽 먹 판 = 1단계 성공 기준(모두 가정). */
+  .ln-o { position: absolute; left: 24px; top: 208px; width: 958px; height: 13px; border-radius: 7px; background: var(--ink); }
+  .ln-i { position: absolute; left: 27px; top: 211px; width: 952px; height: 7px; border-radius: 4px; background: var(--lime); }
+  .arw { position: absolute; left: 980px; top: 203px; width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 16px solid var(--ink); }
+  .stn { position: absolute; top: 214px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); }
+  .stn1 { position: absolute; left: 400px; top: 196px; }
+  .stem { position: absolute; width: 0; border-left: 2px solid var(--ink); }
+  .stem.d { border-left: 2px dashed var(--ink); }
+  .now { position: absolute; left: 24px; top: 228px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+  .stg { padding: 14px 16px 0 16px; }
+  .stg .top { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .stg .no { font-size: 19px; color: var(--lime-d); }
+  .stg .top .chip { height: 23px; font-size: 12.5px; }
+  .stg .pl { margin-top: 8px; font-size: 16px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .stg .tx { margin-top: 5px; font-size: 13.5px; line-height: 1.5; color: var(--text2); white-space: nowrap; }
+  .stg .wf { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding-top: 8px;
+    border-top: 1px solid var(--line2); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .stg .wf b { color: var(--text); font-weight: 800; }
+  .stg .wf svg { width: 14px; height: 14px; color: var(--lime-d); flex: none; }
+
+  .stg.dk { background: var(--ink); box-shadow: 0 4px 10px rgba(15,21,34,.16); }
+  .stg.dk .no { color: var(--lime); }
+  .stg.dk .pl { color: #fff; font-size: 17px; }
+  .stg.dk .tx { color: var(--on-dark2); }
+  .stg.dk .big { position: absolute; right: 18px; top: 10px; font-size: 50px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .stg.dk .big small { font-size: 21px; margin-left: 2px; }
+  .stg.dk .cs { margin-top: 10px; display: flex; gap: 6px; }
+  .stg.dk .cs .chip { height: 26px; font-size: 13px; background: rgba(255,255,255,.14); color: #fff; }
+  .stg.dk .cs .chip.hy { background: var(--coral-50); color: #A8331A; }
+  .stg.dk .wf { border-top: 1px solid rgba(255,255,255,.14); color: var(--on-dark2); }
+  .stg.dk .wf b { color: #fff; }
+  .stg.dk .wf svg { color: var(--lime); }
+
+  /* 1단계 달력: 4주 × 금·토 */
+  .cal { position: absolute; left: 282px; top: 22px; width: 250px; height: 162px; border-radius: 12px; border: 1.5px dashed #BFC3B8; }
+  .cal .h { position: absolute; left: 16px; top: 13px; font-size: 15px; color: var(--text); white-space: nowrap; }
+  .cal .h em { font-style: normal; color: var(--text); }
+  .cal .rl { position: absolute; left: 18px; font-size: 12.5px; font-weight: 800; color: var(--text2); white-space: nowrap; }
+  .cal .cl { position: absolute; top: 124px; width: 40px; margin-left: -20px; text-align: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .cal svg { position: absolute; left: 0; top: 0; }
+
+  /* 왜 이 두 곳 */
+  .memo { position: absolute; left: 0; top: 244px; width: 214px; height: 202px; border-radius: 12px; border: 1.5px dashed #BFC3B8; padding: 14px 14px 0 16px; }
+  .memo .t { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .memo .t svg { width: 15px; height: 15px; color: var(--coral-d); }
+  .memo ul { list-style: none; margin-top: 8px; }
+  .memo li { font-size: 13px; line-height: 1.9; color: var(--text2); white-space: nowrap; }
+  .memo li b { color: var(--coral-d); font-weight: 800; }
+
+  /* 1단계 성공 기준 */
+  .board { left: 1012px; top: 0; width: 268px; height: 446px; background: var(--ink); padding: 16px 18px 0 18px; box-shadow: 0 4px 10px rgba(15,21,34,.16); }
+  .board .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .board .h b { font-size: 17px; color: #fff; }
+  .board .h .chip { height: 22px; font-size: 12px; }
+  .board .sub { margin-top: 5px; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .sc { position: absolute; left: 18px; right: 18px; height: 90px; border-top: 1px solid rgba(255,255,255,.14); }
+  .sc .v { position: absolute; left: 0; top: 12px; font-size: 36px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .sc .v small { font-size: 17px; margin-left: 2px; }
+  .sc .chip { position: absolute; right: 0; top: 14px; height: 21px; font-size: 11.5px; padding: 0 8px; }
+  .sc .l { position: absolute; left: 0; top: 52px; font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .sc .n { position: absolute; left: 0; top: 72px; font-size: 12px; color: var(--on-dark3); white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- 노선 -->
+  <div class="ln-o"></div><div class="ln-i"></div><div class="arw"></div>
+  <div class="now">지금</div>
+  <div class="stn" style="left:120px"></div>
+  <svg class="stn1" width="40" height="36" viewBox="0 0 40 36"><polygon points="10,2 30,2 39,18 30,34 10,34 1,18" fill="#D2F54A" stroke="#0F1522" stroke-width="4" stroke-linejoin="round"/></svg>
+  <div class="stn" style="left:700px"></div>
+  <div class="stn" style="left:900px"></div>
+
+  <!-- 0단계 -->
+  <div class="stem" style="left:119px; top:184px; height:16px"></div>
+  <div class="card stg" style="left:0; top:22px; width:262px; height:162px">
+    <div class="top"><span class="no" data-head>0단계</span><span class="chip">2026.12.</span></div>
+    <div class="pl">사전 준비</div>
+    <div class="tx">건대·뚝섬 위험 지수 v0<br>고정 관찰 지점 20곳 청결도 기준선</div>
+    <div class="wf"><i data-lucide="users-round"></i><span>함께</span><b>팀 자체</b></div>
+  </div>
+
+  <!-- 1단계 달력(위) + 카드(아래) -->
+  <div class="cal" id="cal">
+    <div class="h" data-head>4주 × <em>금·토 밤</em></div>
+    <div class="rl" style="top:51px">금</div><div class="rl" style="top:86px">토</div>
+  </div>
+  <div class="stem d" style="left:419px; top:184px; height:12px"></div>
+  <div class="stem" style="left:419px; top:232px; height:12px"></div>
+  <div class="card stg dk" style="left:232px; top:244px; width:376px; height:202px">
+    <div class="top"><span class="no" data-head>1단계</span><span class="chip l">2027.4.~5.</span></div>
+    <span class="big" data-num>4<small>주</small></span>
+    <div class="pl">건대맛의거리 + 뚝섬한강공원</div>
+    <div class="tx">금·토 밤 평소 모드(퀘스트·도감·리그)<br>골목 쿠폰은 상인회 가게에서 사용</div>
+    <div class="cs"><span class="chip">크루 20팀</span><span class="chip">청년 300명</span><span class="chip hy">가정</span></div>
+    <div class="wf"><i data-lucide="handshake"></i><span>함께</span><b>광진구, 상인회, 후원 기업 1곳 이상</b></div>
+  </div>
+
+  <!-- 2단계 -->
+  <div class="stem" style="left:699px; top:184px; height:16px"></div>
+  <div class="card stg" style="left:552px; top:22px; width:276px; height:162px">
+    <div class="top"><span class="no" data-head>2단계</span><span class="chip">2027.9.~10.</span></div>
+    <div class="pl">행사 클린 레이드 1회</div>
+    <div class="tx">서울세계불꽃축제(여의도)<br>또는 한강 행사</div>
+    <div class="wf"><i data-lucide="users-round"></i><span>함께</span><b>행사 주최사</b></div>
+  </div>
+
+  <!-- 3단계 -->
+  <div class="stem" style="left:899px; top:228px; height:16px"></div>
+  <div class="card stg" style="left:680px; top:244px; width:312px; height:170px">
+    <div class="top"><span class="no" data-head>3단계</span><span class="chip">2027 하반기~2028</span></div>
+    <div class="pl">확장</div>
+    <div class="tx">홍대, 달빛야장 25곳, 한강 배달존<br>기업 협약(제도 P1)과 함께 확대</div>
+    <div class="wf"><i data-lucide="users-round"></i><span>함께</span><b>자치구(구 단위 운영), 협약 기업</b></div>
+  </div>
+
+  <!-- 왜 이 두 곳 -->
+  <div class="memo">
+    <div class="t"><i data-lucide="map-pin"></i>왜 이 두 곳부터</div>
+    <ul>
+      <li>화양동 밤 청년 서울 <b>5위</b></li>
+      <li>골목 술집 128곳, 휴지통 <b>0개</b></li>
+      <li>뚝섬 <b>589톤</b>, 한강공원 2위</li>
+      <li>두 곳은 7호선 한 정거장</li>
+      <li>건대맛의거리, 달빛야장 선정지</li>
+    </ul>
+  </div>
+
+  <!-- 1단계 성공 기준 -->
+  <div class="card board">
+    <div class="h"><b data-head>1단계 성공 기준</b><span class="chip hy">가정</span></div>
+    <div class="sub">4주가 끝나면 이 판으로 판정</div>
+    <div class="sc" style="top:70px"><span class="v" data-num>30<small>%</small></span><span class="chip hy">가정</span><span class="l">칸 청결도 개선</span><span class="n">고정 관찰 지점 20곳, 실증 전후</span></div>
+    <div class="sc" style="top:162px"><span class="v" data-num>40<small>%</small></span><span class="chip hy">가정</span><span class="l">4주 재참여율</span><span class="n">참여 목표 청년 300명 기준</span></div>
+    <div class="sc" style="top:254px"><span class="v" data-num>1,000<small>건</small></span><span class="chip hy">가정</span><span class="l">골목 쿠폰 사용</span><span class="n">건대맛의거리 상인 가게</span></div>
+    <div class="sc" style="top:346px"><span class="v" data-num>20<small>%</small></span><span class="chip hy">가정</span><span class="l">아침 청소 시간 감소</span><span class="n">미화원·청결기동대, 광진구 협조</span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>실증</div>
+    <div class="bar"><span class="num" data-num>4<small>주</small></span><span class="tail">건대맛의거리와 뚝섬, 금·토 밤</span>
+      <span class="basis">규모·시기는 목표안</span></div>
+  </div>
+  <div class="k-basis">성공 기준은 모두 가정, 1단계에서 검증. 근거: 생활인구(OA-23016) 2026.10., 가로휴지통(OA-15069)·음식점 인허가(OA-23056·23059), 한강공원 쓰레기(OA-22371) 2023년</div>
+</div>
+<script>
+(() => {
+  // 4주 × 금·토 = 육각 칸(모두 켜짐)
+  const cal = document.getElementById('cal');
+  const hx = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * 0.88 * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  let g = '<svg width="250" height="162" viewBox="0 0 250 162">';
+  const X = [74, 120, 166, 212];
+  X.forEach((x, i) => {
+    [60, 95].forEach((y) => { g += `<polygon points="${hx(x, y, 17)}" fill="#D2F54A" stroke="#0F1522" stroke-width="2.2" stroke-linejoin="round"/>`; });
+  });
+  g += '</svg>';
+  cal.insertAdjacentHTML('afterbegin', g);
+  X.forEach((x, i) => { const d = document.createElement('div'); d.className = 'cl'; d.style.left = x + 'px'; d.textContent = `${i + 1}주`; cal.appendChild(d); });
+})();
+</script></body></html>

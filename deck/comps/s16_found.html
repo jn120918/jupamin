@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 직접 돌려 본 숫자 — 증거 카드 6장(3 × 2). 카드마다 번호 · 무엇을 쟀나 · 데이터 ID · 큰 값 · 작은 실데이터 그림(data.js) · 아래 연두 '설계 반영' 띠.
+     문제 숫자(0개 · 7.6% · 2위 · 589톤)는 코랄, 우리에게 유리한 근거(5위 · 72%)는 연두. */
+  .ev { position: absolute; width: 416px; height: 215px; background: var(--ink2); border-radius: 16px; border: 1px solid rgba(255,255,255,.07); }
+  .ev .h { position: absolute; left: 16px; right: 14px; top: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ev .h .no { width: 24px; height: 24px; border-radius: 50%; background: var(--lime); color: var(--ink); font-size: 13px; display: grid; place-items: center; flex: none; }
+  .ev .h b { font-size: 15px; color: #fff; }
+  .ev .h .chip { margin-left: auto; height: 21px; font-size: 11px; background: rgba(255,255,255,.1); color: var(--on-dark2); }
+  .big { position: absolute; left: 16px; top: 50px; font-size: 44px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .big small { font-size: 20px; margin-left: 2px; }
+  .big .vs { font-size: 15px; color: var(--on-dark3); margin: 0 6px; font-family: Pretendard, sans-serif; font-weight: 700; }
+  .big .g { color: #8C93A1; font-size: 30px; }
+  .big.c { color: var(--coral); }
+  .ds { position: absolute; left: 16px; top: 104px; font-size: 13px; color: var(--on-dark2); white-space: nowrap; line-height: 1.45; }
+  .ds b { color: #fff; font-weight: 700; }
+  .chg { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 42px; border-radius: 10px; background: rgba(210,245,74,.12); border: 1px solid rgba(210,245,74,.38);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap; }
+  .chg svg { width: 16px; height: 16px; color: var(--lime); stroke-width: 2.6; flex: none; }
+  .chg span { font-size: 11.5px; font-weight: 700; color: var(--lime); }
+  .chg b { font-size: 14.5px; color: #fff; }
+  .viz { position: absolute; }
+  .vl { position: absolute; font-size: 11px; color: var(--on-dark3); white-space: nowrap; }
+  .vl.w { color: #fff; font-weight: 700; } .vl.l { color: var(--lime); font-weight: 800; } .vl.c { color: #FF8A6B; font-weight: 800; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- ① 밤 청년 인구 -->
+  <div class="ev" id="e1" style="left:0; top:0">
+    <div class="h"><span class="no" data-num>1</span><b>밤 청년 인구</b><span class="chip">OA-23016</span></div>
+    <div class="big" data-num>5<small>위</small></div>
+    <div class="ds">화양동 금·토 밤 20~39세<br>생활인구, <b>427개 동</b> 중</div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>시범지는 건대(화양동)</b></div>
+  </div>
+
+  <!-- ② 밤 10시 유지율 -->
+  <div class="ev" id="e2" style="left:432px; top:0">
+    <div class="h"><span class="no" data-num>2</span><b>밤 10시 유동인구 유지율</b><span class="chip">OA-15964</span></div>
+    <div class="big" data-num>72<small>%</small><span class="vs">vs</span><span class="g">27<small>%</small></span></div>
+    <div class="ds">하루 최고치 대비,<br><b>화양동</b> vs 성수</div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>퀘스트 시간 21~02시</b></div>
+  </div>
+
+  <!-- ③ 골목 휴지통 -->
+  <div class="ev" id="e3" style="left:864px; top:0">
+    <div class="h"><span class="no" data-num>3</span><b>골목 휴지통</b><span class="chip">OA-23056·23059·15069</span></div>
+    <div class="big c" data-num>0<small>개</small></div>
+    <div class="ds">건대맛의거리 골목 10개 도로,<br><b>밤 술집 128곳</b></div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>파트너 수거 거점</b></div>
+  </div>
+
+  <!-- ④ 휴지통 설치 장소 -->
+  <div class="ev" id="e4" style="left:0; top:231px">
+    <div class="h"><span class="no" data-num>4</span><b>서울 휴지통 설치 장소</b><span class="chip">OA-15069</span></div>
+    <div class="big" data-num><span style="color:#fff">54.2<small>%</small></span><span class="vs">/</span><span style="color:var(--coral)">7.6<small>%</small></span></div>
+    <div class="ds" style="top:98px">정류소 vs 상가지역, 서울 가로휴지통 <b>6,851개</b></div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>데이터 기반 설치 기준 제안(P5)</b></div>
+  </div>
+
+  <!-- ⑤ 광진구 -->
+  <div class="ev" id="e5" style="left:432px; top:231px">
+    <div class="h"><span class="no" data-num>5</span><b>광진구 휴지통 부족</b><span class="chip">OA-23056·23059·15069</span></div>
+    <div class="big c" data-num>2<small>위</small></div>
+    <div class="ds">밤 술집 수 대비 휴지통 부족,<br><b>25개 구</b> 중</div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>광진구를 첫 자치구 파트너로</b></div>
+  </div>
+
+  <!-- ⑥ 뚝섬 -->
+  <div class="ev" id="e6" style="left:864px; top:231px">
+    <div class="h"><span class="no" data-num>6</span><b>뚝섬한강공원 쓰레기</b><span class="chip">OA-22371</span></div>
+    <div class="big c" data-num>589<small>톤</small></div>
+    <div class="ds">2023년 한 해,<br>한강공원 11곳 중 <b>2위</b></div>
+    <div class="chg"><i data-lucide="arrow-right"></i><span>설계 반영</span><b>시범 권역에 뚝섬</b></div>
+  </div>
+
+  <div class="k-basis on">출처: 서울 열린데이터광장 원자료를 2026.11.24. 직접 내려받아 분석(생활인구 2026.10. 금·토 21~02시, S-DoT 2026.11.9.~15., 인허가 2026.11.24., 휴지통 2025.11., 한강 2023년). analysis/pilot_evidence.py, deck_data.py 로 재현</div>
+  <div class="k-lower">
+    <div class="tab" data-head>직접 분석</div>
+    <div class="bar"><span class="num" data-num>6<small>건</small></span><span class="tail">숫자 하나마다 설계 하나를 바꿈</span>
+      <span class="basis">2026.11.24. 분석, 코드로 재현 가능</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const add = (id, html, l, t) => { const d = document.createElement('div'); d.className = 'viz'; d.style.left = l + 'px'; d.style.top = t + 'px'; d.innerHTML = html; document.getElementById(id).appendChild(d); return d; };
+  const lab = (id, txt, l, t, k) => { const d = document.createElement('div'); d.className = 'vl ' + (k || ''); d.style.left = l + 'px'; d.style.top = t + 'px'; d.textContent = txt; document.getElementById(id).appendChild(d); };
+
+  // ① 순위 막대(1~5위)
+  { const T = D.rank.top.slice(0, 5), vmax = T[0].v, BW = 120; let g = `<svg width="190" height="92" viewBox="0 0 190 92">`;
+    T.forEach((r, i) => { const y = i * 18 + 2, w = BW * r.v / vmax, me = r.r === 5;
+      g += `<text x="10" y="${y + 10}" font-size="11" fill="${me ? '#D2F54A' : '#8791A4'}" text-anchor="end" font-weight="700">${r.r}</text>`;
+      g += `<rect x="16" y="${y + 1}" width="${w.toFixed(1)}" height="${me ? 12 : 10}" rx="${me ? 6 : 5}" fill="${me ? '#D2F54A' : '#34405C'}"/>`; });
+    g += '</svg>'; add('e1', g, 190, 50);
+    lab('e1', `화양동 ${D.rank.top[4].v.toLocaleString()}명`, 190 + 16 + 120 * D.rank.top[4].v / D.rank.top[0].v + 6, 50 + 4 * 18 + 1, 'l');
+    lab('e1', `서교동`, 190 + 16 + 120 + 6, 50 + 1, ''); }
+
+  // ② 두 막대
+  { const S = D.sdot, a = Math.round(S.hy[22]), b = Math.round(S.ss[22]), BW = 150;
+    let g = `<svg width="170" height="60" viewBox="0 0 170 60">`;
+    g += `<rect x="0" y="6" width="${BW}" height="14" rx="7" fill="#26324A"/><rect x="0" y="6" width="${BW * a / 100}" height="14" rx="7" fill="#D2F54A"/>`;
+    g += `<rect x="0" y="38" width="${BW}" height="14" rx="7" fill="#26324A"/><rect x="0" y="38" width="${BW * b / 100}" height="14" rx="7" fill="#8C93A1"/>`;
+    g += '</svg>'; add('e2', g, 230, 100);
+    lab('e2', `화양동 ${a}%`, 230, 88, 'w'); lab('e2', `성수 ${b}%`, 230, 121, ''); }
+
+  // ③ 술집 128 점 + 휴지통 0
+  { let g = `<svg width="152" height="72" viewBox="0 0 152 72">`;
+    for (let i = 0; i < 128; i++) { const c = i % 16, r = Math.floor(i / 16); g += `<circle cx="${4 + c * 9.4}" cy="${4 + r * 9}" r="2.6" fill="#EEF2F6" fill-opacity="0.9"/>`; }
+    g += '</svg>'; const v = add('e3', g, 236, 56); v.setAttribute('data-pic', '');
+    lab('e3', '● 밤 술집 128곳', 236, 132, 'w'); }
+
+  // ④ 100% 띠
+  { const T = D.bins.type, tot = D.bins.total, BW = 382; const ord = ['정류소', '도로변', '상가지역', '지하철역 입구', '기타'];
+    const C = { '정류소': '#8C93A1', '도로변': '#4A556C', '상가지역': '#FF6B45', '지하철역 입구': '#34405C', '기타': '#26324A' };
+    let g = `<svg width="${BW}" height="20" viewBox="0 0 ${BW} 20">`, x = 0;
+    const xs = {};
+    ord.forEach((k) => { const w = BW * T[k] / tot; xs[k] = [x, w]; g += `<rect x="${x.toFixed(1)}" y="2" width="${Math.max(w - 2, 1).toFixed(1)}" height="16" rx="3" fill="${C[k]}"/>`; x += w; });
+    g += '</svg>'; add('e4', g, 16, 120);
+    lab('e4', `정류소 ${(100 * T['정류소'] / tot).toFixed(1)}%`, 16 + 2, 142, 'w');
+    lab('e4', `도로변 ${(100 * T['도로변'] / tot).toFixed(1)}%`, 16 + xs['도로변'][0] + 2, 142, '');
+    lab('e4', `상가지역 ${(100 * T['상가지역'] / tot).toFixed(1)}%`, 16 + xs['상가지역'][0] - 2, 142, 'c'); }
+
+  // ⑤ 광진구 vs 서울
+  { const g0 = D.gu.rows.find((r) => r.gu === '광진구'), s = D.gu.seoul, BW = 13.5;
+    let g = `<svg width="170" height="60" viewBox="0 0 170 60">`;
+    g += `<rect x="0" y="6" width="${(BW * g0.ratio).toFixed(1)}" height="14" rx="7" fill="#FF6B45"/>`;
+    g += `<rect x="0" y="38" width="${(BW * s).toFixed(1)}" height="14" rx="7" fill="#8C93A1"/>`;
+    g += '</svg>'; add('e5', g, 230, 100);
+    lab('e5', `광진구 지점당 술집 ${g0.ratio.toFixed(1)}곳`, 230, 88, 'c'); lab('e5', `서울 평균 ${s.toFixed(1)}곳`, 230, 121, ''); }
+
+  // ⑥ 2023 월별 막대
+  { const M = D.hangang.ttuk.slice(12), mx = Math.max(...M), BH = 70; let g = `<svg width="168" height="${BH + 4}" viewBox="0 0 168 ${BH + 4}">`;
+    M.forEach((v, i) => { const h = BH * v / mx; g += `<rect x="${i * 14}" y="${(BH - h + 2).toFixed(1)}" width="10" height="${h.toFixed(1)}" rx="2" fill="${v === mx ? '#FF6B45' : '#4A556C'}"/>`; });
+    g += '</svg>'; add('e6', g, 232, 56);
+    lab('e6', '1월', 230, 133, ''); lab('e6', '12월', 382, 133, '');
+    lab('e6', `4월 ${mx}톤`, 232 + 3 * 14 - 8, 42, 'c'); }
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

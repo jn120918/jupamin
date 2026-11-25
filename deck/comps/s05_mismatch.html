@@ -1,0 +1,168 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 휴지통은 정류장에, 쓰레기는 골목에 — 왼쪽: 서울 가로휴지통 6,851개 설치 장소 100% 띠(상가지역 7.6% 코랄을 맨 앞에 떼어 보임),
+     괄호로 '버스를 기다리는 곳 54.2%' 대 '술 마시는 골목 7.6%'. 아래 작은 꺾은선: 1995 → 2024 휴지통 수.
+     오른쪽: 25개 구 '밤 술집 수 ÷ 휴지통 설치 지점' 상위 8곳, 서울 평균 2.39 점선, 광진구 2위 코랄. */
+  .lf { left: 0; top: 0; width: 700px; height: 446px; }
+  .hd { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .hd b { font-size: 16.5px; color: var(--text); }
+  .hd .chip { height: 23px; font-size: 12px; }
+  svg.pl { position: absolute; left: 0; top: 0; }
+  .lb { position: absolute; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13.5px; font-weight: 800; color: var(--text2); }
+  .lb .ic { flex: none; width: 24px; height: 24px; border-radius: 7px; background: #E2E5DC; display: grid; place-items: center; }
+  .lb .ic svg { width: 14px; height: 14px; color: var(--text2); }
+  .lb small { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .lb.c { color: var(--coral-d); }
+  .lb.c .ic { background: var(--coral-d); } .lb.c .ic svg { color: #fff; }
+  .seg { position: absolute; display: flex; align-items: center; white-space: nowrap; }
+  .seg b { font-size: 15px; font-weight: 800; }
+  .cmp { position: absolute; white-space: nowrap; }
+  .cmp .v { font-size: 42px; line-height: 1; }
+  .cmp .v small { font-size: 19px; margin-left: 1px; }
+  .cmp .t { margin-top: 5px; font-size: 14.5px; font-weight: 800; color: var(--text); }
+  .cmp .t small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 3px; }
+  .lb .tag2 { margin-left: 4px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--coral-50); color: #A8331A; font-size: 12px; font-weight: 800; display: flex; align-items: center; }
+  .cmp.c .v { color: var(--coral-d); }
+  .vs { position: absolute; font-size: 15px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .tag { position: absolute; height: 24px; padding: 0 9px; border-radius: 6px; background: var(--coral-50); color: #A8331A; font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .tag svg { width: 13px; height: 13px; }
+  .dv { position: absolute; left: 24px; right: 24px; top: 254px; height: 1px; background: var(--line2); }
+  .t2 { position: absolute; left: 24px; top: 266px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .t2 b { font-size: 14.5px; color: var(--text); }
+  .t2 span { font-size: 12px; color: var(--muted); }
+  .pv { position: absolute; font-size: 12.5px; font-weight: 800; color: var(--text2); white-space: nowrap; }
+  .pv.y { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+  .rt { left: 720px; top: 0; width: 560px; height: 446px; }
+  .gr { position: absolute; left: 22px; right: 22px; height: 30px; }
+  .gr .n { position: absolute; left: 22px; top: 6px; font-size: 13.5px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+  .gr .r { position: absolute; left: 0; top: 7px; width: 16px; font-size: 12.5px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .gr .b { position: absolute; left: 92px; top: 7px; height: 16px; border-radius: 8px; background: #D5D8CE; }
+  .gr .v { position: absolute; top: 3px; font-size: 16px; color: var(--text2); white-space: nowrap; }
+  .gr.me .n, .gr.me .r { color: var(--coral-d); font-weight: 800; }
+  .gr.me .b { background: var(--coral); height: 20px; top: 5px; border-radius: 10px; }
+  .gr.me .v { color: var(--coral-d); font-size: 19px; top: 1px; }
+  .gr .k { position: absolute; top: 3px; height: 24px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .gr .k .chip { height: 22px; font-size: 11.5px; }
+  .gr .k span.s { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .avg { position: absolute; top: 60px; height: 300px; border-left: 2px dashed #9AA0AB; }
+  .avgl { position: absolute; top: 362px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; white-space: nowrap; }
+  .nt { position: absolute; left: 22px; right: 22px; top: 396px; height: 34px; border-radius: 9px; background: var(--pan); display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--text2); }
+  .nt svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+  .nt b { font-weight: 800; color: var(--text); }
+  .k-basis { left: 0; top: 456px; color: #4B5263; }
+</style></head><body><div class="a2">
+  <div class="card lf" id="lf">
+    <div class="hd"><b>서울 가로휴지통이 놓인 곳</b><span class="chip">6,851개, 4,590개 지점</span><span class="chip o">설치정보 2025.11.</span></div>
+    <svg class="pl" id="pl" width="700" height="446"></svg>
+    <div class="dv"></div>
+    <div class="t2"><b>서울 가로휴지통 수</b><span>1995·2007 서울시 환경 누리집, 2013년부터 연도별 집계</span></div>
+  </div>
+
+  <div class="card rt" id="rt">
+    <div class="hd"><b>밤 술집 수 ÷ 휴지통 설치 지점</b><span class="chip">25개 구 중 상위 8곳</span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>상가지역</div>
+    <div class="bar"><span class="num" data-num>7.6<small>%</small></span><span class="tail">서울 가로휴지통 중 상가지역에 놓인 비중</span>
+      <span class="basis">2025.11. 설치정보 6,851개</span></div>
+  </div>
+  <div class="k-basis">출처: 가로휴지통 설치정보(OA-15069) 2025.11.·연도별 집계 2024.12., 일반·휴게음식점 인허가(OA-23056, OA-23059) 2026.11., 서울시 환경 누리집(1995·2007)</div>
+</div>
+<script>
+(() => {
+  const B = D.bins, T = B.total;
+  const lf = document.getElementById('lf');
+  const add = (host, cls, html, l, t, attrs) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.left = l + 'px'; d.style.top = t + 'px';
+    if (attrs) for (const k in attrs) d.setAttribute(k, attrs[k]); host.appendChild(d); return d; };
+  const pct = k => (B.type[k] / T * 100).toFixed(1);
+
+  // ── 100% 띠: 상가지역을 맨 앞에 떼어 둠
+  const X0 = 24, X1 = 676, BY = 98, BH = 48, GAP = 6;
+  const order = [['상가지역', '#FF6B45'], ['정류소', '#0F1522'], ['도로변', '#9AA0AB'], ['지하철역 입구', '#C5C9BF'], ['기타', '#E3E5DD']];
+  const W = X1 - X0 - GAP;
+  let x = X0, g = '';
+  const seg = {};
+  order.forEach(([k, col], i) => {
+    const w = W * B.type[k] / T;
+    seg[k] = [x, x + w];
+    g += `<rect x="${x.toFixed(1)}" y="${BY}" width="${w.toFixed(1)}" height="${BH}" rx="${i === 0 ? 8 : 0}" fill="${col}"/>`;
+    x += w + (i === 0 ? GAP : 0);
+  });
+  // 괄호
+  const br = (a, b, y, col) => `<polyline points="${a + 1},${y} ${a + 1},${y + 9} ${b - 1},${y + 9} ${b - 1},${y}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<line x1="${(a + b) / 2}" y1="${y + 9}" x2="${(a + b) / 2}" y2="${y + 18}" stroke="${col}" stroke-width="2.5"/>`;
+  const bY = BY + BH + 8;
+  g += br(seg['상가지역'][0], seg['상가지역'][1], bY, '#C93C1B');
+  g += br(seg['정류소'][0], seg['정류소'][1], bY, '#0F1522');
+
+  // ── 추이 꺾은선
+  const YR = y => 52 + (y - 1995) * 21.4;
+  const yv = v => 410 - (v - 3000) / 5000 * 104;
+  for (const v of [4000, 6000, 8000]) {
+    g += `<line x1="${YR(1995)}" x2="${YR(2024)}" y1="${yv(v)}" y2="${yv(v)}" stroke="#ECEEE7" stroke-width="1"/>`;
+    g += `<text x="${YR(2024) + 6}" y="${yv(v) + 4}" font-size="10.5" fill="#9AA0AB">${(v / 1000).toFixed(0)}천</text>`;
+  }
+  const H = B.history, TR = B.trend;
+  g += `<polyline points="${YR(H[0][0])},${yv(H[0][1])} ${YR(H[1][0])},${yv(H[1][1])}" fill="none" stroke="#9AA0AB" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  g += `<polyline points="${YR(H[1][0])},${yv(H[1][1])} ${YR(TR[0][0])},${yv(TR[0][1])}" fill="none" stroke="#C5C9BF" stroke-width="2" stroke-dasharray="2 5"/>`;
+  g += `<polyline points="${TR.map(([y, v]) => `${YR(y).toFixed(1)},${yv(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#0F1522" stroke-width="3" stroke-linejoin="round"/>`;
+  H.forEach(([y, v]) => g += `<circle cx="${YR(y)}" cy="${yv(v)}" r="4.5" fill="#fff" stroke="#9AA0AB" stroke-width="2.5"/>`);
+  TR.forEach(([y, v]) => { if ([2019, 2022, 2024].includes(y)) g += `<circle cx="${YR(y)}" cy="${yv(v)}" r="${y === 2024 ? 5.5 : 4.5}" fill="${y === 2024 ? '#D2F54A' : '#fff'}" stroke="#0F1522" stroke-width="2.5"/>`; });
+  document.getElementById('pl').innerHTML = g;
+
+  // 띠 위 이름표: 상가지역(왼쪽, 코랄) · 지하철역 입구(오른쪽 끝)
+  add(lf, 'lb c', '<span class="ic"><i data-lucide="store"></i></span>상가지역<span class="tag2">밤 쓰레기가 나오는 곳</span>', seg['상가지역'][0], 62);
+  const sub = add(lf, 'lb', `<span class="ic"><i data-lucide="train-front"></i></span>지하철역 입구<small>${pct('지하철역 입구')}%</small>`, 0, 62);
+  sub.style.left = 'auto'; sub.style.right = '24px';
+  // 띠 안 글자
+  add(lf, 'seg', `<i data-lucide="bus" style="width:17px;height:17px;color:#D2F54A;margin-right:7px"></i><b style="color:#fff">버스·택시 정류소 ${pct('정류소')}%</b>`, seg['정류소'][0] + 14, BY + 13);
+  add(lf, 'seg', `<i data-lucide="signpost" style="width:16px;height:16px;color:#0F1522;margin-right:6px"></i><b style="color:#0F1522">도로변 ${pct('도로변')}%</b>`, seg['도로변'][0] + 12, BY + 13);
+  const etc = add(lf, 'seg', `<b style="color:#5E6676; font-size:12px">기타 ${pct('기타')}%</b>`, 0, BY + BH + 6);
+  etc.style.left = 'auto'; etc.style.right = '24px';
+
+  // 괄호 아래 비교
+  const cy = BY + BH + 28;
+  add(lf, 'cmp c', `<div class="v" data-num>${pct('상가지역')}<small>%</small></div><div class="t">술 마시는 골목 <small>${B.type['상가지역'].toLocaleString()}개</small></div>`, 24, cy);
+  add(lf, 'vs', 'vs', 184, cy + 14);
+  add(lf, 'cmp', `<div class="v" data-num>${pct('정류소')}<small>%</small></div><div class="t">버스를 기다리는 곳 <small>${B.type['정류소'].toLocaleString()}개</small></div>`, 226, cy);
+
+  // 추이 라벨
+  const pl = (txt, y, v, dx, dy, cls) => add(lf, 'pv' + (cls ? ' ' + cls : ''), txt, YR(y) + dx, yv(v) + dy);
+  pl('7,607', 1995, H[0][1], 10, -9);
+  pl('3,707', 2007, H[1][1], -18, -24);
+  pl('6,940', 2019, 6940, -18, -24);
+  pl('4,956', 2022, 4956, -16, 8);
+  pl('6,543', 2024, 6543, -50, -26);
+  for (const y of [1995, 2007, 2013, 2019, 2024]) add(lf, 'pv y', y + '', YR(y) - 15, 420);
+
+  // ── 오른쪽: 구별 비율 상위 8
+  const rt = document.getElementById('rt');
+  const R = D.gu.rows.slice(0, 8), vmax = R[0].ratio, BW = 284, BX = 22 + 92;
+  const bx = v => BW * v / vmax;
+  R.forEach((r, i) => {
+    const me = r.gu === '광진구';
+    const d = add(rt, 'gr' + (me ? ' me' : ''), `<span class="r" data-num>${i + 1}</span><span class="n">${r.gu}</span><span class="b" style="width:${bx(r.ratio)}px"></span>` +
+      `<span class="v" data-num style="left:${92 + bx(r.ratio) + 8}px">${r.ratio.toFixed(2)}</span>`, 0, 0);
+    d.style.left = ''; d.style.top = (62 + i * 37) + 'px';
+    if (me) {
+      const k = document.createElement('div'); k.className = 'k'; k.style.left = (92 + bx(r.ratio) + 60) + 'px';
+      k.innerHTML = `<span class="chip c">2위</span><span class="s">${r.nd}곳 ÷ ${r.bins}지점</span>`; d.appendChild(k);
+    }
+  });
+  const ax = BX + bx(D.gu.seoul);
+  add(rt, 'avg', '', ax, 58);
+  add(rt, 'avgl', `서울 평균 ${D.gu.seoul.toFixed(2)}`, ax - 50, 358);
+  add(rt, 'nt', '<i data-lucide="info"></i>2024.12. 연도별 집계(광진구 234개) 기준으로도 <b>서울 평균의 1.4배</b>', 0, 0).style.left = '';
+  rt.lastChild.style.top = '';
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

@@ -1,0 +1,170 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 엔진 — 왼쪽: 열린데이터 10종을 5묶음(사람·가게·시설·실시간·검증)으로, 묶음마다 쓰임 한 줄.
+     가운데: 먹 엔진 카드 '쓰레기 위험 지수'(칸 한 변 약 40m × 1시간, 1단계 규칙 기반 v0 식 · 2단계 학습) + 작은 육각 열지도.
+     오른쪽: 산출물 4. 아래: 산출물 → 엔진 되돌림 고리(청년의 줍기 기록이 2단계 학습의 정답). */
+  .src { left: 0; top: 0; width: 372px; height: 446px; }
+  .src .h { position: absolute; left: 20px; right: 16px; top: 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .src .h b { font-size: 16px; color: var(--text); }
+  .src .h .chip { margin-left: auto; height: 22px; font-size: 11.5px; }
+  .gr { position: absolute; left: 14px; right: 14px; height: 74px; border-top: 1px solid var(--line2); }
+  .gr .lb { position: absolute; left: 0; top: 10px; width: 62px; height: 54px; border-radius: 10px; background: var(--pan); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .gr .lb svg { width: 17px; height: 17px; color: var(--ink); stroke-width: 2.2; }
+  .gr .lb span { font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .gr .ds { position: absolute; left: 74px; right: 0; top: 9px; }
+  .gr .d { height: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .gr .d b { font-size: 13.5px; color: var(--text); font-weight: 700; }
+  .gr .d i { font-style: normal; height: 17px; padding: 0 6px; border-radius: 4px; background: var(--pan); font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+  .gr .u { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--lime-d); white-space: nowrap; }
+
+  .ar { position: absolute; }
+
+  /* 엔진 */
+  .en { left: 404px; top: 0; width: 448px; height: 352px; background: var(--ink); }
+  .en .k { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .en .k .chip { height: 22px; font-size: 11.5px; }
+  .en .t { position: absolute; left: 22px; top: 48px; font-size: 27px; color: #fff; white-space: nowrap; }
+  .en .unit { position: absolute; left: 22px; top: 90px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .en .unit .chip { height: 26px; font-size: 13px; background: rgba(255,255,255,.1); color: #fff; }
+  .en .unit .chip svg { color: var(--lime); }
+  .en .unit em { font-style: normal; font-size: 15px; font-weight: 800; color: var(--lime); }
+  .en .unit span.s { font-size: 12.5px; color: var(--on-dark2); }
+  .heat { position: absolute; right: 18px; top: 16px; }
+  .st { position: absolute; left: 14px; right: 14px; border-radius: 12px; padding: 12px 14px 0 14px; }
+  .st.s1 { top: 134px; height: 124px; background: rgba(210,245,74,.10); border: 1px solid rgba(210,245,74,.45); }
+  .st.s2 { top: 268px; height: 70px; background: rgba(255,255,255,.05); border: 1px dashed rgba(255,255,255,.32); }
+  .st .hh { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .st .hh .chip { height: 22px; font-size: 11.5px; }
+  .st .hh b { font-size: 14px; color: #fff; }
+  .st .hh span.s { font-size: 12px; color: var(--on-dark2); }
+  .fx { margin-top: 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .fx .v0 { font-size: 15px; color: var(--lime); margin-right: 2px; }
+  .fx .tk { height: 28px; padding: 0 9px; border-radius: 7px; background: rgba(255,255,255,.1); display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #fff; }
+  .fx .tk b { color: var(--lime); font-weight: 800; }
+  .fx .op { font-size: 15px; font-weight: 800; color: var(--on-dark2); }
+  .fx .tk.c { background: rgba(255,107,69,.18); border: 1px solid rgba(255,107,69,.6); }
+  .fx .tk.c b { color: #FFB39E; }
+  .fx .nt { font-size: 12px; color: var(--on-dark2); margin-left: 4px; }
+  .st.s2 .ln { margin-top: 9px; font-size: 13px; color: #fff; white-space: nowrap; }
+  .st.s2 .ln b { color: var(--lime); }
+
+  /* 산출물 */
+  .out { position: absolute; left: 892px; width: 388px; height: 80px; padding: 0; }
+  .out .ic { position: absolute; left: 14px; top: 17px; width: 46px; height: 46px; }
+  .out .ic svg.f { position: absolute; left: 0; top: 0; }
+  .out .ic svg.lucide { position: absolute; left: 13px; top: 13px; width: 20px; height: 20px; color: var(--ink); stroke-width: 2.2; }
+  .out .tx { position: absolute; left: 74px; top: 15px; right: 12px; white-space: nowrap; }
+  .out .tx .a { display: flex; align-items: center; gap: 7px; }
+  .out .tx b { font-size: 15.5px; color: var(--text); }
+  .out .tx .chip { height: 21px; font-size: 11px; }
+  .out .tx .s { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .out .no { position: absolute; right: 14px; top: 10px; font-size: 13px; color: var(--faint); }
+
+  /* 되돌림 고리 */
+  .loop { position: absolute; left: 0; top: 0; }
+  .lbl { position: absolute; left: 520px; top: 390px; height: 40px; padding: 0 14px 0 10px; border-radius: 99px; background: #fff; border: 2px solid var(--lime-d);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: var(--sh); }
+  .lbl .chip { height: 24px; font-size: 12px; }
+  .lbl b { font-size: 14.5px; color: var(--text); }
+  .lbl b em { font-style: normal; color: var(--lime-d); }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <!-- 입력 -->
+  <div class="card src" id="src">
+    <div class="h"><b data-head>열린데이터 10종</b><span class="chip o">서울 열린데이터광장</span></div>
+  </div>
+
+  <!-- 화살표 -->
+  <svg class="ar" style="left:374px; top:150px" width="28" height="52" viewBox="0 0 28 52"><polygon points="4,6 20,26 4,46 4,36 12,26 4,16" fill="#0F1522"/></svg>
+  <svg class="ar" style="left:858px; top:150px" width="28" height="52" viewBox="0 0 28 52"><polygon points="4,6 20,26 4,46 4,36 12,26 4,16" fill="#0F1522"/></svg>
+
+  <!-- 엔진 -->
+  <div class="card en">
+    <div class="k"><span class="chip l"><i data-lucide="cpu"></i>엔진</span></div>
+    <div class="t" data-head>쓰레기 위험 지수</div>
+    <div class="unit"><span class="chip"><svg width="13" height="12" viewBox="0 0 14 12"><polygon points="3.5,0 10.5,0 14,6 10.5,12 3.5,12 0,6" fill="none" stroke="#D2F54A" stroke-width="2"/></svg>칸 한 변 약 40m(약 0.004㎢)</span><em>×</em><span class="chip"><i data-lucide="clock-3"></i>1시간</span></div>
+    <div class="heat" id="heat"></div>
+    <div class="st s1">
+      <div class="hh"><span class="chip l">1단계 지금</span><b>규칙 기반 가중합</b><span class="s">설명 가능한 점수</span></div>
+      <div class="fx"><span class="v0" data-num>v0 =</span><span class="tk">밤 술집 <b>×3</b></span><span class="op">+</span><span class="tk">편의점 <b>×2</b></span><span class="op">+</span><span class="tk">기타 음식점 <b>×0.3</b></span></div>
+      <div class="fx"><span class="op">×</span><span class="tk c">휴지통 300m 밖 <b>1.2</b></span><span class="nt">생활인구·S-DoT로 시간대 보정</span></div>
+    </div>
+    <div class="st s2">
+      <div class="hh"><span class="chip od">2단계 실증 후</span><b>학습 모델로 교체</b></div>
+      <div class="ln">정답 = <b>줍기 기록(칸별 실제 수거량)</b></div>
+    </div>
+  </div>
+
+  <!-- 산출물 -->
+  <div id="outs"></div>
+
+  <!-- 되돌림 고리 -->
+  <svg class="loop" width="1280" height="446" viewBox="0 0 1280 446">
+    <path d="M1086,354 L1086,410 L640,410 L640,366" fill="none" stroke="#45700A" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round"/>
+    <polygon points="630,370 640,354 650,370" fill="#45700A"/>
+    <circle cx="1086" cy="354" r="5" fill="#45700A"/>
+  </svg>
+  <div class="lbl"><span class="chip l"><i data-lucide="refresh-cw"></i>되돌림</span><b>청년의 줍기 기록 = 공공데이터에 없는 <em>'실제 쓰레기 발생'</em> 데이터</b></div>
+
+  <div class="k-basis">출처: 서울 열린데이터광장(ID는 카드 안). v0 식은 음식점 인허가와 휴지통 위치만으로 건대 지도에 먼저 적용, 나머지 데이터는 시간대 보정과 검증에 씀</div>
+  <div class="k-lower">
+    <div class="tab" data-head>엔진</div>
+    <div class="bar"><span class="num" data-num>10<small>종</small></span><span class="tail">생활인구부터 한강 쓰레기까지 칸 하나에</span>
+      <span class="basis">생활인구는 서울시·KT 공동 저작물, 분석 결과물만 상업 이용</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  // ── 입력 5묶음
+  const G = [
+    ['users', '사람', [['생활인구 250m', 'OA-23016'], ['S-DoT 유동인구', 'OA-15964']], '밤 청년 인구, 시간대 보정'],
+    ['store', '가게', [['일반음식점 인허가', 'OA-23056'], ['휴게음식점 인허가', 'OA-23059']], '밤 술집·편의점 밀도'],
+    ['trash-2', '시설', [['가로휴지통', 'OA-15069'], ['공중화장실', 'OA-22586']], '휴지통 공백, 화장실 거리'],
+    ['radio', '실시간', [['실시간 도시데이터', 'OA-21285'], ['문화행사', 'OA-15486']], '당일 인파, 행사 종료 시각'],
+    ['badge-check', '검증', [['한강공원 쓰레기', 'OA-22371'], ['위치별 불편신고', 'OA-12053']], '실제 쓰레기량, 민원 추이'],
+  ];
+  const src = document.getElementById('src');
+  G.forEach(([ic, nm, ds, u], i) => {
+    const d = document.createElement('div'); d.className = 'gr'; d.style.top = (52 + i * 78) + 'px';
+    d.innerHTML = `<div class="lb"><i data-lucide="${ic}"></i><span>${nm}</span></div><div class="ds">`
+      + ds.map(([a, b]) => `<div class="d"><b>${a}</b><i>${b}</i></div>`).join('') + `<div class="u">→ ${u}</div></div>`;
+    src.appendChild(d);
+  });
+
+  // ── 엔진 속 작은 육각 열지도(점수 높을수록 코랄)
+  const R = 13, DX = 1.5 * R, DY = Math.sqrt(3) * R;
+  const V = [[.15, .35, .2], [.3, .7, .55, .25], [.2, .9, 1, .5], [.35, .8, .65, .3], [.1, .4, .25]];
+  const poly = (cx, cy, rr) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+  const col = (v) => { const c0 = [38, 50, 74], c1 = [255, 107, 69], t = Math.pow(v, .8); return `rgb(${lerp(c0[0], c1[0], t)},${lerp(c0[1], c1[1], t)},${lerp(c0[2], c1[2], t)})`; };
+  let g = `<svg width="${(DX * 4 + 2 * R + 2).toFixed(0)}" height="${(DY * 4 + 2).toFixed(0)}" viewBox="0 0 ${(DX * 4 + 2 * R + 2).toFixed(1)} ${(DY * 4 + 2).toFixed(1)}">`;
+  V.forEach((colv, q) => {
+    const off = colv.length === 3 ? DY : DY / 2;
+    colv.forEach((v, r) => { const cx = R + 1 + q * DX, cy = off + 1 + r * DY; g += `<polygon points="${poly(cx, cy, R * 0.92)}" fill="${col(v)}"/>`; });
+  });
+  // 가장 높은 칸 테두리
+  g += `<polygon points="${poly(R + 1 + 2 * DX, DY / 2 + 1 + 2 * DY, R * 0.92)}" fill="none" stroke="#FFFFFF" stroke-width="2"/>`;
+  g += '</svg>';
+  document.getElementById('heat').innerHTML = g;
+
+  // ── 산출물 4
+  const O = [
+    ['map', '청년 퀘스트 지도', '청년 크루', '어두운 칸에 오늘 밤 퀘스트를 띄움'],
+    ['truck', '휴지통·청결기동대 배치 추천', '광진구', '칸별 위험으로 동선과 임시 휴지통 결정'],
+    ['tag', '브랜드 쓰레기 리포트', '후원 기업', '자사 포장재가 어디서 언제 나오는지'],
+    ['flag', '행사 클린업 계획서', '행사 주최사', '인파 밀도로 칸별 예상량, 레이드 칸 설정'],
+  ];
+  const outs = document.getElementById('outs');
+  const HEX = (w, h, fill) => { const a = w * 0.25; return `<svg class="f" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="${a},1 ${w - a},1 ${w - 1},${h / 2} ${w - a},${h - 1} ${a},${h - 1} 1,${h / 2}" fill="${fill}" stroke="#0F1522" stroke-width="2"/></svg>`; };
+  O.forEach(([ic, t, who, s], i) => {
+    const d = document.createElement('div'); d.className = 'card out'; d.style.top = (i * 90.7) + 'px';
+    d.innerHTML = `<span class="ic">${HEX(46, 46, '#D2F54A')}<i data-lucide="${ic}"></i></span>`
+      + `<div class="tx"><div class="a"><b>${t}</b><span class="chip g">${who}</span></div><div class="s">${s}</div></div>`;
+    outs.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

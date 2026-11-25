@@ -1,0 +1,167 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 클린 레이드 — 불꽃 잔상 아래 한강공원에서 봉투를 들고 환호하는 크루(연출 이미지). 왼쪽 유리 = 레이드 맵(48칸 중 남은 7칸, 칸마다 체력 막대)
+     + 아래 주최사 콘솔. 오른쪽 위 유리 = 전광판 실시간 크루 순위(꼬리가 실제 전광판을 가리킴). 위 흐름 칩, 크루 옆 자막 '정화 완료!'. 숫자는 모두 예시. */
+  .bg { left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; object-position: 50% 17%; }
+  .sh1 { position: absolute; left: 0; top: 0; width: 640px; height: 446px; border-radius: 16px 0 0 16px;
+    background: linear-gradient(90deg, rgba(15,21,34,.72) 0%, rgba(15,21,34,.44) 55%, rgba(15,21,34,0) 100%); }
+  .sh2 { position: absolute; left: 0; top: 0; width: 1280px; height: 150px; border-radius: 16px 16px 0 0;
+    background: linear-gradient(180deg, rgba(15,21,34,.62) 0%, rgba(15,21,34,0) 100%); }
+
+  /* ① 레이드 맵 */
+  .mp { left: 18px; top: 18px; width: 396px; height: 292px; }
+  .mp .h { position: absolute; left: 18px; right: 16px; top: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .mp .h .lv { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 4px rgba(255,107,69,.28); flex: none; }
+  .mp .h b { font-size: 15.5px; color: #fff; }
+  .mp .h span { font-size: 12px; color: var(--on-dark2); }
+  .mp .h .chip { margin-left: auto; height: 21px; font-size: 11px; background: rgba(255,255,255,.16); }
+  .tm { position: absolute; left: 18px; top: 46px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .tm span { font-size: 12.5px; color: var(--on-dark2); }
+  .tm b { font-size: 30px; line-height: 1; color: #fff; }
+  .left { position: absolute; right: 16px; top: 46px; height: 30px; padding: 0 10px; border-radius: 8px; background: rgba(15,21,34,.72); border: 1px solid rgba(210,245,74,.55);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .left span { font-size: 15px; color: var(--lime); }
+  .hexmap { position: absolute; left: 14px; top: 88px; }
+  .lg { position: absolute; left: 18px; right: 16px; top: 258px; display: flex; align-items: center; gap: 14px; white-space: nowrap; font-size: 12px; color: var(--on-dark2); }
+  .lg span { display: flex; align-items: center; gap: 6px; }
+  .lg svg { flex: none; }
+  .tagc { position: absolute; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ink); border: 1px solid var(--lime); color: var(--lime);
+    font-size: 11.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .tagc svg { width: 12px; height: 12px; }
+
+  /* ③ 주최사 콘솔 */
+  .cs { left: 18px; top: 322px; width: 396px; height: 106px; }
+  .cs .h { position: absolute; left: 18px; right: 16px; top: 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .cs .h svg { width: 15px; height: 15px; color: var(--lime); }
+  .cs .h b { font-size: 14px; color: #fff; }
+  .cs .h span { margin-left: auto; font-size: 11.5px; color: var(--on-dark2); }
+  .kp { position: absolute; top: 40px; width: 116px; height: 54px; border-radius: 10px; background: rgba(15,21,34,.5); border: 1px solid rgba(255,255,255,.12); padding: 7px 10px 0 10px; }
+  .kp .v { font-size: 22px; line-height: 1; color: #fff; white-space: nowrap; }
+  .kp .v small { font-size: 12px; margin-left: 2px; }
+  .kp .l { margin-top: 5px; font-size: 11.5px; color: var(--on-dark2); white-space: nowrap; }
+  .kp.hot { border-color: var(--coral); background: rgba(201,60,27,.28); }
+  .kp.hot .v { color: #FFB39E; }
+
+  /* 위 흐름 칩 */
+  .flow { position: absolute; left: 432px; top: 18px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .flow .st { height: 30px; padding: 0 11px; border-radius: 99px; background: rgba(15,21,34,.84); border: 1px solid rgba(255,255,255,.34); color: #fff;
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .flow .st svg { width: 14px; height: 14px; color: var(--lime); }
+  .flow .st.on { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .flow .st.on svg { color: var(--ink); }
+  .flow .ar { width: 14px; height: 14px; color: rgba(255,255,255,.75); }
+
+  /* ② 전광판 순위 */
+  .rk { left: 880px; top: 18px; width: 382px; height: 150px; background: rgba(15,21,34,.66); }
+  .rk .h { position: absolute; left: 16px; right: 14px; top: 11px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .rk .h .lv { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex: none; }
+  .rk .h b { font-size: 14px; color: #fff; }
+  .rk .h span { font-size: 11.5px; color: var(--on-dark2); }
+  .rk .h .col { margin-left: auto; display: flex; gap: 0; }
+  .rk .h .col span { width: 54px; text-align: right; font-size: 11px; }
+  .rr { position: absolute; left: 10px; right: 10px; height: 22px; display: flex; align-items: center; gap: 8px; padding: 0 6px; border-radius: 6px; white-space: nowrap; }
+  .rr .n { width: 16px; font-size: 13px; color: var(--on-dark2); text-align: center; }
+  .rr b { font-size: 13px; color: #fff; font-weight: 700; }
+  .rr .v { width: 54px; text-align: right; font-size: 13px; color: var(--on-dark); }
+  .rr .vs { margin-left: auto; display: flex; }
+  .rr.me { background: var(--lime); }
+  .rr.me .n, .rr.me b, .rr.me .v { color: var(--ink); font-weight: 800; }
+  .rk-t { position: absolute; left: 968px; top: 167px; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid rgba(255,255,255,.6); }
+
+  .cap1 { left: 428px; top: 326px; font-size: 44px; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="ph bg" src="../assets/art/raid.jpg">
+  <div class="sh1"></div><div class="sh2"></div>
+
+  <div class="glass mp" id="mp" data-bright="0.8">
+    <div class="h"><span class="lv"></span><b data-head>클린 레이드</b><span>여의도 한강공원, 불꽃쇼 직후</span><span class="chip">화면 시안</span></div>
+    <div class="tm"><span>남은 시간</span><b data-num>07:36</b></div>
+    <div class="left"><span data-pix>남은 칸 7/48</span></div>
+    <div class="hexmap" id="hexmap"></div>
+    <div class="lg">
+      <span><svg width="16" height="14" viewBox="0 0 16 14"><polygon points="4,0 12,0 16,7 12,14 4,14 0,7" fill="#D2F54A"/></svg>정화</span>
+      <span><svg width="16" height="14" viewBox="0 0 16 14"><polygon points="4,0 12,0 16,7 12,14 4,14 0,7" fill="#FF6B45"/></svg>남음, 막대 = 예상 쓰레기량</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="3" fill="#0F1522" stroke="#FFFFFF" stroke-width="1.6"/></svg>수거 거점</span>
+    </div>
+  </div>
+
+  <div class="glass cs" data-bright="0.8">
+    <div class="h"><i data-lucide="monitor"></i><b>주최사 콘솔</b><span>밤샘 수거팀은 남은 칸에만</span></div>
+    <div class="kp hot" style="left:16px"><div class="v" data-num>7<small>칸</small></div><div class="l">남은 칸</div></div>
+    <div class="kp" style="left:140px"><div class="v" data-num>3<small>팀</small></div><div class="l">투입 수거팀</div></div>
+    <div class="kp" style="left:264px"><div class="v" data-num>1.6<small>톤</small></div><div class="l">레이드 수거량</div></div>
+  </div>
+
+  <div class="flow">
+    <span class="st"><i data-lucide="bell-ring"></i>종료 10분 전 알림</span><i data-lucide="chevron-right" class="ar"></i>
+    <span class="st on"><i data-lucide="timer"></i>30분 레이드</span><i data-lucide="chevron-right" class="ar"></i>
+    <span class="st"><i data-lucide="truck"></i>남은 칸만 밤샘 수거</span>
+  </div>
+
+  <div class="glass rk" id="rk" data-bright="0.8">
+    <div class="h"><span class="lv"></span><b>실시간 크루 순위</b><span>전광판</span><span class="col"><span>정화 칸</span><span>수거량</span></span></div>
+  </div>
+  <div class="rk-t"></div>
+
+  <div class="cap cap1" data-head data-stroke="0F1522:6:5">정화 완료!</div>
+  <div class="ai" style="right:16px; top:416px">연출 이미지(생성형 AI)</div>
+
+  <div class="k-basis on">출처: 뉴데일리(2026.9.7.) 2026 서울세계불꽃축제 밤샘 수거 1,300명(한화 임직원 1,200명, 서울시·용역 100명). 레이드 화면은 시안, 화면 속 숫자는 예시</div>
+  <div class="k-lower">
+    <div class="tab" data-head>레이드</div>
+    <div class="bar"><span class="num" data-num>30<small>분</small></span><span class="tail">행사 종료 직후, 칸을 치워 차지하는 타임어택</span>
+      <span class="basis">2026 불꽃축제 밤샘 수거 1,300명</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  // ── 레이드 맵: flat-top 육각 48칸(강변을 따라 길쭉한 띠), 남은 7칸(코랄)엔 체력 막대
+  const R = 18.2, DX = 1.5 * R, DY = Math.sqrt(3) * R;
+  // 열마다 [시작 행, 칸 수] — 공원 띠 모양
+  const COLS = [[1, 3], [1, 3], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [1, 3], [1, 3]];
+  const left = { '2,0': 62, '3,1': 38, '7,0': 88, '8,1': 54, '10,2': 26, '11,3': 70, '12,1': 44 };   // 남은 칸 → 체력 %
+  const hubs = ['2,3', '9,3'];
+  const cells = [];
+  COLS.forEach(([r0, n], q) => { for (let r = r0; r < r0 + n; r++) cells.push([q, r]); });
+  const W = DX * (COLS.length - 1) + 2 * R + 4, H = DY * 4.5 + 4;
+  let g = `<svg width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}">`;
+  // 강 표시(아래 띠)
+  const poly = (cx, cy, rr) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  const pos = (q, r) => [R + 2 + q * DX, DY / 2 + 2 + r * DY + (q % 2 ? DY / 2 : 0)];
+  cells.forEach(([q, r]) => {
+    const [cx, cy] = pos(q, r), k = `${q},${r}`;
+    if (k in left) g += `<polygon points="${poly(cx, cy, R * 0.93)}" fill="#FF6B45" stroke="#FFD2C4" stroke-width="1.2"/>`;
+    else g += `<polygon points="${poly(cx, cy, R * 0.93)}" fill="#D2F54A" fill-opacity="0.92"/>`;
+  });
+  Object.entries(left).forEach(([k, hp]) => {
+    const [q, r] = k.split(',').map(Number), [cx, cy] = pos(q, r), bw = 20;
+    g += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(cy - 2.5).toFixed(1)}" width="${bw}" height="5" rx="2" fill="#0F1522"/>`;
+    g += `<rect x="${(cx - bw / 2 + 1).toFixed(1)}" y="${(cy - 1.5).toFixed(1)}" width="${((bw - 2) * hp / 100).toFixed(1)}" height="3" rx="1.5" fill="#FFFFFF"/>`;
+  });
+  hubs.forEach((k) => {
+    const [q, r] = k.split(',').map(Number), [cx, cy] = pos(q, r);
+    g += `<rect x="${(cx - 6).toFixed(1)}" y="${(cy - 6).toFixed(1)}" width="12" height="12" rx="3" fill="#0F1522" stroke="#FFFFFF" stroke-width="1.6"/>`;
+  });
+  g += '</svg>';
+  const hm = document.getElementById('hexmap'); hm.innerHTML = g;
+  // 크루가 차지한 칸 표시
+  const mp = document.getElementById('mp');
+  const [tx, ty] = pos(6, 3);
+  const t = document.createElement('div'); t.className = 'tagc'; t.innerHTML = '<i data-lucide="flag"></i>새벽세탁소 차지';
+  t.style.left = (14 + tx - 54) + 'px'; t.style.top = (88 + ty - 11) + 'px'; mp.appendChild(t);
+
+  // ── 전광판 순위(예시)
+  const RK = [['새벽세탁소', 9, '42kg'], ['한강러닝크루', 8, '37kg'], ['불꽃줍줍단', 6, '31kg'], ['여의나루팀', 5, '24kg'], ['밤산책회', 4, '19kg']];
+  const rk = document.getElementById('rk');
+  RK.forEach(([n, c, w], i) => {
+    const d = document.createElement('div'); d.className = 'rr' + (i === 0 ? ' me' : ''); d.style.top = (36 + i * 22.5) + 'px';
+    d.innerHTML = `<span class="n" data-num>${i + 1}</span><b>${n}</b><span class="vs"><span class="v" data-num>${c}</span><span class="v" data-num>${w}</span></span>`;
+    rk.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

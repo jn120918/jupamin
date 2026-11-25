@@ -1,0 +1,168 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#F2F3EE">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 한 장 요약 — 왼쪽 먹 카드: 문제(술집 128곳 → 골목 휴지통 0개, 밤 청년 5위, 뚝섬 589톤, 빠진 기업).
+     가운데 주인공: 육각 고리(청년이 줍는다 → 데이터가 쌓인다 → 기업·주최사·구청이 낸다 → 골목으로 돌아간다 → 다시 청년), 가운데 '줍파민'.
+     오른쪽 흰 카드: 평가 항목별 한 줄(배점 · 근거 · 장 번호). 바닥 결론 띠: 목표 25곳. */
+  .pb { position: absolute; left: 0; top: 0; width: 330px; height: 446px; padding: 20px 22px 0 22px; }
+  .pb .h { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .pb .h .chip { height: 24px; font-size: 12.5px; }
+  .pb .h span.s { font-size: 12.5px; color: var(--on-dark2); }
+  .big { position: absolute; top: 64px; white-space: nowrap; }
+  .big .v { font-size: 58px; line-height: 1; color: #fff; }
+  .big .v small { font-size: 24px; margin-left: 2px; }
+  .big .l { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: var(--on-dark2); }
+  .big.z .v { color: var(--coral); }
+  .big.z .l { color: #fff; }
+  .arw { position: absolute; left: 158px; top: 76px; width: 40px; height: 40px; color: var(--on-dark3); }
+  .arw svg { width: 40px; height: 40px; stroke-width: 2.4; }
+  .pb .dv { position: absolute; left: 22px; right: 22px; top: 176px; height: 1px; background: rgba(255,255,255,.12); }
+  .st { position: absolute; left: 22px; right: 22px; height: 60px; }
+  .st .v { position: absolute; left: 0; top: 4px; font-size: 34px; line-height: 1; color: var(--lime); white-space: nowrap; }
+  .st .v small { font-size: 16px; margin-left: 1px; }
+  .st .t { position: absolute; left: 112px; top: 2px; white-space: nowrap; }
+  .st .t b { display: block; font-size: 14.5px; color: #fff; }
+  .st .t span { display: block; margin-top: 4px; font-size: 12px; color: var(--on-dark2); }
+  .gap { position: absolute; left: 22px; right: 22px; top: 348px; height: 78px; border-radius: 12px; border: 2px dashed var(--coral);
+    background: rgba(255,107,69,.10); padding: 0 14px; display: flex; align-items: center; gap: 12px; }
+  .gap .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--coral-d); display: grid; place-items: center; }
+  .gap .ic svg { width: 20px; height: 20px; color: #fff; }
+  .gap .tx { white-space: nowrap; }
+  .gap .tx b { display: block; font-size: 14px; color: #fff; }
+  .gap .tx span { display: block; margin-top: 4px; font-size: 12px; color: var(--on-dark2); }
+
+  /* 가운데 고리 */
+  .lp { position: absolute; left: 350px; top: 0; width: 430px; height: 446px; }
+  .lp .h { position: absolute; left: 4px; top: 4px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .lp .h b { font-size: 16.5px; color: var(--text); }
+  .lp .h .chip { height: 23px; font-size: 12px; }
+  svg.ring { position: absolute; left: 0; top: 0; }
+  .hc { position: absolute; width: 150px; text-align: center; white-space: nowrap; }
+  .hc .no { font-size: 13px; color: var(--lime-d); }
+  .hc .a { margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--text2); }
+  .hc .b { margin-top: 1px; font-size: 24px; line-height: 1.12; color: var(--text); }
+  .hc .c { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .hc.on .no { color: var(--ink); } .hc.on .a { color: var(--ink); } .hc.on .c { color: #34410F; }
+  .core { position: absolute; width: 112px; text-align: center; font-size: 23px; color: var(--lime); white-space: nowrap; }
+  .again { position: absolute; height: 24px; padding: 0 9px; border-radius: 99px; background: var(--ink); color: var(--lime); font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .again svg { width: 13px; height: 13px; stroke-width: 2.6; }
+
+  /* 오른쪽 평가 항목 */
+  .ev { left: 800px; top: 0; width: 480px; height: 446px; }
+  .ev .h { position: absolute; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ev .h b { font-size: 16.5px; color: var(--text); }
+  .ev .h .chip { height: 23px; font-size: 12px; }
+  .er { position: absolute; left: 12px; right: 12px; height: 88px; border-radius: 12px; }
+  .er.top { background: var(--lime-50); }
+  .er .sc { position: absolute; left: 12px; top: 14px; width: 78px; white-space: nowrap; }
+  .er .sc span { display: block; font-size: 13.5px; font-weight: 800; color: var(--text2); }
+  .er .sc b { display: block; margin-top: 2px; font-size: 36px; line-height: 1; color: var(--text); }
+  .er .sc b small { font-size: 15px; margin-left: 1px; }
+  .er .tx { position: absolute; left: 98px; top: 20px; white-space: nowrap; }
+  .er .tx b { display: block; font-size: 15px; color: var(--text); }
+  .er .tx span { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .er .tx span .chip { height: 21px; font-size: 11.5px; padding: 0 8px; }
+  .er .pg { position: absolute; right: 12px; top: 31px; height: 26px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line); background: #fff;
+    font-size: 12.5px; font-weight: 800; color: var(--text2); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .er .pg svg { width: 13px; height: 13px; color: var(--lime-d); stroke-width: 2.6; }
+  .er .ln { position: absolute; left: 12px; right: 12px; bottom: -1px; height: 1px; background: var(--line2); }
+  .k-basis { left: 0; top: 456px; color: #4B5263; }
+</style></head><body><div class="a2">
+  <!-- 문제 -->
+  <div class="card dk pb">
+    <div class="h"><span class="chip c">문제</span><span class="s">건대맛의거리 골목 10개 도로</span></div>
+    <div class="big" style="left:22px"><div class="v" data-num>128<small>곳</small></div><div class="l">밤 술집</div></div>
+    <span class="arw"><i data-lucide="arrow-right"></i></span>
+    <div class="big z" style="left:210px"><div class="v" data-num>0<small>개</small></div><div class="l">가로휴지통</div></div>
+    <div class="dv"></div>
+    <div class="st" style="top:196px"><span class="v" data-num>5<small>위</small></span>
+      <span class="t"><b>건대 밤 청년 생활인구</b><span>서울 427개 동 중, 금·토 밤</span></span></div>
+    <div class="st" style="top:268px"><span class="v" data-num>589<small>톤</small></span>
+      <span class="t"><b>뚝섬한강공원 쓰레기</b><span>2023년, 한강공원 2위</span></span></div>
+    <div class="gap"><span class="ic"><i data-lucide="factory"></i></span>
+      <span class="tx"><b>포장재를 만든 기업은 빠져 있음</b><span>버리는 사람, 치우는 사람, 내는 사람이 제각각</span></span></div>
+  </div>
+
+  <!-- 해법 고리 -->
+  <div class="lp" id="lp">
+    <div class="h"><b>줍파민 한 바퀴</b><span class="chip l">해법</span></div>
+    <svg class="ring" id="ring" width="430" height="446"></svg>
+  </div>
+
+  <!-- 평가 항목 -->
+  <div class="card ev" id="ev">
+    <div class="h"><b>평가 항목별 한 줄</b><span class="chip o">배점 100</span></div>
+  </div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>목표</div>
+    <div class="bar"><span class="num" data-num>25<small>곳</small></span><span class="tail">건대맛의거리 한 곳에서 달빛야장 25곳까지</span>
+      <span class="basis">달빛야장 2028년 25곳 계획</span></div>
+  </div>
+  <div class="k-basis">출처: 일반·휴게음식점 인허가(OA-23056·23059), 가로휴지통 설치정보(OA-15069), 생활인구(OA-23016), 한강공원 쓰레기(OA-22371). 매출은 가정</div>
+</div>
+<script>
+(() => {
+  // ── 고리: flat-top 육각 4칸(시계 방향) + 가운데 '줍파민'
+  const hex = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
+  const CX = 215, CY = 244, R = 86;
+  const N = [
+    { x: 105, y: 136, no: '01', a: '청년이', b: '줍는다', c: '퀘스트·도감', on: true },
+    { x: 325, y: 136, no: '02', a: '데이터가', b: '쌓인다', c: '브랜드 쓰레기 지도' },
+    { x: 325, y: 352, no: '03', a: '기업·주최사·구청이', b: '낸다', c: '후원·운영·구독' },
+    { x: 105, y: 352, no: '04', a: '골목으로', b: '돌아간다', c: '쿠폰·봉사시간' },
+  ];
+  let g = '';
+  // 바깥 고리(점선 원 대신 호 4개 + 화살촉)
+  const RR = Math.hypot(N[0].x - CX, N[0].y - CY);
+  const ang = N.map(n => Math.atan2(n.y - CY, n.x - CX));
+  const arc = (a0, a1) => { const pts = []; const n = 18; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; pts.push(`${(CX + RR * Math.cos(t)).toFixed(1)},${(CY + RR * Math.sin(t)).toFixed(1)}`); } return pts; };
+  for (let i = 0; i < 4; i++) {
+    let a0 = ang[i], a1 = ang[(i + 1) % 4]; if (a1 < a0) a1 += Math.PI * 2;
+    const vert = i % 2 === 1, s = a0 + (vert ? 0.58 : 0.50), e = a1 - (vert ? 0.64 : 0.56);
+    const pts = arc(s, e);
+    g += `<polyline points="${pts.join(' ')}" fill="none" stroke="#0F1522" stroke-width="3" stroke-linecap="round"/>`;
+    // 화살촉
+    const ex = CX + RR * Math.cos(e), ey = CY + RR * Math.sin(e), tx = -Math.sin(e), ty = Math.cos(e), nx = Math.cos(e), ny = Math.sin(e);
+    const L = 13, W = 7.5;
+    g += `<polygon points="${(ex + tx * L).toFixed(1)},${(ey + ty * L).toFixed(1)} ${(ex + nx * W).toFixed(1)},${(ey + ny * W).toFixed(1)} ${(ex - nx * W).toFixed(1)},${(ey - ny * W).toFixed(1)}" fill="#0F1522"/>`;
+  }
+  N.forEach(n => {
+    g += `<polygon points="${hex(n.x, n.y, R)}" fill="${n.on ? '#D2F54A' : '#FFFFFF'}" stroke="#0F1522" stroke-width="${n.on ? 2.5 : 2}" stroke-linejoin="round"/>`;
+  });
+  g += `<polygon points="${hex(CX, CY, 58)}" fill="#0F1522" stroke="#0F1522" stroke-width="2"/>`;
+  g += `<polygon points="${hex(CX, CY, 50)}" fill="none" stroke="rgba(210,245,74,0.55)" stroke-width="1.5"/>`;
+  document.getElementById('ring').innerHTML = g;
+  const lp = document.getElementById('lp');
+  N.forEach(n => {
+    const d = document.createElement('div'); d.className = 'hc' + (n.on ? ' on' : '');
+    d.style.left = (n.x - 75) + 'px'; d.style.top = (n.y - 50) + 'px';
+    d.innerHTML = `<div class="no" data-pix>${n.no}</div><div class="a">${n.a}</div><div class="b" data-head>${n.b}</div><div class="c">${n.c}</div>`;
+    lp.appendChild(d);
+  });
+  const c = document.createElement('div'); c.className = 'core'; c.setAttribute('data-head', ''); c.textContent = '줍파민';
+  c.style.left = (CX - 56) + 'px'; c.style.top = (CY - 15) + 'px'; lp.appendChild(c);
+  const ag = document.createElement('div'); ag.className = 'again'; ag.innerHTML = '<i data-lucide="rotate-ccw"></i>다시 청년';
+  ag.style.left = (CX - RR - 40) + 'px'; ag.style.top = (CY - 12) + 'px'; lp.appendChild(ag);
+
+  // ── 평가 항목별 한 줄
+  const E = [
+    { n: '타당성', s: 20, a: '공공데이터 직접 분석 6건', b: '서울시 정책 연계', p: '4~8, 26장' },
+    { n: '창의성', s: 25, a: '반딧불 맵, 도감, 클린 레이드', b: '치운 칸이 밝아지는 게임', p: '9~15장' },
+    { n: '완성도', s: 25, a: '열린데이터 10종 결합', b: '심사위원이 직접 하는 MVP', p: '16~19장' },
+    { n: '사업성', s: 30, a: '세 고객, 가격 근거, PoC 8곳', b: '첫해 매출 약 2.9억 원 <span class="chip hy">가정</span>', p: '22~25장', top: true },
+  ];
+  const ev = document.getElementById('ev');
+  E.forEach((e, i) => {
+    const d = document.createElement('div'); d.className = 'er' + (e.top ? ' top' : ''); d.style.top = (58 + i * 96) + 'px';
+    d.innerHTML = `<div class="sc"><span>${e.n}</span><b data-num>${e.s}<small>점</small></b></div>` +
+      `<div class="tx"><b>${e.a}</b><span>${e.b}</span></div>` +
+      `<span class="pg"><i data-lucide="arrow-right"></i>${e.p}</span>` + (i < 3 && !E[i + 1].top ? '<span class="ln"></span>' : '');
+    ev.appendChild(d);
+  });
+  window.lucide && lucide.createIcons();
+})();
+</script></body></html>

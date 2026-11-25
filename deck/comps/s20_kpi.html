@@ -1,0 +1,135 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 성과 지표 — 게임 점수판 한 장. 8줄 = 번호(픽셀) · 지표 · 측정 방법 · 데이터 출처(앱 기록 / 협조) · 목표(가정).
+     앞 3줄은 연두 테두리 '먼저 볼 지표'. 판 아래 판정 원칙 띠, 바닥 결론 띠. */
+  .bd { position: absolute; left: 0; top: 0; width: 1280px; height: 400px; border-radius: 16px; background: var(--ink2); border: 1px solid rgba(255,255,255,.07); }
+  .hl { position: absolute; top: 13px; font-size: 12.5px; font-weight: 700; color: var(--on-dark3); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .hl .chip { height: 20px; font-size: 11.5px; padding: 0 8px; }
+  .first { position: absolute; left: 10px; top: 44px; width: 1260px; height: 152px; border-radius: 12px; border: 2px solid var(--lime); background: rgba(210,245,74,.06); }
+  .ftag { position: absolute; left: 24px; top: 34px; height: 21px; padding: 0 9px; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 13px;
+    display: flex; align-items: center; white-space: nowrap; }
+
+  .r { position: absolute; left: 10px; width: 1260px; }
+  .r.sep { border-top: 1px solid rgba(255,255,255,.08); }
+  .r .no { position: absolute; left: 14px; font-size: 14px; color: var(--on-dark3); white-space: nowrap; }
+  .r.f .no { color: var(--lime); }
+  .r .nm { position: absolute; left: 52px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .r .nm svg { width: 17px; height: 17px; color: var(--on-dark2); flex: none; }
+  .r.f .nm svg { color: var(--lime); }
+  .r .nm b { font-size: 16px; color: #fff; }
+  .r .nm .chip { height: 20px; font-size: 11.5px; padding: 0 7px; }
+  .r .me { position: absolute; left: 290px; font-size: 14px; color: #fff; white-space: nowrap; }
+  .r .me small { display: block; margin-top: 3px; font-size: 12px; color: var(--on-dark2); }
+  .r .src { position: absolute; left: 836px; height: 23px; padding: 0 9px; border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    display: flex; align-items: center; gap: 4px; }
+  .r .src svg { width: 12px; height: 12px; flex: none; }
+  .src.ap { background: rgba(210,245,74,.16); color: var(--lime); border: 1px solid rgba(210,245,74,.55); }
+  .src.co { background: transparent; color: var(--on-dark2); border: 1px solid rgba(255,255,255,.3); }
+  .r .tg { position: absolute; left: 990px; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .r .tg .v { font-size: 26px; line-height: 1; color: var(--lime); }
+  .r .tg .v small { font-size: 14px; margin-left: 1px; }
+  .r .tg .u { font-size: 13px; font-weight: 700; color: var(--on-dark2); }
+  .r .tg .w { font-size: 17px; line-height: 1; color: var(--lime); }
+  .r .hy { position: absolute; right: 14px; height: 20px; font-size: 11.5px; padding: 0 7px; }
+  .r.f .nm b { font-size: 17.5px; }
+  .r.f .tg .v { font-size: 30px; }
+  .r.f .tg .v small { font-size: 15px; }
+
+  .pr { position: absolute; left: 0; top: 410px; width: 1280px; height: 36px; border-radius: 12px; border: 1px solid rgba(210,245,74,.45); background: rgba(210,245,74,.05);
+    display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; white-space: nowrap; }
+  .pr .chip { height: 24px; font-size: 12.5px; }
+  .pr .chip svg { width: 13px; height: 13px; }
+  .pr b { font-size: 15px; color: #fff; font-weight: 800; }
+  .pr em { font-style: normal; font-size: 15px; font-weight: 800; color: var(--lime); }
+  .pr .s { margin-left: auto; font-size: 12px; color: var(--on-dark3); }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="bd"></div>
+  <div class="hl" style="left:62px">지표</div>
+  <div class="hl" style="left:300px">측정 방법</div>
+  <div class="hl" style="left:846px">데이터는 어디서</div>
+  <div class="hl" style="left:1000px">목표<span class="chip hy">모두 가정</span></div>
+  <div class="first"></div>
+  <div class="ftag" data-pix>먼저 볼 지표</div>
+
+  <!-- 1~3: 먼저 볼 지표 -->
+  <div class="r f" style="top:58px">
+    <span class="no" data-pix style="top:14px">01</span>
+    <span class="nm" style="top:11px"><i data-lucide="sparkles"></i><b data-head>칸 청결도 지수</b></span>
+    <span class="me" style="top:6px">고정 관찰 지점 20곳, 금·토 23시와 다음 날 07시 촬영<small>AI로 쓰레기 개수 세기, 실증 전과 비교</small></span>
+    <span class="src co" style="top:10px"><i data-lucide="camera"></i>관찰 촬영 + AI</span>
+    <span class="tg" style="top:8px"><span class="v" data-num>30<small>%</small></span><span class="u">개선</span></span>
+    <span class="chip hy" style="top:11px">가정</span>
+  </div>
+  <div class="r f sep" style="top:104px">
+    <span class="no" data-pix style="top:14px">02</span>
+    <span class="nm" style="top:11px"><i data-lucide="weight"></i><b data-head>야간 수거량</b></span>
+    <span class="me" style="top:6px">앱 인증 봉투 무게(kg)<small>수거함 QR 인증 때 함께 기록</small></span>
+    <span class="src ap" style="top:10px"><i data-lucide="smartphone"></i>앱 기록</span>
+    <span class="tg" style="top:8px"><span class="v" data-num>1<small>톤</small></span><span class="u">4주 합계</span></span>
+    <span class="chip hy" style="top:11px">가정</span>
+  </div>
+  <div class="r f sep" style="top:150px">
+    <span class="no" data-pix style="top:14px">03</span>
+    <span class="nm" style="top:11px"><i data-lucide="sunrise"></i><b data-head>아침 청소 부담</b></span>
+    <span class="me" style="top:6px">미화원·청결기동대 아침 수거 시간·인력<small>광진구 협조로 실증 전후 비교</small></span>
+    <span class="src co" style="top:10px"><i data-lucide="landmark"></i>구청 협조</span>
+    <span class="tg" style="top:8px"><span class="v" data-num>20<small>%</small></span><span class="u">감소</span></span>
+    <span class="chip hy" style="top:11px">가정</span>
+  </div>
+
+  <!-- 4~8 -->
+  <div class="r" style="top:204px">
+    <span class="no" data-pix style="top:10px">04</span>
+    <span class="nm" style="top:8px"><i data-lucide="users-round"></i><b data-head>참여·유지</b></span>
+    <span class="me" style="top:10px">참여자 수, 4주 재참여율</span>
+    <span class="src ap" style="top:8px"><i data-lucide="smartphone"></i>앱 기록</span>
+    <span class="tg" style="top:7px"><span class="v" data-num>300<small>명</small></span><span class="u">재참여 40%</span></span>
+    <span class="chip hy" style="top:9px">가정</span>
+  </div>
+  <div class="r sep" style="top:242px">
+    <span class="no" data-pix style="top:10px">05</span>
+    <span class="nm" style="top:8px"><i data-lucide="message-square-warning"></i><b data-head>민원</b></span>
+    <span class="me" style="top:10px">해당 구역 쓰레기 민원 건수</span>
+    <span class="src co" style="top:8px"><i data-lucide="landmark"></i>구청 자료</span>
+    <span class="tg" style="top:10px"><span class="w" data-head>감소 추세 확인</span></span>
+    <span class="chip hy" style="top:9px">가정</span>
+  </div>
+  <div class="r sep" style="top:280px">
+    <span class="no" data-pix style="top:10px">06</span>
+    <span class="nm" style="top:8px"><i data-lucide="ticket"></i><b data-head>골목 소비</b></span>
+    <span class="me" style="top:10px">골목 쿠폰 사용 건수·금액</span>
+    <span class="src ap" style="top:8px"><i data-lucide="smartphone"></i>앱 기록</span>
+    <span class="tg" style="top:7px"><span class="v" data-num>1,000<small>건</small></span><span class="u">쿠폰</span></span>
+    <span class="chip hy" style="top:9px">가정</span>
+  </div>
+  <div class="r sep" style="top:318px">
+    <span class="no" data-pix style="top:10px">07</span>
+    <span class="nm" style="top:8px"><i data-lucide="building-2"></i><b data-head>기업 효율</b></span>
+    <span class="me" style="top:10px">퀘스트 1건당 비용, 브랜드 포장재 수거량</span>
+    <span class="src ap" style="top:8px"><i data-lucide="smartphone"></i>앱 기록</span>
+    <span class="tg" style="top:10px"><span class="w" data-head>기업 캠페인 대비</span></span>
+    <span class="chip hy" style="top:9px">가정</span>
+  </div>
+  <div class="r sep" style="top:356px">
+    <span class="no" data-pix style="top:10px">08</span>
+    <span class="nm" style="top:8px"><i data-lucide="party-popper"></i><b data-head>행사 효과</b><span class="chip od">2단계</span></span>
+    <span class="me" style="top:10px">밤샘 수거 인력·시간, 레이드 뒤 남은 칸 수</span>
+    <span class="src co" style="top:8px"><i data-lucide="flag"></i>주최사 협조</span>
+    <span class="tg" style="top:7px"><span class="v" data-num>30<small>%</small></span><span class="u">인력 절감</span></span>
+    <span class="chip hy" style="top:9px">가정</span>
+  </div>
+
+  <div class="pr"><span class="chip l"><i data-lucide="scale"></i>판정 원칙</span><b>데이터는 서비스 안에서 저절로 쌓임</b><em>봉투 무게, 칸 상태, 쿠폰</em>
+    <span class="s">앱 기록 4줄은 따로 조사하지 않음</span></div>
+
+  <div class="k-lower">
+    <div class="tab" data-head>목표</div>
+    <div class="bar"><span class="num" data-num>30<small>%</small></span><span class="tail">칸 청결도 개선(가정), 고정 관찰 지점 20곳 전후 비교</span>
+      <span class="basis">1단계에서 검증</span></div>
+  </div>
+  <div class="k-basis on">목표치는 모두 가정(1단계 실증 4주에서 검증), 아침 청소 부담·민원은 광진구 협조 전제, 행사 효과는 2단계 레이드에서 측정</div>
+</div></body></html>
