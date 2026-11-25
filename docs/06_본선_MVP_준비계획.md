@@ -181,4 +181,6 @@ TypeScript · Next.js · Tailwind · shadcn/ui · MapLibre GL · Supabase(Postgr
 - **수거함**: 시연용 4개(B01 동일로22길 · B02 아차산로33길 · B03 능동로19길 · B04 능동로13길, 각 골목 최고 위험 칸) — `pipeline/db.py seed-bins`, QR 카드 `pipeline/make_qr.py` → `bins/`(git 제외, 서명 포함)
 - **테스트**: `tests/flow.spec.ts` — 접속 → 크루 → 촬영 → 인식 → 후보 밖 품목 고치기 거절 → 수거함 인증 → 칸 연두 확인 → 같은 QR 중복 막힘 → 도감 수집 · 틀린 서명 거절
 - **디자인 판정**: 덱 12장 시안과 **같은 톤 — 일치** → `docs/screens/README.md` 2단계 · `docs/screens/stage2_vs_deck.png`
+- **운영 배포·검증**: main 푸시 → 운영 자동 배포(커밋 7e1b4ce, 함수 지역 icn1) → https://jupamin.vercel.app 에서 Playwright 6건 통과(흐름 테스트 포함) · 분당 제한 확인(7번째 요청 429) · 브라우저 직접 줍기 등록 거절(42501)
+- 배포 중 고친 것: 루트 `.gitignore` 의 `bins/` 가 `app/src/app/api/bins/` 까지 숨겨 운영 404 → `/bins/` 로 한정
 - **본선 전 할 일**: 테스트가 운영 DB 에 남긴 크루·줍기 정리 · 테스트 사진을 실제 시연 소품 사진으로 교체해 다시 비교 · 기획안 6-1(Claude → Gemini) 수정 후 12/7 까지 재제출
