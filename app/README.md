@@ -27,10 +27,9 @@ pnpm lint
 - 위험 지수: `python -I pipeline/build_risk.py` → `public/data/risk.geojson`, `risk_meta.json` (원본은 루트 `data/`, git 제외)
 - DB: `python -I pipeline/db.py migrate | seed-cells | status` (Supabase `jupamin`, 마이그레이션은 루트 `supabase/migrations/`)
 
-## 배포 (Vercel `lck3/jupamin`)
+## 배포 (Vercel `lck3/jupamin`, GitHub `jn120918/jupamin` 연결)
 
-- 프레임워크는 `vercel.json` 에서 Next.js 로 지정(프로젝트 기본값이 Other 라서 필요).
-- 미리보기: `app/` 에서 `vercel deploy --environment=preview --scope lck3`
-- git 커밋 이메일은 이 저장소에만 `jn120918@gmail.com`(Vercel 계정과 같음)으로 설정돼 있다 — 다르면 Hobby 플랜이 배포를 막는다(`TEAM_ACCESS_REQUIRED`).
-- 보호된 미리보기 검사: `E2E_BASE_URL=<미리보기 주소> vercel env run --scope lck3 -- pnpm exec playwright test`
-  (OIDC 토큰은 미리보기 주소로 가는 요청에만 붙는다 — `tests/risk.spec.ts`)
+- **자동 배포**: `main` 에 푸시 → 운영(https://jupamin.vercel.app), 다른 브랜치·PR → 미리보기. 프로젝트 루트 폴더는 `app`, Node 24.
+- git 커밋 이메일은 이 저장소에만 `jn120918@gmail.com` — Vercel 계정·GitHub 로그인 연결(jn120918)과 같아야 Hobby 플랜이 배포를 막지 않는다(`TEAM_ACCESS_REQUIRED`).
+- 미리보기는 Vercel 로그인 보호. 보호된 미리보기 검사: `E2E_BASE_URL=<미리보기 주소> vercel env run --scope lck3 -- pnpm exec playwright test`
+  (OIDC 토큰은 미리보기 주소로 가는 요청에만 붙는다 — `tests/risk.spec.ts`). 운영 주소는 공개라 `E2E_BASE_URL=https://jupamin.vercel.app pnpm exec playwright test`.
