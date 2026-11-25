@@ -197,14 +197,14 @@ export default function RiskView() {
 
         <div className="mt-3 flex items-center gap-2 text-[13px] text-on-dark2">
           <span>낮음</span>
-          <span className="h-2.5 flex-1 rounded bg-[linear-gradient(90deg,#26324A,#47344A_20%,#8E3424_45%,#C93C1B_70%,#FF6B45)]" />
+          <span className="h-2.5 flex-1 rounded bg-[linear-gradient(90deg,#26324A,#3E3346_8%,#7A3428_20%,#C93C1B_38%,#FF6B45_62%,#FF8A66)]" />
           <span>높음</span>
           <span className="ml-2 inline-block h-3 w-3 rounded-sm border-2 border-lime" />
           <span>강조 칸</span>
         </div>
         <p className="mt-2 text-[11px] leading-snug text-on-dark3">
-          한 변 40m 육각 칸 · 인허가(OA-23056·23059), 생활인구(OA-23016, 서울시·KT), S-DoT(OA-15964), 휴지통(OA-15069) · 뚝섬 공원
-          경계 © OpenStreetMap
+          한 변 40m 육각 칸 · 서울 열린데이터광장 인허가(OA-23056·23059), 생활인구(OA-23016, 서울시·KT), S-DoT(OA-15964),
+          휴지통(OA-15069) · 지도 © OpenFreeMap · OpenMapTiles · OpenStreetMap
         </p>
       </section>
 

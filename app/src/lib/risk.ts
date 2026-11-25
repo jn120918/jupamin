@@ -32,22 +32,23 @@ export const HOUR_ORDER = Array.from({ length: 24 }, (_, i) => (12 + i) % 24);
 export const NIGHT_HOURS = new Set([21, 22, 23, 0, 1, 2]);
 export const DEFAULT_HOUR = 22;
 
-/** 위험 색: 낮음 ink3 → 중간 coral-d → 높음 coral (docs/07 1장) */
+/** 위험 색: 낮음 ink3 → 중간 coral-d → 높음 coral (docs/07 1장). 덱 5장 지도처럼 중간 구간도 주황빛이 돌게 밝힘 */
 export function riskColor(hour: number) {
   return [
     "interpolate",
     ["linear"],
     ["get", `r${hour}`],
     0, "#26324A",
-    0.2, "#47344A",
-    0.45, "#8E3424",
-    0.7, "#C93C1B",
-    1, "#FF6B45",
+    0.08, "#3E3346",
+    0.2, "#7A3428",
+    0.38, "#C93C1B",
+    0.62, "#FF6B45",
+    1, "#FF8A66",
   ] as unknown as string;
 }
 
 export function riskOpacity(hour: number) {
-  return ["interpolate", ["linear"], ["get", `r${hour}`], 0, 0.5, 1, 0.92] as unknown as number;
+  return ["interpolate", ["linear"], ["get", `r${hour}`], 0, 0.62, 0.3, 0.88, 1, 0.96] as unknown as number;
 }
 
 export function riskAt(f: RiskFeature, hour: number) {

@@ -84,6 +84,8 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
         const id = e.features?.[0]?.properties?.id;
         if (typeof id === "string") latest.current.onSelect(id);
       });
+      // 출처 상자는 접힌 (i) 버튼으로 시작(아래 패널에 출처 문구가 늘 보임)
+      box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       loaded.current = true;
       latest.current.onReady();
     });

@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 줍파민 앱 (본선 MVP)
 
-## Getting Started
+Next.js 16 · TypeScript · Tailwind 4 · MapLibre 6 · Supabase. 디자인은 `docs/07_디자인_가이드.md`(예선 덱과 같은 색·글꼴).
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # http://localhost:3000  (MapLibre worker 를 public/vendor 로 복사한 뒤 시작)
+pnpm build && pnpm start -p 3100
+pnpm test:e2e       # Playwright 모바일(Pixel 7 · iPhone 14) — 서버 자동 실행
+pnpm lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- 비밀값은 **프로젝트 루트 `.env.local`** 하나에서 읽는다(`next.config.ts` 의 `loadEnvConfig('..')`). 사진 인식 키 `GEMINI_API_KEY` 는 Windows 사용자 환경변수.
+- `app/.env.local` 은 `vercel link` 가 만든 `VERCEL_OIDC_TOKEN` 전용(커밋 금지).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 화면
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 경로 | 내용 |
+|---|---|
+| `/` | 임시 첫 화면(2단계에서 QR 진입으로 바뀜) |
+| `/risk` | 반딧불 맵 — 건대맛의거리·뚝섬한강공원 40m 육각 칸 위험 지수, 시간대 슬라이더·밤 재생·구역 전환 |
 
-## Learn More
+## 데이터
 
-To learn more about Next.js, take a look at the following resources:
+- 위험 지수: `python -I pipeline/build_risk.py` → `public/data/risk.geojson`, `risk_meta.json` (원본은 루트 `data/`, git 제외)
+- DB: `python -I pipeline/db.py migrate | seed-cells | status` (Supabase `jupamin`, 마이그레이션은 루트 `supabase/migrations/`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 배포 (Vercel `lck3/jupamin`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 프레임워크는 `vercel.json` 에서 Next.js 로 지정(프로젝트 기본값이 Other 라서 필요).
+- **주의**: git 커밋 작성자 이메일이 Vercel 계정에 연결돼 있지 않으면 미리보기 배포가 막힌다(Hobby 플랜 `TEAM_ACCESS_REQUIRED`).
+  계정에 그 이메일을 추가하기 전까지는 git 밖 사본 폴더에서 `vercel deploy --environment=preview` 로 배포한다.
+- 보호된 미리보기 검사: `E2E_BASE_URL=<미리보기 주소> vercel env run --scope lck3 -- pnpm exec playwright test`
+  (OIDC 토큰은 미리보기 주소로 가는 요청에만 붙는다 — `tests/risk.spec.ts`)

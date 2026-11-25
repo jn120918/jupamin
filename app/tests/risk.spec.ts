@@ -14,6 +14,17 @@ const renderedCells = (page: Page) =>
 // 바탕 지도 GPU 안내·누락 무늬 같은 외부 경고는 제외
 const IGNORE = /GL Driver Message|wood-pattern|WebGL|GPU stall/;
 
+// 보호된 Vercel 미리보기 검사: `vercel env run -- …` 로 받은 VERCEL_OIDC_TOKEN 을
+// 미리보기 주소(같은 출처)로 가는 요청에만 헤더로 붙인다(지도 타일 등 외부로는 보내지 않음).
+test.beforeEach(async ({ context, baseURL }) => {
+  const token = process.env.VERCEL_OIDC_TOKEN;
+  if (!token || !baseURL || !process.env.E2E_BASE_URL) return;
+  const origin = new URL(baseURL).origin;
+  await context.route(`${origin}/**`, (route) =>
+    route.continue({ headers: { ...route.request().headers(), "x-vercel-trusted-oidc-idp-token": token } }),
+  );
+});
+
 test.describe("반딧불 맵 /risk", () => {
   test("지도에 칸이 그려지고, 시간대·구역을 바꿀 수 있다", async ({ page }, info) => {
     const errors: string[] = [];

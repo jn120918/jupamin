@@ -157,3 +157,15 @@ TypeScript · Next.js · Tailwind · shadcn/ui · MapLibre GL · Supabase(Postgr
 - 원본 데이터: `data/raw/`(인허가·휴지통·S-DoT·한강·불편신고·상권), `data/lp/`(생활인구 2026.10 일별) — 2026-11-25 임시 폴더에서 프로젝트로 복사
 - 위험 지수 v0 계산: `analysis/deck_data.py`(40m 육각 칸, 밤 술집×3 + 편의점×2 + 기타×0.3, 휴지통 300m 밖 ×1.2)
 - 근거 수치: `analysis/pilot_evidence.py`, `docs/04_기획안_줍파민.md`
+
+---
+
+## 9. 진행 기록
+
+### 1단계(기반) 완료 — 2026-11-25
+- **위험 지수 v1**: `pipeline/build_risk.py` → 건대맛의거리 238칸 · 뚝섬한강공원 75칸(OSM 공원 경계) × 24시간. 건대 상위 칸 동일로22길·아차산로33길·능동로19길(예선 분석과 일치)
+- **화면**: `/risk` 반딧불 맵 — MapLibre 6 + OpenFreeMap 어두운 지도, 시간대 슬라이더·밤 재생·구역 전환, 덱 디자인 토큰·글꼴. 덱 시안 비교: `docs/screens/risk_vs_deck.png`
+- **DB**: Supabase `jupamin` — crews·members·cells·bins·pickups·raids, RLS(본인 줍기만 '대기'로 등록, 인증은 서버만, 수거함 비밀값 비공개), 집계 함수 `crew_scores`·`lit_cells`, 실시간(raids·pickups), 칸 313개 시드
+- **테스트**: Playwright 모바일(Pixel 7 · iPhone 14) 4건 — 로컬·Vercel 미리보기 모두 통과
+- **저장소·배포**: GitHub 비공개 `aidatatf/jupamin`, Vercel `lck3/jupamin` 미리보기 https://jupamin-8qs6f2rvx-lck3.vercel.app (Vercel 로그인 보호)
+- **남은 정리**: ① git 커밋 이메일(lck@i-data.ai)을 Vercel 계정에 추가해야 git 배포·자동 배포 가능 ② 첫 배포가 운영(jupamin.vercel.app)으로 나가 프레임워크 설정 전 상태(404) — 본선 주소로 쓸 때 다시 배포 ③ 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
