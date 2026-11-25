@@ -170,4 +170,5 @@ TypeScript · Next.js · Tailwind · shadcn/ui · MapLibre GL · Supabase(Postgr
 - **저장소·배포**: GitHub 비공개 `jn120918/jupamin`(main, 2026-11-25 aidatatf 에서 옮김 · 커밋 작성자 jn120918@gmail.com). Vercel `lck3/jupamin` 미리보기 https://jupamin-2fvcqa7jy-lck3.vercel.app — git 저장소에서 바로 배포, Pixel 7·iPhone 14 테스트 통과. 미리보기는 Vercel 로그인 보호(외부 공유는 Vercel 공유 링크)
 - **디자인 판정**: 덱 시안과 **같은 톤 — 일치**(색 토큰·글꼴·부품 대조) → `docs/screens/README.md`
 - **배포 정리(2026-11-25)**: Vercel GitHub 로그인 연결을 jn120918 로 바꾸고 저장소 연결 → main 푸시 = 운영 자동 배포(https://jupamin.vercel.app, 공개), 루트 폴더 app
-- **남은 정리**: ① 옛 저장소 `aidatatf/jupamin` 삭제(권한 추가 승인 대기) ② 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
+- 옛 저장소 `aidatatf/jupamin` 삭제 완료(2026-11-25)
+- **남은 정리**: 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
