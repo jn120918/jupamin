@@ -30,7 +30,7 @@ pnpm lint
 ## 배포 (Vercel `lck3/jupamin`)
 
 - 프레임워크는 `vercel.json` 에서 Next.js 로 지정(프로젝트 기본값이 Other 라서 필요).
-- **주의**: git 커밋 작성자 이메일이 Vercel 계정에 연결돼 있지 않으면 미리보기 배포가 막힌다(Hobby 플랜 `TEAM_ACCESS_REQUIRED`).
-  계정에 그 이메일을 추가하기 전까지는 git 밖 사본 폴더에서 `vercel deploy --environment=preview` 로 배포한다.
+- 미리보기: `app/` 에서 `vercel deploy --environment=preview --scope lck3`
+- git 커밋 이메일은 이 저장소에만 `jn120918@gmail.com`(Vercel 계정과 같음)으로 설정돼 있다 — 다르면 Hobby 플랜이 배포를 막는다(`TEAM_ACCESS_REQUIRED`).
 - 보호된 미리보기 검사: `E2E_BASE_URL=<미리보기 주소> vercel env run --scope lck3 -- pnpm exec playwright test`
   (OIDC 토큰은 미리보기 주소로 가는 요청에만 붙는다 — `tests/risk.spec.ts`)

@@ -167,6 +167,6 @@ TypeScript · Next.js · Tailwind · shadcn/ui · MapLibre GL · Supabase(Postgr
 - **화면**: `/risk` 반딧불 맵 — MapLibre 6 + OpenFreeMap 어두운 지도, 시간대 슬라이더·밤 재생·구역 전환, 덱 디자인 토큰·글꼴. 덱 시안 비교: `docs/screens/risk_vs_deck.png`
 - **DB**: Supabase `jupamin` — crews·members·cells·bins·pickups·raids, RLS(본인 줍기만 '대기'로 등록, 인증은 서버만, 수거함 비밀값 비공개), 집계 함수 `crew_scores`·`lit_cells`, 실시간(raids·pickups), 칸 313개 시드
 - **테스트**: Playwright 모바일(Pixel 7 · iPhone 14) 4건 — 로컬·Vercel 미리보기 모두 통과
-- **저장소·배포**: GitHub 비공개 `aidatatf/jupamin`(main). Vercel `lck3/jupamin` 미리보기 https://jupamin-kz6x3tu8o-lck3.vercel.app — GitHub 커밋 11e1421 을 그대로 꺼내 배포, Pixel 7·iPhone 14 테스트 통과. 미리보기는 Vercel 로그인 보호가 걸려 있어 외부 공유는 Vercel 공유 링크(23시간 유효)로 열고, 로그인 없는 새 브라우저에서 지도·칸 312개 렌더링 확인
+- **저장소·배포**: GitHub 비공개 `jn120918/jupamin`(main, 2026-11-25 aidatatf 에서 옮김 · 커밋 작성자 jn120918@gmail.com). Vercel `lck3/jupamin` 미리보기 https://jupamin-2fvcqa7jy-lck3.vercel.app — git 저장소에서 바로 배포, Pixel 7·iPhone 14 테스트 통과. 미리보기는 Vercel 로그인 보호(외부 공유는 Vercel 공유 링크)
 - **디자인 판정**: 덱 시안과 **같은 톤 — 일치**(색 토큰·글꼴·부품 대조) → `docs/screens/README.md`
-- **남은 정리**: ① git 커밋 이메일(lck@i-data.ai)을 Vercel 계정에 추가해야 git 배포·자동 배포 가능 ② 첫 배포가 운영(jupamin.vercel.app)으로 나가 프레임워크 설정 전 상태(404) — 본선 주소로 쓸 때 다시 배포 ③ 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
+- **남은 정리**: ① 옛 저장소 `aidatatf/jupamin` 정리 여부 ② Vercel–GitHub 자동 배포 연결 여부(main 푸시 = 운영 배포) ③ 운영 주소(jupamin.vercel.app)가 설정 전 첫 배포(404) — 본선 주소로 쓸 때 다시 배포 ④ 2단계 전에 Supabase 익명 로그인 켜기, 사진 저장소(bucket) 만들기
