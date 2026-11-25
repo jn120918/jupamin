@@ -29,4 +29,4 @@ deck/assets/native/
 deck/assets/glass/
 
 # 수거함 QR(서명 포함)
-bins/
+/bins/
