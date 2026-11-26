@@ -158,6 +158,17 @@ input[type="range"].hour-range::-moz-range-thumb {
 .clear-pop {
   animation: clear-pop 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+/* 골목 사진이 함께 뜨는 '정화 완료!' — 흑백 → 색이 다 바뀔 때까지 조금 더 머문다 */
+@keyframes clear-show {
+  0% { opacity: 0; transform: translate(-50%, -44%) scale(0.86); }
+  9% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+  15% { transform: translate(-50%, -50%) scale(1); }
+  88% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -54%) scale(0.98); }
+}
+.clear-show {
+  animation: clear-show 4.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 /* 새 소식 줄: 위에서 미끄러져 들어옴 */
 @keyframes feed-in {
   from { opacity: 0; transform: translateY(-12px); }

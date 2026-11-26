@@ -61,6 +61,14 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await page.goto(bin.path);
   await expect(page.getByTestId("bin-success")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("bin-road")).toContainText(bin.label);
+  // 골목 사진(AI 연출): 이 골목 사진이 색을 되찾고, 골목 4곳 중 이 골목이 정화로 표시
+  const photo = page.getByTestId("bin-alley-photo");
+  await expect(photo).toHaveAttribute("data-bin", bin.id);
+  await expect(photo).toHaveAttribute("data-clean", "1", { timeout: 5_000 });
+  await expect(page.locator(`[data-testid="bin-alley-thumb"][data-bin="${bin.id}"]`)).toHaveAttribute("data-clean", "1");
+  expect(Number(await page.getByTestId("bin-alley").getAttribute("data-clean"))).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => photo.locator("img").evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await page.waitForTimeout(2600); // 흑백 → 색 전환이 끝난 화면
   await page.screenshot({ path: info.outputPath("3-bin.png") });
 
   // 4) 반딧불 맵: 그 칸이 연두(lit-fill)로 켜짐

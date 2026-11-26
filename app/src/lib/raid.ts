@@ -115,6 +115,12 @@ export async function loadCells(id: string) {
   return (data as CellOwner[]) ?? [];
 }
 
+export type BinInfo = { id: string; label: string; cell_id: string };
+export async function loadBins() {
+  const { data } = await supabase().from("bins").select("id, label, cell_id").order("id");
+  return (data as BinInfo[]) ?? [];
+}
+
 export async function loadEvents(id: string, limit = 6) {
   const { data } = await supabase().from("raid_events").select("*").eq("raid_id", id).order("id", { ascending: false }).limit(limit);
   return (data as RaidEvent[]) ?? [];

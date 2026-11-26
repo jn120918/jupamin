@@ -10,7 +10,8 @@
     "test:e2e": "playwright test",
     "bench:recognize": "tsx scripts/bench-recognize.ts",
     "print:qr": "tsx scripts/make-print.ts",
-    "demo:video": "tsx scripts/record-demo.ts"
+    "demo:video": "tsx scripts/record-demo.ts",
+    "alleys": "tsx scripts/make-alleys.ts"
   },
   "dependencies": {
     "@next/env": "^16.4.6",

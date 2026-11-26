@@ -12,6 +12,8 @@ loadEnvConfig(path.resolve(process.cwd(), ".."), false, { info: () => {}, error:
 const BINS = path.join(process.cwd(), "..", "bins", "bins.local.json");
 const PHOTOS = ["can_beer_1.jpg", "bottle_soju_1.jpg", "makgeolli_0.jpg"].map((f) => path.join(process.cwd(), "tests", "fixtures", "recognize", f));
 const BIN_IDS = ["B02", "B03", "B04"]; // B01 은 흐름 테스트가 쓴다
+// 노트북·TV 화면: 프로젝트(Pixel 7) 설정을 물려받지 않게 데스크톱으로(배율 1, 터치 없음)
+const DESKTOP: BrowserContextOptions = { deviceScaleFactor: 1, isMobile: false, hasTouch: false };
 type Bin = { id: string; label: string; cell_id: string; path: string };
 
 /** 보호된 Vercel 미리보기면 그 주소에만 OIDC 머리글을 붙인다 */
@@ -62,7 +64,7 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   expect((await api.post("/api/admin/raids/00000000-0000-0000-0000-000000000000", { data: { action: "end" } })).status()).toBe(401);
 
   // 1) 운영자: 레이드 시작(노트북)
-  const admin = await newPage(browser, base, { viewport: { width: 1280, height: 900 } });
+  const admin = await newPage(browser, base, { ...DESKTOP, viewport: { width: 1280, height: 900 } });
   await admin.goto("/admin");
   await admin.getByTestId("admin-code").fill(process.env.ADMIN_PASSCODE!);
   await admin.getByTestId("admin-login").click();
@@ -78,7 +80,7 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await expect(admin.getByTestId("admin-open-stage")).toHaveAttribute("href", `/stage/${raidId}`);
 
   // 2) 전광판(1920×1080): 시작 상태 · 실시간 연결
-  const stage = await newPage(browser, base, { viewport: { width: 1920, height: 1080 } });
+  const stage = await newPage(browser, base, { ...DESKTOP, viewport: { width: 1920, height: 1080 } });
   await stage.goto(`/stage/${raidId}`);
   const sp = stage.getByTestId("stage-page");
   await expect(sp).toHaveAttribute("data-ready", "1", { timeout: 45_000 });
@@ -90,7 +92,8 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   expect(target).toBe(4);
 
   // 3) 휴대폰 3대: 각자 크루 → 촬영 → AI 인식(동시에)
-  const phones = await Promise.all(bins.map(() => newPage(browser, base, { ...devices["Pixel 7"] })));
+  // 휴대폰은 실제로는 각자 다른 기기 — 한 브라우저(소프트웨어 렌더링)에 몰린 사진 전환이 전광판 측정을 흔들지 않게 움직임 줄이기
+  const phones = await Promise.all(bins.map(() => newPage(browser, base, { ...devices["Pixel 7"], reducedMotion: "reduce" })));
   const crews = await Promise.all(phones.map((p, i) => joinAndCapture(p, PHOTOS[i])));
   expect(new Set(crews).size).toBe(3);
 
@@ -104,25 +107,33 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
     const tResp = Date.now();
     expect(res.status()).toBe(200);
     await expect(phone.getByTestId("bin-success")).toBeVisible();
-    // 전광판이 그 크루를 보여 준 순간(브라우저 안에서 프레임마다 확인, 같은 PC 시계)
-    const feedAt = await stage.waitForFunction(
-      (crew) => [...document.querySelectorAll('[data-testid="stage-feed"] [data-event-id]')].some((li) => li.textContent?.includes(crew)) && Date.now(),
+    // 전광판 화면(DOM)에 그 크루가 처음 나타난 순간 — 소식·순위를 따로, 브라우저 안에서 50ms 마다 확인(같은 PC 시계)
+    // 프레임(raf) 기준으로 재면 한 브라우저에 휴대폰·전광판을 몰아 띄운 소프트웨어 렌더링의 프레임 밀림까지 섞인다.
+    const seen = await stage.waitForFunction(
+      (crew) => {
+        const w = window as unknown as { __seen?: Record<string, { feed?: number; board?: number }> };
+        const s = ((w.__seen ??= {})[crew] ??= {});
+        const now = Date.now();
+        if (!s.feed && [...document.querySelectorAll('[data-testid="stage-feed"] [data-event-id]')].some((li) => li.textContent?.includes(crew))) s.feed = now;
+        if (!s.board && [...document.querySelectorAll('[data-testid="stage-row"]')].some((r) => r.getAttribute("data-crew") === crew)) s.board = now;
+        return s.feed && s.board ? s : false;
+      },
       crews[i],
-      { polling: "raf", timeout: 15_000 },
+      { polling: 50, timeout: 15_000 },
     );
-    const boardAt = await stage.waitForFunction(
-      (crew) => [...document.querySelectorAll('[data-testid="stage-row"]')].some((r) => r.getAttribute("data-crew") === crew) && Date.now(),
-      crews[i],
-      { polling: "raf", timeout: 15_000 },
-    );
-    latency.push({
-      crew: crews[i],
-      bin: bins[i].id,
-      feedMs: Math.max(0, (await feedAt.jsonValue()) as number) - tResp,
-      boardMs: Math.max(0, (await boardAt.jsonValue()) as number) - tResp,
-    });
+    const at = (await seen.jsonValue()) as { feed: number; board: number };
+    latency.push({ crew: crews[i], bin: bins[i].id, feedMs: Math.max(0, at.feed - tResp), boardMs: Math.max(0, at.board - tResp) });
     // 처음 정화된 칸이면 '정화 완료!' 연출
     await expect(stage.getByTestId("stage-clear")).toContainText(crews[i], { timeout: 5_000 });
+    await expect(stage.getByTestId("stage-clear-photo")).toHaveAttribute("data-bin", bins[i].id);
+    if (i === 0) {
+      await expect(stage.getByTestId("stage-clear-photo")).toHaveAttribute("data-clean", "1");
+      await stage.waitForTimeout(2200); // 흑백 → 색 전환이 끝난 '정화 완료!' 연출
+      await stage.screenshot({ path: info.outputPath("stage-clear.png") });
+    }
+    // 이번 레이드에서 이 골목을 처음 치움 → 휴대폰에 '골목 정화!' 사진(흑백 → 색)
+    await expect(phone.getByTestId("bin-alley")).toHaveAttribute("data-fresh", "1");
+    await expect(phone.getByTestId("bin-alley-photo")).toHaveAttribute("data-clean", "1", { timeout: 5_000 });
   }
   console.log("전광판 반영(ms, 인증 응답 기준):", JSON.stringify(latency));
   await info.attach("raid-latency.json", { body: JSON.stringify(latency, null, 2), contentType: "application/json" });
@@ -154,8 +165,11 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
       )
       .toBe(true);
     await expect(stage.locator(`.map-label[data-cell="${b.cell_id}"]`)).toContainText("차지");
+    await expect(stage.locator(`[data-testid="stage-alley"][data-bin="${b.id}"]`)).toHaveAttribute("data-clean", "1");
   }
-  await stage.waitForTimeout(2800); // '정화 완료!' 연출이 끝난 화면
+  // 골목 사진 칸: 색을 되찾은 골목 수 = 정화 칸 수
+  await expect(stage.getByTestId("stage-alleys")).toHaveAttribute("data-clean", (await sp.getAttribute("data-cleared"))!);
+  await stage.waitForTimeout(4600); // '정화 완료!' 연출이 끝난 화면
   await stage.screenshot({ path: info.outputPath("stage-live.png") });
 
   // 6) 참여자 맵: 레이드 진행 띠 · 레이드 순위에 우리 크루
@@ -175,7 +189,8 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await expect(sp).toHaveAttribute("data-phase", "ended");
   const finalNames = await stage.getByTestId("final-crew").allInnerTexts();
   for (const c of crews) expect(finalNames.join(" ")).toContain(c);
-  await stage.waitForTimeout(600);
+  await expect(stage.getByTestId("final-alleys")).toHaveAttribute("data-clean", (await sp.getAttribute("data-cleared"))!);
+  await stage.waitForTimeout(5200); // 되살린 골목이 하나씩 색을 되찾은 뒤
   await stage.screenshot({ path: info.outputPath("stage-final.png") });
   await p0.reload();
   await expect(p0.getByTestId("map-raid-bar")).toHaveAttribute("data-phase", "ended", { timeout: 20_000 });
