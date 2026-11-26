@@ -34,6 +34,7 @@ pnpm lint
 python -I pipeline/make_qr.py          # 수거함 QR(서명 포함) → bins/ (git 제외)
 pnpm print:qr                          # 입장 QR 포스터 + 수거함 QR 카드 4장 → bins/print_a4.pdf
 python -I pipeline/db.py reset-play    # 테스트·연습 기록 정리 — 기본은 미리 보기, --apply 로 지움('지우기' 확인)
+pnpm demo:video                        # 시연 영상: 운영 주소에서 클린 레이드 한 판 녹화 → video/줍파민_시연_클린레이드.mp4 (약 1분 30초)
 ```
 
 ## 데이터
