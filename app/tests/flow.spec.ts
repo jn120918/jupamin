@@ -89,8 +89,27 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await page.goto("/dex");
   await expect(page.getByTestId("dex-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   expect(Number(await page.getByTestId("dex-page").getAttribute("data-collected"))).toBeGreaterThanOrEqual(1);
-  await expect(page.locator('[data-testid^="dex-cell-can_"][data-state="collected"]').first()).toBeVisible();
+  const canCell = page.locator('[data-testid^="dex-cell-can_"][data-state="collected"]').first();
+  await expect(canCell).toBeVisible();
+  // 아직 못 모은 일반 품목은 이름이 흐리게 보이고, 희귀 ★★★(라이터)는 '?'로 숨김
+  await expect(page.getByTestId("dex-cell-tissue")).toContainText("휴지");
+  await expect(page.getByTestId("dex-cell-lighter")).not.toContainText("라이터");
   await page.screenshot({ path: info.outputPath("5-dex.png") });
+
+  // 6-1) 칸 상세: 수집 기록(골목 · 수거함 · 사진)
+  await canCell.locator("button").click();
+  const sheet = page.getByTestId("dex-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId("dex-sheet-summary")).toContainText("수집 1회");
+  await expect(sheet.locator('[data-testid="dex-record"][data-status="collected"]')).toContainText(bin.label);
+  await expect(sheet.locator('[data-testid="dex-record"] img')).toBeVisible({ timeout: 10_000 });
+  await page.screenshot({ path: info.outputPath("6-dex-sheet.png") });
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await page.getByTestId("dex-cell-lighter").locator("button").click();
+  await expect(page.getByTestId("dex-sheet-empty")).toContainText("희귀");
+  await expect(page.getByTestId("dex-sheet")).not.toContainText("라이터");
+  await page.getByTestId("dex-sheet-close").click();
 });
 
 test("서명이 틀린 수거함 링크는 거절", async ({ page }, info) => {
