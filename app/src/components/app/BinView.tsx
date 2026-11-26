@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Camera, MapPinned } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
-import { hasAlley, type AlleyState } from "@/lib/alleys";
+import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { api } from "@/lib/supabase/browser";
 
 type Ok = {
@@ -97,47 +97,42 @@ export default function BinView() {
   );
 }
 
-/** 이 골목 사진(흑백 → 색) + 건대 골목 4곳 정화 현황 */
+/** 건대맛의거리 골목 사진 한 장 — 골목을 처음 치웠으면 한 단계 밝아지고 쓰레기가 준다 + 골목 4곳 정화 현황 */
 function Alleys({ ok }: { ok: Ok }) {
   const { scope, list } = ok.alleys!;
-  const mine = list.find((a) => a.bin === ok.bin.id);
-  if (!mine || !hasAlley(mine.bin)) return null;
+  const all = list.filter((a) => hasAlley(a.bin));
+  const mine = all.find((a) => a.bin === ok.bin.id);
+  if (!mine) return null;
   const fresh = mine.count === 1; // 이 골목을 방금 처음 정화했다
-  const cleanN = list.filter((a) => a.count > 0).length;
+  const cleanN = all.filter((a) => a.count > 0).length;
+  const level = alleyLevel(cleanN, all.length);
+  const prev = fresh ? alleyLevel(cleanN - 1, all.length) : level;
+  const when = scope === "raid" ? "이번 레이드" : "오늘 밤";
   return (
-    <div className="mx-auto mt-4 w-full max-w-sm" data-testid="bin-alley" data-fresh={fresh ? "1" : "0"} data-clean={cleanN}>
+    <div className="mx-auto mt-4 w-full max-w-sm" data-testid="bin-alley" data-fresh={fresh ? "1" : "0"} data-clean={cleanN} data-level={level}>
       <div className="relative">
         <AlleyPhoto
-          bin={mine.bin}
-          clean
-          from={fresh ? false : undefined}
+          level={level}
+          from={prev !== level ? prev : undefined}
           delay={600}
           className="aspect-video w-full rounded-[18px] border border-white/15"
           testId="bin-alley-photo"
         />
-        <span className="feed-in chip chip-lime absolute top-2.5 left-2.5 h-7 text-[13px]" style={{ animationDelay: fresh ? "2.2s" : "0s" }}>
-          {fresh ? "골목 정화!" : `${scope === "raid" ? "이번 레이드" : "오늘 밤"} ${mine.count}번째 줍기`}
+        <span className="feed-in chip chip-lime absolute top-2.5 left-2.5 h-7 text-[13px]" style={{ animationDelay: fresh ? "2s" : "0s" }}>
+          {fresh ? (level >= LEVELS ? "골목 정화 완료!" : "골목이 한결 깨끗해졌어요!") : `이미 치운 골목 · ${when} ${mine.count}번째 줍기`}
         </span>
       </div>
-      <div className="mt-2 flex gap-1.5">
-        {list
-          .filter((a) => hasAlley(a.bin))
-          .map((a) => (
-            <AlleyPhoto
-              key={a.bin}
-              bin={a.bin}
-              clean={a.count > 0}
-              from={a.bin === mine.bin && fresh ? false : undefined}
-              delay={600}
-              tag={false}
-              small
-              className={`aspect-video flex-1 rounded-[8px] ${a.bin === mine.bin ? "ring-2 ring-lime" : ""}`}
-              testId="bin-alley-thumb"
-            />
-          ))}
+      {/* 골목 4곳: 치운 곳은 연두 */}
+      <div className="mt-2.5 flex gap-1.5">
+        {all.map((a) => (
+          <div key={a.bin} className="min-w-0 flex-1" data-testid="bin-alley-road" data-bin={a.bin} data-clean={a.count > 0 ? "1" : "0"}>
+            <div className={`h-1.5 rounded-full ${a.count > 0 ? "bg-lime" : "bg-white/15"} ${a.bin === mine.bin ? "ring-2 ring-lime/40" : ""}`} />
+            <p className={`mt-1 truncate text-[11px] font-bold ${a.count > 0 ? "text-lime" : "text-on-dark3"}`}>{a.road}</p>
+          </div>
+        ))}
       </div>
-      <p className="mt-2 text-left text-[13px] text-on-dark2">
-        {scope === "raid" ? "이번 레이드" : "오늘 밤"} 건대맛의거리 골목 <b className="font-num text-[15px] text-lime">{cleanN}</b>/{list.length} 정화 · 흑백은 아직 남은 골목
+      <p className="mt-1.5 text-left text-[13px] text-on-dark2">
+        {when} 건대맛의거리 골목 <b className="font-num text-[15px] text-lime">{cleanN}</b>/{all.length} 정화 · 다 치우면 원래 색을 되찾아요
       </p>
     </div>
   );

@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
-import { Flag, QrCode, Trophy } from "lucide-react";
+import { Check, Flag, QrCode, Trophy } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
-import { alleyByRoad, hasAlley } from "@/lib/alleys";
+import { alleyLevel, hasAlley } from "@/lib/alleys";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { fmtClock, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
@@ -61,16 +61,20 @@ export default function StageView() {
   // 새 칸이 처음 정화되면 '정화 완료!'(2.6초 CSS 연출 뒤 투명하게 남음 — 소식 id 가 바뀌면 다시)
   const showClear = !!last?.first_clear && phase !== "ended";
   const hurry = phase === "live" && left <= 60_000;
-  // 골목 사진(AI 연출): 목표 칸의 수거함 골목 — 정화되면 흑백·쓰레기 → 원래 색·깨끗
+  // 골목 사진(AI 연출): 건대맛의거리 골목 한 장 — 목표 칸의 수거함 골목을 치울수록 한 단계씩 밝아지고 쓰레기가 준다
   const clearedIds = useMemo(() => new Set(cleared.map((c) => c.cell_id)), [cleared]);
   const alleys = useMemo(
     () =>
       bins
         .filter((b) => hasAlley(b.id) && (targets.length === 0 || targets.includes(b.cell_id)))
-        .map((b) => ({ bin: b.id, road: b.label, clean: clearedIds.has(b.cell_id) })),
+        .map((b) => ({ bin: b.id, cell: b.cell_id, road: b.label, clean: clearedIds.has(b.cell_id) })),
     [bins, targets, clearedIds],
   );
-  const clearAlley = last ? (bins.find((b) => b.cell_id === last.cell_id && hasAlley(b.id))?.id ?? alleyByRoad(last.road)?.bin ?? null) : null;
+  const cleanN = alleys.filter((a) => a.clean).length;
+  const level = alleyLevel(cleanN, alleys.length);
+  // '정화 완료!' 사진: 이번 소식의 골목까지 친 단계로 한 칸 올라감(칸 목록이 소식보다 늦게 와도 같게)
+  const clearIsAlley = !!last && alleys.some((a) => a.cell === last.cell_id || a.road === last.road);
+  const afterN = last ? alleys.filter((a) => a.clean || a.cell === last.cell_id || a.road === last.road).length : 0;
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-ink">
@@ -124,27 +128,26 @@ export default function StageView() {
                 {fmtClock(phase === "ended" ? 0 : left)}
               </p>
             </div>
-            <div className="mb-2 ml-auto flex flex-col items-end gap-3">
-              {alleys.length > 0 && (
-                <div className="flex items-center gap-2.5" data-testid="stage-alleys" data-clean={alleys.filter((a) => a.clean).length}>
-                  <span className="mr-1 text-right text-[14px] leading-tight font-bold text-on-dark3">
-                    골목 사진
-                    <br />
-                    (연출)
-                  </span>
-                  {alleys.map((a) => (
-                    <AlleyPhoto
-                      key={a.bin}
-                      bin={a.bin}
-                      clean={a.clean}
-                      tag={false}
-                      small
-                      className={`h-[68px] w-[121px] rounded-[10px] ${a.clean ? "ring-[3px] ring-lime" : "ring-1 ring-white/15"}`}
-                      testId="stage-alley"
-                    />
-                  ))}
+            {alleys.length > 0 && (
+              <div className="mb-2 ml-auto flex items-end gap-4" data-testid="stage-alleys" data-clean={cleanN} data-level={level}>
+                <div className="text-right leading-tight">
+                  <p className="text-[18px] font-bold text-on-dark2">골목 정화</p>
+                  <p className="font-num text-[40px] leading-none text-lime">
+                    {cleanN}
+                    <small className="text-[24px] text-on-dark2">/{alleys.length}</small>
+                  </p>
+                  <p className="mt-1.5 text-[14px] font-bold text-on-dark3">골목 사진(연출)</p>
                 </div>
-              )}
+                <AlleyPhoto
+                  level={level}
+                  tag={false}
+                  small
+                  className={`h-[112px] w-[199px] rounded-[14px] ${level > 0 ? "ring-[3px] ring-lime" : "ring-1 ring-white/20"}`}
+                  testId="stage-alley"
+                />
+              </div>
+            )}
+            <div className={`${alleys.length > 0 ? "" : "ml-auto "}mb-2 flex flex-col items-end gap-3`}>
               <span
                 className="font-num inline-flex h-[64px] items-center rounded-[14px] border-[2.5px] border-lime px-6 text-[38px] text-lime"
                 data-testid="stage-remaining"
@@ -266,11 +269,11 @@ export default function StageView() {
         {showClear && last && (
           <div
             key={last.id}
-            className={`${clearAlley ? "clear-show top-[590px]" : "clear-pop top-[520px]"} pointer-events-none absolute left-[626px] z-30 flex flex-col items-center text-center`}
+            className={`${clearIsAlley ? "clear-show top-[590px]" : "clear-pop top-[520px]"} pointer-events-none absolute left-[626px] z-30 flex flex-col items-center text-center`}
             data-testid="stage-clear"
             data-event={last.id}
           >
-            {clearAlley && (
+            {clearIsAlley && (
               <>
                 {/* 뒤 지도를 어둡게 눌러 사진과 글자가 또렷하게 */}
                 <div
@@ -279,9 +282,8 @@ export default function StageView() {
                   style={{ background: "radial-gradient(closest-side, rgba(15,21,34,0.92), rgba(15,21,34,0.6) 60%, rgba(15,21,34,0))" }}
                 />
                 <AlleyPhoto
-                  bin={clearAlley}
-                  clean
-                  from={false}
+                  level={alleyLevel(afterN, alleys.length)}
+                  from={alleyLevel(afterN - 1, alleys.length)}
                   delay={500}
                   className="h-[324px] w-[576px] rounded-[22px] border-[3px] border-lime shadow-[0_24px_70px_rgba(4,7,14,0.75)]"
                   testId="stage-clear-photo"
@@ -289,7 +291,7 @@ export default function StageView() {
               </>
             )}
             <p
-              className={`font-head relative leading-none whitespace-nowrap text-lime drop-shadow-[0_8px_0_#0F1522] ${clearAlley ? "-mt-[48px] text-[112px]" : "text-[150px]"}`}
+              className={`font-head relative leading-none whitespace-nowrap text-lime drop-shadow-[0_8px_0_#0F1522] ${clearIsAlley ? "-mt-[48px] text-[112px]" : "text-[150px]"}`}
             >
               정화 완료!
             </p>
@@ -312,7 +314,7 @@ export default function StageView() {
         )}
 
         {/* 종료 후 최종 순위 */}
-        {phase === "ended" && raid && <Final board={board} cleared={cleared.length} target={targets.length} pickups={totalPickups} alleys={alleys} />}
+        {phase === "ended" && raid && <Final board={board} cleared={cleared.length} target={targets.length} pickups={totalPickups} alleys={alleys} level={level} />}
       </div>
     </div>
   );
@@ -346,8 +348,10 @@ function BoardLine({ b, rank }: { b: BoardRow; rank: number }) {
 }
 
 type AlleyTile = { bin: string; road: string; clean: boolean };
+type FinalProps = { board: BoardRow[]; cleared: number; target: number; pickups: number; alleys: AlleyTile[]; level: number };
 
-function Final({ board, cleared, target, pickups, alleys }: { board: BoardRow[]; cleared: number; target: number; pickups: number; alleys: AlleyTile[] }) {
+function Final({ board, cleared, target, pickups, alleys, level }: FinalProps) {
+  const cleanN = alleys.filter((a) => a.clean).length;
   const podium = [board[1], board[0], board[2]];
   const height = alleys.length ? [200, 260, 160] : [250, 330, 200];
   return (
@@ -385,29 +389,31 @@ function Final({ board, cleared, target, pickups, alleys }: { board: BoardRow[];
         <b className="font-num text-lime">{board.length}</b>팀
       </p>
       {alleys.length > 0 && (
-        <div className="mt-7 flex items-start gap-5" data-testid="final-alleys" data-clean={alleys.filter((a) => a.clean).length}>
-          {alleys.map((a, i) => (
-            <div key={a.bin} className="flex flex-col items-center">
-              <AlleyPhoto
-                bin={a.bin}
-                clean={a.clean}
-                from={a.clean ? false : undefined}
-                delay={900 + i * 650}
-                tag={false}
-                small
-                className={`h-[124px] w-[220px] rounded-[14px] ${a.clean ? "ring-[3px] ring-lime" : "ring-1 ring-white/15"}`}
-                testId="final-alley"
-              />
-              <span className={`mt-2 text-[19px] font-bold ${a.clean ? "text-lime" : "text-on-dark3"}`}>
-                {a.road} {a.clean ? "정화" : "남음"}
-              </span>
-            </div>
-          ))}
-          <span className="self-center text-[15px] leading-tight font-bold text-on-dark3">
-            골목 사진
-            <br />
-            (연출)
-          </span>
+        // 흑백·쓰레기 가득(0)에서 이번 레이드가 되살린 단계까지 한 단계씩
+        <div className="mt-7 flex items-center gap-8" data-testid="final-alleys" data-clean={cleanN} data-level={level}>
+          <AlleyPhoto
+            level={level}
+            from={0}
+            delay={1000}
+            step={1300}
+            small
+            className={`h-[189px] w-[336px] rounded-[18px] ${level > 0 ? "border-[3px] border-lime" : "border border-white/20"}`}
+            testId="final-alley"
+          />
+          <div className="text-left">
+            <p className="text-[22px] font-bold text-on-dark2">건대맛의거리 골목</p>
+            <p className="font-head mt-1 text-[60px] leading-none text-lime">
+              {cleanN}/{alleys.length} 정화
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
+              {alleys.map((a) => (
+                <li key={a.bin} className={`flex items-center gap-1.5 text-[19px] font-bold ${a.clean ? "text-lime" : "text-on-dark3"}`}>
+                  {a.clean ? <Check className="h-5 w-5" /> : <span className="grid h-5 w-5 place-items-center">·</span>}
+                  {a.road}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
     </div>

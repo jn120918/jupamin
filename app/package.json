@@ -11,6 +11,7 @@
     "bench:recognize": "tsx scripts/bench-recognize.ts",
     "print:qr": "tsx scripts/make-print.ts",
     "demo:video": "tsx scripts/record-demo.ts",
+    "demo:live": "tsx scripts/record-demo.ts --live",
     "alleys": "tsx scripts/make-alleys.ts"
   },
   "dependencies": {

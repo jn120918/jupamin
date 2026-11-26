@@ -1,5 +1,6 @@
 // 본선 시연 영상 — 운영 주소에서 '클린 레이드 한 판'을 실제로 돌리며 녹화한다.
 //   pnpm demo:video            (DEMO_BASE=http://localhost:3100 으로 로컬도 가능)
+//   pnpm demo:live             녹화 없이 같은 한 판을 화면 창에 띄워 구경(창을 닫으면 끝)
 // 화면: 왼쪽 무대 전광판(1920×1080 을 축소), 오른쪽 심사위원 휴대폰, 아래 단계 자막(덱 19장 큐시트 순서).
 // 관람객 크루 2팀은 화면 밖 브라우저로 함께 참여한다. 수거함 QR(서명) 자체는 화면에 나오지 않는다.
 // 출력: ../video/줍파민_시연_클린레이드.mp4 (+ _poster.png, _sheet.png) — git 제외
@@ -15,6 +16,7 @@ const ROOT = path.resolve(APP, "..");
 loadEnvConfig(ROOT, false, { info: () => {}, error: console.error });
 const BASE = (process.env.DEMO_BASE || "https://jupamin.vercel.app").replace(/\/$/, "");
 const PASS = process.env.ADMIN_PASSCODE || "";
+const LIVE = process.argv.includes("--live");
 const OUT_DIR = path.join(ROOT, "video");
 const OUT = path.join(OUT_DIR, "줍파민_시연_클린레이드.mp4");
 const FRAMES = path.join(os.tmpdir(), "jupamin-demo-frames");
@@ -133,12 +135,24 @@ async function main() {
   mkdirSync(FRAMES, { recursive: true });
   mkdirSync(OUT_DIR, { recursive: true });
 
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  // --live: 녹화 없이 화면 창으로(창 크기에 맞춰 축소) · 관람객 크루는 보이지 않는 브라우저에서
+  const browser = LIVE
+    ? await chromium.launch({ headless: false, args: ["--start-maximized"] })
+    : await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const crowdBrowser = LIVE ? await chromium.launch() : browser;
+  const ctx = await browser.newContext(LIVE ? { viewport: null } : { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await ctx.route(`${BASE}/__demo`, (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: HOST }));
   const page: Page = await ctx.newPage();
   await page.goto(`${BASE}/__demo`);
   await page.evaluate(() => document.fonts.ready);
+  // 창 크기에 맞춰 1920×1080 틀을 축소(문자열로 넘김 — tsx 가 함수에 붙이는 __name 이 브라우저엔 없다)
+  if (LIVE)
+    await page.evaluate(`(() => {
+      const fit = () => { document.body.style.transformOrigin = "0 0"; document.body.style.transform = "scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")"; };
+      document.documentElement.style.cssText = "overflow:hidden;background:#0F1522";
+      fit();
+      addEventListener("resize", fit);
+    })()`);
   const big = (await (await page.$("#big"))!.contentFrame())!;
   const big2 = (await (await page.$("#big2"))!.contentFrame())!; // 전광판(뒤에서 미리 띄움)
   const ph = (await (await page.$("#ph"))!.contentFrame())!;
@@ -157,7 +171,7 @@ async function main() {
     frames.push({ file, t: e.metadata.timestamp ?? Date.now() / 1000 });
     cdp.send("Page.screencastFrameAck", { sessionId: e.sessionId }).catch(() => {});
   });
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
+  if (!LIVE) await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
   const t0 = Date.now();
   const mark = (s: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)}s  ${s}`);
 
@@ -190,7 +204,7 @@ async function main() {
   await sleep(1800);
 
   // 관람객 크루 2팀 준비(화면 밖)
-  const crowd = Promise.all([player(browser, "bottle_soju_1.jpg"), player(browser, "can_soda_1.jpg")]);
+  const crowd = Promise.all([player(crowdBrowser, "bottle_soju_1.jpg"), player(crowdBrowser, "can_soda_1.jpg")]);
 
   // 2) 무대 전광판
   await big2.goto(`${BASE}/stage/${raidId}`);
@@ -233,7 +247,7 @@ async function main() {
   await sleep(1600);
   await ph.goto(`${BASE}${bins.B02.path}`);
   await ph.waitForSelector('[data-testid="bin-success"]', { timeout: 30_000 });
-  await cap(7, "전광판에 1초 안에 '정화 완료!'", `${bins.B02.label} 칸이 연두로 켜지고 크루가 그 칸을 차지`, "2:40–3:20 실시간 순위");
+  await cap(7, "전광판에 1초 안에 '정화 완료!'", `골목 사진(연출)이 한 단계 밝아지고 쓰레기가 줄어요 · ${bins.B02.label} 칸 차지`, "2:40–3:20 실시간 순위");
   mark("수거함 인증 · 정화 완료");
   await sleep(5200);
 
@@ -286,6 +300,18 @@ async function main() {
       `<div class="row"><span class="chip lime">줍파민</span><span class="chip od">${BASE.replace(/^https?:\/\//, "")}</span><span class="chip od">2026 서울 야간경제 활성화 해커톤 · 팀 으라차차</span></div>`,
   );
   await sleep(4200);
+  if (LIVE) {
+    await card(null);
+    await bigLabel("무대 전광판 /stage", "· 레이드 끝");
+    await show("big2");
+    await cap(12, "시뮬레이션 끝", "창을 닫으면 끝나요 · 10분 뒤 자동으로 닫혀요", "끝");
+    mark("구경 중 — 창을 닫으면 끝");
+    await Promise.race([new Promise((r) => browser.once("disconnected", r)), sleep(10 * 60_000)]);
+    await Promise.all([a.ctx.close(), b.ctx.close()]).catch(() => {});
+    await crowdBrowser.close();
+    await browser.close().catch(() => {});
+    return;
+  }
   await cdp.send("Page.stopScreencast");
   await sleep(300);
   mark(`녹화 끝 · 프레임 ${frames.length}장`);

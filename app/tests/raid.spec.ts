@@ -127,15 +127,21 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
     latency.push({ crew: crews[i], bin: bins[i].id, feedMs: Math.max(0, at.feed - tResp), boardMs: Math.max(0, at.board - tResp) });
     // 처음 정화된 칸이면 '정화 완료!' 연출
     await expect(stage.getByTestId("stage-clear")).toContainText(crews[i], { timeout: 5_000 });
-    await expect(stage.getByTestId("stage-clear-photo")).toHaveAttribute("data-bin", bins[i].id);
+    // 골목 사진 한 장: 골목을 하나 치울 때마다 한 단계(목표 골목 4곳 → 0..4) 밝아짐.
+    // 같이 도는 흐름 테스트가 레이드 중에 B01 을 치울 수 있어 '이번까지 정화한 칸 수'와 비교한다.
+    const clearPhoto = stage.getByTestId("stage-clear-photo");
+    await expect.poll(async () => `${await clearPhoto.getAttribute("data-target")}/${await sp.getAttribute("data-cleared")}`).toMatch(/^(\d)\/\1$/);
+    expect(Number(await clearPhoto.getAttribute("data-target"))).toBeGreaterThanOrEqual(i + 1);
     if (i === 0) {
-      await expect(stage.getByTestId("stage-clear-photo")).toHaveAttribute("data-clean", "1");
-      await stage.waitForTimeout(2200); // 흑백 → 색 전환이 끝난 '정화 완료!' 연출
+      await expect(clearPhoto).toHaveAttribute("data-level", (await clearPhoto.getAttribute("data-target"))!);
+      await stage.waitForTimeout(1600); // 단계 전환이 끝난 '정화 완료!' 연출
       await stage.screenshot({ path: info.outputPath("stage-clear.png") });
     }
-    // 이번 레이드에서 이 골목을 처음 치움 → 휴대폰에 '골목 정화!' 사진(흑백 → 색)
+    // 이번 레이드에서 이 골목을 처음 치움 → 휴대폰 사진도 한 단계 올라감
     await expect(phone.getByTestId("bin-alley")).toHaveAttribute("data-fresh", "1");
-    await expect(phone.getByTestId("bin-alley-photo")).toHaveAttribute("data-clean", "1", { timeout: 5_000 });
+    const phonePhoto = phone.getByTestId("bin-alley-photo");
+    expect(Number(await phonePhoto.getAttribute("data-target"))).toBeGreaterThanOrEqual(i + 1);
+    await expect(phonePhoto).toHaveAttribute("data-level", (await phonePhoto.getAttribute("data-target"))!, { timeout: 5_000 });
   }
   console.log("전광판 반영(ms, 인증 응답 기준):", JSON.stringify(latency));
   await info.attach("raid-latency.json", { body: JSON.stringify(latency, null, 2), contentType: "application/json" });
@@ -167,10 +173,11 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
       )
       .toBe(true);
     await expect(stage.locator(`.map-label[data-cell="${b.cell_id}"]`)).toContainText("차지");
-    await expect(stage.locator(`[data-testid="stage-alley"][data-bin="${b.id}"]`)).toHaveAttribute("data-clean", "1");
   }
-  // 골목 사진 칸: 색을 되찾은 골목 수 = 정화 칸 수
-  await expect(stage.getByTestId("stage-alleys")).toHaveAttribute("data-clean", (await sp.getAttribute("data-cleared"))!);
+  // 골목 사진 칸: 치운 골목 수 = 정화 칸 수, 사진은 그 단계까지
+  const clearedN = (await sp.getAttribute("data-cleared"))!;
+  await expect(stage.getByTestId("stage-alleys")).toHaveAttribute("data-clean", clearedN);
+  await expect(stage.getByTestId("stage-alley")).toHaveAttribute("data-level", clearedN, { timeout: 5_000 });
   await stage.waitForTimeout(4600); // '정화 완료!' 연출이 끝난 화면
   await stage.screenshot({ path: info.outputPath("stage-live.png") });
 
@@ -191,8 +198,10 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await expect(sp).toHaveAttribute("data-phase", "ended");
   const finalNames = await stage.getByTestId("final-crew").allInnerTexts();
   for (const c of crews) expect(finalNames.join(" ")).toContain(c);
-  await expect(stage.getByTestId("final-alleys")).toHaveAttribute("data-clean", (await sp.getAttribute("data-cleared"))!);
-  await stage.waitForTimeout(5200); // 되살린 골목이 하나씩 색을 되찾은 뒤
+  await expect(stage.getByTestId("final-alleys")).toHaveAttribute("data-clean", clearedN);
+  // 흑백·쓰레기 가득(0)에서 한 단계씩 되살린 단계까지
+  await expect(stage.getByTestId("final-alley")).toHaveAttribute("data-level", clearedN, { timeout: 10_000 });
+  await stage.waitForTimeout(1600);
   await stage.screenshot({ path: info.outputPath("stage-final.png") });
   await p0.reload();
   await expect(p0.getByTestId("map-raid-bar")).toHaveAttribute("data-phase", "ended", { timeout: 20_000 });
