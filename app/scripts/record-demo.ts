@@ -2,7 +2,7 @@
 //   pnpm demo:video            (DEMO_BASE=http://localhost:3100 으로 로컬도 가능)
 //   pnpm demo:live             녹화 없이 같은 한 판을 화면 창에 띄워 구경(창을 닫으면 끝)
 // 화면: 왼쪽 무대 전광판(1920×1080 을 축소), 오른쪽 심사위원 휴대폰, 아래 단계 자막(덱 19장 큐시트 순서).
-// 관람객 크루 2팀은 화면 밖 브라우저로 함께 참여한다. 수거함 QR(서명) 자체는 화면에 나오지 않는다.
+// 관람객 크루 3팀은 화면 밖 브라우저로 함께 참여한다(골목 4곳을 모두 치워 골목 사진이 원래 색까지). 수거함 QR(서명) 자체는 화면에 나오지 않는다.
 // 출력: ../video/줍파민_시연_클린레이드.mp4 (+ _poster.png, _sheet.png) — git 제외
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -203,8 +203,8 @@ async function main() {
   if (!raidId || raidId === before) throw new Error("레이드가 시작되지 않았어요");
   await sleep(1800);
 
-  // 관람객 크루 2팀 준비(화면 밖)
-  const crowd = Promise.all([player(crowdBrowser, "bottle_soju_1.jpg"), player(crowdBrowser, "can_soda_1.jpg")]);
+  // 관람객 크루 3팀 준비(화면 밖)
+  const crowd = Promise.all([player(crowdBrowser, "bottle_soju_1.jpg"), player(crowdBrowser, "can_soda_1.jpg"), player(crowdBrowser, "cup_plastic_1.jpg")]);
 
   // 2) 무대 전광판
   await big2.goto(`${BASE}/stage/${raidId}`);
@@ -252,8 +252,8 @@ async function main() {
   await sleep(5200);
 
   // 7) 관람객 크루 합류
-  const [a, b] = await crowd;
-  await cap(8, "다른 크루도 합류해 순위 경쟁", "관람객 크루 2팀이 각자 줍고 인증 — 순위표가 바로 바뀜", "2:40–3:20 실시간 순위");
+  const [a, b, c] = await crowd;
+  await cap(8, "다른 크루도 합류해 순위 경쟁", "관람객 크루가 각자 줍고 인증 — 순위표와 골목 사진이 한 단계씩", "2:40–3:20 실시간 순위");
   await a.p.goto(`${BASE}${bins.B03.path}`);
   await a.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 1 (${bins.B03.label})`);
@@ -261,33 +261,39 @@ async function main() {
   await b.p.goto(`${BASE}${bins.B04.path}`);
   await b.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 2 (${bins.B04.label})`);
-  await sleep(4400);
+  await sleep(3800);
+  await cap(9, "골목 4곳을 다 치우면 원래 색으로", `${bins.B01.label}까지 정화 — 흑백·쓰레기 가득이던 골목 사진(연출)이 깨끗한 밤거리로`, "2:40–3:20 실시간 순위");
+  await c.p.goto(`${BASE}${bins.B01.path}`);
+  await c.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
+  mark(`관람객 3 (${bins.B01.label}) · 골목 4/4`);
+  await sleep(5200);
 
   // 8) 내 휴대폰 반딧불 맵
-  await cap(9, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드 순위에 우리 크루", "2:40–3:20 실시간 순위");
+  await cap(10, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드 순위에 우리 크루", "2:40–3:20 실시간 순위");
   await tap(ph, '[data-testid="bin-to-map"]');
   await ph.waitForSelector('[data-testid="map-page"][data-ready="1"]', { timeout: 45_000 });
   mark("내 맵");
   await sleep(4800);
 
   // 9) 종료 → 시상대
-  await cap(10, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위, 휴대폰엔 우리 크루 순위", "3:20");
+  await cap(11, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위와 되살린 골목, 휴대폰엔 우리 크루 순위", "3:20");
   await page.evaluate(
     ([u, k]) => fetch(u, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": k }, body: JSON.stringify({ action: "end" }) }).then((r) => r.status),
     [`${BASE}/api/admin/raids/${raidId}`, PASS] as const,
   );
   await big2.waitForSelector('[data-testid="stage-final"]', { timeout: 20_000 });
+  const tFinal = Date.now();
   await ph.goto(`${BASE}/map`);
   await ph.waitForSelector('[data-testid="map-raid-bar"][data-phase="ended"]', { timeout: 20_000 });
   mark("시상대");
   await bigSize(1280, 720);
   await big.goto(`${BASE}/risk`);
   await big.waitForSelector('[data-testid="risk-page"][data-ready="1"]', { timeout: 45_000 });
-  await sleep(3000);
+  await sleep(Math.max(3000, 8000 - (Date.now() - tFinal))); // 시상대 골목 사진이 흑백에서 4단계까지 다 바뀐 뒤
 
   // 10) 데이터 엔진: 위험 지수 지도
   await bigLabel("위험 지수 지도 /risk", "· 발표 화면");
-  await cap(11, "데이터 엔진: 언제 어디가 더러워질까", "서울 열린데이터(생활인구·편의점·S-DoT) → 40m 육각 칸 × 24시간 위험 지수", "3:20–4:20 실데이터 지도");
+  await cap(12, "데이터 엔진: 언제 어디가 더러워질까", "서울 열린데이터(생활인구·편의점·S-DoT) → 40m 육각 칸 × 24시간 위험 지수", "3:20–4:20 실데이터 지도");
   await show("big");
   await sleep(1400);
   await tap(big, '[data-testid="play"]');
@@ -304,10 +310,10 @@ async function main() {
     await card(null);
     await bigLabel("무대 전광판 /stage", "· 레이드 끝");
     await show("big2");
-    await cap(12, "시뮬레이션 끝", "창을 닫으면 끝나요 · 10분 뒤 자동으로 닫혀요", "끝");
+    await cap(13, "시뮬레이션 끝", "창을 닫으면 끝나요 · 10분 뒤 자동으로 닫혀요", "끝");
     mark("구경 중 — 창을 닫으면 끝");
     await Promise.race([new Promise((r) => browser.once("disconnected", r)), sleep(10 * 60_000)]);
-    await Promise.all([a.ctx.close(), b.ctx.close()]).catch(() => {});
+    await Promise.all([a.ctx.close(), b.ctx.close(), c.ctx.close()]).catch(() => {});
     await crowdBrowser.close();
     await browser.close().catch(() => {});
     return;
@@ -315,7 +321,7 @@ async function main() {
   await cdp.send("Page.stopScreencast");
   await sleep(300);
   mark(`녹화 끝 · 프레임 ${frames.length}장`);
-  await Promise.all([a.ctx.close(), b.ctx.close()]);
+  await Promise.all([a.ctx.close(), b.ctx.close(), c.ctx.close()]);
   await browser.close();
 
   // ------------------------------------------------------------ MP4 만들기(화면이 바뀐 시각대로 프레임 길이를 맞춤)
