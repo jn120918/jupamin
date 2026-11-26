@@ -128,6 +128,16 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await info.attach("raid-latency.json", { body: JSON.stringify(latency, null, 2), contentType: "application/json" });
   for (const l of latency) expect(l.boardMs).toBeLessThan(2000);
 
+  // 4-1) 전광판 숫자가 서버 집계와 같다(실시간 소식을 두 번 더하지 않음)
+  const truth = async () => {
+    const d = await (await api.get("/api/admin/raids", { headers: { "x-admin-key": process.env.ADMIN_PASSCODE! } })).json();
+    const r = (d.raids as { id: string; crews: number; pickups: number }[]).find((x) => x.id === raidId)!;
+    return `${r.pickups}개/${r.crews}팀`;
+  };
+  await expect
+    .poll(async () => `${(await stage.getByTestId("stage-total").innerText()).replace(/\s/g, "")}/${await sp.getAttribute("data-crews")}팀`, { timeout: 15_000 })
+    .toBe(await truth());
+
   // 5) 전광판: 3칸 정화 · 남은 칸 · 크루 순위 · 지도 연두 칸과 '차지' 이름표
   expect(Number(await sp.getAttribute("data-cleared"))).toBeGreaterThanOrEqual(3);
   expect(Number(await sp.getAttribute("data-remaining"))).toBe(target - Number(await sp.getAttribute("data-cleared")));

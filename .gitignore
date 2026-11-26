@@ -30,3 +30,6 @@ deck/assets/glass/
 
 # 수거함 QR(서명 포함)
 /bins/
+
+# 시연 영상(용량 큼)
+/video/

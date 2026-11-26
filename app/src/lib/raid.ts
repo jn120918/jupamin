@@ -162,10 +162,17 @@ export function useRaidLive(raidId: string | null): LiveState {
   useEffect(() => {
     if (!raidId) return;
     let alive = true;
-    const refetch = () =>
-      Promise.all([loadRaid(raidId), loadBoard(raidId), loadCells(raidId), loadEvents(raidId)]).then(([raid, board, cells, events]) => {
-        if (alive) setSt((s) => ({ ...s, raid, board, cells, events, loaded: true }));
+    // 다시 읽기는 늦게 시작한 것이 이긴다(응답 순서가 뒤바뀌어도 오래된 결과가 새 결과를 덮지 않게)
+    let seq = 0;
+    let applied = 0;
+    const refetch = () => {
+      const my = ++seq;
+      return Promise.all([loadRaid(raidId), loadBoard(raidId), loadCells(raidId), loadEvents(raidId)]).then(([raid, board, cells, events]) => {
+        if (!alive || my < applied) return;
+        applied = my;
+        setSt((s) => ({ ...s, raid, board, cells, events, loaded: true }));
       });
+    };
     let ch: RealtimeChannel | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let debounce: ReturnType<typeof setTimeout> | null = null;
@@ -181,8 +188,12 @@ export function useRaidLive(raidId: string | null): LiveState {
         .channel(`raid-${raidId}-${Date.now()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "raid_events", filter: `raid_id=eq.${raidId}` }, (p) => {
           const ev = { ...(p.new as RaidEvent), receivedAt: Date.now() };
-          // 소식이 오면 순위·칸을 바로 반영하고(낙관적 갱신), 곧 이어 다시 읽어 정확한 값으로 맞춘다
-          setSt((s) => ({ ...s, ...applyEvent(s, ev), last: ev, events: [ev, ...s.events.filter((e) => e.id !== ev.id)].slice(0, 6) }));
+          // 소식이 오면 순위·칸을 바로 반영하고(낙관적 갱신), 곧 이어 다시 읽어 정확한 값으로 맞춘다.
+          // 이미 다시 읽기로 들어온 소식(또는 두 번 온 소식)이면 더하지 않는다.
+          setSt((s) => {
+            if (s.events.some((e) => e.id === ev.id)) return s.last?.id === ev.id ? s : { ...s, last: ev }; // 연출은 띄움
+            return { ...s, ...applyEvent(s, ev), last: ev, events: [ev, ...s.events].slice(0, 6) };
+          });
           soon();
         })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "raids", filter: `id=eq.${raidId}` }, (p) => {

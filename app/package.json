@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:e2e": "playwright test",
     "bench:recognize": "tsx scripts/bench-recognize.ts",
-    "print:qr": "tsx scripts/make-print.ts"
+    "print:qr": "tsx scripts/make-print.ts",
+    "demo:video": "tsx scripts/record-demo.ts"
   },
   "dependencies": {
     "@next/env": "^16.4.6",
