@@ -2,12 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-// 핵심 흐름: 접속 → 크루 → 촬영 → AI 인식 → 수거함 인증 → 칸 밝힘 → 중복 막힘 → 도감
+// 핵심 흐름: 접속 → 크루 → 촬영 2개 → AI 인식 → 수거함 인증 한 번에 2개 → 칸 밝힘 → 중복 막힘 → 도감(세트·보너스)
 // 실제 익명 로그인 · Gemini 호출 · DB 기록이 일어나므로 한 기종(pixel-7)에서만 돈다.
 // 수거함 경로는 pipeline/make_qr.py 가 만든 ../bins/bins.local.json(git 제외, 서명 포함)에서 읽는다.
 
 const BINS = path.join(process.cwd(), "..", "bins", "bins.local.json");
 const PHOTO = path.join(process.cwd(), "tests", "fixtures", "recognize", "can_soda_1.jpg");
+const PHOTO2 = path.join(process.cwd(), "tests", "fixtures", "recognize", "cup_plastic_1.jpg");
 const CAN = /캔/;
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -42,6 +43,8 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   if (await page.getByTestId("candidates").isVisible()) await page.getByTestId("candidate-can_soda").click();
   await expect(page.getByTestId("item-name")).toHaveText(CAN);
   await expect(page.getByTestId("pending-bar")).toBeVisible();
+  // 처음 보는 사용자 → 도감에 없던 칸이라 '새 도감 +20P'
+  await expect(page.getByTestId("new-badge")).toContainText("+20P");
   await page.screenshot({ path: info.outputPath("2-capture.png") });
 
   // 2-1) 후보 밖 품목(★★★ 라이터)으로 몰래 고치기 → 거절
@@ -57,10 +60,20 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   }, pickupId);
   expect(patch).toBe(404);
 
-  // 3) 수거함 QR(서명 링크) → 수집 완료
+  // 2-2) 하나 더 주워 찍기 → 버리기 인증 대기 2개(수거함 QR 은 한 번만)
+  await page.getByTestId("capture-input").setInputFiles(PHOTO2);
+  await expect(page.getByTestId("result-card")).not.toHaveAttribute("data-pickup", pickupId!, { timeout: 45_000 });
+  await expect(page.getByTestId("result-card")).toBeVisible({ timeout: 45_000 });
+  if (await page.getByTestId("candidates").isVisible()) await page.getByTestId("candidates").locator("button").first().click();
+  await expect(page.getByTestId("pending-count")).toHaveText("2", { timeout: 10_000 });
+
+  // 3) 수거함 QR(서명 링크) 한 번 → 2개 모두 수집 완료 · 둘 다 새 도감(계열 점수 + 20P)
   await page.goto(bin.path);
   await expect(page.getByTestId("bin-success")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("bin-road")).toContainText(bin.label);
+  await expect(page.getByTestId("bin-items")).toHaveAttribute("data-count", "2");
+  await expect(page.locator('[data-testid="bin-item"][data-new="1"]')).toHaveCount(2);
+  expect(Number((await page.getByTestId("bin-points").innerText()).replace(/\D/g, ""))).toBeGreaterThanOrEqual(60);
   // 골목 사진(AI 연출): 골목 한 장이 정화한 골목 수만큼의 단계(1~4)까지 밝아지고, 골목 4곳 중 이 골목이 정화로 표시
   const photo = page.getByTestId("bin-alley-photo");
   const level = (await photo.getAttribute("data-target"))!;
@@ -94,10 +107,13 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await page.goto(bin.path);
   await expect(page.getByTestId("bin-no-pending")).toBeVisible({ timeout: 30_000 });
 
-  // 6) 도감: 캔 품목이 '수집'
+  // 6) 도감: 캔·컵 품목이 '수집' · 계열(세트)별 진행
   await page.goto("/dex");
   await expect(page.getByTestId("dex-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
-  expect(Number(await page.getByTestId("dex-page").getAttribute("data-collected"))).toBeGreaterThanOrEqual(1);
+  expect(Number(await page.getByTestId("dex-page").getAttribute("data-collected"))).toBeGreaterThanOrEqual(2);
+  await expect(page.getByTestId("dex-page")).toHaveAttribute("data-total", "32");
+  expect(Number(await page.getByTestId("dex-set-can").getAttribute("data-got"))).toBeGreaterThanOrEqual(1);
+  await expect(page.getByTestId("dex-rules")).toContainText("세트 완성 +50P");
   const canCell = page.locator('[data-testid^="dex-cell-can_"][data-state="collected"]').first();
   await expect(canCell).toBeVisible();
   // 아직 못 모은 일반 품목은 이름이 흐리게 보이고, 희귀 ★★★(라이터)는 '?'로 숨김
@@ -111,6 +127,7 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await expect(sheet).toBeVisible();
   await expect(sheet.getByTestId("dex-sheet-summary")).toContainText("수집 1회");
   await expect(sheet.locator('[data-testid="dex-record"][data-status="collected"]')).toContainText(bin.label);
+  await expect(sheet.locator('[data-testid="dex-record"][data-status="collected"]')).toContainText("보너스 +20");
   await expect(sheet.locator('[data-testid="dex-record"] img')).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: info.outputPath("6-dex-sheet.png") });
   await page.keyboard.press("Escape");

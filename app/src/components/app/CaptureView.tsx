@@ -1,11 +1,12 @@
 "use client";
 // 줍기 촬영 → 사진 축소(긴 변 1024px) → 서버 인식(Gemini) → 결과 카드. 덱 12장 ② 줍기 인식 시안.
-import { useRef, useState } from "react";
+// 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만(2시간 안 대기 줍기를 한꺼번에 인증). 도감에 없던 칸이면 '새 도감 +20P'.
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, QrCode, RotateCcw, ScanLine } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
-import { api } from "@/lib/supabase/browser";
+import { api, supabase } from "@/lib/supabase/browser";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
 
@@ -13,7 +14,7 @@ type Cand = { item: string; confidence: number; name: string; icon: string };
 type Ok = {
   pickupId: string;
   result: { brand: string | null; material: string; confidence: number };
-  item: { id: string; name: string; rarity: Rarity; points: number; icon: string };
+  item: { id: string; name: string; rarity: Rarity; points: number; icon: string; newItem?: boolean; newBonus?: number };
   lowConfidence: boolean;
   candidates: Cand[];
   ms: number;
@@ -48,6 +49,23 @@ export default function CaptureView() {
   const [res, setRes] = useState<Ok | null>(null);
   const [fail, setFail] = useState<Fail | null>(null);
   const [fixed, setFixed] = useState(false);
+  const [pending, setPending] = useState(0);
+
+  // 버리기 인증을 기다리는 줍기 수(최근 2시간) — 수거함 QR 한 번에 모두 인증된다
+  useEffect(() => {
+    if (!me || !res) return;
+    let alive = true;
+    supabase()
+      .from("pickups")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", me.userId)
+      .eq("status", "pending")
+      .gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString())
+      .then(({ count }) => alive && setPending(count ?? 1));
+    return () => {
+      alive = false;
+    };
+  }, [me, res]);
 
   async function onFile(file?: File) {
     if (!file) return;
@@ -150,6 +168,11 @@ export default function CaptureView() {
                   <span className="chip chip-od h-6 text-[12px]">{res.result.material}</span>
                   <span className="text-[14px] text-lime">{stars(res.item.rarity)}</span>
                   <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
+                  {res.item.newItem && (
+                    <span className="chip h-6 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
+                      새 도감 +{res.item.newBonus}P
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -182,9 +205,13 @@ export default function CaptureView() {
               <div className="text-[13.5px] leading-snug text-white">
                 <b>버리기 인증 남음</b>
                 <br />
-                <span className="text-on-dark2">가까운 수거함에 버리고 QR을 휴대폰 카메라로 찍으세요</span>
+                <span className="text-on-dark2">
+                  {pending > 1 ? "다 버리고 수거함 QR은 한 번만 찍으면 모두 인증돼요" : "가까운 수거함에 버리고 QR을 휴대폰 카메라로 찍으세요"}
+                </span>
               </div>
-              <b className="font-num ml-auto text-[20px] text-coral">1</b>
+              <b className="font-num ml-auto text-[20px] text-coral" data-testid="pending-count">
+                {Math.max(1, pending)}
+              </b>
             </div>
           </section>
         )}

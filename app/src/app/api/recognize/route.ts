@@ -1,5 +1,5 @@
 // 줍기 사진 인식 → 대기 줍기 저장. 로그인(익명 포함) 사용자만, 1인 분당 RATE_PER_MIN 회.
-import { CATALOG_BY_ID, pointsFor } from "@/lib/catalog";
+import { CATALOG_BY_ID, NEW_BONUS } from "@/lib/catalog";
 import { LOW_CONFIDENCE, recognizeImage } from "@/lib/gemini";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
@@ -57,10 +57,15 @@ export async function POST(req: Request) {
   const up = await db.storage.from("pickups").upload(photoPath, bytes, { contentType: m[1], upsert: true });
   if (!up.error) await db.from("pickups").update({ photo_path: photoPath }).eq("id", pickup.id);
 
+  // 도감에 아직 없는 칸이면 '새 도감' — 수거함 인증 때 +NEW_BONUS
+  const { count: had } = await db.from("pickups").select("id", { count: "exact", head: true })
+    .eq("user_id", user.id).eq("status", "collected").eq("item", item.id);
+  const newItem = item.slot && !had;
+
   return json({
     pickupId: pickup.id,
     result: r,
-    item: { id: item.id, name: item.name, rarity: item.rarity, points: pointsFor(item.rarity), icon: item.icon },
+    item: { id: item.id, name: item.name, rarity: item.rarity, points: item.points, icon: item.icon, newItem, newBonus: newItem ? NEW_BONUS : 0 },
     lowConfidence: r.confidence < LOW_CONFIDENCE,
     candidates: r.candidates.map((c) => ({ ...c, name: CATALOG_BY_ID[c.item].name, icon: CATALOG_BY_ID[c.item].icon })),
     ms: rec.ms,

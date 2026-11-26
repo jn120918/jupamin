@@ -193,11 +193,14 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await p0.screenshot({ path: info.outputPath("map-raid.png") });
 
   // 7) 운영자 종료 → 전광판 최종 순위 · 참여자 맵 결과
+  // 종료 직전 순위표 상위 3팀(같이 도는 흐름 테스트 크루가 끼어 보너스로 앞설 수 있다)
+  const top3 = (await stage.locator('[data-testid="stage-row"]').evaluateAll((rs) => rs.map((r) => r.getAttribute("data-crew") ?? ""))).slice(0, 3);
   await admin.getByTestId("admin-end").click();
   await expect(stage.getByTestId("stage-final")).toBeVisible({ timeout: 15_000 });
   await expect(sp).toHaveAttribute("data-phase", "ended");
   const finalNames = await stage.getByTestId("final-crew").allInnerTexts();
-  for (const c of crews) expect(finalNames.join(" ")).toContain(c);
+  for (const c of top3) expect(finalNames.join(" ")).toContain(c);
+  expect(crews.filter((c) => finalNames.join(" ").includes(c)).length).toBeGreaterThanOrEqual(2);
   await expect(stage.getByTestId("final-alleys")).toHaveAttribute("data-clean", clearedN);
   // 흑백·쓰레기 가득(0)에서 한 단계씩 되살린 단계까지
   await expect(stage.getByTestId("final-alley")).toHaveAttribute("data-level", clearedN, { timeout: 10_000 });

@@ -1,12 +1,13 @@
 "use client";
-// 도감 — 품목 30종. 덱 12장 ③ 도감 시안.
+// 도감 — 칸 32종을 계열(세트)별로. 덱 12장 ③ 도감 시안.
 // 칸: 수집(실선) · 인증 남음(연두 점선) · 아직(일반 품목은 이름을 흐리게, ★★★ 희귀는 '?'로 숨김 · 코랄 점선)
-// 칸을 누르면 상세: 내가 찍은 사진 · 언제 · 어느 골목 · 수거함 · 인식된 브랜드 · 인증 상태
+// 별 = 찾기 어려움(점수와 따로) · 점수는 계열마다 같음 · 새 칸 +20P · 계열을 다 모으면 +50P(서버가 계산)
+// 칸을 누르면 상세: 내가 찍은 사진 · 언제 · 어느 골목 · 수거함 · 인식된 브랜드 · 인증 상태 · 재질·버리는 법
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, MapPin, QrCode, X } from "lucide-react";
+import { BookOpen, Check, MapPin, QrCode, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
-import { CATALOG, pointsFor, stars, type CatalogItem } from "@/lib/catalog";
+import { DEX, GROUPS, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, stars, type CatalogItem } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
 import { supabase } from "@/lib/supabase/browser";
 
@@ -16,6 +17,8 @@ type Row = {
   status: string;
   brand: string | null;
   points: number;
+  bonus: number | null;
+  new_item: boolean | null;
   created_at: string;
   collected_at: string | null;
   photo_path: string | null;
@@ -38,7 +41,7 @@ export default function DexView() {
     let alive = true;
     supabase()
       .from("pickups")
-      .select("id, item, status, brand, points, created_at, collected_at, photo_path, cells(road), bins(id, label)")
+      .select("id, item, status, brand, points, bonus, new_item, created_at, collected_at, photo_path, cells(road), bins(id, label)")
       .eq("user_id", me.userId)
       .neq("status", "rejected")
       .order("created_at", { ascending: false })
@@ -54,67 +57,113 @@ export default function DexView() {
     return m;
   }, [rows]);
   const count = (id: string, status: string) => (byItem[id] ?? []).filter((r) => r.status === status).length;
-  const collected = CATALOG.filter((c) => count(c.id, "collected") > 0).length;
-  const rareLeft = CATALOG.filter((c) => c.rarity === 3 && !count(c.id, "collected")).length;
+  const has = (id: string) => count(id, "collected") > 0;
+  const collected = DEX.filter((c) => has(c.id)).length;
+  const rareLeft = DEX.filter((c) => c.rarity === 3 && !has(c.id)).length;
+  const setsDone = GROUPS.filter((g) => groupItems(g.id).every((c) => has(c.id))).length;
+  const others = count("other", "collected");
 
   return (
     <AppShell me={me}>
-      <div className="h-full overflow-y-auto px-4 pb-6" data-testid="dex-page" data-ready={rows ? "1" : "0"} data-collected={collected}>
+      <div
+        className="h-full overflow-y-auto px-4 pb-6"
+        data-testid="dex-page"
+        data-ready={rows ? "1" : "0"}
+        data-collected={collected}
+        data-total={DEX.length}
+        data-sets={setsDone}
+      >
         <div className="flex items-center gap-2 pt-1">
           <BookOpen className="h-5 w-5 text-lime" />
           <h1 className="font-head text-[20px] text-white">도감</h1>
-          <span className="font-num ml-auto text-[22px] text-lime" data-testid="dex-progress">
+          <span className="ml-auto text-[12.5px] font-bold text-on-dark2">세트 {setsDone}/{GROUPS.length}</span>
+          <span className="font-num text-[22px] text-lime" data-testid="dex-progress">
             {collected}
-            <small className="text-[13px] text-on-dark2">/{CATALOG.length}</small>
+            <small className="text-[13px] text-on-dark2">/{DEX.length}</small>
           </span>
         </div>
         <div className="mt-2 h-2 rounded bg-white/15">
-          <div className="h-2 rounded bg-lime transition-[width] duration-500" style={{ width: `${(collected / CATALOG.length) * 100}%` }} />
+          <div className="h-2 rounded bg-lime transition-[width] duration-500" style={{ width: `${(collected / DEX.length) * 100}%` }} />
         </div>
-        <p className="mt-2 text-[13px] text-on-dark2">
-          <span className="text-coral">★★★</span> 희귀 품목 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료 · 칸을 누르면 기록
+        {/* 점수 규칙 */}
+        <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="dex-rules">
+          <span className="chip chip-lime h-6 text-[12px]">새 칸 +{NEW_BONUS}P</span>
+          <span className="chip chip-lime h-6 text-[12px]">세트 완성 +{SET_BONUS}P</span>
+          <span className="chip chip-od h-6 text-[12px]">기본 10P · 유리·담배·음식 20P</span>
+        </div>
+        <p className="mt-2 text-[12.5px] leading-snug text-on-dark2">
+          ★ 찾기 어려움 · <span className="text-coral">★★★</span> 숨은 희귀 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료
         </p>
 
-        <ul className="mt-3 grid grid-cols-3 gap-2">
-          {CATALOG.map((c) => {
-            const got = count(c.id, "collected");
-            const st = got ? "collected" : count(c.id, "pending") ? "pending" : "empty";
-            const rare = c.rarity === 3;
-            const hidden = st === "empty" && rare; // 희귀 품목은 주울 때까지 정체를 숨김
-            return (
-              <li key={c.id} data-testid={`dex-cell-${c.id}`} data-state={st}>
-                <button
-                  onClick={() => setOpen(c)}
-                  aria-label={hidden ? "희귀 품목 — 아직 못 모음" : `${c.name} — ${st === "collected" ? `수집 ${got}회` : st === "pending" ? "인증 남음" : "아직 못 모음"}`}
-                  className={`relative flex h-[96px] w-full flex-col items-center justify-center rounded-[12px] text-center ${
-                    st === "collected"
-                      ? "border border-white/16 bg-white/[0.08]"
-                      : st === "pending"
-                        ? "border-[1.5px] border-dashed border-lime/80 bg-lime/[0.06]"
-                        : rare
-                          ? "border-[1.5px] border-dashed border-coral bg-coral/[0.08]"
-                          : "border-[1.5px] border-dashed border-white/25"
-                  }`}
-                >
-                  {hidden ? (
-                    <span className="font-num text-[26px] text-white/40">?</span>
-                  ) : (
-                    <ItemIcon name={c.icon} className={`h-7 w-7 ${st === "empty" ? "text-white/25" : "text-lime"}`} />
-                  )}
-                  {!hidden && (
-                    <span className={`mt-1 px-1 text-[12.5px] leading-tight font-bold ${st === "empty" ? "text-white/35" : "text-white"}`}>{c.name}</span>
-                  )}
-                  <span className={`mt-0.5 text-[12px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/30" : "text-lime"}`}>{stars(c.rarity)}</span>
-                  {st === "pending" && <span className="absolute top-1.5 right-1.5 text-[10.5px] font-bold text-lime">인증 남음</span>}
-                  {got > 1 && <span className="font-num absolute top-1.5 right-2 text-[12px] text-on-dark2">×{got}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {GROUPS.map((g) => {
+          const items = groupItems(g.id);
+          const got = items.filter((c) => has(c.id)).length;
+          const done = got === items.length;
+          return (
+            <section key={g.id} className="mt-4" data-testid={`dex-set-${g.id}`} data-done={done ? "1" : "0"} data-got={got}>
+              <div className="flex items-center gap-2">
+                <h2 className="text-[15px] font-extrabold text-white">{g.name}</h2>
+                <span className="font-num text-[14px] text-on-dark2">
+                  {got}/{items.length}
+                </span>
+                <span className="text-[12px] text-on-dark3">· {g.points}P</span>
+                {done ? (
+                  <span className="chip chip-lime ml-auto h-6 text-[12px]">
+                    <Check className="h-3.5 w-3.5" /> 세트 완성 +{SET_BONUS}P
+                  </span>
+                ) : (
+                  <span className="ml-auto text-[12px] text-on-dark3">다 모으면 +{SET_BONUS}P</span>
+                )}
+              </div>
+              <ul className="mt-2 grid grid-cols-4 gap-1.5">
+                {items.map((c) => (
+                  <Cell key={c.id} c={c} got={count(c.id, "collected")} pending={count(c.id, "pending")} onOpen={() => setOpen(c)} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+
+        <p className="mt-5 rounded-[12px] border border-dashed border-white/20 px-3 py-2.5 text-[12.5px] leading-snug text-on-dark2" data-testid="dex-other">
+          기타 쓰레기(알아보기 어려운 조각 등) <b className="font-num text-lime">{others}</b>개 — 도감 칸은 아니지만 줍기 점수(+10P)는 받아요
+        </p>
       </div>
       {open && <DexSheet item={open} rows={byItem[open.id] ?? []} onClose={() => setOpen(null)} />}
     </AppShell>
+  );
+}
+
+function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pending: number; onOpen: () => void }) {
+  const st = got ? "collected" : pending ? "pending" : "empty";
+  const rare = c.rarity === 3;
+  const hidden = st === "empty" && rare; // 희귀 품목은 주울 때까지 정체를 숨김
+  return (
+    <li data-testid={`dex-cell-${c.id}`} data-state={st}>
+      <button
+        onClick={onOpen}
+        aria-label={hidden ? "희귀 품목 — 아직 못 모음" : `${c.name} — ${st === "collected" ? `수집 ${got}회` : st === "pending" ? "인증 남음" : "아직 못 모음"}`}
+        className={`relative flex h-[92px] w-full flex-col items-center justify-center rounded-[12px] px-0.5 text-center ${
+          st === "collected"
+            ? "border border-white/16 bg-white/[0.08]"
+            : st === "pending"
+              ? "border-[1.5px] border-dashed border-lime/80 bg-lime/[0.06]"
+              : rare
+                ? "border-[1.5px] border-dashed border-coral bg-coral/[0.08]"
+                : "border-[1.5px] border-dashed border-white/25"
+        }`}
+      >
+        {hidden ? (
+          <span className="font-num text-[24px] text-white/40">?</span>
+        ) : (
+          <ItemIcon name={c.icon} className={`h-6 w-6 ${st === "empty" ? "text-white/25" : "text-lime"}`} />
+        )}
+        {!hidden && <span className={`mt-1 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-white/35" : "text-white"}`}>{c.name}</span>}
+        <span className={`mt-0.5 text-[11px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/30" : "text-lime"}`}>{stars(c.rarity)}</span>
+        {c.season && st === "empty" && <span className="absolute top-1 left-1.5 text-[10px] font-bold text-coral">{c.season}</span>}
+        {st === "pending" && <span className="absolute top-1 right-1.5 text-[10px] font-bold text-lime">인증 남음</span>}
+        {got > 1 && <span className="font-num absolute top-1 right-1.5 text-[11px] text-on-dark2">×{got}</span>}
+      </button>
+    </li>
   );
 }
 
@@ -125,6 +174,7 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
   const got = rows.filter((r) => r.status === "collected").length;
   const pending = rows.filter((r) => r.status === "pending").length;
   const hidden = item.rarity === 3 && rows.length === 0;
+  const group = GROUP_BY_ID[item.group];
 
   // 내 사진(비공개 저장소, 본인 폴더) — 10분짜리 서명 주소
   useEffect(() => {
@@ -174,7 +224,11 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {!hidden && <span className="chip chip-od h-6 text-[12px]">{item.material}</span>}
               <span className={`text-[14px] ${hidden ? "text-coral" : "text-lime"}`}>{stars(item.rarity)}</span>
-              <span className="chip chip-lime h-6 text-[12.5px]">한 번에 +{pointsFor(item.rarity)}P</span>
+              <span className="chip chip-lime h-6 text-[12.5px]" data-testid="dex-sheet-points">
+                한 번에 +{item.points}P
+              </span>
+              {!got && <span className="chip h-6 border-[1.5px] border-lime text-[12.5px] text-lime">처음이면 +{NEW_BONUS}P</span>}
+              {item.season && <span className="chip h-6 border-[1.5px] border-coral text-[12px] text-coral">{item.season} 한정</span>}
             </div>
           </div>
           <button
@@ -187,12 +241,20 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
             <X className="h-5 w-5" />
           </button>
         </div>
+        <p className="mt-3 text-[13px] text-on-dark2">
+          {group.name} 계열 · 같은 계열은 점수가 같아요 · 계열 {groupItems(item.group).length}종을 다 모으면 +{SET_BONUS}P
+        </p>
+        {!hidden && item.note && (
+          <p className="mt-1.5 text-[13px] text-on-dark2" data-testid="dex-sheet-note">
+            재질·버리는 법: <span className="text-white">{item.note}</span>
+          </p>
+        )}
 
         {rows.length === 0 ? (
-          <p className="mt-5 rounded-[14px] border border-dashed border-white/20 px-4 py-4 text-[14.5px] leading-relaxed text-on-dark2" data-testid="dex-sheet-empty">
+          <p className="mt-4 rounded-[14px] border border-dashed border-white/20 px-4 py-4 text-[14.5px] leading-relaxed text-on-dark2" data-testid="dex-sheet-empty">
             {hidden
-              ? "아직 정체가 숨겨진 희귀 품목이에요. 밤 골목에서 찾아 찍으면 이름이 공개되고 +30P예요."
-              : `아직 못 주웠어요. 찾아서 찍고 수거함 QR까지 찍으면 도감에 등록돼요(+${pointsFor(item.rarity)}P).`}
+              ? `아직 정체가 숨겨진 희귀 품목이에요. 밤 골목에서 찾아 찍으면 이름이 공개되고 +${item.points + NEW_BONUS}P예요.`
+              : `아직 못 주웠어요. 찾아서 찍고 수거함 QR까지 찍으면 도감에 등록돼요(처음엔 +${item.points + NEW_BONUS}P).`}
           </p>
         ) : (
           <>
@@ -222,7 +284,10 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       </p>
                     </div>
                     {done ? (
-                      <span className="chip chip-lime h-7 self-start text-[12.5px]">+{r.points}P</span>
+                      <span className="flex flex-col items-end gap-1 self-start">
+                        <span className="chip chip-lime h-7 text-[12.5px]">+{r.points}P</span>
+                        {!!r.bonus && <span className="text-[11px] font-bold text-lime">{r.new_item ? "새 칸" : ""} 보너스 +{r.bonus}</span>}
+                      </span>
                     ) : (
                       <span className="chip h-7 self-start border-[1.5px] border-coral text-[12px] text-coral">
                         <QrCode className="h-3.5 w-3.5" /> 인증 남음

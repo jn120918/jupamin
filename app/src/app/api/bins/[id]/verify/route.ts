@@ -1,7 +1,8 @@
-// 수거함 QR 인증 — 서명 검증 → 최근 '대기' 줍기 1건 수집 완료·포인트(Supabase collect_pickup, 원자적)
+// 수거함 QR 인증 — 서명 검증 → 최근 2시간 '대기' 줍기를 모두 수집 완료·포인트(Supabase collect_pickups, 원자적)
+// 점수 = 계열 점수 + 도감 새 칸 +20 + 계열을 다 모으면 +50 — 규칙은 catalog.ts(scoreRules) 하나에서 넘긴다
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
-import { CATALOG_BY_ID } from "@/lib/catalog";
+import { CATALOG_BY_ID, GROUP_BY_ID, groupItems, scoreRules } from "@/lib/catalog";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verify">) {
@@ -16,30 +17,39 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
     return json({ code: "bad_qr", message: "수거함 QR 이 맞지 않아요" }, 403);
   }
 
-  const { data, error } = await db.rpc("collect_pickup", { p_user: user.id, p_bin: bin.id });
+  const { data, error } = await db.rpc("collect_pickups", { p_user: user.id, p_bin: bin.id, p_rules: scoreRules() });
   if (error) {
-    console.error("collect_pickup", error);
+    console.error("collect_pickups", error);
     return json({ code: "db_error", message: "인증하지 못했어요" }, 500);
   }
-  const row = Array.isArray(data) ? data[0] : null;
-  if (!row) {
+  const rows = (Array.isArray(data) ? data : []) as Collected[];
+  if (!rows.length) {
     return json({ code: "no_pending", message: "인증할 줍기가 없어요. 먼저 쓰레기를 찍어 주세요", bin: { id: bin.id, label: bin.label } }, 409);
   }
-  const item = CATALOG_BY_ID[row.item] ?? CATALOG_BY_ID.other;
+  const items = rows.map((r) => {
+    const it = CATALOG_BY_ID[r.item] ?? CATALOG_BY_ID.other;
+    return { id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, newItem: r.new_item, setDone: r.set_done };
+  });
+  const sets = rows
+    .filter((r) => r.set_done)
+    .map((r) => ({ id: r.set_done!, name: GROUP_BY_ID[r.set_done!]?.name ?? r.set_done!, size: groupItems(r.set_done!).length }));
   const alleys = await alleyStates(db).catch((e) => {
     console.error("alleyStates", e);
     return null;
   });
   return json({
-    pickupId: row.pickup_id,
-    item: { id: item.id, name: item.name, rarity: item.rarity, icon: item.icon },
-    points: row.points,
-    cellId: row.cell_id,
-    road: row.road ?? bin.label,
+    items,
+    sets,
+    item: items[items.length - 1], // 마지막(가장 최근) 줍기 — 한 건일 때와 같은 자리
+    points: rows.reduce((s, r) => s + r.points, 0),
+    cellId: rows[0].cell_id,
+    road: rows[0].road ?? bin.label,
     bin: { id: bin.id, label: bin.label },
     alleys,
   });
 }
+
+type Collected = { pickup_id: string; item: string; points: number; bonus: number; new_item: boolean; set_done: string | null; cell_id: string; road: string | null };
 
 /** 골목 사진용: 수거함 골목마다 정화 건수 — 진행 중 레이드가 있으면 그 레이드, 없으면 오늘 밤(방금 인증한 1건 포함) */
 async function alleyStates(db: ReturnType<typeof supabaseAdmin>) {

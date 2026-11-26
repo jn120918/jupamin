@@ -1,16 +1,20 @@
 "use client";
 // 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
+// 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Camera, MapPinned } from "lucide-react";
+import { Camera, MapPinned, Sparkles } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
+import { SET_BONUS } from "@/lib/catalog";
 import { api } from "@/lib/supabase/browser";
 
+type Got = { id: string; name: string; icon: string; points: number; bonus: number; newItem: boolean; setDone: string | null };
 type Ok = {
-  item: { name: string; icon: string };
+  items: Got[];
+  sets: { id: string; name: string; size: number }[];
   points: number;
   cellId: string;
   road: string;
@@ -47,23 +51,55 @@ export default function BinView() {
       {ok && (
         <section className="relative text-center" data-testid="bin-success">
           <p className="chip chip-od mx-auto">수거함 {ok.bin.id} · {ok.bin.label}</p>
-          <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">수집 완료!</h1>
+          <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">
+            {ok.items.length > 1 ? `${ok.items.length}개 수집 완료!` : "수집 완료!"}
+          </h1>
           {ok.alleys && <Alleys ok={ok} />}
           <p className="mt-4 text-[17px] font-bold text-white" data-testid="bin-road">
             {ok.road} 칸이 반딧불처럼 켜졌어요
           </p>
-          <div className="glass mx-auto mt-5 flex w-full max-w-sm items-center gap-3 rounded-[18px] p-4 text-left">
-            <span className="grid h-12 w-12 place-items-center rounded-[12px] bg-lime/15">
-              <ItemIcon name={ok.item.icon} className="h-7 w-7 text-lime" />
-            </span>
-            <div>
-              <p className="text-[13px] text-on-dark2">도감 등록</p>
-              <p className="font-head text-[20px] text-white">{ok.item.name}</p>
+          {ok.sets.map((st) => (
+            <div
+              key={st.id}
+              className="feed-in mx-auto mt-4 flex w-full max-w-sm items-center gap-2 rounded-[14px] bg-lime px-4 py-3 text-left text-ink"
+              style={{ animationDelay: "1.2s" }}
+              data-testid="bin-set"
+              data-set={st.id}
+            >
+              <Sparkles className="h-5 w-5 flex-none" />
+              <span className="text-[16px] font-extrabold">{st.name} 세트 완성!</span>
+              <span className="text-[13px] font-bold opacity-70">{st.size}종 다 모음</span>
+              <b className="font-num ml-auto text-[20px]">+{SET_BONUS}P</b>
             </div>
-            <span className="font-num ml-auto text-[28px] text-lime" data-testid="bin-points">
-              +{ok.points}
-              <small className="text-[14px]">P</small>
-            </span>
+          ))}
+          <div className="glass mx-auto mt-5 w-full max-w-sm rounded-[18px] p-4 text-left" data-testid="bin-items" data-count={ok.items.length}>
+            <ul className="flex flex-col gap-3">
+              {ok.items.map((it, i) => (
+                <li key={i} className="flex items-center gap-3" data-testid="bin-item" data-item={it.id} data-new={it.newItem ? "1" : "0"}>
+                  <span className={`grid h-12 w-12 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/25 ring-2 ring-lime" : "bg-lime/15"}`}>
+                    <ItemIcon name={it.icon} className="h-7 w-7 text-lime" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] text-on-dark2">{it.newItem ? <b className="text-lime">새 도감!</b> : "도감 등록"}</p>
+                    <p className="font-head truncate text-[20px] text-white">{it.name}</p>
+                  </div>
+                  <span className="font-num ml-auto text-right text-[24px] leading-none text-lime" data-testid={ok.items.length === 1 ? "bin-points" : undefined}>
+                    +{it.points}
+                    <small className="text-[13px]">P</small>
+                    {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {ok.items.length > 1 && (
+              <p className="mt-3 flex items-center border-t border-white/10 pt-3 text-[14px] font-bold text-on-dark2">
+                합계
+                <span className="font-num ml-auto text-[26px] text-lime" data-testid="bin-points">
+                  +{ok.points}
+                  <small className="text-[14px]">P</small>
+                </span>
+              </p>
+            )}
           </div>
           <Link
             href={`/map?lit=${encodeURIComponent(ok.cellId)}`}
