@@ -139,7 +139,7 @@ function Alleys({ ok }: { ok: Ok }) {
   const all = list.filter((a) => hasAlley(a.bin));
   const mine = all.find((a) => a.bin === ok.bin.id);
   if (!mine) return null;
-  const fresh = mine.count === 1; // 이 골목을 방금 처음 정화했다
+  const fresh = mine.count <= ok.items.length; // 이 골목 기록이 전부 이번 인증분 = 방금 처음 정화했다(한 번에 여러 개 인증해도)
   const cleanN = all.filter((a) => a.count > 0).length;
   const level = alleyLevel(cleanN, all.length);
   const prev = fresh ? alleyLevel(cleanN - 1, all.length) : level;
