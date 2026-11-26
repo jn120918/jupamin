@@ -1,0 +1,331 @@
+"use client";
+// 무대 전광판 — 덱 14장 '클린 레이드' 시안. 1920×1080 기준으로 그리고 화면 크기에 맞춰 통째로 줄이고 늘린다.
+import dynamic from "next/dynamic";
+import { useParams } from "next/navigation";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import QRCode from "qrcode";
+import { Flag, QrCode, Trophy } from "lucide-react";
+import ItemIcon from "@/components/app/ItemIcon";
+import { CATALOG_BY_ID } from "@/lib/catalog";
+import { fmtClock, phaseOf, remainingMs, useRaidLive, useServerNow, type BoardRow } from "@/lib/raid";
+import type { RiskCollection } from "@/lib/risk";
+
+const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
+const W = 1920;
+const H = 1080;
+const MAP_PAD = { top: 110, bottom: 70, left: 150, right: 150 };
+
+// 화면 크기에 맞춘 배율(크기 바뀔 때만 다시 계산)
+function subscribeResize(cb: () => void) {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+}
+const getScale = () => Math.min(window.innerWidth / W, window.innerHeight / H);
+
+function ago(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 10) return "방금";
+  if (s < 60) return `${s}초 전`;
+  return `${Math.floor(s / 60)}분 전`;
+}
+
+export default function StageView() {
+  const { raid: raidId } = useParams<{ raid: string }>();
+  const live = useRaidLive(raidId);
+  const now = useServerNow(250);
+  const scale = useSyncExternalStore(subscribeResize, getScale, () => 0.5);
+  const [data, setData] = useState<RiskCollection | null>(null);
+  const [qr, setQr] = useState("");
+  const [mapReady, setMapReady] = useState(false);
+
+  useEffect(() => {
+    fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
+    QRCode.toString(`${location.origin}/join`, { type: "svg", margin: 1, color: { dark: "#0F1522", light: "#FFFFFF" } })
+      .then(setQr)
+      .catch(() => setQr(""));
+  }, []);
+
+  const { raid, board, cells, events, last } = live;
+  const phase = phaseOf(raid, now);
+  const left = remainingMs(raid, now);
+  const targets = useMemo(() => raid?.target_cells ?? [], [raid]);
+  const cleared = cells.filter((c) => targets.includes(c.cell_id));
+  const remaining = Math.max(0, targets.length - cleared.length);
+  const litIds = useMemo(() => cells.map((c) => c.cell_id), [cells]);
+  const labels = useMemo(() => Object.fromEntries(cells.map((c) => [c.cell_id, `${c.crew_name ?? "크루"} 차지`])), [cells]);
+  const totalPickups = board.reduce((s, b) => s + b.pickups, 0);
+  // 새 칸이 처음 정화되면 '정화 완료!'(2.6초 CSS 연출 뒤 투명하게 남음 — 소식 id 가 바뀌면 다시)
+  const showClear = !!last?.first_clear && phase !== "ended";
+  const hurry = phase === "live" && left <= 60_000;
+
+  return (
+    <div className="fixed inset-0 overflow-hidden bg-ink">
+      <div
+        className="absolute top-1/2 left-1/2 origin-center overflow-hidden bg-ink"
+        style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})` }}
+        data-testid="stage-page"
+        data-phase={phase}
+        data-ready={live.loaded && mapReady ? "1" : "0"}
+        data-target={targets.length}
+        data-cleared={cleared.length}
+        data-remaining={remaining}
+        data-crews={board.length}
+        data-live={live.connected ? "1" : "0"}
+        data-last-event={last?.id ?? ""}
+        data-last-received={last?.receivedAt ?? ""}
+      >
+        {/* 배경 빛 */}
+        <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 h-[640px] w-[640px] rounded-full bg-lime/10 blur-[120px]" />
+        <div aria-hidden className="pointer-events-none absolute -right-40 -bottom-40 h-[560px] w-[560px] rounded-full bg-coral/10 blur-[120px]" />
+
+        {/* 머리 */}
+        <header className="absolute top-[38px] right-[56px] left-[56px] flex items-center gap-4">
+          <span className={`h-4 w-4 rounded-full ${phase === "live" ? "bg-coral shadow-[0_0_18px_rgba(255,107,69,0.9)]" : "bg-on-dark3"}`} />
+          <h1 className="font-head text-[46px] leading-none text-white">클린 레이드</h1>
+          <span className="text-[24px] font-bold text-on-dark2" data-testid="stage-name">
+            {raid?.name ?? "레이드"} · 건대맛의거리
+          </span>
+          <span
+            className={`chip h-9 px-4 text-[18px] ${phase === "live" ? "chip-lime" : phase === "ended" ? "chip-coral" : "chip-od"}`}
+            data-testid="stage-status"
+          >
+            {phase === "live" ? "진행 중" : phase === "ended" ? "종료" : "시작 전"}
+          </span>
+          <span className="ml-auto flex items-center gap-2 text-[18px] font-bold text-on-dark2" data-testid="stage-live">
+            <span className={`h-2.5 w-2.5 rounded-full ${live.connected ? "bg-lime" : "bg-coral"}`} />
+            {live.connected ? "실시간" : "다시 연결 중"}
+          </span>
+          <span className="font-head text-[30px] text-lime">줍파민</span>
+        </header>
+
+        {/* ① 레이드 맵 */}
+        <section className="glass absolute top-[124px] left-[56px] h-[796px] w-[1140px] overflow-hidden rounded-[28px]">
+          <div className="flex items-end gap-5 px-9 pt-7">
+            <div>
+              <p className="text-[22px] font-bold text-on-dark2">남은 시간</p>
+              <p
+                className={`font-num mt-1 text-[112px] leading-[0.9] ${hurry ? "hurry text-coral" : "text-white"}`}
+                data-testid="stage-clock"
+              >
+                {fmtClock(phase === "ended" ? 0 : left)}
+              </p>
+            </div>
+            <div className="mb-2 ml-auto flex flex-col items-end gap-3">
+              <span
+                className="font-num inline-flex h-[64px] items-center rounded-[14px] border-[2.5px] border-lime px-6 text-[38px] text-lime"
+                data-testid="stage-remaining"
+              >
+                <span className="font-sans mr-3 text-[26px] font-extrabold">남은 칸</span>
+                {remaining}/{targets.length}
+              </span>
+            </div>
+          </div>
+          <div className="absolute top-[200px] right-[28px] bottom-[78px] left-[28px] overflow-hidden rounded-[20px] bg-ink2" data-testid="stage-map">
+            {data && (
+              <RiskMap
+                data={data}
+                area="kondae"
+                hour={22}
+                focusId={null}
+                padding={MAP_PAD}
+                onSelect={() => {}}
+                onReady={() => setMapReady(true)}
+                litIds={litIds}
+                targetIds={targets}
+                labels={labels}
+                pulseId={last?.cell_id ?? null}
+                pulseKey={last?.id ?? 0}
+                pulseMove={false}
+                dimRisk
+                interactive={false}
+                fitIds={targets}
+              />
+            )}
+          </div>
+          <div className="absolute right-9 bottom-6 left-9 flex items-center gap-7 text-[20px] font-bold text-on-dark2">
+            <span className="flex items-center gap-2">
+              <Hex className="fill-lime" /> 정화
+            </span>
+            <span className="flex items-center gap-2">
+              <Hex className="fill-coral" /> 남은 칸(수거함 1곳씩)
+            </span>
+            <span className="flex items-center gap-2">
+              <Hex className="fill-coral-d/60" /> 위험 지수(금요일 22시)
+            </span>
+            <span className="ml-auto text-[16px] text-on-dark3">위험 지수: 서울 열린데이터광장 · 지도 © OpenStreetMap</span>
+          </div>
+        </section>
+
+        {/* ② 실시간 크루 순위 */}
+        <section className="glass absolute top-[124px] left-[1228px] h-[478px] w-[636px] rounded-[28px] px-7 py-6" data-testid="stage-board">
+          <div className="flex items-center gap-3">
+            <span className="h-3 w-3 rounded-full bg-coral" />
+            <b className="font-head text-[30px] text-white">실시간 크루 순위</b>
+            <span className="text-[18px] text-on-dark2">전광판</span>
+            <span className="ml-auto flex gap-8 pr-2 text-[18px] font-bold text-on-dark2">
+              <span>정화 칸</span>
+              <span>점수</span>
+            </span>
+          </div>
+          <ol className="mt-4 flex flex-col gap-1.5">
+            {board.length === 0 && (
+              <li className="rounded-[14px] border border-dashed border-white/20 px-5 py-8 text-center text-[22px] text-on-dark2">
+                첫 칸을 밝힐 크루를 기다려요
+              </li>
+            )}
+            {board.slice(0, 6).map((b, i) => (
+              <BoardLine key={b.crew_id} b={b} rank={i + 1} />
+            ))}
+          </ol>
+        </section>
+
+        {/* ③ 최근 줍기 */}
+        <section className="glass absolute top-[622px] left-[1228px] h-[298px] w-[380px] rounded-[24px] px-6 py-5" data-testid="stage-feed">
+          <b className="font-head text-[24px] text-white">최근 줍기</b>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {events.length === 0 && <li className="text-[18px] text-on-dark3">아직 없어요</li>}
+            {events.slice(0, 4).map((e) => {
+              const it = CATALOG_BY_ID[e.item] ?? CATALOG_BY_ID.other;
+              return (
+                <li key={e.id} className="feed-in flex items-center gap-3" data-event-id={e.id}>
+                  <span className="grid h-10 w-10 flex-none place-items-center rounded-[10px] bg-lime/15">
+                    <ItemIcon name={it.icon} className="h-6 w-6 text-lime" />
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "크루"}</p>
+                    <p className="truncate text-[15px] text-on-dark2">
+                      {it.name} · {e.road ?? "골목"} · {ago(now - Date.parse(e.created_at))}
+                    </p>
+                  </div>
+                  <b className="font-num ml-auto text-[24px] text-lime">+{e.points}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* ④ 입장 QR */}
+        <section className="absolute top-[622px] left-[1628px] flex h-[298px] w-[236px] flex-col items-center justify-center rounded-[24px] bg-white px-4 text-center" data-testid="stage-qr">
+          {qr ? (
+            <div className="h-[184px] w-[184px] [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
+          ) : (
+            <QrCode className="h-[150px] w-[150px] text-ink" />
+          )}
+          <p className="mt-2 text-[19px] leading-tight font-extrabold text-ink">QR 찍고 바로 참여</p>
+          <p className="text-[14px] font-bold text-muted">설치 없이 · 크루 자동 생성</p>
+        </section>
+
+        {/* 결론 띠 */}
+        <footer className="absolute right-[56px] bottom-[36px] left-[56px] flex h-[88px] items-stretch overflow-hidden rounded-[6px]">
+          <div className="font-head grid w-[170px] place-items-center bg-lime text-[30px] text-ink">레이드</div>
+          <div className="flex flex-1 items-center gap-6 bg-ink2 px-8">
+            <span className="font-num text-[58px] leading-none text-lime" data-testid="stage-total">
+              {totalPickups}
+              <small className="font-sans ml-1 text-[24px] font-extrabold">개</small>
+            </span>
+            <span className="text-[26px] font-extrabold text-white">줍고 · 찍고 · 수거함 QR — 치운 칸이 반딧불처럼 켜져요</span>
+            <span className="ml-auto text-[18px] text-on-dark3">크루 {board.length}팀 · 정화 칸 {cleared.length}/{targets.length}</span>
+          </div>
+        </footer>
+
+        {/* '정화 완료!' 연출 */}
+        {showClear && last && (
+          <div
+            key={last.id}
+            className="clear-pop pointer-events-none absolute top-[520px] left-[626px] z-30 text-center"
+            data-testid="stage-clear"
+            data-event={last.id}
+          >
+            <p className="font-head text-[150px] leading-none whitespace-nowrap text-lime drop-shadow-[0_8px_0_#0F1522]">정화 완료!</p>
+            <p className="mt-4 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3 text-[32px] font-extrabold whitespace-nowrap text-white shadow-[0_10px_30px_rgba(4,7,14,0.6)]">
+              <Flag className="h-8 w-8 text-lime" /> {last.crew_name ?? "크루"} · {last.road ?? "골목"} 차지
+            </p>
+          </div>
+        )}
+
+        {/* 시작 전 */}
+        {phase === "ready" && raid && (
+          <div className="absolute inset-0 z-20 grid place-items-center bg-ink/70" data-testid="stage-wait">
+            <div className="text-center">
+              <p className="font-head text-[96px] leading-none text-white">곧 시작해요</p>
+              <p className="mt-5 text-[34px] font-bold text-on-dark2">
+                {raid.minutes ?? 5}분 동안 건대 골목 칸 {targets.length}개를 치워 차지하세요
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* 종료 후 최종 순위 */}
+        {phase === "ended" && raid && <Final board={board} cleared={cleared.length} target={targets.length} pickups={totalPickups} />}
+      </div>
+    </div>
+  );
+}
+
+function Hex({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 21" className={`h-6 w-6 ${className}`} aria-hidden>
+      <path d="M6 0h12l6 10.5L18 21H6L0 10.5z" />
+    </svg>
+  );
+}
+
+function BoardLine({ b, rank }: { b: BoardRow; rank: number }) {
+  const top = rank === 1;
+  return (
+    <li
+      className={`flex h-[58px] items-center gap-4 rounded-[12px] px-5 text-[26px] ${top ? "bg-lime font-extrabold text-ink" : "text-white"}`}
+      data-testid="stage-row"
+      data-crew={b.name}
+    >
+      <span className={`font-num w-8 text-center ${top ? "" : "text-on-dark2"}`}>{rank}</span>
+      <span className="min-w-0 flex-1 truncate font-bold">{b.name}</span>
+      <span className={`font-num w-[88px] text-right ${top ? "" : "text-on-dark2"}`}>
+        {b.cells}
+        <small className="font-sans text-[16px]">칸</small>
+      </span>
+      <span className="font-num w-[96px] text-right">{b.points.toLocaleString()}</span>
+    </li>
+  );
+}
+
+function Final({ board, cleared, target, pickups }: { board: BoardRow[]; cleared: number; target: number; pickups: number }) {
+  const podium = [board[1], board[0], board[2]];
+  const height = [250, 330, 200];
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-ink/85 backdrop-blur-sm" data-testid="stage-final">
+      <p className="flex items-center gap-4 text-[30px] font-bold text-on-dark2">
+        <Trophy className="h-9 w-9 text-lime" /> 레이드 종료 · 최종 순위
+      </p>
+      <h2 className="font-head mt-3 text-[110px] leading-none text-lime drop-shadow-[0_8px_0_#0F1522]">
+        {board[0] ? `${board[0].name} 우승!` : "레이드 종료"}
+      </h2>
+      <div className="mt-12 flex items-end gap-6">
+        {podium.map((b, i) =>
+          b ? (
+            <div key={b.crew_id} className="flex w-[360px] flex-col items-center" data-testid="final-crew" data-rank={i === 1 ? 1 : i === 0 ? 2 : 3}>
+              <p className="max-w-full truncate px-2 text-[32px] font-extrabold text-white">{b.name}</p>
+              <p className="font-num mt-1 text-[30px] text-on-dark2">
+                {b.points.toLocaleString()}
+                <small className="font-sans text-[18px]">점</small> · {b.cells}
+                <small className="font-sans text-[18px]">칸</small>
+              </p>
+              <div
+                className={`mt-4 grid w-full place-items-center rounded-t-[18px] ${i === 1 ? "bg-lime text-ink" : "bg-ink3 text-white"}`}
+                style={{ height: height[i] }}
+              >
+                <span className="font-num text-[110px] leading-none">{i === 1 ? 1 : i === 0 ? 2 : 3}</span>
+              </div>
+            </div>
+          ) : (
+            <div key={i} className="w-[360px]" />
+          ),
+        )}
+      </div>
+      <p className="mt-10 text-[28px] font-bold text-white">
+        정화 칸 <b className="font-num text-lime">{cleared}</b>/{target} · 줍기 <b className="font-num text-lime">{pickups}</b>개 · 크루{" "}
+        <b className="font-num text-lime">{board.length}</b>팀
+      </p>
+    </div>
+  );
+}

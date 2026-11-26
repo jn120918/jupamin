@@ -12,20 +12,34 @@ pnpm test:e2e       # Playwright 모바일(Pixel 7 · iPhone 14) — 서버 자�
 pnpm lint
 ```
 
-- 비밀값은 **프로젝트 루트 `.env.local`** 하나에서 읽는다(`next.config.ts` 의 `loadEnvConfig('..')`). 사진 인식 키 `GEMINI_API_KEY` 는 Windows 사용자 환경변수.
+- 비밀값은 **프로젝트 루트 `.env.local`** 하나에서 읽는다(`next.config.ts` 의 `loadEnvConfig('..')`). 사진 인식 키 `GEMINI_API_KEY` 는 Windows 사용자 환경변수. 운영 콘솔 암호 `ADMIN_PASSCODE` 도 루트 `.env.local`(Vercel 운영·미리보기에도 같은 값).
 - `app/.env.local` 은 `vercel link` 가 만든 `VERCEL_OIDC_TOKEN` 전용(커밋 금지).
 
 ## 화면
 
-| 경로 | 내용 |
-|---|---|
-| `/` | 임시 첫 화면(2단계에서 QR 진입으로 바뀜) |
-| `/risk` | 반딧불 맵 — 건대맛의거리·뚝섬한강공원 40m 육각 칸 위험 지수, 시간대 슬라이더·밤 재생·구역 전환 |
+| 경로 | 누가 | 내용 |
+|---|---|---|
+| `/` · `/join` | 참여자 | QR 진입 → 익명 로그인 → 크루 자동 생성(`?crew=` 초대 합류) |
+| `/map` | 참여자 | 반딧불 맵: 위험 칸 + 치운 칸(연두) · 퀘스트 · 크루 리그, 레이드 중엔 남은 시간 띠 · 레이드 순위 |
+| `/capture` | 참여자 | 촬영 → AI 인식(Gemini) → 결과 카드 · 후보 3개 · '버리기 인증 남음' |
+| `/dex` | 참여자 | 도감 30종 |
+| `/bin/[id]?t=` | 참여자 | 수거함 QR 인증 → 수집 완료 · 칸 밝힘 |
+| `/stage/[raid]` · `/stage` | 무대 | 클린 레이드 전광판(1920×1080 기준, 화면에 맞춰 늘고 줆): 남은 시간 · 목표 칸 · 실시간 순위 · 최근 줍기 · 입장 QR · 최종 순위 |
+| `/admin` | 운영자 | 운영 암호 → 레이드 시작(5·10·30분) · 종료 · 현황 · 전광판 열기 |
+| `/risk` | 발표 | 위험 지수 지도 — 건대맛의거리·뚝섬한강공원, 시간대 슬라이더·밤 재생·구역 전환 |
+
+## 본선 준비 명령
+
+```bash
+python -I pipeline/make_qr.py          # 수거함 QR(서명 포함) → bins/ (git 제외)
+pnpm print:qr                          # 입장 QR 포스터 + 수거함 QR 카드 4장 → bins/print_a4.pdf
+python -I pipeline/db.py reset-play    # 테스트·연습 기록 정리 — 기본은 미리 보기, --apply 로 지움('지우기' 확인)
+```
 
 ## 데이터
 
 - 위험 지수: `python -I pipeline/build_risk.py` → `public/data/risk.geojson`, `risk_meta.json` (원본은 루트 `data/`, git 제외)
-- DB: `python -I pipeline/db.py migrate | seed-cells | status` (Supabase `jupamin`, 마이그레이션은 루트 `supabase/migrations/`)
+- DB: `python -I pipeline/db.py migrate | seed-cells | seed-bins | status | reset-play` (Supabase `jupamin`, 마이그레이션은 루트 `supabase/migrations/`)
 
 ## 배포 (Vercel `lck3/jupamin`, GitHub `jn120918/jupamin` 연결)
 

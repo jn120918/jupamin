@@ -5,6 +5,10 @@
     python -I pipeline/db.py seed-cells   app/public/data/risk.geojson → public.cells (있으면 갱신)
     python -I pipeline/db.py seed-bins    시연용 수거함 4개(건대 핵심 골목 칸) 넣기
     python -I pipeline/db.py status       테이블·정책·행 수 확인
+    python -I pipeline/db.py reset-play   테스트·연습 기록 지우기 — 기본은 '얼마나 지울지'만 보여 줌
+        --apply                    실제로 지움('지우기' 입력 확인)
+        --apply --confirm=지우기    입력 없이 지움(사용자 승인을 받은 뒤에만)
+    지우는 것: 크루·멤버·줍기·레이드·전광판 소식·호출 기록·줍기 사진·익명 사용자. 남기는 것: 칸(cells)·수거함(bins).
 
 접속 정보는 루트 .env.local(SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD)에서 읽고 출력하지 않는다.
 세션 풀러(5432)로 접속한다(직접 접속은 IPv6 전용이라 회피).
@@ -124,5 +128,65 @@ def status():
         print(f"  bins.secret 앱에서 읽기: {'가능(문제)' if s else '불가(정상)'} · bins.label 읽기: {'가능' if l else '불가'}")
 
 
+PLAY_TABLES = ["raid_events", "pickups", "raids", "members", "crews", "api_calls"]
+
+
+def _storage(method, path, body=None):
+    """Supabase Storage API(서버 비밀 키) — 사진은 SQL 로 직접 못 지운다."""
+    import urllib.request
+    e = env()
+    url = e["NEXT_PUBLIC_SUPABASE_URL"].rstrip("/") + "/storage/v1/" + path
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "apikey": e["SUPABASE_SECRET_KEY"], "authorization": "Bearer " + e["SUPABASE_SECRET_KEY"],
+        "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read() or b"null")
+
+
+def _photo_paths():
+    paths = []
+    for folder in _storage("POST", "object/list/pickups", {"prefix": "", "limit": 1000}) or []:
+        if folder.get("id") is None:  # 폴더(사용자 id)
+            for f in _storage("POST", "object/list/pickups", {"prefix": folder["name"], "limit": 1000}) or []:
+                paths.append(f"{folder['name']}/{f['name']}")
+        else:
+            paths.append(folder["name"])
+    return paths
+
+
+def reset_play():
+    apply = "--apply" in sys.argv
+    confirm = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--confirm=")), None)
+    with connect() as conn, conn.cursor() as cur:
+        counts = {}
+        for t in PLAY_TABLES:
+            cur.execute(f'select count(*) from public."{t}"')
+            counts[t] = cur.fetchone()[0]
+        cur.execute("select count(*) from auth.users where is_anonymous")
+        counts["익명 사용자"] = cur.fetchone()[0]
+        photos = _photo_paths()
+        counts["줍기 사진"] = len(photos)
+        print("지울 것:", " · ".join(f"{k} {v}" for k, v in counts.items()))
+        cur.execute("select count(*) from public.cells"); cells = cur.fetchone()[0]
+        cur.execute("select count(*) from public.bins"); bins = cur.fetchone()[0]
+        print(f"남길 것: 칸 {cells} · 수거함 {bins}")
+        if not apply:
+            print("(미리 보기만 했어요. 실제로 지우려면 --apply)")
+            return
+        if confirm != "지우기":
+            if input("정말 지울까요? 지우려면 '지우기' 입력: ").strip() != "지우기":
+                print("취소했어요.")
+                return
+        for i in range(0, len(photos), 100):
+            _storage("DELETE", "object/pickups", {"prefixes": photos[i:i + 100]})
+        for t in PLAY_TABLES:
+            cur.execute(f'delete from public."{t}"')
+        cur.execute("delete from auth.users where is_anonymous")
+        conn.commit()
+        print("지웠어요. 남은 사진:", len(_photo_paths()))
+
+
 if __name__ == "__main__":
-    {"migrate": migrate, "seed-cells": seed_cells, "seed-bins": seed_bins, "status": status}[sys.argv[1]]()
+    {"migrate": migrate, "seed-cells": seed_cells, "seed-bins": seed_bins, "status": status,
+     "reset-play": reset_play}[sys.argv[1]]()

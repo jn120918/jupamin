@@ -1,15 +1,19 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { AttributionControl, Map as MLMap, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { AttributionControl, Map as MLMap, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import { useEffect, useRef } from "react";
-import { bboxOf, riskColor, riskOpacity, type AreaKey, type RiskCollection } from "@/lib/risk";
+import { bboxOf, riskColor, riskOpacity, type AreaKey, type RiskCollection, type RiskFeature } from "@/lib/risk";
 
 // 지도 계산용 worker(scripts/copy-maplibre-worker.mjs 가 빌드 때 복사)
 setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
 
 // 바탕 지도: OpenFreeMap 어두운 스타일(키 불필요, OpenStreetMap 데이터)
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
+
+// lucide 'flag' 아이콘(차지 이름표)
+const FLAG_SVG =
+  '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg>';
 
 type Props = {
   data: RiskCollection;
@@ -19,43 +23,139 @@ type Props = {
   padding: { top: number; bottom: number; left: number; right: number };
   onSelect: (id: string) => void;
   onReady: () => void;
-  /** 치운 칸(연두로 켜짐) — 참여자 반딧불 맵 */
+  /** 치운 칸(연두로 켜짐) */
   litIds?: string[];
-  /** 방금 켜진 칸: 빛이 번지며 그 칸으로 이동 */
+  /** 방금 켜진 칸: 빛이 번짐(pulseKey 가 바뀔 때마다 다시) */
   pulseId?: string | null;
+  pulseKey?: number;
+  /** 빛 번질 때 그 칸으로 지도 이동(참여자 맵) — 전광판은 끔 */
+  pulseMove?: boolean;
+  /** 레이드 목표 칸(코랄) */
+  targetIds?: string[];
+  /** 칸 위 이름표(칸 id → 글) — 전광판 '○○ 차지' */
+  labels?: Record<string, string>;
+  /** 위험 칸을 흐리게(전광판에서 목표 칸이 돋보이게) */
+  dimRisk?: boolean;
+  /** 손으로 움직이기(전광판은 끔) */
+  interactive?: boolean;
+  /** 이 칸들이 꽉 차게 보이도록 맞춤(전광판: 레이드 목표 칸) — 없으면 구역 전체 */
+  fitIds?: string[];
 };
 
-const litFilter = (ids: string[]) => ["in", ["get", "id"], ["literal", ids]] as never;
+const inFilter = (ids: string[]) => ["in", ["get", "id"], ["literal", ids]] as never;
 
-export default function RiskMap({ data, area, hour, focusId, padding, onSelect, onReady, litIds = [], pulseId = null }: Props) {
+export function centroidOf(f: RiskFeature): [number, number] {
+  const ring = f.geometry.coordinates[0].slice(0, -1);
+  const c = ring.reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+  return [c[0] / ring.length, c[1] / ring.length];
+}
+
+export default function RiskMap({
+  data,
+  area,
+  hour,
+  focusId,
+  padding,
+  onSelect,
+  onReady,
+  litIds = [],
+  pulseId = null,
+  pulseKey = 0,
+  pulseMove = true,
+  targetIds = [],
+  labels,
+  dimRisk = false,
+  interactive = true,
+  fitIds = [],
+}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const loaded = useRef(false);
-  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId });
+  const markers = useRef(new Map<string, Marker>());
+  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds });
   // 지도 이벤트 안에서 쓸 최신 값(렌더가 끝난 뒤 맞춤)
   useEffect(() => {
-    latest.current = { area, hour, focusId, padding, onSelect, onReady, litIds, pulseId };
+    latest.current = { area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds };
   });
+
+  // 처음 보일 범위: fitIds 칸들(있으면) 또는 구역 전체
+  function boundsNow() {
+    const ids = new Set(latest.current.fitIds);
+    const fs = ids.size ? data.features.filter((f) => ids.has(f.properties.id)) : [];
+    return bboxOf(fs.length ? fs : data.features.filter((f) => f.properties.area === latest.current.area));
+  }
+
+  // 방금 켜진 칸: (참여자 맵이면) 그 칸으로 이동하고 테두리 빛이 3번 번진다. 움직임 줄이기 설정이면 색만.
+  function pulse(id: string) {
+    const m = map.current;
+    if (!m || !loaded.current) return;
+    m.setFilter("pulse", ["==", ["get", "id"], id]);
+    const f = data.features.find((x) => x.properties.id === id);
+    if (f && latest.current.pulseMove) m.easeTo({ center: centroidOf(f), zoom: Math.max(m.getZoom(), 16.2), duration: 900 });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      if (!map.current) return;
+      const k = (t - t0) / 600;
+      if (k > 3) {
+        m.setPaintProperty("pulse", "line-width", 4);
+        return;
+      }
+      m.setPaintProperty("pulse", "line-width", 4 + 14 * Math.abs(Math.sin(k * Math.PI)));
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // 칸 위 이름표(HTML 표시)
+  function syncLabels() {
+    const m = map.current;
+    if (!m || !loaded.current) return;
+    const want = latest.current.labels ?? {};
+    for (const [id, mk] of markers.current) {
+      if (!(id in want)) {
+        mk.remove();
+        markers.current.delete(id);
+      }
+    }
+    for (const [id, text] of Object.entries(want)) {
+      const f = data.features.find((x) => x.properties.id === id);
+      if (!f) continue;
+      let mk = markers.current.get(id);
+      if (!mk) {
+        const el = document.createElement("div");
+        el.className = "map-label";
+        el.dataset.cell = id;
+        mk = new Marker({ element: el, anchor: "bottom", offset: [0, -14] }).setLngLat(centroidOf(f)).addTo(m);
+        markers.current.set(id, mk);
+      }
+      const el = mk.getElement();
+      const label = document.createElement("span");
+      label.textContent = text;
+      el.innerHTML = FLAG_SVG;
+      el.appendChild(label);
+    }
+  }
 
   // 지도 만들기(한 번)
   useEffect(() => {
     if (!box.current || map.current) return;
-    const areaFeatures = data.features.filter((f) => f.properties.area === latest.current.area);
     const m = new MLMap({
       container: box.current,
       style: STYLE_URL,
-      bounds: bboxOf(areaFeatures),
+      bounds: boundsNow(),
       fitBoundsOptions: { padding: latest.current.padding },
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
+      interactive,
     });
     m.addControl(
       new AttributionControl({ compact: true, customAttribution: "위험 지수: 서울 열린데이터광장 · 줍파민" }),
       "bottom-right",
     );
-    m.touchZoomRotate.disableRotation();
+    if (interactive) m.touchZoomRotate.disableRotation();
     // 바탕 스타일이 부르는 무늬 이미지가 없을 때 빈 이미지로 채움(콘솔 경고 방지)
     m.on("styleimagemissing", (e) => {
       if (!m.hasImage(e.id)) m.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
@@ -65,47 +165,63 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
     (window as unknown as { __jupaminMap?: MLMap }).__jupaminMap = m;
 
     m.on("load", () => {
-      const h = latest.current.hour;
+      const L = latest.current;
+      const dim = L.dimRisk ? 0.5 : 1;
       m.addSource("risk", { type: "geojson", data: data as never });
       m.addLayer({
         id: "risk-fill",
         type: "fill",
         source: "risk",
-        paint: { "fill-color": riskColor(h), "fill-opacity": riskOpacity(h) },
+        paint: { "fill-color": riskColor(L.hour), "fill-opacity": L.dimRisk ? 0.4 : riskOpacity(L.hour) },
       });
       m.addLayer({
         id: "risk-line",
         type: "line",
         source: "risk",
-        paint: { "line-color": "#0F1522", "line-width": 1.2 },
+        paint: { "line-color": "#0F1522", "line-width": 1.2, "line-opacity": dim },
+      });
+      // 레이드 목표 칸: 코랄(남은 칸)
+      m.addLayer({
+        id: "target-fill",
+        type: "fill",
+        source: "risk",
+        filter: inFilter(L.targetIds),
+        paint: { "fill-color": "#FF6B45", "fill-opacity": 0.95 },
+      });
+      m.addLayer({
+        id: "target-line",
+        type: "line",
+        source: "risk",
+        filter: inFilter(L.targetIds),
+        paint: { "line-color": "#FFE4DB", "line-width": 2.2 },
       });
       // 치운 칸: 연두 채움 + 빛 번짐(docs/07 1장 '치운 칸')
       m.addLayer({
         id: "lit-glow",
         type: "line",
         source: "risk",
-        filter: litFilter(latest.current.litIds),
+        filter: inFilter(L.litIds),
         paint: { "line-color": "#D2F54A", "line-width": 7, "line-blur": 5, "line-opacity": 0.55 },
       });
       m.addLayer({
         id: "lit-fill",
         type: "fill",
         source: "risk",
-        filter: litFilter(latest.current.litIds),
+        filter: inFilter(L.litIds),
         paint: { "fill-color": "#D2F54A", "fill-opacity": 0.92 },
       });
       m.addLayer({
         id: "pulse",
         type: "line",
         source: "risk",
-        filter: ["==", ["get", "id"], latest.current.pulseId ?? ""],
+        filter: ["==", ["get", "id"], L.pulseId ?? ""],
         paint: { "line-color": "#D2F54A", "line-width": 4, "line-blur": 2 },
       });
       m.addLayer({
         id: "risk-focus",
         type: "line",
         source: "risk",
-        filter: ["==", ["get", "id"], latest.current.focusId ?? ""],
+        filter: ["==", ["get", "id"], L.focusId ?? ""],
         paint: { "line-color": "#D2F54A", "line-width": 3.5 },
       });
       m.on("click", "risk-fill", (e) => {
@@ -115,39 +231,21 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
       // 출처 상자는 접힌 (i) 버튼으로 시작(아래 패널에 출처 문구가 늘 보임)
       box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       loaded.current = true;
+      if (latest.current.fitIds.length) m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 0 });
+      syncLabels();
       latest.current.onReady();
-      if (latest.current.pulseId) startPulse(latest.current.pulseId);
+      if (latest.current.pulseId) pulse(latest.current.pulseId);
     });
 
-    // 방금 켜진 칸: 그 칸으로 이동하고 테두리 빛이 3번 번진다(움직임 줄이기 설정이면 이동만)
-    function startPulse(id: string) {
-      const f = data.features.find((x) => x.properties.id === id);
-      if (f) {
-        const ring = f.geometry.coordinates[0];
-        const c = ring.slice(0, -1).reduce((a, [x, y]) => [a[0] + x / (ring.length - 1), a[1] + y / (ring.length - 1)], [0, 0]);
-        m.easeTo({ center: c as [number, number], zoom: Math.max(m.getZoom(), 16.2), duration: 900 });
-      }
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const t0 = performance.now();
-      const tick = (t: number) => {
-        if (!map.current) return;
-        const k = (t - t0) / 600;
-        if (k > 3) {
-          m.setPaintProperty("pulse", "line-width", 4);
-          return;
-        }
-        m.setPaintProperty("pulse", "line-width", 4 + 14 * Math.abs(Math.sin(k * Math.PI)));
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-
+    const ms = markers.current;
     return () => {
+      for (const mk of ms.values()) mk.remove();
+      ms.clear();
       m.remove();
       map.current = null;
       loaded.current = false;
     };
-    // data 는 한 번만 읽는다
+    // data·interactive 는 한 번만 읽는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -156,8 +254,8 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
     const m = map.current;
     if (!m || !loaded.current) return;
     m.setPaintProperty("risk-fill", "fill-color", riskColor(hour));
-    m.setPaintProperty("risk-fill", "fill-opacity", riskOpacity(hour));
-  }, [hour]);
+    m.setPaintProperty("risk-fill", "fill-opacity", dimRisk ? 0.4 : riskOpacity(hour));
+  }, [hour, dimRisk]);
 
   // 강조 칸
   useEffect(() => {
@@ -166,14 +264,41 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
     m.setFilter("risk-focus", ["==", ["get", "id"], focusId ?? ""]);
   }, [focusId]);
 
-  // 치운 칸 목록이 바뀌면 다시 그림
+  // 치운 칸·목표 칸 목록이 바뀌면 다시 그림
+  const litKey = litIds.join(",");
+  const targetKey = targetIds.join(",");
   useEffect(() => {
     const m = map.current;
     if (!m || !loaded.current) return;
-    m.setFilter("lit-fill", litFilter(litIds));
-    m.setFilter("lit-glow", litFilter(litIds));
-    m.setFilter("pulse", ["==", ["get", "id"], pulseId ?? ""]);
-  }, [litIds, pulseId]);
+    m.setFilter("lit-fill", inFilter(litIds));
+    m.setFilter("lit-glow", inFilter(litIds));
+    m.setFilter("target-fill", inFilter(targetIds));
+    m.setFilter("target-line", inFilter(targetIds));
+    // 목록 내용(key)이 바뀔 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [litKey, targetKey]);
+
+  // 맞출 칸이 늦게 오면(레이드 정보가 지도보다 늦게 읽힘) 그때 맞춤
+  const fitKey = fitIds.join(",");
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded.current || !fitKey) return;
+    m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+
+  // 이름표
+  const labelKey = JSON.stringify(labels ?? {});
+  useEffect(() => {
+    syncLabels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [labelKey]);
+
+  // 새로 켜진 칸 빛 번짐(지도 준비 뒤 pulseId/pulseKey 가 바뀔 때)
+  useEffect(() => {
+    if (pulseId && loaded.current) pulse(pulseId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pulseId, pulseKey]);
 
   // 구역 바꾸면 그 구역으로 이동
   useEffect(() => {
@@ -183,7 +308,7 @@ export default function RiskMap({ data, area, hour, focusId, padding, onSelect, 
     m.fitBounds(bboxOf(fs), { padding: latest.current.padding, duration: 900 });
   }, [area, data]);
 
-  // 소스 데이터가 바뀌는 경우(나중 단계: 치운 칸 반영)
+  // 소스 데이터가 바뀌는 경우
   useEffect(() => {
     const m = map.current;
     if (!m || !loaded.current) return;

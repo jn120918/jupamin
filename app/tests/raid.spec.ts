@@ -1,0 +1,175 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { loadEnvConfig } from "@next/env";
+import { devices, expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+
+// 미니 클린 레이드 한 판: 운영자(노트북) 시작 → 휴대폰 3대(각자 크루) 촬영·인식·수거함 인증 → 전광판(1920×1080) 실시간 반영 → 종료 → 최종 순위
+// 실제 익명 로그인 · Gemini 3회 · DB 기록이 일어나므로 한 기종(pixel-7)에서만 돈다.
+// 주의: 진행 중인 레이드가 있으면 이 테스트가 끝내고 새로 시작한다(본선 시연 중에는 돌리지 말 것).
+// 운영 암호는 루트 .env.local(ADMIN_PASSCODE), 수거함 경로는 ../bins/bins.local.json(git 제외)에서 읽는다.
+
+loadEnvConfig(path.resolve(process.cwd(), ".."), false, { info: () => {}, error: console.error });
+const BINS = path.join(process.cwd(), "..", "bins", "bins.local.json");
+const PHOTOS = ["can_beer_1.jpg", "bottle_soju_1.jpg", "makgeolli_0.jpg"].map((f) => path.join(process.cwd(), "tests", "fixtures", "recognize", f));
+const BIN_IDS = ["B02", "B03", "B04"]; // B01 은 흐름 테스트가 쓴다
+type Bin = { id: string; label: string; cell_id: string; path: string };
+
+/** 보호된 Vercel 미리보기면 그 주소에만 OIDC 머리글을 붙인다 */
+async function newPage(browser: Browser, baseURL: string, opts: BrowserContextOptions) {
+  const ctx = await browser.newContext({ ...opts, baseURL });
+  const token = process.env.VERCEL_OIDC_TOKEN;
+  if (token && process.env.E2E_BASE_URL) {
+    await ctx.route(`${new URL(baseURL).origin}/**`, (route) =>
+      route.continue({ headers: { ...route.request().headers(), "x-vercel-trusted-oidc-idp-token": token } }),
+    );
+  }
+  return ctx.newPage();
+}
+
+async function joinAndCapture(phone: Page, photo: string) {
+  await phone.goto("/join");
+  await expect(phone.getByTestId("join-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  const crew = (await phone.getByTestId("join-crew").innerText()).trim();
+  await phone.getByTestId("join-go").click();
+  await expect(phone).toHaveURL(/\/map$/);
+  await phone.getByTestId("tab-capture").click();
+  await phone.getByTestId("capture-input").setInputFiles(photo);
+  await expect(phone.getByTestId("result-card")).toBeVisible({ timeout: 45_000 });
+  if (await phone.getByTestId("candidates").isVisible()) await phone.getByTestId("candidates").locator("button").first().click();
+  await expect(phone.getByTestId("pending-bar")).toBeVisible();
+  return crew;
+}
+
+test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, baseURL, playwright }, info) => {
+  test.skip(info.project.name !== "pixel-7", "실제 기록이 남는 레이드 시나리오는 한 기종만");
+  test.skip(!existsSync(BINS), "bins/bins.local.json 없음 — python -I pipeline/make_qr.py 먼저");
+  test.skip(!process.env.ADMIN_PASSCODE, "ADMIN_PASSCODE 없음");
+  test.setTimeout(300_000);
+  const base = baseURL!;
+  const bins = (JSON.parse(readFileSync(BINS, "utf8")).bins as Bin[]).filter((b) => BIN_IDS.includes(b.id));
+  const oidc = process.env.VERCEL_OIDC_TOKEN && process.env.E2E_BASE_URL ? { "x-vercel-trusted-oidc-idp-token": process.env.VERCEL_OIDC_TOKEN } : undefined;
+
+  // 0) 운영 암호 없거나 틀리면 레이드 조작 거절(우리 서버의 401 응답인지 본문까지 확인)
+  const api = await playwright.request.newContext({ baseURL: base, extraHTTPHeaders: oidc });
+  const noKey: Record<string, string> = {};
+  for (const headers of [noKey, { "x-admin-key": "wrong-passcode" }]) {
+    const post = await api.post("/api/admin/raids", { data: { minutes: 5, start: true }, headers });
+    expect(post.status()).toBe(401);
+    expect((await post.json()).code).toBe("forbidden");
+    const get = await api.get("/api/admin/raids", { headers });
+    expect(get.status()).toBe(401);
+  }
+  expect((await api.post("/api/admin/raids/00000000-0000-0000-0000-000000000000", { data: { action: "end" } })).status()).toBe(401);
+
+  // 1) 운영자: 레이드 시작(노트북)
+  const admin = await newPage(browser, base, { viewport: { width: 1280, height: 900 } });
+  await admin.goto("/admin");
+  await admin.getByTestId("admin-code").fill(process.env.ADMIN_PASSCODE!);
+  await admin.getByTestId("admin-login").click();
+  await expect(admin.getByTestId("admin-page")).toHaveAttribute("data-auth", "1");
+  const raidName = `테스트 레이드 ${new Date().toISOString().slice(11, 16)}`;
+  await admin.getByTestId("admin-name").fill(raidName);
+  await admin.getByTestId("admin-min-5").click();
+  const before = await admin.getByTestId("admin-page").getAttribute("data-live");
+  await admin.getByTestId("admin-start").click();
+  await expect.poll(() => admin.getByTestId("admin-page").getAttribute("data-live"), { timeout: 15_000 }).not.toMatch(new RegExp(`^(${before || "-"})?$`));
+  const raidId = (await admin.getByTestId("admin-page").getAttribute("data-live"))!;
+  await expect(admin.getByTestId("admin-live")).toContainText(raidName);
+  await expect(admin.getByTestId("admin-open-stage")).toHaveAttribute("href", `/stage/${raidId}`);
+
+  // 2) 전광판(1920×1080): 시작 상태 · 실시간 연결
+  const stage = await newPage(browser, base, { viewport: { width: 1920, height: 1080 } });
+  await stage.goto(`/stage/${raidId}`);
+  const sp = stage.getByTestId("stage-page");
+  await expect(sp).toHaveAttribute("data-ready", "1", { timeout: 45_000 });
+  await expect(sp).toHaveAttribute("data-phase", "live");
+  await expect(sp).toHaveAttribute("data-live", "1", { timeout: 20_000 });
+  await expect(stage.getByTestId("stage-name")).toContainText(raidName);
+  await expect(stage.getByTestId("stage-clock")).toHaveText(/^0[45]:\d\d$/);
+  const target = Number(await sp.getAttribute("data-target"));
+  expect(target).toBe(4);
+
+  // 3) 휴대폰 3대: 각자 크루 → 촬영 → AI 인식(동시에)
+  const phones = await Promise.all(bins.map(() => newPage(browser, base, { ...devices["Pixel 7"] })));
+  const crews = await Promise.all(phones.map((p, i) => joinAndCapture(p, PHOTOS[i])));
+  expect(new Set(crews).size).toBe(3);
+
+  // 4) 한 명씩 수거함 QR 인증 → 전광판 반영 시간 측정
+  const latency: { crew: string; bin: string; feedMs: number; boardMs: number }[] = [];
+  for (let i = 0; i < phones.length; i++) {
+    const phone = phones[i];
+    const verified = phone.waitForResponse((r) => r.url().includes(`/api/bins/${bins[i].id}/verify`));
+    await phone.goto(bins[i].path);
+    const res = await verified;
+    const tResp = Date.now();
+    expect(res.status()).toBe(200);
+    await expect(phone.getByTestId("bin-success")).toBeVisible();
+    // 전광판이 그 크루를 보여 준 순간(브라우저 안에서 프레임마다 확인, 같은 PC 시계)
+    const feedAt = await stage.waitForFunction(
+      (crew) => [...document.querySelectorAll('[data-testid="stage-feed"] [data-event-id]')].some((li) => li.textContent?.includes(crew)) && Date.now(),
+      crews[i],
+      { polling: "raf", timeout: 15_000 },
+    );
+    const boardAt = await stage.waitForFunction(
+      (crew) => [...document.querySelectorAll('[data-testid="stage-row"]')].some((r) => r.getAttribute("data-crew") === crew) && Date.now(),
+      crews[i],
+      { polling: "raf", timeout: 15_000 },
+    );
+    latency.push({
+      crew: crews[i],
+      bin: bins[i].id,
+      feedMs: Math.max(0, (await feedAt.jsonValue()) as number) - tResp,
+      boardMs: Math.max(0, (await boardAt.jsonValue()) as number) - tResp,
+    });
+    // 처음 정화된 칸이면 '정화 완료!' 연출
+    await expect(stage.getByTestId("stage-clear")).toContainText(crews[i], { timeout: 5_000 });
+  }
+  console.log("전광판 반영(ms, 인증 응답 기준):", JSON.stringify(latency));
+  await info.attach("raid-latency.json", { body: JSON.stringify(latency, null, 2), contentType: "application/json" });
+  for (const l of latency) expect(l.boardMs).toBeLessThan(2000);
+
+  // 5) 전광판: 3칸 정화 · 남은 칸 · 크루 순위 · 지도 연두 칸과 '차지' 이름표
+  expect(Number(await sp.getAttribute("data-cleared"))).toBeGreaterThanOrEqual(3);
+  expect(Number(await sp.getAttribute("data-remaining"))).toBe(target - Number(await sp.getAttribute("data-cleared")));
+  for (const c of crews) await expect(stage.locator(`[data-testid="stage-row"][data-crew="${c}"]`)).toBeVisible();
+  for (const b of bins) {
+    await expect
+      .poll(
+        () =>
+          stage.evaluate((cell) => {
+            const m = (window as unknown as { __jupaminMap?: { queryRenderedFeatures: (o: object) => { properties: { id: string } }[] } }).__jupaminMap;
+            return !!m?.queryRenderedFeatures({ layers: ["lit-fill"] }).some((f) => f.properties.id === cell);
+          }, b.cell_id),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+    await expect(stage.locator(`.map-label[data-cell="${b.cell_id}"]`)).toContainText("차지");
+  }
+  await stage.waitForTimeout(2800); // '정화 완료!' 연출이 끝난 화면
+  await stage.screenshot({ path: info.outputPath("stage-live.png") });
+
+  // 6) 참여자 맵: 레이드 진행 띠 · 레이드 순위에 우리 크루
+  const p0 = phones[0];
+  await p0.goto("/map");
+  await expect(p0.getByTestId("map-raid-bar")).toHaveAttribute("data-phase", "live", { timeout: 20_000 });
+  await expect(p0.getByTestId("map-raid-clock")).toHaveText(/\d\d:\d\d/);
+  await expect(p0.getByTestId("league")).toHaveAttribute("data-mode", "raid");
+  await expect(p0.getByTestId("league")).toContainText(crews[0]);
+  await expect(p0.getByTestId("map-page")).toHaveAttribute("data-ready", "1", { timeout: 45_000 });
+  await p0.waitForTimeout(1200);
+  await p0.screenshot({ path: info.outputPath("map-raid.png") });
+
+  // 7) 운영자 종료 → 전광판 최종 순위 · 참여자 맵 결과
+  await admin.getByTestId("admin-end").click();
+  await expect(stage.getByTestId("stage-final")).toBeVisible({ timeout: 15_000 });
+  await expect(sp).toHaveAttribute("data-phase", "ended");
+  const finalNames = await stage.getByTestId("final-crew").allInnerTexts();
+  for (const c of crews) expect(finalNames.join(" ")).toContain(c);
+  await stage.waitForTimeout(600);
+  await stage.screenshot({ path: info.outputPath("stage-final.png") });
+  await p0.reload();
+  await expect(p0.getByTestId("map-raid-bar")).toHaveAttribute("data-phase", "ended", { timeout: 20_000 });
+  await expect(p0.getByTestId("map-raid-result")).toContainText(/우리 크루 \d+위/);
+  await admin.screenshot({ path: info.outputPath("admin.png"), fullPage: true });
+  await api.dispose();
+});

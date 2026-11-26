@@ -4,9 +4,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Camera } from "lucide-react";
+import { Camera, Flag, Timer } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import { loadLitCells, loadScores, useMe, type CrewScore } from "@/lib/me";
+import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, useServerNow, type BoardRow, type Raid } from "@/lib/raid";
 import { riskAt, type RiskCollection } from "@/lib/risk";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
@@ -26,6 +27,11 @@ export default function MapView() {
   const [scores, setScores] = useState<CrewScore[]>([]);
   const [ready, setReady] = useState(false);
   const [{ hour, label }] = useState(nightHour);
+  // 클린 레이드: 진행 중이거나 막 끝난(60분 안) 레이드
+  const [raid, setRaid] = useState<Raid | null>(null);
+  const [raidBoard, setRaidBoard] = useState<BoardRow[]>([]);
+  const [raidCleared, setRaidCleared] = useState(0);
+  const now = useServerNow(1000);
 
   useEffect(() => {
     fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
@@ -45,6 +51,25 @@ export default function MapView() {
       clearInterval(t);
     };
   }, []);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const r = await loadActiveRaid();
+      if (!alive) return;
+      setRaid(r);
+      if (!r) return;
+      const [b, c] = await Promise.all([loadBoard(r.id), loadCells(r.id)]);
+      if (!alive) return;
+      setRaidBoard(b);
+      setRaidCleared(c.filter((x) => r.target_cells.includes(x.cell_id)).length);
+    };
+    load();
+    const t = setInterval(load, 8000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
 
   const kondae = useMemo(() => (data ? data.features.filter((f) => f.properties.area === "kondae") : []), [data]);
   const litSet = useMemo(() => new Set(lit), [lit]);
@@ -58,6 +83,12 @@ export default function MapView() {
   const rank = mine ? scores.findIndex((s) => s.crew_id === mine.crew_id) + 1 : 0;
   const league = scores.slice(0, 3);
   if (mine && rank > 3) league.push(mine);
+  // 레이드 중·직후엔 리그 자리에 레이드 순위
+  const phase = raid ? phaseOf(raid, now) : null;
+  const inRaid = phase === "live" || phase === "ended";
+  const myRaidRank = me?.crew ? raidBoard.findIndex((b) => b.crew_id === me.crew!.id) + 1 : 0;
+  const raidRows = raidBoard.slice(0, 3);
+  if (myRaidRank > 3) raidRows.push(raidBoard[myRaidRank - 1]);
 
   return (
     <AppShell me={me} points={mine?.points ?? 0} overlay>
@@ -79,6 +110,40 @@ export default function MapView() {
 
       {/* 오늘의 퀘스트 */}
       <section className="pointer-events-none absolute inset-x-0 top-12 z-10 px-3">
+        {raid && phase === "live" && (
+          <div
+            className="pointer-events-auto mb-2 flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-coral bg-ink/90 px-3"
+            data-testid="map-raid-bar"
+            data-phase="live"
+          >
+            <span className="h-2.5 w-2.5 flex-none rounded-full bg-coral shadow-[0_0_10px_rgba(255,107,69,0.9)]" />
+            <b className="truncate text-[14.5px] text-white">클린 레이드 진행 중</b>
+            <span className="chip chip-lime ml-auto h-7 text-[12.5px]">
+              남은 칸 {Math.max(0, raid.target_cells.length - raidCleared)}/{raid.target_cells.length}
+            </span>
+            <span className="font-num flex items-center gap-1 text-[22px] text-coral" data-testid="map-raid-clock">
+              <Timer className="h-4 w-4" />
+              {fmtClock(remainingMs(raid, now))}
+            </span>
+          </div>
+        )}
+        {raid && phase === "ended" && (
+          <div
+            className="pointer-events-auto mb-2 flex h-12 items-center gap-2 rounded-[14px] bg-lime px-3 text-ink"
+            data-testid="map-raid-bar"
+            data-phase="ended"
+          >
+            <Flag className="h-4 w-4 flex-none" />
+            <b className="truncate text-[14.5px]">레이드 종료</b>
+            <span className="ml-auto truncate text-[14px] font-extrabold" data-testid="map-raid-result">
+              {myRaidRank > 0
+                ? `우리 크루 ${myRaidRank}위 · ${raidBoard[myRaidRank - 1].points}점`
+                : raidBoard[0]
+                  ? `1위 ${raidBoard[0].name}`
+                  : "참여 크루 없음"}
+            </span>
+          </div>
+        )}
         <div className="glass pointer-events-auto rounded-[20px] p-4" data-testid="quest-card">
           <div className="flex items-center gap-2 text-[13px] font-bold text-on-dark2">
             <span className="h-2 w-2 rounded-full bg-coral" /> 오늘의 퀘스트 · {label}
@@ -105,14 +170,16 @@ export default function MapView() {
 
       {/* 크루 리그 */}
       <section className="absolute inset-x-0 bottom-2 z-10 px-3">
-        <div className="glass rounded-[18px] px-3 py-2.5" data-testid="league">
+        <div className="glass rounded-[18px] px-3 py-2.5" data-testid="league" data-mode={inRaid ? "raid" : "all"}>
           <div className="mb-1 flex items-center px-1 text-[12.5px] font-bold text-on-dark2">
-            크루 리그 <span className="ml-auto">칸 · 점수</span>
+            {inRaid ? "레이드 순위" : "크루 리그"} <span className="ml-auto">칸 · 점수</span>
           </div>
-          {league.length === 0 && <p className="px-1 py-1 text-[13px] text-on-dark3">아직 밝힌 칸이 없어요. 첫 칸을 켜 보세요!</p>}
-          {league.map((s) => {
-            const me1 = s.crew_id === mine?.crew_id;
-            const r = scores.findIndex((x) => x.crew_id === s.crew_id) + 1;
+          {(inRaid ? raidRows : league).length === 0 && (
+            <p className="px-1 py-1 text-[13px] text-on-dark3">아직 밝힌 칸이 없어요. 첫 칸을 켜 보세요!</p>
+          )}
+          {(inRaid ? raidRows : league).map((s) => {
+            const me1 = s.crew_id === me?.crew?.id;
+            const r = (inRaid ? raidBoard : scores).findIndex((x) => x.crew_id === s.crew_id) + 1;
             return (
               <div
                 key={s.crew_id}

@@ -128,6 +128,52 @@ input[type="range"].hour-range::-moz-range-thumb {
   color: var(--color-on-dark2) !important;
 }
 
+/* 전광판: 칸 위 '○○ 차지' 이름표(덱 14장) */
+.map-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  border: 1.5px solid var(--color-lime);
+  color: var(--color-lime);
+  font-family: var(--font-pretendard), sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(4, 7, 14, 0.5);
+  pointer-events: none;
+}
+
+/* '정화 완료!' 자막: 튀어 올랐다 사라짐 */
+@keyframes clear-pop {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.7); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  24% { transform: translate(-50%, -50%) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -56%) scale(0.98); }
+}
+.clear-pop {
+  animation: clear-pop 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* 새 소식 줄: 위에서 미끄러져 들어옴 */
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+.feed-in {
+  animation: feed-in 0.4s ease-out both;
+}
+/* 종료 임박: 남은 시간 깜빡임 */
+@keyframes hurry {
+  50% { opacity: 0.55; }
+}
+.hurry {
+  animation: hurry 1s steps(2, jump-none) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
