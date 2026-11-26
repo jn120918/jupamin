@@ -80,7 +80,9 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await expect(admin.getByTestId("admin-open-stage")).toHaveAttribute("href", `/stage/${raidId}`);
 
   // 2) 전광판(1920×1080): 시작 상태 · 실시간 연결
-  const stage = await newPage(browser, base, { ...DESKTOP, viewport: { width: 1920, height: 1080 } });
+  // 전광판은 실제로 다른 기기(노트북·TV) — 휴대폰들과 렌더링(소프트웨어 GPU)을 나눠 쓰지 않게 브라우저를 따로 띄운다
+  const stageBrowser = await browser.browserType().launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const stage = await newPage(stageBrowser, base, { ...DESKTOP, viewport: { width: 1920, height: 1080 } });
   await stage.goto(`/stage/${raidId}`);
   const sp = stage.getByTestId("stage-page");
   await expect(sp).toHaveAttribute("data-ready", "1", { timeout: 45_000 });
@@ -197,4 +199,5 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await expect(p0.getByTestId("map-raid-result")).toContainText(/우리 크루 \d+위/);
   await admin.screenshot({ path: info.outputPath("admin.png"), fullPage: true });
   await api.dispose();
+  await stageBrowser.close();
 });
