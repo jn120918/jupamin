@@ -1,13 +1,14 @@
 "use client";
 // 도감 — 칸 32종을 계열(세트)별로. 덱 12장 ③ 도감 시안.
-// 칸: 수집(실선) · 인증 남음(연두 점선) · 아직(일반 품목은 이름을 흐리게, ★★★ 희귀는 '?'로 숨김 · 코랄 점선)
-// 별 = 찾기 어려움(점수와 따로) · 점수는 계열마다 같음 · 새 칸 +20P · 계열을 다 모으면 +50P(서버가 계산)
-// 칸을 누르면 상세: 내가 찍은 사진 · 언제 · 어느 골목 · 수거함 · 인식된 브랜드 · 인증 상태 · 재질·버리는 법
+// 칸마다 줍깨비(쓰레기가 도깨비가 된 캐릭터): 수집 = 컬러(같은 품목 EVOLVE_AT 번이면 진화 모습) · 인증 남음 = 흑백 · 아직 = 흐린 실루엣 + 품목 이름 · ★★★ 희귀는 '?'로 숨김
+// 별 = 찾기 어려움(점수와 따로) · 점수는 계열마다 같음 · 새 칸 +20P · 계열을 다 모으면 +50P · 진화 +30P(서버가 계산)
+// 칸을 누르면 상세: 줍깨비 · 도깨비 대장 말풍선 · 진화까지 · 내가 찍은 사진 · 언제 · 어느 골목 · 수거함 · 인식된 브랜드 · 재질·버리는 법
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, MapPin, QrCode, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
-import ItemIcon from "@/components/app/ItemIcon";
+import Kkaebi, { Guide } from "@/components/app/Kkaebi";
 import { DEX, GROUPS, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, stars, type CatalogItem } from "@/lib/catalog";
+import { EVOLVE_AT, EVO_BONUS, KKAEBI, josa } from "@/lib/kkaebi";
 import { useMe } from "@/lib/me";
 import { supabase } from "@/lib/supabase/browser";
 
@@ -19,6 +20,7 @@ type Row = {
   points: number;
   bonus: number | null;
   new_item: boolean | null;
+  evolved: boolean | null;
   created_at: string;
   collected_at: string | null;
   photo_path: string | null;
@@ -41,7 +43,7 @@ export default function DexView() {
     let alive = true;
     supabase()
       .from("pickups")
-      .select("id, item, status, brand, points, bonus, new_item, created_at, collected_at, photo_path, cells(road), bins(id, label)")
+      .select("id, item, status, brand, points, bonus, new_item, evolved, created_at, collected_at, photo_path, cells(road), bins(id, label)")
       .eq("user_id", me.userId)
       .neq("status", "rejected")
       .order("created_at", { ascending: false })
@@ -62,6 +64,7 @@ export default function DexView() {
   const rareLeft = DEX.filter((c) => c.rarity === 3 && !has(c.id)).length;
   const setsDone = GROUPS.filter((g) => groupItems(g.id).every((c) => has(c.id))).length;
   const others = count("other", "collected");
+  const evolvedN = DEX.filter((c) => count(c.id, "collected") >= EVOLVE_AT).length;
 
   return (
     <AppShell me={me}>
@@ -72,6 +75,7 @@ export default function DexView() {
         data-collected={collected}
         data-total={DEX.length}
         data-sets={setsDone}
+        data-evolved={evolvedN}
       >
         <div className="flex items-center gap-2 pt-1">
           <BookOpen className="h-5 w-5 text-lime" />
@@ -89,10 +93,13 @@ export default function DexView() {
         <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="dex-rules">
           <span className="chip chip-lime h-6 text-[12px]">새 칸 +{NEW_BONUS}P</span>
           <span className="chip chip-lime h-6 text-[12px]">세트 완성 +{SET_BONUS}P</span>
+          <span className="chip chip-lime h-6 text-[12px]">
+            진화 +{EVO_BONUS}P · 같은 품목 {EVOLVE_AT}번
+          </span>
           <span className="chip chip-od h-6 text-[12px]">기본 10P · 유리·담배·음식 20P</span>
         </div>
         <p className="mt-2 text-[12.5px] leading-snug text-on-dark2">
-          ★ 찾기 어려움 · <span className="text-coral">★★★</span> 숨은 희귀 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료
+          ★ 찾기 어려움 · <span className="text-coral">★★★</span> 숨은 희귀 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료 · 진화 {evolvedN}종
         </p>
 
         {GROUPS.map((g) => {
@@ -137,12 +144,15 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
   const st = got ? "collected" : pending ? "pending" : "empty";
   const rare = c.rarity === 3;
   const hidden = st === "empty" && rare; // 희귀 품목은 주울 때까지 정체를 숨김
+  const k = KKAEBI[c.id];
+  const evolved = got >= EVOLVE_AT;
+  const label = st === "empty" || !k ? c.name : evolved ? k.evo : k.name;
   return (
-    <li data-testid={`dex-cell-${c.id}`} data-state={st}>
+    <li data-testid={`dex-cell-${c.id}`} data-state={st} data-evolved={evolved ? "1" : "0"}>
       <button
         onClick={onOpen}
-        aria-label={hidden ? "희귀 품목 — 아직 못 모음" : `${c.name} — ${st === "collected" ? `수집 ${got}회` : st === "pending" ? "인증 남음" : "아직 못 모음"}`}
-        className={`relative flex h-[92px] w-full flex-col items-center justify-center rounded-[12px] px-0.5 text-center ${
+        aria-label={hidden ? "희귀 품목 — 아직 못 모음" : `${c.name} ${label === c.name ? "" : label} — ${st === "collected" ? `수집 ${got}회` : st === "pending" ? "인증 남음" : "아직 못 모음"}`}
+        className={`relative flex h-[112px] w-full flex-col items-center justify-center rounded-[12px] px-0.5 text-center ${
           st === "collected"
             ? "border border-white/16 bg-white/[0.08]"
             : st === "pending"
@@ -155,12 +165,19 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
         {hidden ? (
           <span className="font-num text-[24px] text-white/40">?</span>
         ) : (
-          <ItemIcon name={c.icon} className={`h-6 w-6 ${st === "empty" ? "text-white/25" : "text-lime"}`} />
+          <Kkaebi
+            id={c.id}
+            evolved={evolved}
+            look={st === "collected" ? "pure" : st === "pending" ? "lost" : "shadow"}
+            className="h-[62px] w-[62px]"
+            testId="dex-cell-kkaebi"
+          />
         )}
-        {!hidden && <span className={`mt-1 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-white/35" : "text-white"}`}>{c.name}</span>}
+        {!hidden && <span className={`mt-0.5 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-white/35" : "text-white"}`}>{label}</span>}
         <span className={`mt-0.5 text-[11px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/30" : "text-lime"}`}>{stars(c.rarity)}</span>
         {c.season && st === "empty" && <span className="absolute top-1 left-1.5 text-[10px] font-bold text-coral">{c.season}</span>}
         {st === "pending" && <span className="absolute top-1 right-1.5 text-[10px] font-bold text-lime">인증 남음</span>}
+        {evolved && <span className="absolute top-1 left-1 rounded-[5px] bg-lime px-1 text-[10px] leading-[15px] font-extrabold text-ink">진화</span>}
         {got > 1 && <span className="font-num absolute top-1 right-1.5 text-[11px] text-on-dark2">×{got}</span>}
       </button>
     </li>
@@ -175,6 +192,10 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
   const pending = rows.filter((r) => r.status === "pending").length;
   const hidden = item.rarity === 3 && rows.length === 0;
   const group = GROUP_BY_ID[item.group];
+  const k = KKAEBI[item.id];
+  const met = rows.length > 0;
+  const evolved = got >= EVOLVE_AT;
+  const look = got ? "pure" : met ? "lost" : "shadow";
 
   // 내 사진(비공개 저장소, 본인 폴더) — 10분짜리 서명 주소
   useEffect(() => {
@@ -214,13 +235,18 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" aria-hidden />
         <div className="flex items-start gap-3">
-          <span className={`grid h-14 w-14 flex-none place-items-center rounded-[14px] ${hidden ? "bg-coral/15" : "bg-lime/15"}`}>
-            {hidden ? <span className="font-num text-[28px] text-coral">?</span> : <ItemIcon name={item.icon} className="h-8 w-8 text-lime" />}
+          <span className={`grid h-24 w-24 flex-none place-items-center rounded-[18px] ${hidden ? "bg-coral/15" : "bg-white/[0.06]"}`}>
+            {hidden ? (
+              <span className="font-num text-[34px] text-coral">?</span>
+            ) : (
+              <Kkaebi id={item.id} evolved={evolved} look={look} className="h-[88px] w-[88px]" testId="dex-sheet-kkaebi" />
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="dex-sheet-title" className="font-head text-[24px] leading-tight text-white">
-              {hidden ? "희귀 품목" : item.name}
+              {hidden ? "희귀 품목" : met && k ? (evolved ? k.evo : k.name) : item.name}
             </h2>
+            {!hidden && met && k && <p className="text-[13px] text-on-dark2">{item.name}에서 태어난 줍깨비</p>}
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {!hidden && <span className="chip chip-od h-6 text-[12px]">{item.material}</span>}
               <span className={`text-[14px] ${hidden ? "text-coral" : "text-lime"}`}>{stars(item.rarity)}</span>
@@ -241,6 +267,39 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
             <X className="h-5 w-5" />
           </button>
         </div>
+        {k && (
+          <div className="mt-3 flex items-end gap-2" data-testid="dex-guide">
+            <Guide className="h-[76px] w-[58px] flex-none" />
+            <p className="flex-1 rounded-[14px] rounded-bl-[4px] bg-white px-3 py-2.5 text-[13.5px] leading-snug font-bold text-ink">
+              {guideLine(item, got, met, hidden)}
+            </p>
+          </div>
+        )}
+        {k && !hidden && (
+          <div
+            className="mt-2.5 flex items-center gap-3 rounded-[14px] border border-white/10 bg-ink px-3 py-2"
+            data-testid="dex-evo"
+            data-got={Math.min(got, EVOLVE_AT)}
+            data-evolved={evolved ? "1" : "0"}
+          >
+            <Kkaebi id={item.id} look={look} className="h-12 w-12 flex-none" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-bold text-on-dark2">
+                진화 <b className="font-num text-lime">{Math.min(got, EVOLVE_AT)}</b>/{EVOLVE_AT} · 진화하면 +{EVO_BONUS}P
+              </p>
+              <div className="mt-1.5 h-1.5 rounded bg-white/15">
+                <div className="h-1.5 rounded bg-lime transition-[width] duration-500" style={{ width: `${(Math.min(got, EVOLVE_AT) / EVOLVE_AT) * 100}%` }} />
+              </div>
+            </div>
+            <span className="text-on-dark3" aria-hidden>
+              →
+            </span>
+            <span className="relative h-12 w-12 flex-none">
+              <Kkaebi id={item.id} evolved look={evolved ? "pure" : "shadow"} className="h-12 w-12" />
+              {!evolved && <span className="font-num absolute inset-0 grid place-items-center text-[18px] text-white/50">?</span>}
+            </span>
+          </div>
+        )}
         <p className="mt-3 text-[13px] text-on-dark2">
           {group.name} 계열 · 같은 계열은 점수가 같아요 · 계열 {groupItems(item.group).length}종을 다 모으면 +{SET_BONUS}P
         </p>
@@ -286,7 +345,12 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                     {done ? (
                       <span className="flex flex-col items-end gap-1 self-start">
                         <span className="chip chip-lime h-7 text-[12.5px]">+{r.points}P</span>
-                        {!!r.bonus && <span className="text-[11px] font-bold text-lime">{r.new_item ? "새 칸" : ""} 보너스 +{r.bonus}</span>}
+                        {!!r.bonus && (
+                          <span className="text-[11px] font-bold text-lime">
+                            {r.evolved ? "진화 " : ""}
+                            {r.new_item ? "새 칸 " : ""}보너스 +{r.bonus}
+                          </span>
+                        )}
                       </span>
                     ) : (
                       <span className="chip h-7 self-start border-[1.5px] border-coral text-[12px] text-coral">
@@ -302,4 +366,14 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
       </section>
     </div>
   );
+}
+
+/** 도깨비 대장 말풍선 */
+function guideLine(item: CatalogItem, got: number, met: boolean, hidden: boolean) {
+  const k = KKAEBI[item.id];
+  if (hidden) return "이 녀석은 나도 몇 번 못 봤어. 밤 골목 깊숙한 데 숨어 있대!";
+  if (!met) return `${josa(item.name, "이")} 버려진 골목엔 줍깨비가 숨어 있어. 찾아서 수거함에 넣어 줘!`;
+  if (got >= EVOLVE_AT) return `${josa(k.name, "이")} ${josa(k.evo, "로")} 진화했어! ${k.evoMood}.`;
+  if (!got) return `${josa(k.name, "을")} 잡았구나! ${k.mood}. 수거함에 넣어야 깨끗해져.`;
+  return `${k.name}! ${k.mood}. ${josa(item.name, "을")} ${EVOLVE_AT}번 수거함에 넣으면 진화해. 지금 ${got}/${EVOLVE_AT}!`;
 }

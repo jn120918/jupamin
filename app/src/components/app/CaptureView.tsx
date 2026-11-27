@@ -1,11 +1,14 @@
 "use client";
 // 줍기 촬영 → 사진 축소(긴 변 1024px) → 서버 인식(Gemini) → 결과 카드. 덱 12장 ② 줍기 인식 시안.
 // 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만(2시간 안 대기 줍기를 한꺼번에 인증). 도감에 없던 칸이면 '새 도감 +20P'.
+// 인식되면 쓰레기에서 줍깨비(흑백 = 아직 정화 전)가 튀어나오고 호리병이 날아와 잡는다. 수거함에 넣으면 정화(컬러) · 같은 품목 EVOLVE_AT 번째면 진화.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, QrCode, RotateCcw, ScanLine } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
+import Kkaebi, { Gourd } from "@/components/app/Kkaebi";
+import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
@@ -14,7 +17,7 @@ type Cand = { item: string; confidence: number; name: string; icon: string };
 type Ok = {
   pickupId: string;
   result: { brand: string | null; material: string; confidence: number };
-  item: { id: string; name: string; rarity: Rarity; points: number; icon: string; newItem?: boolean; newBonus?: number };
+  item: { id: string; name: string; rarity: Rarity; points: number; icon: string; newItem?: boolean; newBonus?: number; had?: number; waiting?: number };
   lowConfidence: boolean;
   candidates: Cand[];
   ms: number;
@@ -97,6 +100,9 @@ export default function CaptureView() {
   }
 
   const pct = res ? Math.round(res.result.confidence * 100) : 0;
+  const kb = res ? KKAEBI[res.item.id] : undefined;
+  const had = res?.item.had ?? 0; // 이미 수거함에 넣은 같은 품목
+  const after = had + (res?.item.waiting ?? 1); // 지금 기다리는 것까지 다 넣으면
 
   return (
     <AppShell me={me}>
@@ -120,6 +126,19 @@ export default function CaptureView() {
           )}
           <div aria-hidden className="pointer-events-none absolute inset-[18%] rounded-md border-[3px] border-lime/90 [mask:linear-gradient(#000_0_0)_top/100%_22%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_22%_no-repeat]" />
           {busy && <div className="absolute inset-0 grid place-items-center bg-ink/60 text-[15px] font-bold text-lime">인식 중…</div>}
+          {/* 줍깨비 잡기: 튀어나옴 → 호리병이 돌며 날아옴 → 빨려 들어감 → '잡았다!' */}
+          {res && kb && (
+            <div key={res.pickupId} className="pointer-events-none absolute inset-0" data-testid="capture-catch" aria-hidden>
+              <div className="kb-dim absolute inset-0 bg-ink" />
+              <span className="kb-pop absolute top-1/2 left-1/2 block aspect-square h-[66%] [filter:drop-shadow(0_0_10px_rgba(210,245,74,0.8))]">
+                <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-full w-full" />
+              </span>
+              <Gourd className="gourd-throw absolute bottom-[5%] left-1/2 h-[36%] w-auto" />
+              <span className="kb-stamp font-head absolute top-[40%] left-1/2 rounded-[12px] border-[3px] border-lime bg-ink/85 px-4 py-1 text-[28px] whitespace-nowrap text-lime">
+                잡았다!
+              </span>
+            </div>
+          )}
           {res && (
             <span className="chip chip-lime font-pix absolute right-3 bottom-3" data-testid="tag">
               {res.item.name} {pct}%
@@ -157,10 +176,19 @@ export default function CaptureView() {
         {res && (
           <section className="mt-3 rounded-[16px] border border-white/12 bg-white/[0.07] p-4" data-testid="result-card" data-pickup={res.pickupId}>
             <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-[12px] bg-lime/15">
-                <ItemIcon name={res.item.icon} className="h-7 w-7 text-lime" />
+              <span className="grid h-[72px] w-[72px] flex-none place-items-center rounded-[14px] bg-white/[0.06]">
+                {kb ? (
+                  <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[68px] w-[68px]" testId="result-kkaebi" />
+                ) : (
+                  <ItemIcon name={res.item.icon} className="h-7 w-7 text-lime" />
+                )}
               </span>
-              <div>
+              <div className="min-w-0">
+                {kb && (
+                  <p className="text-[13px] font-bold text-lime" data-testid="kkaebi-name">
+                    {josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 잡았다!
+                  </p>
+                )}
                 <p className="font-head text-[24px] leading-tight text-white" data-testid="item-name">
                   {res.item.name}
                 </p>
@@ -176,6 +204,19 @@ export default function CaptureView() {
                 </div>
               </div>
             </div>
+            {kb && (
+              <p className="mt-2.5 text-[13px] leading-snug text-on-dark2" data-testid="kkaebi-hint">
+                {had >= EVOLVE_AT ? (
+                  "수거함에 넣으면 다시 깨끗해져요"
+                ) : after >= EVOLVE_AT ? (
+                  <b className="text-lime">수거함에 넣으면 {josa(kb.evo, "로")} 진화해요!</b>
+                ) : (
+                  <>
+                    아직 흑백이에요. 수거함에 넣으면 정화돼요 · 진화까지 {EVOLVE_AT - after}번 더
+                  </>
+                )}
+              </p>
+            )}
             <p className="mt-3 text-[14px] text-on-dark" data-testid="brand">
               브랜드 인식: {res.result.brand ? <b className="text-lime">{res.result.brand}</b> : <span className="text-on-dark3">보이지 않음</span>}
               {fixed && <span className="ml-2 text-on-dark3">(직접 고름)</span>}

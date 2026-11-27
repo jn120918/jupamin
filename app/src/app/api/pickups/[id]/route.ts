@@ -21,8 +21,11 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/pickups/[id]">
   const { count: had } = await db.from("pickups").select("id", { count: "exact", head: true })
     .eq("user_id", user.id).eq("status", "collected").eq("item", item.id);
   const newItem = item.slot && !had;
+  // 수거함 인증을 기다리는 같은 품목(최근 2시간, 이번 줍기 포함) — 넣으면 진화하는지 안내용
+  const { count: waiting } = await db.from("pickups").select("id", { count: "exact", head: true })
+    .eq("user_id", user.id).eq("status", "pending").eq("item", item.id).gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString());
   return json({
     pickupId: data.id,
-    item: { id: item.id, name: item.name, rarity: item.rarity, points: item.points, icon: item.icon, newItem, newBonus: newItem ? NEW_BONUS : 0 },
+    item: { id: item.id, name: item.name, rarity: item.rarity, points: item.points, icon: item.icon, newItem, newBonus: newItem ? NEW_BONUS : 0, had: had ?? 0, waiting: waiting ?? 1 },
   });
 }

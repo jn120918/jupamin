@@ -5,6 +5,8 @@
 //   + 도감 새 칸 +20P · 계열 칸을 다 모으면 +50P — 실제 계산은 서버(supabase collect_pickups)가 이 규칙(scoreRules)으로 한다.
 // 아이콘 이름은 lucide-react (ItemIcon)
 
+import { EVOLVE_AT, EVO_BONUS } from "@/lib/kkaebi";
+
 export type Rarity = 1 | 2 | 3;
 export type Material = "알루미늄" | "플라스틱" | "유리" | "종이" | "비닐" | "금속" | "기타";
 
@@ -173,6 +175,8 @@ export function scoreRules() {
   return {
     newBonus: NEW_BONUS,
     setBonus: SET_BONUS,
+    evoAt: EVOLVE_AT,
+    evoBonus: EVO_BONUS,
     items: Object.fromEntries(CATALOG.map((c) => [c.id, { g: c.group, p: c.points, slot: c.slot }])),
   };
 }

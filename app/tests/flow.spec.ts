@@ -45,6 +45,9 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await expect(page.getByTestId("pending-bar")).toBeVisible();
   // 처음 보는 사용자 → 도감에 없던 칸이라 '새 도감 +20P'
   await expect(page.getByTestId("new-badge")).toContainText("+20P");
+  // 줍깨비: 호리병으로 잡기 연출 · 결과 카드엔 흑백(아직 정화 전)
+  await expect(page.getByTestId("capture-catch")).toBeAttached();
+  await expect(page.getByTestId("result-kkaebi")).toHaveAttribute("data-look", "lost");
   await page.screenshot({ path: info.outputPath("2-capture.png") });
 
   // 2-1) 후보 밖 품목(★★★ 라이터)으로 몰래 고치기 → 거절
@@ -73,6 +76,9 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await expect(page.getByTestId("bin-road")).toContainText(bin.label);
   await expect(page.getByTestId("bin-items")).toHaveAttribute("data-count", "2");
   await expect(page.locator('[data-testid="bin-item"][data-new="1"]')).toHaveCount(2);
+  // 도깨비 대장 '뚝딱' → 줍깨비가 컬러로 정화
+  await expect(page.getByTestId("bin-guide")).toBeVisible();
+  await expect(page.getByTestId("bin-kkaebi").first()).toHaveAttribute("data-look", "pure", { timeout: 10_000 });
   expect(Number((await page.getByTestId("bin-points").innerText()).replace(/\D/g, ""))).toBeGreaterThanOrEqual(60);
   // 골목 사진(AI 연출): 골목 한 장이 정화한 골목 수만큼의 단계(1~4)까지 밝아지고, 골목 4곳 중 이 골목이 정화로 표시
   const photo = page.getByTestId("bin-alley-photo");
@@ -114,6 +120,7 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await expect(page.getByTestId("dex-page")).toHaveAttribute("data-total", "32");
   expect(Number(await page.getByTestId("dex-set-can").getAttribute("data-got"))).toBeGreaterThanOrEqual(1);
   await expect(page.getByTestId("dex-rules")).toContainText("세트 완성 +50P");
+  await expect(page.locator('[data-testid^="dex-cell-can_"][data-state="collected"]').first().getByTestId("dex-cell-kkaebi")).toHaveAttribute("data-look", "pure");
   const canCell = page.locator('[data-testid^="dex-cell-can_"][data-state="collected"]').first();
   await expect(canCell).toBeVisible();
   // 아직 못 모은 일반 품목은 이름이 흐리게 보이고, 희귀 ★★★(라이터)는 '?'로 숨김

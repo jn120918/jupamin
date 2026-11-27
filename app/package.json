@@ -12,7 +12,8 @@
     "print:qr": "tsx scripts/make-print.ts",
     "demo:video": "tsx scripts/record-demo.ts",
     "demo:live": "tsx scripts/record-demo.ts --live",
-    "alleys": "tsx scripts/make-alleys.ts"
+    "alleys": "tsx scripts/make-alleys.ts",
+    "kkaebi": "tsx scripts/make-kkaebi.ts"
   },
   "dependencies": {
     "@next/env": "^16.4.6",

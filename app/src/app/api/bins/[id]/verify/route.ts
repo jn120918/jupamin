@@ -1,8 +1,9 @@
 // 수거함 QR 인증 — 서명 검증 → 최근 2시간 '대기' 줍기를 모두 수집 완료·포인트(Supabase collect_pickups, 원자적)
-// 점수 = 계열 점수 + 도감 새 칸 +20 + 계열을 다 모으면 +50 — 규칙은 catalog.ts(scoreRules) 하나에서 넘긴다
+// 점수 = 계열 점수 + 도감 새 칸 +20 + 계열을 다 모으면 +50 + 같은 품목 EVOLVE_AT 번째면 줍깨비 진화 +30 — 규칙은 catalog.ts(scoreRules) 하나에서 넘긴다
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
 import { CATALOG_BY_ID, GROUP_BY_ID, groupItems, scoreRules } from "@/lib/catalog";
+import { KKAEBI } from "@/lib/kkaebi";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verify">) {
@@ -28,7 +29,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   }
   const items = rows.map((r) => {
     const it = CATALOG_BY_ID[r.item] ?? CATALOG_BY_ID.other;
-    return { id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, newItem: r.new_item, setDone: r.set_done };
+    const k = KKAEBI[it.id];
+    return {
+      id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, newItem: r.new_item, setDone: r.set_done,
+      evolved: !!r.evolved, kkaebi: k ? { name: k.name, evo: k.evo } : null,
+    };
   });
   const sets = rows
     .filter((r) => r.set_done)
@@ -49,7 +54,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   });
 }
 
-type Collected = { pickup_id: string; item: string; points: number; bonus: number; new_item: boolean; set_done: string | null; cell_id: string; road: string | null };
+type Collected = {
+  pickup_id: string; item: string; points: number; bonus: number; new_item: boolean; set_done: string | null; evolved?: boolean; cell_id: string; road: string | null;
+};
 
 /** 골목 사진용: 수거함 골목마다 정화 건수 — 진행 중 레이드가 있으면 그 레이드, 없으면 오늘 밤(방금 인증한 1건 포함) */
 async function alleyStates(db: ReturnType<typeof supabaseAdmin>) {

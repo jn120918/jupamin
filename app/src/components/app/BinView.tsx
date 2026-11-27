@@ -1,17 +1,30 @@
 "use client";
 // 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
 // 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
+// 도깨비 대장이 '뚝딱!' 하면 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Camera, MapPinned, Sparkles } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
+import Kkaebi, { Guide } from "@/components/app/Kkaebi";
+import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
 import { api } from "@/lib/supabase/browser";
 
-type Got = { id: string; name: string; icon: string; points: number; bonus: number; newItem: boolean; setDone: string | null };
+type Got = {
+  id: string;
+  name: string;
+  icon: string;
+  points: number;
+  bonus: number;
+  newItem: boolean;
+  setDone: string | null;
+  evolved?: boolean;
+  kkaebi?: { name: string; evo: string } | null;
+};
 type Ok = {
   items: Got[];
   sets: { id: string; name: string; size: number }[];
@@ -54,10 +67,36 @@ export default function BinView() {
           <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">
             {ok.items.length > 1 ? `${ok.items.length}개 수집 완료!` : "수집 완료!"}
           </h1>
+          {ok.items.some((it) => it.kkaebi) && (
+            <div className="mx-auto mt-4 flex w-full max-w-sm items-end justify-center gap-2" data-testid="bin-guide">
+              <Guide className="bonk h-[92px] w-[70px] flex-none" />
+              <p className="feed-in rounded-[14px] rounded-bl-[4px] bg-white px-3.5 py-2.5 text-left text-[15px] leading-snug font-extrabold text-ink">
+                깨끗해져라, 뚝딱!
+                <span className="block text-[12.5px] font-bold text-ink/60">줍깨비 {ok.items.filter((it) => it.kkaebi).length}마리 정화</span>
+              </p>
+            </div>
+          )}
           {ok.alleys && <Alleys ok={ok} />}
           <p className="mt-4 text-[17px] font-bold text-white" data-testid="bin-road">
             {ok.road} 칸이 반딧불처럼 켜졌어요
           </p>
+          {ok.items
+            .filter((it) => it.evolved && it.kkaebi)
+            .map((it, i) => (
+              <div
+                key={`evo-${i}`}
+                className="feed-in mx-auto mt-4 flex w-full max-w-sm items-center gap-2 rounded-[14px] border-2 border-lime bg-ink2 px-4 py-3 text-left text-white"
+                style={{ animationDelay: "2.6s" }}
+                data-testid="bin-evo"
+                data-item={it.id}
+              >
+                <Sparkles className="h-5 w-5 flex-none text-lime" />
+                <span className="text-[15.5px] font-extrabold">
+                  {josa(it.kkaebi!.name, "이")} {josa(it.kkaebi!.evo, "로")} 진화!
+                </span>
+                <b className="font-num ml-auto text-[20px] text-lime">+{EVO_BONUS}P</b>
+              </div>
+            ))}
           {ok.sets.map((st) => (
             <div
               key={st.id}
@@ -75,20 +114,7 @@ export default function BinView() {
           <div className="glass mx-auto mt-5 w-full max-w-sm rounded-[18px] p-4 text-left" data-testid="bin-items" data-count={ok.items.length}>
             <ul className="flex flex-col gap-3">
               {ok.items.map((it, i) => (
-                <li key={i} className="flex items-center gap-3" data-testid="bin-item" data-item={it.id} data-new={it.newItem ? "1" : "0"}>
-                  <span className={`grid h-12 w-12 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/25 ring-2 ring-lime" : "bg-lime/15"}`}>
-                    <ItemIcon name={it.icon} className="h-7 w-7 text-lime" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] text-on-dark2">{it.newItem ? <b className="text-lime">새 도감!</b> : "도감 등록"}</p>
-                    <p className="font-head truncate text-[20px] text-white">{it.name}</p>
-                  </div>
-                  <span className="font-num ml-auto text-right text-[24px] leading-none text-lime" data-testid={ok.items.length === 1 ? "bin-points" : undefined}>
-                    +{it.points}
-                    <small className="text-[13px]">P</small>
-                    {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
-                  </span>
-                </li>
+                <BinItem key={i} it={it} i={i} single={ok.items.length === 1} />
               ))}
             </ul>
             {ok.items.length > 1 && (
@@ -130,6 +156,57 @@ export default function BinView() {
         </section>
       )}
     </main>
+  );
+}
+
+/** 수거한 한 건: 흑백 줍깨비 → 컬러(정화) → (진화면) 번쩍이며 진화 모습 */
+function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
+  const [phase, setPhase] = useState(0); // 0 흑백 · 1 정화 · 2 진화
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase(1), 1000 + i * 350);
+    const t2 = it.evolved ? setTimeout(() => setPhase(2), 2400 + i * 350) : undefined;
+    return () => {
+      clearTimeout(t1);
+      if (t2) clearTimeout(t2);
+    };
+  }, [it.evolved, i]);
+  const kb = it.kkaebi;
+  return (
+    <li
+      className="flex items-center gap-3"
+      data-testid="bin-item"
+      data-item={it.id}
+      data-new={it.newItem ? "1" : "0"}
+      data-evolved={it.evolved ? "1" : "0"}
+      data-phase={phase}
+    >
+      <span className={`grid h-14 w-14 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/20 ring-2 ring-lime" : "bg-white/[0.06]"}`}>
+        {kb ? (
+          <Kkaebi
+            key={phase === 2 ? "evo" : "base"}
+            id={it.id}
+            evolved={phase === 2}
+            look={phase ? "pure" : "lost"}
+            className={`h-14 w-14 ${phase === 2 ? "evo-flash" : ""}`}
+            testId="bin-kkaebi"
+          />
+        ) : (
+          <ItemIcon name={it.icon} className="h-7 w-7 text-lime" />
+        )}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-[13px] text-on-dark2">
+          {it.newItem ? <b className="text-lime">새 도감!</b> : phase ? "정화 완료" : "도감 등록"}
+          {kb ? ` · ${it.name}` : ""}
+        </p>
+        <p className="font-head truncate text-[20px] text-white">{kb ? (phase === 2 ? kb.evo : kb.name) : it.name}</p>
+      </div>
+      <span className="font-num ml-auto text-right text-[24px] leading-none text-lime" data-testid={single ? "bin-points" : undefined}>
+        +{it.points}
+        <small className="text-[13px]">P</small>
+        {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
+      </span>
+    </li>
   );
 }
 
