@@ -185,51 +185,103 @@ input[type="range"].hour-range::-moz-range-thumb {
   animation: hurry 1s steps(2, jump-none) infinite;
 }
 
-/* 줍깨비 잡기(촬영 결과): 쓰레기에서 줍깨비가 튀어나옴 → 호리병이 돌며 날아와 → 빨려 들어감 → 뚜껑 '뽁' */
-@keyframes kb-pop {
-  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.2); }
-  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-  20% { transform: translate(-50%, -50%) scale(1); }
-  46% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  60% { opacity: 0; transform: translate(-50%, 20%) scale(0.05); }
-  100% { opacity: 0; transform: translate(-50%, 20%) scale(0.05); }
+/* 포획(촬영) — 겨누기: '?' 줍깨비가 둥실, 둘레 원이 줄었다 커짐(작을 때 찍으면 '완벽해!') */
+@keyframes kb-bob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(-3deg); }
+  50% { transform: translate(-50%, -50%) translateY(-9px) rotate(3deg); }
 }
-.kb-pop {
-  animation: kb-pop 3.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+.kb-bob { animation: kb-bob 1.5s ease-in-out infinite; }
+@keyframes ring-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(0.35); }
 }
-/* 잡는 동안 사진을 어둡게 */
-@keyframes kb-dim {
-  0% { opacity: 0; }
-  8%, 84% { opacity: 0.6; }
-  100% { opacity: 0; }
+.ring-pulse { animation: ring-pulse 1.4s linear infinite; }
+/* 던지기: 아래에서 빙글빙글 날아와 과녁 아래에 멈춤 */
+@keyframes gourd-fly {
+  0% { opacity: 0; transform: translate(-50%, 190%) rotate(0deg) scale(0.6); }
+  12% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%, 0) rotate(-720deg) scale(1); }
 }
-.kb-dim {
-  animation: kb-dim 3.4s ease-out both;
+.gourd-fly { animation: gourd-fly 0.6s cubic-bezier(0.25, 0.8, 0.35, 1) both; }
+/* 빨아들이기: 대상이 쭉 늘어나며 병 입으로 */
+@keyframes kb-suck {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  45% { opacity: 1; transform: translate(-50%, -38%) scale(0.75, 1.35); }
+  100% { opacity: 0; transform: translate(-50%, 10%) scale(0.05, 0.3); }
 }
-@keyframes gourd-throw {
-  0%, 22% { opacity: 0; transform: translate(160%, 140%) rotate(0deg) scale(0.6); }
-  26% { opacity: 1; }
-  44% { opacity: 1; transform: translate(-50%, 0) rotate(-720deg) scale(1); }
-  60% { transform: translate(-50%, 0) rotate(-720deg) scale(1.12, 0.9); }
-  66% { transform: translate(-50%, 0) rotate(-708deg) scale(1); }
-  72% { transform: translate(-50%, 0) rotate(-732deg) scale(1); }
-  78% { transform: translate(-50%, 0) rotate(-720deg) scale(1); }
-  90% { opacity: 1; transform: translate(-50%, 0) rotate(-720deg) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, 0) rotate(-720deg) scale(0.9); }
+.kb-suck { animation: kb-suck 0.5s ease-in both; }
+@keyframes cork-open {
+  0% { transform: translateY(0) rotate(0); }
+  30%, 75% { transform: translateY(-9px) rotate(-18deg); }
+  100% { transform: translateY(0) rotate(0); }
 }
-.gourd-throw {
-  animation: gourd-throw 3.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+.cork-open { animation: cork-open 0.5s ease-in-out both; }
+/* 들썩: 바닥을 축으로 좌우로 흔들 */
+@keyframes gourd-wobble {
+  0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
+  18% { transform: translate(-50%, 0) rotate(-17deg); }
+  42% { transform: translate(-50%, 0) rotate(14deg); }
+  62% { transform: translate(-50%, 0) rotate(-7deg); }
+  80% { transform: translate(-50%, 0) rotate(3deg); }
 }
-@keyframes kb-stamp {
-  0%, 62% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(-12deg); }
-  68% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(-8deg); }
-  72% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
-  92% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+.gourd-wobble { transform-origin: 50% 96%; animation: gourd-wobble 0.7s ease-in-out both; }
+/* 봉인: 부적 철썩 · 불꽃 · 도장 */
+@keyframes seal-slap {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-28deg); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(0.9) rotate(-6deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-9deg); }
 }
-.kb-stamp {
-  animation: kb-stamp 3.4s ease-out both;
+.seal-slap { animation: seal-slap 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-10px) scaleY(0.4); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scaleY(1); }
 }
+.spark { animation: spark 0.65s ease-out both; }
+@keyframes stamp-in {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(-12deg); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(0.94) rotate(-7deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-7deg); }
+}
+.stamp-in { animation: stamp-in 0.4s ease-out both; }
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -46px); }
+}
+.float-up { animation: float-up 1.5s ease-out both; }
+/* 탈출: 코르크 펑 · 줍깨비가 튀어나와 통통 */
+@keyframes cork-pop {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(34px, -120px) rotate(280deg); }
+}
+.cork-pop { animation: cork-pop 0.6s ease-out both; }
+@keyframes kb-escape {
+  0% { opacity: 0; transform: translate(-50%, 30%) scale(0.1); }
+  40% { opacity: 1; transform: translate(-50%, -72%) scale(1.1); }
+  60% { transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.kb-escape { animation: kb-escape 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+@keyframes kb-taunt {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  25% { transform: translate(-50%, -56%) rotate(-8deg); }
+  75% { transform: translate(-50%, -56%) rotate(8deg); }
+}
+.kb-taunt { animation: kb-escape 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both, kb-taunt 0.6s ease-in-out 0.6s infinite; }
+/* 실패: '?' 가 달아남 */
+@keyframes kb-flee {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(60%, -160%) scale(0.5) rotate(30deg); }
+}
+.kb-flee { animation: kb-flee 0.7s ease-in both; }
+/* 한마디(좋아!/멋져!/완벽해!) */
+@keyframes tier-pop {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -6px) scale(1.12); }
+  75% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(1); }
+}
+.tier-pop { animation: tier-pop 1.2s ease-out both; }
 /* 진화: 하얗게 번쩍이며 커짐 */
 @keyframes evo-flash {
   0% { filter: brightness(1); transform: scale(1); }

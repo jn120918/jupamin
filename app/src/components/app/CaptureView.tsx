@@ -1,17 +1,21 @@
 "use client";
-// 줍기 촬영 → 사진 축소(긴 변 1024px) → 서버 인식(Gemini) → 결과 카드. 덱 12장 ② 줍기 인식 시안.
-// 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만(2시간 안 대기 줍기를 한꺼번에 인증). 도감에 없던 칸이면 '새 도감 +20P'.
-// 인식되면 쓰레기에서 줍깨비(흑백 = 아직 정화 전)가 튀어나오고 호리병이 날아와 잡는다. 수거함에 넣으면 정화(컬러) · 같은 품목 EVOLVE_AT 번째면 진화.
+// 줍기 촬영 = 호리병 던지기. 덱 12장 ② 줍기 인식 시안.
+// 카메라 화면 위 정체 모를 '?' 줍깨비를 겨누고(둘레 원이 줄었다 커짐 — 작을 때 찍으면 '완벽해!') 호리병 버튼을 누르면 사진이 찍히며 호리병이 날아간다.
+// 빨아들여 들썩이는 동안 서버 인식(Gemini, 2초 안팎) → 결과: 부적 '철썩' 봉인, 또는 탈출(★★ 15% · ★★★ 40%, 한 번만 · 두 번째는 반드시 성공 · '완벽해!'면 탈출 없음).
+// 점수·기록은 사진을 올리는 순간 서버에 저장된다 — 포획은 재미 연출일 뿐 못 잡는 일은 없다. 카메라를 못 쓰면 휴대폰 기본 카메라(파일 입력)로 찍고 같은 연출.
+// 잡은 줍깨비는 흑백(아직 정화 전) — 수거함에 넣으면 컬러, 같은 품목 EVOLVE_AT 번째면 진화. 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만.
+// 소리(8비트, 직접 합성)·진동은 머리의 스피커 버튼으로 끄고 켠다. 동작 줄이기 설정이면 연출 없이 바로 결과.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, QrCode, RotateCcw, ScanLine } from "lucide-react";
+import { QrCode, RotateCcw, ScanLine, Volume2, VolumeX } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
-import Kkaebi, { Gourd } from "@/components/app/Kkaebi";
+import Kkaebi, { Gourd, Mystery, Talisman } from "@/components/app/Kkaebi";
 import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
+import { setSfxOff, sfx, unlock, useSfxOff, vib } from "@/lib/sfx";
 
 type Cand = { item: string; confidence: number; name: string; icon: string };
 type Ok = {
@@ -23,6 +27,15 @@ type Ok = {
   ms: number;
 };
 type Fail = { code: string; message: string };
+type Stage = "aim" | "throw" | "suck" | "wobble" | "escaped" | "caught" | "fail";
+type Tier = "nice" | "great" | "perfect";
+
+const TIER_TEXT: Record<Tier, string> = { nice: "좋아!", great: "멋져!", perfect: "완벽해!" };
+const ESCAPE: Record<Rarity, number> = { 1: 0, 2: 0.15, 3: 0.4 };
+const NEAR = ["앗, 바로 빠져나왔다!", "아깝다!", "조금만 더였는데!"];
+const RARE_COLOR: Record<Rarity, string> = { 1: "#D2F54A", 2: "#F7D84A", 3: "#FF6B45" };
+const RING_MS = 1400;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function shrink(file: File, max = 1024): Promise<string> {
   const url = URL.createObjectURL(file);
@@ -47,46 +60,216 @@ async function shrink(file: File, max = 1024): Promise<string> {
 export default function CaptureView() {
   const { me } = useMe();
   const input = useRef<HTMLInputElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const camOk = useRef(false); // 이 기기에서 화면 속 카메라가 된 적 있나
+  const ringT0 = useRef(0);
+  const running = useRef(false);
+  const alive = useRef(true);
+  const retry = useRef<(() => void) | null>(null);
+  const [live, setLive] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<Stage>("aim");
+  const [wob, setWob] = useState(0);
+  const [tier, setTier] = useState<Tier | null>(null);
+  const [near, setNear] = useState("");
+  const [rethrow, setRethrow] = useState(false); // 탈출 뒤 다시 던지는 중
   const [res, setRes] = useState<Ok | null>(null);
+  const [shown, setShown] = useState(false); // 잡은 뒤 결과 카드
   const [fail, setFail] = useState<Fail | null>(null);
   const [fixed, setFixed] = useState(false);
   const [pending, setPending] = useState(0);
+  const muted = useSfxOff();
+
+  // 화면 속 카메라(뒤 카메라) — 못 쓰면(권한 거부·PC·자동 테스트) 휴대폰 기본 카메라로
+  async function startCam() {
+    if (stream.current || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+      if (!alive.current) return s.getTracks().forEach((t) => t.stop());
+      stream.current = s;
+      camOk.current = true;
+      if (video.current) {
+        video.current.srcObject = s;
+        await video.current.play().catch(() => {});
+      }
+      setLive(true);
+    } catch {
+      setLive(false);
+    }
+  }
+  function stopCam() {
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    setLive(false);
+  }
+  useEffect(() => {
+    alive.current = true;
+    const t = setTimeout(() => void startCam(), 0);
+    return () => {
+      clearTimeout(t);
+      alive.current = false;
+      stream.current?.getTracks().forEach((t) => t.stop());
+      stream.current = null;
+    };
+  }, []);
+
+  // 겨누기 원이 다시 처음부터 돌기 시작한 시각(타이밍 판정)
+  useEffect(() => {
+    if (stage === "aim") ringT0.current = performance.now();
+  }, [stage, photo]);
 
   // 버리기 인증을 기다리는 줍기 수(최근 2시간) — 수거함 QR 한 번에 모두 인증된다
   useEffect(() => {
     if (!me || !res) return;
-    let alive = true;
+    let ok = true;
     supabase()
       .from("pickups")
       .select("id", { count: "exact", head: true })
       .eq("user_id", me.userId)
       .eq("status", "pending")
       .gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString())
-      .then(({ count }) => alive && setPending(count ?? 1));
+      .then(({ count }) => ok && setPending(count ?? 1));
     return () => {
-      alive = false;
+      ok = false;
     };
   }, [me, res]);
 
-  async function onFile(file?: File) {
-    if (!file) return;
+  function ringTier(): Tier {
+    const t = ((performance.now() - ringT0.current) % RING_MS) / RING_MS;
+    const scale = 1 - 0.65 * (1 - Math.abs(1 - 2 * t));
+    return scale < 0.5 ? "perfect" : scale < 0.75 ? "great" : "nice";
+  }
+
+  function grab(): string {
+    const v = video.current!;
+    const k = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(v.videoWidth * k);
+    c.height = Math.round(v.videoHeight * k);
+    c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  }
+
+  /** 호리병 버튼 = 셔터 */
+  function onShutter() {
+    if (running.current) return;
+    unlock();
+    if (live && video.current?.videoWidth) void shoot(Promise.resolve(grab()));
+    else input.current?.click();
+  }
+
+  /** 또 찍기: 다시 겨누기(화면 속 카메라가 되면 카메라로, 아니면 기본 카메라 바로 열기) */
+  function again() {
+    if (running.current) return;
+    unlock();
+    setPhoto(null);
     setRes(null);
+    setShown(false);
+    setFail(null);
+    setStage("aim");
+    if (camOk.current) void startCam();
+    else input.current?.click();
+  }
+
+  async function shoot(photoP: Promise<string>) {
+    if (running.current) return;
+    running.current = true;
+    const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = ringTier();
+    setTier(t);
+    setNear("");
+    setRethrow(false);
+    setRes(null);
+    setShown(false);
     setFail(null);
     setFixed(false);
-    setBusy(true);
+    setWob(0);
     try {
-      const dataUrl = await shrink(file);
+      let dataUrl: string;
+      try {
+        dataUrl = await photoP;
+      } catch (e) {
+        setFail({ code: "client", message: String((e as Error).message || e) });
+        setStage("fail");
+        return;
+      }
       setPhoto(dataUrl);
-      const r = await api<Ok & Fail>("/api/recognize", { method: "POST", body: JSON.stringify({ image: dataUrl }) });
-      if (r.ok && r.data.pickupId) setRes(r.data);
-      else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인식하지 못했어요" });
-    } catch (e) {
-      setFail({ code: "client", message: String((e as Error).message || e) });
+      stopCam();
+      // 인식은 바로 시작 — 던지고 들썩이는 동안 답이 온다
+      let done = false;
+      const req = api<Ok & Fail>("/api/recognize", { method: "POST", body: JSON.stringify({ image: dataUrl }) })
+        .catch((e) => ({ ok: false, status: 0, data: { code: "client", message: String((e as Error).message || e) } as Ok & Fail }))
+        .finally(() => (done = true));
+      let w = 0;
+      const shake = async () => {
+        w++;
+        setWob(w);
+        sfx.wobble();
+        vib(25);
+        await wait(950);
+      };
+      if (!fast) {
+        setStage("throw");
+        sfx.whoosh();
+        vib(15);
+        await wait(620);
+        setStage("suck");
+        sfx.pop();
+        await wait(520);
+        setStage("wobble");
+        while (!done && w < 6) await shake();
+      }
+      const r = await req;
+      if (!alive.current) return;
+      if (!(r.ok && r.data.pickupId)) {
+        setFail({ code: r.data.code || String(r.status), message: r.data.message || "인식하지 못했어요" });
+        setStage("fail");
+        sfx.fail();
+        vib([60, 40, 60]);
+        return;
+      }
+      const rarity = r.data.item.rarity;
+      const escape = !fast && !!KKAEBI[r.data.item.id] && t !== "perfect" && Math.random() < ESCAPE[rarity];
+      setRes(r.data);
+      if (!fast) {
+        // 희귀할수록 오래 들썩(★1번 · ★★ 2번 · ★★★ 3번), 탈출이면 그 전에 튀어나옴
+        const need = escape ? Math.floor(Math.random() * rarity) : rarity;
+        while (w < need) await shake();
+      }
+      if (escape) {
+        setNear(NEAR[Math.min(w, 2)]);
+        setStage("escaped");
+        sfx.escape();
+        vib(90);
+        // '다시 던지기'를 누르거나 3.5초 뒤 저절로
+        await new Promise<void>((ok) => {
+          retry.current = ok;
+          setTimeout(ok, 3500);
+        });
+        retry.current = null;
+        setRethrow(true);
+        setWob(0);
+        w = 0;
+        setStage("throw");
+        sfx.whoosh();
+        await wait(620);
+        setStage("suck");
+        sfx.pop();
+        await wait(520);
+        setStage("wobble");
+        await shake();
+      }
+      setStage("caught");
+      sfx.caught();
+      vib([30, 40, 30, 40, 90]);
+      await wait(fast ? 0 : 1600);
+      setShown(true);
     } finally {
-      setBusy(false);
-      if (input.current) input.current.value = "";
+      running.current = false;
     }
   }
 
@@ -103,43 +286,144 @@ export default function CaptureView() {
   const kb = res ? KKAEBI[res.item.id] : undefined;
   const had = res?.item.had ?? 0; // 이미 수거함에 넣은 같은 품목
   const after = had + (res?.item.waiting ?? 1); // 지금 기다리는 것까지 다 넣으면
+  const throwing = !!photo && stage !== "fail" && !(stage === "caught" && shown);
+  const pageState = stage === "fail" ? "fail" : shown ? "result" : photo ? "busy" : "idle";
 
   return (
     <AppShell me={me}>
-      <div className="h-full overflow-y-auto px-4 pb-6" data-testid="capture-page" data-state={busy ? "busy" : res ? "result" : fail ? "fail" : "idle"}>
+      <div className="h-full overflow-y-auto px-4 pb-6" data-testid="capture-page" data-state={pageState} data-stage={stage}>
         <div className="flex items-center gap-2 pt-1">
           <ScanLine className="h-5 w-5 text-lime" />
           <h1 className="font-head text-[20px] text-white">줍기 촬영</h1>
-          <span className="ml-auto text-[12.5px] text-on-dark3">AI 인식</span>
+          <button
+            onClick={() => setSfxOff(!muted)}
+            aria-label={muted ? "소리·진동 켜기" : "소리·진동 끄기"}
+            className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-white/20 text-on-dark2"
+            data-testid="sfx-toggle"
+          >
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
         </div>
 
-        {/* 사진 + 스캔 테두리 */}
+        {/* 카메라 · 사진 + 포획 연출 */}
         <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-ink2" data-testid="capture-photo">
-          {photo ? (
+          <video ref={video} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${live && !photo ? "" : "invisible"}`} />
+          {photo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt="찍은 사진" className="h-full w-full object-cover" />
-          ) : (
-            <div className="grid h-full place-items-center text-center text-[14px] text-on-dark3">
-              주운 쓰레기를 가까이에서
-              <br />한 장 찍어 주세요
-            </div>
+            <img src={photo} alt="찍은 사진" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          {!photo && !live && (
+            <p className="absolute inset-x-0 bottom-3 text-center text-[13px] text-on-dark3">주운 쓰레기를 가까이에서 겨누고 호리병을 누르세요</p>
           )}
           <div aria-hidden className="pointer-events-none absolute inset-[18%] rounded-md border-[3px] border-lime/90 [mask:linear-gradient(#000_0_0)_top/100%_22%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_22%_no-repeat]" />
-          {busy && <div className="absolute inset-0 grid place-items-center bg-ink/60 text-[15px] font-bold text-lime">인식 중…</div>}
-          {/* 줍깨비 잡기: 튀어나옴 → 호리병이 돌며 날아옴 → 빨려 들어감 → '잡았다!' */}
-          {res && kb && (
-            <div key={res.pickupId} className="pointer-events-none absolute inset-0" data-testid="capture-catch" aria-hidden>
-              <div className="kb-dim absolute inset-0 bg-ink" />
-              <span className="kb-pop absolute top-1/2 left-1/2 block aspect-square h-[66%] [filter:drop-shadow(0_0_10px_rgba(210,245,74,0.8))]">
-                <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-full w-full" />
-              </span>
-              <Gourd className="gourd-throw absolute bottom-[5%] left-1/2 h-[36%] w-auto" />
-              <span className="kb-stamp font-head absolute top-[40%] left-1/2 rounded-[12px] border-[3px] border-lime bg-ink/85 px-4 py-1 text-[28px] whitespace-nowrap text-lime">
-                잡았다!
-              </span>
+
+          {/* 겨누기: '?' 줍깨비 + 줄었다 커지는 원 */}
+          {!photo && stage === "aim" && (
+            <div className="pointer-events-none absolute inset-0" data-testid="capture-aim" aria-hidden>
+              <span className="ring-pulse absolute top-[44%] left-1/2 block aspect-square h-[70%] rounded-full border-[3px] border-lime/90 shadow-[0_0_14px_rgba(210,245,74,0.6)]" />
+              <span className="absolute top-[44%] left-1/2 block aspect-square h-[70%] -translate-x-1/2 -translate-y-1/2 scale-[0.5] rounded-full border border-dashed border-white/40" />
+              <Mystery className="kb-bob absolute top-[44%] left-1/2 h-[34%]" />
             </div>
           )}
-          {res && (
+
+          {/* 포획 연출 */}
+          {photo && (
+            <div
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${throwing || stage === "fail" ? "opacity-100" : "opacity-0"}`}
+              data-testid="capture-catch"
+              data-stage={stage}
+              aria-hidden={!throwing}
+            >
+              <div className="absolute inset-0 bg-ink/55" />
+              {/* 과녁: 처음엔 '?', 다시 던질 땐 튀어나온 줍깨비 */}
+              {(stage === "throw" || stage === "suck") && (
+                <span
+                  className={`absolute top-[40%] left-1/2 block h-[38%] ${stage === "suck" ? "kb-suck" : ""}`}
+                  style={{ transform: "translate(-50%, -50%)" }}
+                >
+                  {rethrow && res && kb ? (
+                    <Kkaebi id={res.item.id} look="lost" className="h-full w-auto" />
+                  ) : (
+                    <Mystery className="h-full w-auto" />
+                  )}
+                </span>
+              )}
+              {stage === "fail" && <Mystery className="kb-flee absolute top-[40%] left-1/2 h-[34%]" />}
+              {/* 호리병 */}
+              {stage !== "fail" && (
+                <span
+                  key={stage === "wobble" ? `w${wob}` : stage}
+                  className={`absolute top-[50%] left-1/2 block h-[38%] ${stage === "throw" ? "gourd-fly" : stage === "wobble" && wob > 0 ? "gourd-wobble" : ""}`}
+                  style={{ transform: "translate(-50%, 0)" }}
+                >
+                  <Gourd
+                    className="h-full w-auto drop-shadow-[0_6px_10px_rgba(4,7,14,0.6)]"
+                    corkClass={stage === "suck" ? "cork-open" : stage === "escaped" ? "cork-pop" : ""}
+                    glow={stage === "caught" ? 3 : Math.min(wob, 3)}
+                  />
+                  {stage === "caught" && <Talisman className="seal-slap absolute top-[62%] left-1/2 h-[46%]" />}
+                </span>
+              )}
+              {/* 들썩 게이지 3칸 */}
+              {(stage === "wobble" || stage === "caught") && (
+                <div className="absolute top-[90%] left-1/2 flex -translate-x-1/2 gap-1.5" data-testid="catch-gauge" data-wob={wob}>
+                  {[1, 2, 3].map((i) => (
+                    <span key={i} className={`h-2 w-5 rounded-full ${stage === "caught" || wob >= i ? "bg-lime" : "bg-white/25"}`} />
+                  ))}
+                </div>
+              )}
+              {/* 던진 한마디 */}
+              {stage === "throw" && tier && !rethrow && (
+                <span className="tier-pop font-head absolute top-[8%] left-1/2 text-[30px] whitespace-nowrap text-lime drop-shadow-[0_3px_0_#0F1522]">
+                  {TIER_TEXT[tier]}
+                </span>
+              )}
+              {/* 탈출 */}
+              {stage === "escaped" && res && kb && (
+                <>
+                  <span className="kb-taunt absolute top-[34%] left-1/2 block h-[40%]">
+                    <Kkaebi id={res.item.id} look="lost" className="h-full w-auto" />
+                  </span>
+                  <span className="tier-pop font-head absolute top-[6%] left-1/2 text-[26px] whitespace-nowrap text-coral drop-shadow-[0_3px_0_#0F1522]">
+                    {near}
+                  </span>
+                </>
+              )}
+              {/* 봉인 */}
+              {stage === "caught" && res && (
+                <>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <span
+                      key={i}
+                      className="spark absolute top-[62%] left-1/2 block h-4 w-1.5 rounded-full bg-lime"
+                      style={{ ["--a" as string]: `${i * 30}deg`, transformOrigin: "50% 100%" }}
+                    />
+                  ))}
+                  <span
+                    className="stamp-in font-head absolute top-[22%] left-1/2 flex items-center gap-1.5 rounded-[12px] border-[3px] bg-ink/85 py-1 pr-4 pl-2 text-[24px] whitespace-nowrap"
+                    style={{ borderColor: RARE_COLOR[res.item.rarity], color: RARE_COLOR[res.item.rarity] }}
+                    data-testid="catch-stamp"
+                  >
+                    {kb && <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="-my-3 h-12 w-12" />}
+                    {kb ? `${josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 봉인!` : "잡았다!"}
+                  </span>
+                  <span className="float-up font-num absolute top-[36%] left-1/2 text-[22px] whitespace-nowrap text-white" style={{ animationDelay: "0.35s" }}>
+                    +{res.item.points}P{res.item.newItem ? ` · 새 도감 +${res.item.newBonus}P` : ""}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+          {stage === "escaped" && (
+            <button
+              onClick={() => retry.current?.()}
+              className="absolute bottom-3 left-1/2 h-11 -translate-x-1/2 rounded-full bg-lime px-5 text-[15px] font-extrabold text-ink"
+              data-testid="rethrow"
+            >
+              다시 던지기!
+            </button>
+          )}
+          {res && shown && (
             <span className="chip chip-lime font-pix absolute right-3 bottom-3" data-testid="tag">
               {res.item.name} {pct}%
             </span>
@@ -153,28 +437,45 @@ export default function CaptureView() {
           capture="environment"
           className="sr-only"
           data-testid="capture-input"
-          onChange={(e) => onFile(e.target.files?.[0])}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void shoot(shrink(f));
+            e.target.value = "";
+          }}
         />
-        {!res && (
+
+        {/* 호리병 = 셔터 */}
+        {!photo && stage === "aim" && (
           <button
-            onClick={() => input.current?.click()}
-            disabled={busy}
-            className="mt-3 flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink disabled:opacity-50"
+            onClick={onShutter}
+            className="mx-auto mt-3 flex h-[76px] w-full items-center justify-center gap-3 rounded-[16px] bg-lime text-ink active:scale-[0.98]"
             data-testid="capture-button"
           >
-            <Camera className="h-5 w-5" /> 쓰레기 찍기
+            <Gourd className="h-14 w-auto -rotate-12" />
+            <span className="text-left leading-tight">
+              <b className="block text-[19px] font-extrabold">호리병 던지기</b>
+              <span className="text-[13px] font-bold opacity-70">{"누르면 찍혀요 · 원이 작을 때 '완벽해!'"}</span>
+            </span>
           </button>
         )}
 
         {fail && (
-          <p className="mt-3 rounded-[12px] border border-coral/70 bg-coral/10 px-4 py-3 text-[14px] text-white" role="alert" data-testid="capture-fail">
-            {fail.message}
-          </p>
+          <div className="mt-3" role="alert">
+            <p className="rounded-[12px] border border-coral/70 bg-coral/10 px-4 py-3 text-[14px] text-white" data-testid="capture-fail">
+              {fail.message}
+            </p>
+            <button
+              onClick={again}
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark"
+            >
+              <RotateCcw className="h-4 w-4" /> 다시 찍기
+            </button>
+          </div>
         )}
 
-        {/* 인식 결과 카드 */}
-        {res && (
-          <section className="mt-3 rounded-[16px] border border-white/12 bg-white/[0.07] p-4" data-testid="result-card" data-pickup={res.pickupId}>
+        {/* 인식 결과 카드(잡은 뒤) */}
+        {res && shown && (
+          <section className="feed-in mt-3 rounded-[16px] border border-white/12 bg-white/[0.07] p-4" data-testid="result-card" data-pickup={res.pickupId}>
             <div className="flex items-center gap-3">
               <span className="grid h-[72px] w-[72px] flex-none place-items-center rounded-[14px] bg-white/[0.06]">
                 {kb ? (
@@ -194,7 +495,9 @@ export default function CaptureView() {
                 </p>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="chip chip-od h-6 text-[12px]">{res.result.material}</span>
-                  <span className="text-[14px] text-lime">{stars(res.item.rarity)}</span>
+                  <span className="text-[14px]" style={{ color: RARE_COLOR[res.item.rarity] }}>
+                    {stars(res.item.rarity)}
+                  </span>
                   <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
                   {res.item.newItem && (
                     <span className="chip h-6 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
@@ -211,9 +514,7 @@ export default function CaptureView() {
                 ) : after >= EVOLVE_AT ? (
                   <b className="text-lime">수거함에 넣으면 {josa(kb.evo, "로")} 진화해요!</b>
                 ) : (
-                  <>
-                    아직 흑백이에요. 수거함에 넣으면 정화돼요 · 진화까지 {EVOLVE_AT - after}번 더
-                  </>
+                  <>아직 흑백이에요. 수거함에 넣으면 정화돼요 · 진화까지 {EVOLVE_AT - after}번 더</>
                 )}
               </p>
             )}
@@ -257,12 +558,9 @@ export default function CaptureView() {
           </section>
         )}
 
-        {res && (
+        {res && shown && (
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button
-              onClick={() => input.current?.click()}
-              className="flex h-12 items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark"
-            >
+            <button onClick={again} className="flex h-12 items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
               <RotateCcw className="h-4 w-4" /> 또 찍기
             </button>
             <Link href="/dex" className="flex h-12 items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
