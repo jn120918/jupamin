@@ -231,7 +231,7 @@ async function main() {
   await sleep(3800);
 
   // 5) 촬영 → AI 인식
-  await cap(5, "빈 캔을 줍고 찍으면 AI가 알아봐요", "Gemini 비전 — 품목 · 재질 · 브랜드 · 희귀도를 2초 안팎에", "0:30–2:00 미니 레이드");
+  await cap(5, "빈 캔을 찍으면 줍깨비가 튀어나와요", "Gemini 비전이 품목·재질·브랜드를 2초 안팎에 → 쓰레기 도깨비를 호리병에 쏙", "0:30–2:00 미니 레이드");
   await tap(ph, '[data-testid="tab-capture"]');
   await ph.waitForSelector('[data-testid="capture-page"]');
   await sleep(1200);
@@ -242,18 +242,38 @@ async function main() {
   mark("인식 결과");
   await sleep(4600);
 
+  // 5-1) 같은 캔 두 개 더 → 3번째를 넣으면 진화
+  await cap(6, "같은 캔을 세 번 주우면 줍깨비가 진화해요", "두 개 더 주워 찍기 — '수거함에 넣으면 거품장군으로 진화해요!'", "0:30–2:00 미니 레이드");
+  for (let n = 0; n < 2; n++) {
+    const prev = await ph.getAttribute('[data-testid="result-card"]', "data-pickup");
+    await sleep(900);
+    await tap(ph, 'button:has-text("또 찍기")', false);
+    await ph.locator('[data-testid="capture-input"]').setInputFiles(FIX("can_beer_1.jpg"));
+    // 새 결과 카드(다른 줍기 id)가 뜰 때까지 — 다시 찍는 동안엔 카드가 잠깐 사라진다
+    await ph.waitForFunction(
+      `(() => { const v = document.querySelector('[data-testid="result-card"]')?.getAttribute("data-pickup"); return !!v && v !== ${JSON.stringify(prev)}; })()`,
+      null,
+      { timeout: 45_000 },
+    );
+    if (await ph.locator('[data-testid="candidates"]').isVisible()) await tap(ph, '[data-testid="candidates"] button');
+    await sleep(n === 0 ? 2600 : 4200);
+  }
+  mark("같은 캔 3개 · 진화 안내");
+
   // 6) 수거함 QR 인증
-  await cap(6, "다 쓴 캔은 수거함에, QR은 휴대폰 카메라로", "서명된 인증 링크 — 진짜 버려야 수집 완료 · 같은 줍기 중복 인증은 막힘", "2:00–2:40 버리기 인증");
+  await cap(7, "다 쓴 캔은 수거함에, QR은 한 번만", "서명된 인증 링크 — 진짜 버려야 수집 완료 · 대기 중인 줍기 3개를 한꺼번에", "2:00–2:40 버리기 인증");
   await sleep(1600);
   await ph.goto(`${BASE}${bins.B02.path}`);
   await ph.waitForSelector('[data-testid="bin-success"]', { timeout: 30_000 });
-  await cap(7, "전광판에 1초 안에 '정화 완료!'", `골목 사진(연출)이 한 단계 밝아지고 쓰레기가 줄어요 · ${bins.B02.label} 칸 차지`, "2:40–3:20 실시간 순위");
+  await cap(8, "'뚝딱!' 정화 — 그리고 진화!", `흑백 줍깨비가 컬러로 · 3번째 캔은 거품장군으로 진화(+30P) · 전광판엔 1초 안에 '정화 완료!'`, "2:40–3:20 실시간 순위");
   mark("수거함 인증 · 정화 완료");
+  await sleep(2200);
+  await ph.evaluate(`document.querySelector('[data-testid="bin-items"]')?.scrollIntoView({ behavior: "smooth", block: "center" })`);
   await sleep(5200);
 
   // 7) 관람객 크루 합류
   const [a, b, c] = await crowd;
-  await cap(8, "다른 크루도 합류해 순위 경쟁", "관람객 크루가 각자 줍고 인증 — 순위표와 골목 사진이 한 단계씩", "2:40–3:20 실시간 순위");
+  await cap(9, "다른 크루도 합류해 순위 경쟁", "관람객 크루가 각자 줍고 인증 — 순위표와 골목 사진이 한 단계씩", "2:40–3:20 실시간 순위");
   await a.p.goto(`${BASE}${bins.B03.path}`);
   await a.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 1 (${bins.B03.label})`);
@@ -262,21 +282,21 @@ async function main() {
   await b.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 2 (${bins.B04.label})`);
   await sleep(3800);
-  await cap(9, "골목 4곳을 다 치우면 원래 색으로", `${bins.B01.label}까지 정화 — 흑백·쓰레기 가득이던 골목 사진(연출)이 깨끗한 밤거리로`, "2:40–3:20 실시간 순위");
+  await cap(10, "골목 4곳을 다 치우면 원래 색으로", `${bins.B01.label}까지 정화 — 흑백·쓰레기 가득이던 골목 사진(연출)이 깨끗한 밤거리로`, "2:40–3:20 실시간 순위");
   await c.p.goto(`${BASE}${bins.B01.path}`);
   await c.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 3 (${bins.B01.label}) · 골목 4/4`);
   await sleep(5200);
 
   // 8) 내 휴대폰 반딧불 맵
-  await cap(10, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드 순위에 우리 크루", "2:40–3:20 실시간 순위");
+  await cap(11, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드 순위에 우리 크루", "2:40–3:20 실시간 순위");
   await tap(ph, '[data-testid="bin-to-map"]');
   await ph.waitForSelector('[data-testid="map-page"][data-ready="1"]', { timeout: 45_000 });
   mark("내 맵");
   await sleep(4800);
 
   // 9) 종료 → 시상대
-  await cap(11, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위와 되살린 골목, 휴대폰엔 우리 크루 순위", "3:20");
+  await cap(12, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위와 되살린 골목, 휴대폰엔 우리 크루 순위", "3:20");
   await page.evaluate(
     ([u, k]) => fetch(u, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": k }, body: JSON.stringify({ action: "end" }) }).then((r) => r.status),
     [`${BASE}/api/admin/raids/${raidId}`, PASS] as const,
@@ -293,7 +313,7 @@ async function main() {
 
   // 10) 데이터 엔진: 위험 지수 지도
   await bigLabel("위험 지수 지도 /risk", "· 발표 화면");
-  await cap(12, "데이터 엔진: 언제 어디가 더러워질까", "서울 열린데이터(생활인구·편의점·S-DoT) → 40m 육각 칸 × 24시간 위험 지수", "3:20–4:20 실데이터 지도");
+  await cap(13, "데이터 엔진: 언제 어디가 더러워질까", "서울 열린데이터(생활인구·편의점·S-DoT) → 40m 육각 칸 × 24시간 위험 지수", "3:20–4:20 실데이터 지도");
   await show("big");
   await sleep(1400);
   await tap(big, '[data-testid="play"]');
@@ -310,7 +330,7 @@ async function main() {
     await card(null);
     await bigLabel("무대 전광판 /stage", "· 레이드 끝");
     await show("big2");
-    await cap(13, "시뮬레이션 끝", "창을 닫으면 끝나요 · 10분 뒤 자동으로 닫혀요", "끝");
+    await cap(14, "시뮬레이션 끝", "창을 닫으면 끝나요 · 10분 뒤 자동으로 닫혀요", "끝");
     mark("구경 중 — 창을 닫으면 끝");
     await Promise.race([new Promise((r) => browser.once("disconnected", r)), sleep(10 * 60_000)]);
     await Promise.all([a.ctx.close(), b.ctx.close(), c.ctx.close()]).catch(() => {});

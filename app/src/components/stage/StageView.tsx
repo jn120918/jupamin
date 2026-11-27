@@ -7,8 +7,10 @@ import QRCode from "qrcode";
 import { Check, Flag, QrCode, Trophy } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
+import Kkaebi from "@/components/app/Kkaebi";
 import { alleyLevel, hasAlley } from "@/lib/alleys";
 import { CATALOG_BY_ID } from "@/lib/catalog";
+import { KKAEBI } from "@/lib/kkaebi";
 import { fmtClock, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
 
@@ -223,15 +225,21 @@ export default function StageView() {
             {events.length === 0 && <li className="text-[18px] text-on-dark3">아직 없어요</li>}
             {events.slice(0, 4).map((e) => {
               const it = CATALOG_BY_ID[e.item] ?? CATALOG_BY_ID.other;
+              const kb = KKAEBI[e.item];
               return (
-                <li key={e.id} className="feed-in flex items-center gap-3" data-event-id={e.id}>
-                  <span className="grid h-10 w-10 flex-none place-items-center rounded-[10px] bg-lime/15">
-                    <ItemIcon name={it.icon} className="h-6 w-6 text-lime" />
+                <li key={e.id} className="feed-in flex items-center gap-3" data-event-id={e.id} data-evolved={e.evolved ? "1" : "0"}>
+                  <span className={`grid h-11 w-11 flex-none place-items-center rounded-[10px] ${e.evolved ? "bg-lime/30 ring-2 ring-lime" : "bg-white/[0.07]"}`}>
+                    {kb ? (
+                      <Kkaebi id={e.item} evolved={!!e.evolved} className={`h-11 w-11 ${e.evolved ? "evo-flash" : ""}`} testId="stage-feed-kkaebi" />
+                    ) : (
+                      <ItemIcon name={it.icon} className="h-6 w-6 text-lime" />
+                    )}
                   </span>
                   <div className="min-w-0 leading-tight">
                     <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "크루"}</p>
                     <p className="truncate text-[15px] text-on-dark2">
-                      {it.name} · {e.road ?? "골목"} · {ago(now - Date.parse(e.created_at))}
+                      {kb ? (e.evolved ? <b className="text-lime">{kb.evo} 진화!</b> : `${kb.name} 정화`) : it.name} · {e.road ?? "골목"} ·{" "}
+                      {ago(now - Date.parse(e.created_at))}
                     </p>
                   </div>
                   <b className="font-num ml-auto text-[24px] text-lime">+{e.points}</b>
@@ -296,7 +304,8 @@ export default function StageView() {
               정화 완료!
             </p>
             <p className="mt-4 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3 text-[32px] font-extrabold whitespace-nowrap text-white shadow-[0_10px_30px_rgba(4,7,14,0.6)]">
-              <Flag className="h-8 w-8 text-lime" /> {last.crew_name ?? "크루"} · {last.road ?? "골목"} 차지
+              {KKAEBI[last.item] ? <Kkaebi id={last.item} evolved={!!last.evolved} className="-my-3 h-14 w-14" /> : <Flag className="h-8 w-8 text-lime" />}{" "}
+              {last.crew_name ?? "크루"} · {last.road ?? "골목"} 차지
             </p>
           </div>
         )}

@@ -27,6 +27,7 @@ export type RaidEvent = {
   road: string | null;
   points: number;
   first_clear: boolean;
+  evolved?: boolean; // 이 줍기로 줍깨비가 진화했나
   created_at: string;
 };
 export type Phase = "ready" | "live" | "ended";
