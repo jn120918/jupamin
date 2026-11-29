@@ -2,6 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { LiveBars, LiveSummary } from "@/components/live/Live";
+import { useLive } from "@/lib/use-live";
+import { cellCenter, nearestToilet, type ToiletCollection } from "@/lib/toilets";
 import {
   AREAS,
   DEFAULT_HOUR,
@@ -18,6 +21,7 @@ import {
 const RiskMap = dynamic(() => import("./RiskMap"), { ssr: false });
 
 const MAP_PADDING = { top: 196, bottom: 268, left: 24, right: 24 };
+const MAP_PADDING_LIVE = { top: 196, bottom: 338, left: 24, right: 24 }; // 예측 막대·실시간 두 줄이 붙으면 아래 시트가 커짐
 const HIGH = 0.6; // 이 값 이상이면 '위험 칸'
 
 export default function RiskView() {
@@ -29,6 +33,17 @@ export default function RiskView() {
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const hour = HOUR_ORDER[idx];
+  // 서울시 실시간 도시데이터·문화행사: 고른 구역의 지금 인파 · 오늘 12시간 예측 · 근처 행사
+  const live = useLive();
+  const liveArea = live?.areas[area];
+  // 공중화장실(OA-22586): 지도 위 흰 점 + 강조 칸에서 밤에 연 가장 가까운 화장실
+  const [toilets, setToilets] = useState<ToiletCollection | null>(null);
+  useEffect(() => {
+    fetch("/data/toilets.geojson")
+      .then((r) => (r.ok ? (r.json() as Promise<ToiletCollection>) : null))
+      .then(setToilets)
+      .catch(() => setToilets(null));
+  }, []);
 
   useEffect(() => {
     fetch("/data/risk.geojson")
@@ -67,10 +82,15 @@ export default function RiskView() {
   const highCount = areaFeatures.filter((f) => riskAt(f, hour) >= HIGH).length;
   const focusName = focus?.properties.road ?? AREAS[area].label;
   const focusPct = focus ? Math.round(riskAt(focus, hour) * 100) : 0;
+  const wash = useMemo(() => (focus && toilets ? nearestToilet(cellCenter(focus), toilets.features) : null), [focus, toilets]);
 
   function changeArea(a: AreaKey) {
     setArea(a);
     setSelected(null);
+  }
+  function pickHour(h: number) {
+    setPlaying(false);
+    setIdx(HOUR_ORDER.indexOf(h));
   }
   function startPlay() {
     if (HOUR_ORDER[idx] >= 4 && HOUR_ORDER[idx] < 18) setIdx(HOUR_ORDER.indexOf(18));
@@ -92,9 +112,10 @@ export default function RiskView() {
           area={area}
           hour={hour}
           focusId={focus?.properties.id ?? null}
-          padding={MAP_PADDING}
+          padding={liveArea ? MAP_PADDING_LIVE : MAP_PADDING}
           onSelect={(id) => setSelected(id)}
           onReady={() => setReady(true)}
+          toilets={toilets}
         />
       )}
 
@@ -127,6 +148,7 @@ export default function RiskView() {
 
         <div className="glass pointer-events-auto rounded-[18px] px-4 py-3" data-testid="quest-card">
           <div className="flex items-center gap-2">
+            <span className="inline-block h-3 w-3 flex-none rounded-sm border-2 border-lime" aria-hidden />
             <span className="text-[13px] font-bold text-on-dark2">{picked ? "선택한 칸" : "지금 가장 위험한 칸"}</span>
             <span className="font-pix ml-auto text-[13px] text-lime">{focusPct}%</span>
           </div>
@@ -137,7 +159,18 @@ export default function RiskView() {
             <span className="chip chip-coral" data-testid="high-count">
               위험 칸 {highCount}개
             </span>
-            <span className="chip chip-lime">금·토 {hour}시</span>
+            {wash ? (
+              <span className="chip chip-od" data-testid="wash-chip" data-dist={wash.dist} title={wash.f.properties.name}>
+                <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-on-dark" aria-hidden />밤 화장실 {wash.dist}m
+              </span>
+            ) : (
+              <span className="chip chip-lime">금·토 {hour}시</span>
+            )}
+            <span className="ml-auto flex items-center gap-1.5 text-[11.5px] text-on-dark3" data-testid="risk-legend">
+              낮음
+              <span className="h-2 w-12 rounded bg-[linear-gradient(90deg,#26324A,#3E3346_8%,#7A3428_20%,#C93C1B_38%,#FF6B45_62%,#FF8A66)]" />
+              높음
+            </span>
           </div>
         </div>
       </header>
@@ -166,7 +199,8 @@ export default function RiskView() {
           </button>
         </div>
 
-        <div className="relative mt-2">
+        <LiveBars live={liveArea} hour={hour} onPick={pickHour} />
+        <div className={`relative ${liveArea ? "" : "mt-2"}`}>
           {/* 21~02시 띠 */}
           <div
             className="pointer-events-none absolute top-[18px] h-2 rounded bg-lime/35"
@@ -195,16 +229,13 @@ export default function RiskView() {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 text-[13px] text-on-dark2">
-          <span>낮음</span>
-          <span className="h-2.5 flex-1 rounded bg-[linear-gradient(90deg,#26324A,#3E3346_8%,#7A3428_20%,#C93C1B_38%,#FF6B45_62%,#FF8A66)]" />
-          <span>높음</span>
-          <span className="ml-2 inline-block h-3 w-3 rounded-sm border-2 border-lime" />
-          <span>강조 칸</span>
-        </div>
+        <LiveSummary live={liveArea} events={live?.events[area]} />
+
+        {/* 출처(지도 타일 표기는 지도 오른쪽 아래 표기 칸에) */}
         <p className="mt-2 text-[11px] leading-snug text-on-dark3">
-          한 변 40m 육각 칸 · 서울 열린데이터광장 인허가(OA-23056·23059), 생활인구(OA-23016, 서울시·KT), S-DoT(OA-15964),
-          휴지통(OA-15069) · 지도 © OpenFreeMap · OpenMapTiles · OpenStreetMap
+          한 변 40m 육각 칸 · 서울 열린데이터광장 인허가(OA-23056·23059), 생활인구(OA-23016, 서울시·KT), S-DoT(OA-15964), 휴지통(OA-15069)
+          {liveArea ? ", 실시간 도시데이터(OA-21285)·문화행사(OA-15486)" : ""}
+          {toilets ? ", 공중화장실(OA-22586, 흰 점 = 밤에도 염)" : ""}
         </p>
       </section>
 

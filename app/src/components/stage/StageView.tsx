@@ -11,6 +11,8 @@ import Kkaebi from "@/components/app/Kkaebi";
 import { alleyLevel, hasAlley } from "@/lib/alleys";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
+import { CONGEST_COLOR, CROWD_MULT, fmtPop, hhmm } from "@/lib/live";
+import { useLive } from "@/lib/use-live";
 import { fmtClock, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
 
@@ -42,6 +44,8 @@ export default function StageView() {
   const [qr, setQr] = useState("");
   const [mapReady, setMapReady] = useState(false);
   const [bins, setBins] = useState<BinInfo[]>([]);
+  // 서울시 실시간 도시데이터: 지금 건대입구역 인파(레이드 = 해산 시간)
+  const crowd = useLive()?.areas.kondae;
 
   useEffect(() => {
     fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
@@ -111,6 +115,23 @@ export default function StageView() {
           >
             {phase === "live" ? "진행 중" : phase === "ended" ? "종료" : "시작 전"}
           </span>
+          {crowd && (
+            <span
+              className="flex items-center gap-2.5 rounded-full bg-ink2/80 px-4 py-1.5 text-[18px] font-bold text-on-dark2"
+              data-testid="stage-crowd"
+              data-level={crowd.now.level}
+              title="서울시 실시간 도시데이터(OA-21285)"
+            >
+              <span className="h-3 w-3 rounded-full" style={{ background: CONGEST_COLOR[crowd.now.level], boxShadow: `0 0 12px ${CONGEST_COLOR[crowd.now.level]}` }} />
+              지금 {crowd.place} <b className="text-white">{crowd.now.level}</b> · {fmtPop(crowd.now.min, crowd.now.max)}
+              {CROWD_MULT[crowd.now.level] > 1 && (
+                <b className="rounded-full bg-coral px-2.5 py-0.5 text-[16px] text-white" data-testid="stage-mult">
+                  보너스 ×{CROWD_MULT[crowd.now.level]}
+                </b>
+              )}
+              <span className="font-num text-[15px] text-on-dark3">{hhmm(crowd.now.at)} 서울시 도시데이터</span>
+            </span>
+          )}
           <span className="ml-auto flex items-center gap-2 text-[18px] font-bold text-on-dark2" data-testid="stage-live">
             <span className={`h-2.5 w-2.5 rounded-full ${live.connected ? "bg-lime" : "bg-coral"}`} />
             {live.connected ? "실시간" : "다시 연결 중"}

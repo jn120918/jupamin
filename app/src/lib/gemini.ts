@@ -1,5 +1,6 @@
 // Gemini 비전으로 줍기 사진 인식 — 서버 전용(키는 GEMINI_API_KEY). 앱 API(/api/recognize)와 모델 비교 스크립트가 함께 쓴다.
 import { CATALOG, CATALOG_BY_ID, ITEM_IDS, MATERIALS } from "./catalog";
+import { canonBrand } from "./brands";
 
 export const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"; // docs/08 모델 비교로 결정(고정 버전)
 export const LOW_CONFIDENCE = 0.6; // 이 밑이면 후보 3개 중 고르게 한다
@@ -101,7 +102,7 @@ export function normalize(r: Partial<Recognition>): Recognition {
     is_trash: r.is_trash !== false,
     item,
     material: r.material && (MATERIALS as string[]).includes(r.material) ? r.material : CATALOG_BY_ID[item].material,
-    brand: r.brand && String(r.brand).trim() && !/^(null|none|없음)$/i.test(String(r.brand).trim()) ? String(r.brand).trim().slice(0, 30) : null,
+    brand: canonBrand(r.brand == null ? null : String(r.brand)), // 표기 맞춤(Cass → 카스)
     confidence: clamp(r.confidence),
     candidates: cands,
   };

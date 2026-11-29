@@ -97,6 +97,9 @@ export default function DexView() {
             진화 +{EVO_BONUS}P · 같은 품목 {EVOLVE_AT}번
           </span>
           <span className="chip chip-od h-6 text-[12px]">기본 10P · 유리·담배·음식 20P</span>
+          <span className="chip chip-coral h-6 text-[12px]" data-testid="dex-crowd-rule">
+            붐비면 기본 ×1.5 · 아주 붐비면 ×2
+          </span>
         </div>
         <p className="mt-2 text-[12.5px] leading-snug text-on-dark2">
           ★ 찾기 어려움 · <span className="text-coral">★★★</span> 숨은 희귀 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료 · 진화 {evolvedN}종

@@ -6,12 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Camera, Flag, Timer } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
+import { LiveNow } from "@/components/live/Live";
+import { CROWD_MULT, LIVE_SOURCE, hourOf } from "@/lib/live";
+import { useLive } from "@/lib/use-live";
 import { loadLitCells, loadScores, useMe, type CrewScore } from "@/lib/me";
 import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, useServerNow, type BoardRow, type Raid } from "@/lib/raid";
 import { riskAt, type RiskCollection } from "@/lib/risk";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
-const PAD = { top: 210, bottom: 230, left: 24, right: 24 };
+const PAD = { top: 250, bottom: 230, left: 24, right: 24 };
 
 function nightHour() {
   const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Seoul" }).format(new Date())) % 24;
@@ -32,6 +35,9 @@ export default function MapView() {
   const [raidBoard, setRaidBoard] = useState<BoardRow[]>([]);
   const [raidCleared, setRaidCleared] = useState(0);
   const now = useServerNow(1000);
+  // 서울시 실시간 도시데이터: 지금 건대입구역 인파 + 오늘 해산 예상 시각
+  const live = useLive();
+  const liveK = live?.areas.kondae;
 
   useEffect(() => {
     fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
@@ -153,6 +159,22 @@ export default function MapView() {
             <span className="chip chip-coral">위험 칸 {highCount}개</span>
             <span className="chip chip-lime" data-testid="lit-count">밝힌 칸 {lit.length}개</span>
           </div>
+          {liveK && (
+            <div className="mt-2.5 border-t border-white/10 pt-2">
+              <LiveNow live={liveK} />
+              <p className="mt-0.5 flex items-center gap-1 text-[12px] text-on-dark3" data-testid="live-hint">
+                <span className="truncate" data-testid="live-mult" data-mult={CROWD_MULT[liveK.now.level]}>
+                  {CROWD_MULT[liveK.now.level] > 1 ? (
+                    <b className="text-coral">지금 치우면 인파 보너스 ×{CROWD_MULT[liveK.now.level]}</b>
+                  ) : (
+                    "붐비면 인파 보너스 ×1.5~2"
+                  )}
+                  {liveK.dispersal ? ` · ${hourOf(liveK.dispersal.to)}시 해산 예상` : ""}
+                </span>
+                <span className="ml-auto flex-none text-[10.5px]">{LIVE_SOURCE.replace("(OA-21285)", "")}</span>
+              </p>
+            </div>
+          )}
           <Link
             href="/capture"
             className="mt-3 flex h-[50px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[16px] font-extrabold text-ink"

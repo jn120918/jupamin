@@ -128,6 +128,44 @@ input[type="range"].hour-range::-moz-range-thumb {
   color: var(--color-on-dark2) !important;
 }
 
+/* 클린 파트너 리포트: 방금 들어온 회수 · 숫자 반짝 · 인쇄(운영자 띠 숨김, 종이 그대로) */
+@keyframes report-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes report-pop {
+  0% {
+    box-shadow: 0 0 0 0 rgba(69, 112, 10, 0.55);
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.04);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(69, 112, 10, 0);
+    transform: scale(1);
+  }
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+}
+
 /* 전광판: 칸 위 '○○ 차지' 이름표(덱 14장) */
 .map-label {
   display: inline-flex;
@@ -145,6 +183,21 @@ input[type="range"].hour-range::-moz-range-thumb {
   white-space: nowrap;
   box-shadow: 0 6px 16px rgba(4, 7, 14, 0.5);
   pointer-events: none;
+}
+
+/* 위험 지수 지도: 공중화장실 점을 누르면 뜨는 말풍선 */
+.toilet-pop {
+  font-family: var(--font-pretendard), sans-serif;
+  color: var(--color-ink);
+}
+.toilet-pop b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.toilet-pop span {
+  font-size: 12px;
+  color: var(--color-muted);
 }
 
 /* '정화 완료!' 자막: 튀어 올랐다 사라짐 */
@@ -196,6 +249,13 @@ input[type="range"].hour-range::-moz-range-thumb {
   50% { transform: translate(-50%, -50%) scale(0.35); }
 }
 .ring-pulse { animation: ring-pulse 1.4s linear infinite; }
+/* 던지기 패드: 위로 튕기라는 화살표 */
+@keyframes chev-up {
+  0% { opacity: 0; transform: translateY(8px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.chev-up { animation: chev-up 1.1s ease-out infinite; }
 /* 던지기: 아래에서 빙글빙글 날아와 과녁 아래에 멈춤 */
 @keyframes gourd-fly {
   0% { opacity: 0; transform: translate(-50%, 190%) rotate(0deg) scale(0.6); }

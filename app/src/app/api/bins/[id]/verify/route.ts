@@ -1,9 +1,12 @@
 // 수거함 QR 인증 — 서명 검증 → 최근 2시간 '대기' 줍기를 모두 수집 완료·포인트(Supabase collect_pickups, 원자적)
 // 점수 = 계열 점수 + 도감 새 칸 +20 + 계열을 다 모으면 +50 + 같은 품목 EVOLVE_AT 번째면 줍깨비 진화 +30 — 규칙은 catalog.ts(scoreRules) 하나에서 넘긴다
+// 인파 보너스: 지금 그 구역 혼잡도(서울시 실시간 도시데이터)로 계열 점수 ×1.5·×2(live.ts CROWD_MULT) — 배수는 여기(서버)서만 정해 넘긴다
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
 import { CATALOG_BY_ID, GROUP_BY_ID, groupItems, scoreRules } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
+import { crowdNow } from "@/lib/live-server";
+import type { AreaKey } from "@/lib/risk";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verify">) {
@@ -12,13 +15,17 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   const { id } = await ctx.params;
   const body = (await req.json().catch(() => null)) as { t?: string } | null;
   const db = supabaseAdmin();
+  const crowdK = crowdNow("kondae"); // 시연 수거함은 모두 건대 칸 — 서울 API 를 미리 출발(최대 2.5초)
 
   const { data: bin } = await db.from("bins").select("id, label, cell_id, secret").eq("id", id).maybeSingle();
   if (!bin || !verifyBinToken(bin.secret, bin.id, body?.t)) {
     return json({ code: "bad_qr", message: "수거함 QR 이 맞지 않아요" }, 403);
   }
 
-  const { data, error } = await db.rpc("collect_pickups", { p_user: user.id, p_bin: bin.id, p_rules: scoreRules() });
+  const area = areaOfCell(bin.cell_id);
+  const crowd = area === "kondae" ? await crowdK : await crowdNow(area);
+  const p_rules = { ...scoreRules(), crowdMult: crowd.mult, crowdLevel: crowd.level ?? "" };
+  const { data, error } = await db.rpc("collect_pickups", { p_user: user.id, p_bin: bin.id, p_rules });
   if (error) {
     console.error("collect_pickups", error);
     return json({ code: "db_error", message: "인증하지 못했어요" }, 500);
@@ -30,8 +37,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   const items = rows.map((r) => {
     const it = CATALOG_BY_ID[r.item] ?? CATALOG_BY_ID.other;
     const k = KKAEBI[it.id];
+    const crowdExtra = Math.max(0, r.points - r.bonus - it.points); // 인파 보너스로 더해진 몫
     return {
-      id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, newItem: r.new_item, setDone: r.set_done,
+      id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, crowdExtra, newItem: r.new_item, setDone: r.set_done,
       evolved: !!r.evolved, kkaebi: k ? { name: k.name, evo: k.evo } : null,
     };
   });
@@ -51,7 +59,13 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
     road: rows[0].road ?? bin.label,
     bin: { id: bin.id, label: bin.label },
     alleys,
+    crowd,
   });
+}
+
+/** 칸 번호 앞 글자로 구역: K = 건대맛의거리, T = 뚝섬(본선장 칸 등은 실시간 장소가 없어 보너스 없음) */
+function areaOfCell(cell: string | null): AreaKey | null {
+  return cell?.startsWith("K") ? "kondae" : cell?.startsWith("T") ? "ttukseom" : null;
 }
 
 type Collected = {

@@ -2,7 +2,8 @@
 // 운영 콘솔 — 레이드 만들기·시작·종료, 진행 현황, 전광판 열기. 운영 암호는 이 탭(sessionStorage)에만 기억.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, LogOut, MonitorPlay, Play, Square } from "lucide-react";
+import { ExternalLink, FileChartColumn, LogOut, MonitorPlay, Play, Square } from "lucide-react";
+import RaidAdvisor from "@/components/admin/RaidAdvisor";
 import { fmtClock, phaseOf, remainingMs, useServerNow, type Raid } from "@/lib/raid";
 
 const KEY = "jupamin-admin";
@@ -124,13 +125,20 @@ export default function AdminView() {
         <header className="flex items-center gap-3">
           <h1 className="font-head text-[28px] text-white">운영 콘솔</h1>
           <span className="chip chip-od">클린 레이드 · 건대맛의거리</span>
+          <Link
+            href="/report/brand"
+            className="ml-auto flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
+            data-testid="admin-open-report"
+          >
+            <FileChartColumn className="h-4 w-4" /> 파트너 리포트
+          </Link>
           <button
             onClick={() => {
               sessionStorage.removeItem(KEY);
               setCode(null);
               setData(null);
             }}
-            className="ml-auto flex h-10 items-center gap-2 rounded-[10px] border border-white/20 px-3 text-[14px] font-bold text-on-dark2"
+            className="flex h-10 items-center gap-2 rounded-[10px] border border-white/20 px-3 text-[14px] font-bold text-on-dark2"
           >
             <LogOut className="h-4 w-4" /> 잠그기
           </button>
@@ -226,6 +234,8 @@ export default function AdminView() {
           </section>
         </div>
 
+        <RaidAdvisor />
+
         {/* 최근 레이드 */}
         <section className="mt-4 rounded-[18px] border border-white/10 bg-ink p-5" data-testid="admin-raids">
           <b className="text-[17px] text-white">최근 레이드</b>
@@ -265,6 +275,9 @@ export default function AdminView() {
                       )}
                       <Link href={`/stage/${r.id}`} target="_blank" className="inline-flex items-center gap-1 font-bold text-on-dark2 underline">
                         전광판 <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                      <Link href={`/report/brand?p=raid:${r.id}`} className="ml-3 font-bold text-on-dark2 underline" data-testid="admin-raid-report">
+                        리포트
                       </Link>
                     </td>
                   </tr>

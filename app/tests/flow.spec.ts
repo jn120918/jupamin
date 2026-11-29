@@ -71,8 +71,23 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await expect(page.getByTestId("pending-count")).toHaveText("2", { timeout: 10_000 });
 
   // 3) 수거함 QR(서명 링크) 한 번 → 2개 모두 수집 완료 · 둘 다 새 도감(계열 점수 + 20P)
+  const verified = page.waitForResponse((r) => r.url().includes(`/api/bins/`) && r.request().method() === "POST");
   await page.goto(bin.path);
   await expect(page.getByTestId("bin-success")).toBeVisible({ timeout: 30_000 });
+  // 인파 보너스: 서버가 그때 건대입구역 혼잡도로 정한 배수(1 · 1.5 · 2) — 1보다 크면 띠와 품목별 '인파 +N'
+  const vj = (await (await verified).json()) as { crowd: { mult: number }; items: { crowdExtra: number }[] };
+  expect([1, 1.5, 2]).toContain(vj.crowd.mult);
+  if (vj.crowd.mult > 1) {
+    await expect(page.getByTestId("bin-crowd")).toContainText(`×${vj.crowd.mult}`);
+    expect(vj.items.every((it) => it.crowdExtra > 0)).toBe(true);
+  } else {
+    await expect(page.getByTestId("bin-crowd")).toHaveCount(0);
+    expect(vj.items.every((it) => it.crowdExtra === 0)).toBe(true);
+  }
+  // 손 씻는 곳: 수거함 칸에서 밤에 연 가장 가까운 공중화장실 + 길찾기(카카오맵)
+  await expect(page.getByTestId("bin-wash")).toBeVisible({ timeout: 10_000 });
+  expect(Number(await page.getByTestId("bin-wash").getAttribute("data-dist"))).toBeLessThan(400);
+  await expect(page.getByTestId("bin-wash-go")).toHaveAttribute("href", /^https:\/\/map\.kakao\.com\/link\/to\//);
   await expect(page.getByTestId("bin-road")).toContainText(bin.label);
   await expect(page.getByTestId("bin-items")).toHaveAttribute("data-count", "2");
   await expect(page.locator('[data-testid="bin-item"][data-new="1"]')).toHaveCount(2);

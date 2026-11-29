@@ -1,0 +1,770 @@
+"use client";
+// 클린 파트너 리포트(기업이 받는 것) — 기획안 8-3-4 · 덱 21장 시안을 운영 DB 실기록으로. 본선 큐시트 4:15 '방금 결과가 들어간 리포트 한 장'.
+// 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 위 어두운 띠 = 운영자 보기(기업·기간 고르기, 인쇄 땐 숨김), 아래 밝은 종이 = 기업이 받는 리포트.
+// 브랜드는 국내 제조·유통사로 묶어 기업 하나에 한 장(partners.ts) — 로고 · 회수된 자사 브랜드 · 공개된 그 기업 활동과 이어지는 점.
+// 기업에게는 자기 수치만 보인다(다른 기업 목록은 운영자 띠에만). 5초마다 다시 읽고, 새 회수가 들어오면 '방금 +1'.
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  ArrowLeft, BadgeCheck, Download, ExternalLink, Eye, EyeOff, FileCheck, Handshake, Image as ImageIcon, ImageOff, Lock, LogOut, MapPinned, Printer, Scale, Sparkles,
+  UsersRound,
+} from "lucide-react";
+import HexMap from "@/components/report/HexMap";
+import type { Logo } from "@/lib/partners";
+import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
+import { AREAS, type AreaKey } from "@/lib/risk";
+
+const KEY = "jupamin-admin";
+const POLL_MS = 5000;
+const MIX = ["#45700A", "#A9C96A", "#C9CFC2", "#E3E6DC"]; // 무엇이: 1·2·3위 · 그 밖
+const TAG_GROUPS: { k: "poc" | "wish" | null; label: string }[] = [
+  { k: "poc", label: "실증 후보" },
+  { k: "wish", label: "추가 제안" },
+  { k: null, label: "그 밖" },
+];
+
+// 로고 보이기(기본 켬, 이 기기에 저장) — 글자만 보고 싶을 때 운영자 띠에서 끄면 글자 머리로 바뀐다
+const LOGO_KEY = "jupamin-report-logos-off";
+const logoSubs = new Set<() => void>();
+function useLogosOn() {
+  return useSyncExternalStore(
+    (cb) => {
+      logoSubs.add(cb);
+      return () => logoSubs.delete(cb);
+    },
+    () => localStorage.getItem(LOGO_KEY) !== "1",
+    () => true,
+  );
+}
+function setLogosOn(on: boolean) {
+  localStorage.setItem(LOGO_KEY, on ? "0" : "1");
+  logoSubs.forEach((f) => f());
+}
+
+async function call<T>(code: string, path: string) {
+  const res = await fetch(path, { cache: "no-store", headers: { "x-admin-key": code } });
+  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
+  return { ok: res.ok, status: res.status, data };
+}
+
+const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
+function ago(iso: string, now: number) {
+  const s = Math.max(0, (now - Date.parse(iso)) / 1000);
+  if (s < 60) return "방금";
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
+  if (s < 6 * 3600) return `${Math.floor(s / 3600)}시간 전`;
+  return kst(iso, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+const hourLabel = (h: number) => `${h}시`;
+
+/** ESG 요약(CSV, 엑셀에서 바로 열림) */
+function csv(d: ReportData, r: Report) {
+  const w = fmtWeight(r.grams);
+  const q = (v: string | number) => `"${String(v).replaceAll('"', '""')}"`;
+  const c = r.company;
+  const rows: (string | number)[][] = [
+    ["줍파민 클린 파트너 리포트 — ESG 요약"],
+    ["기업", c.name],
+    ...(c.sub ? [["묶음", c.sub]] : []),
+    ["기간", `${d.period.label} (${d.period.from ? kst(d.period.from, { dateStyle: "medium" }) : "처음"} ~ ${kst(d.period.to, { dateStyle: "medium" })})`],
+    ["회수된 자사 브랜드", r.brands.map((b) => `${b.name} ${b.count}`).join(" · ") || "없음"],
+    ["회수한 자사 포장재(개)", r.count],
+    [`재활용으로 보낸 양(${w.unit}, 추정)`, w.v],
+    ["퀘스트 참여 크루(팀)", r.crews],
+    ["밝힌 칸(정화)", r.cells.length],
+    ["브랜드가 보이는 회수 중 비중", pct(r.share)],
+    ["수거함 인증 대기(개)", r.pending],
+    [],
+    ["품목", "개수", "추정 무게(g)", "재활용"],
+    ...r.items.map((i) => [i.name, i.count, Math.round(i.grams), i.recycled ? "예" : "아니오(일반쓰레기)"]),
+    [],
+    ["칸", "골목", "개수"],
+    ...r.cells.map((c) => [c.id, c.road ?? "", c.count]),
+    [],
+    ["주운 시각(시)", "개수"],
+    ...r.hours.map((n, h) => [h, n]),
+    [],
+    ...(c.facts.length ? [[], ["공개된 기업 활동", "시기", "출처"], ...c.facts.map((f) => [`[${f.kind}] ${f.t}`, f.when, `${f.src} ${f.url}`])] : []),
+    [],
+    ["근거", "회수 = 수거함 QR 인증까지 끝난 줍기 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 칸 = 건대 일대 음식점 인허가 데이터로 만든 한 변 40m 육각 칸"],
+    ["공개 범위", "기업별 수치는 참여 기업에만 비공개 제공 · 개인 위치는 칸 단위 · 사진·개인 정보는 포함하지 않음"],
+    ["알림", "시연용 리포트 — 표시된 기업과 제휴 관계가 아님"],
+  ];
+  return "﻿" + rows.map((x) => x.map(q).join(",")).join("\r\n");
+}
+
+export default function ReportView() {
+  const router = useRouter();
+  const sp = useSearchParams();
+  const p = sp.get("p") || "month";
+  const c = sp.get("c") || "";
+  const b = sp.get("b") || ""; // 브랜드로 열기(서버가 그 브랜드의 기업을 고른다)
+  const logos = useLogosOn();
+  const [code, setCode] = useState<string | null>(null);
+  const [input, setInput] = useState("");
+  const [data, setData] = useState<ReportData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [showOps, setShowOps] = useState(true);
+  const [flash, setFlash] = useState<{ key: number; item: string; road: string | null } | null>(null);
+  const seen = useRef<{ view: string; last: string | null } | null>(null);
+
+  // 고르는 사이 늦게 도착한 옛 기간·기업 응답은 버린다
+  const want = `${p}|${c}|${b}`;
+  const wantRef = useRef(want);
+  useEffect(() => {
+    wantRef.current = want;
+  });
+
+  const fetchReport = useCallback(
+    (k: string) =>
+      call<ReportData>(k, `/api/admin/report?p=${encodeURIComponent(p)}&c=${encodeURIComponent(c)}&b=${encodeURIComponent(b)}`).then((r) => ({ r, k, w: `${p}|${c}|${b}` })),
+    [p, c, b],
+  );
+  const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchReport>>) => {
+    if (r.status === 401) {
+      sessionStorage.removeItem(KEY);
+      setCode(null);
+      setError(r.data.message || "운영 암호가 맞지 않아요");
+      return;
+    }
+    if (w !== wantRef.current) return;
+    if (!r.ok) return setError(r.data.message || "불러오지 못했어요");
+    sessionStorage.setItem(KEY, k);
+    setCode(k);
+    setError(null);
+    setData(r.data);
+    // 같은 기업·기간에서 마지막 회수가 바뀌면 '방금 +1'
+    const rep = r.data.report;
+    const view = `${r.data.period.key}|${rep?.company.id ?? ""}`;
+    const prev = seen.current;
+    if (prev && prev.view === view && rep?.last && rep.last !== prev.last && rep.recent[0]) {
+      setFlash({ key: Date.now(), item: rep.recent[0].item, road: rep.recent[0].road });
+    }
+    seen.current = { view, last: rep?.last ?? null };
+  }, []);
+
+  // 이 탭에서 운영 콘솔을 열었으면 바로(기간·기업을 바꿔도 다시)
+  useEffect(() => {
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) fetchReport(saved).then(apply);
+  }, [fetchReport, apply]);
+
+  // 5초마다 다시 읽기(화면이 보일 때만)
+  useEffect(() => {
+    if (!code) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") fetchReport(code).then(apply);
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, [code, fetchReport, apply]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 6000);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  // 기간만 바꾸면 보던 기업 그대로(브랜드로 열었어도 그 기업 id 로 이어 감)
+  function go(next: { p?: string; c?: string }) {
+    const q = new URLSearchParams();
+    const np = next.p ?? p;
+    const nc = next.c ?? (data?.report?.company.id || c);
+    if (np !== "month") q.set("p", np);
+    if (nc) q.set("c", nc);
+    else if (b) q.set("b", b);
+    setFlash(null);
+    router.replace(`/report/brand${q.size ? `?${q}` : ""}`, { scroll: false });
+  }
+
+  if (!code) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-ink2 px-5" data-testid="report-page" data-auth="0">
+        <form
+          className="w-full max-w-sm rounded-[18px] border border-white/10 bg-ink p-6"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            apply(await fetchReport(input.trim()));
+            setBusy(false);
+          }}
+        >
+          <h1 className="font-head text-[26px] text-white">클린 파트너 리포트</h1>
+          <p className="mt-1 text-[14px] text-on-dark2">기업별 수치는 참여 기업에게만 보여 줘요. 운영 암호를 넣어 주세요.</p>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="운영 암호"
+            className="mt-5 h-12 w-full rounded-[11px] border border-white/20 bg-ink2 px-4 text-[16px] text-white outline-none focus:border-lime"
+            data-testid="report-code"
+          />
+          {error && (
+            <p className="mt-2 text-[14px] text-coral" role="alert" data-testid="report-error">
+              {error}
+            </p>
+          )}
+          <button
+            disabled={busy || !input}
+            className="mt-4 h-12 w-full rounded-[11px] bg-lime text-[16px] font-extrabold text-ink disabled:opacity-50"
+            data-testid="report-login"
+          >
+            열기
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  const r = data?.report ?? null;
+  const live = p !== "all" && !(p.startsWith("raid:") && data?.raids.find((x) => `raid:${x.id}` === p)?.status === "ended");
+  const now = data?.now ?? 0;
+
+  return (
+    <main
+      className="min-h-dvh bg-ink2 pb-10 print:bg-white print:pb-0"
+      data-testid="report-page"
+      data-auth="1"
+      data-period={data?.period.key ?? ""}
+      data-company={r?.company.id ?? ""}
+      data-company-name={r?.company.name ?? ""}
+      data-count={r?.count ?? 0}
+      data-logos={logos ? "1" : "0"}
+    >
+      {/* 운영자 띠 — 인쇄·발표 땐 접기 */}
+      <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-2">
+          <Link href="/admin" className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+            <ArrowLeft className="h-4 w-4" /> 운영 콘솔
+          </Link>
+          <span className="chip chip-od h-7 text-[12px]">
+            <Lock className="h-3.5 w-3.5" /> 운영자 보기
+          </span>
+          <div className="flex gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label="기간">
+            {[
+              ["month", "이번 달"],
+              ["night", "오늘 밤"],
+              ["all", "전체"],
+            ].map(([k, label]) => (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={p === k}
+                onClick={() => go({ p: k })}
+                className={`h-8 rounded-[8px] px-3 text-[13px] font-extrabold whitespace-nowrap ${p === k ? "bg-white text-ink" : "text-on-dark2"}`}
+                data-testid={`report-period-${k}`}
+              >
+                {label}
+              </button>
+            ))}
+            <select
+              value={p.startsWith("raid:") ? p : ""}
+              onChange={(e) => e.target.value && go({ p: e.target.value })}
+              className={`h-8 max-w-[180px] rounded-[8px] px-2 text-[13px] font-extrabold outline-none ${p.startsWith("raid:") ? "bg-white text-ink" : "bg-transparent text-on-dark2"}`}
+              aria-label="레이드 고르기"
+              data-testid="report-period-raid"
+            >
+              <option value="">레이드…</option>
+              {(data?.raids ?? []).map((x) => (
+                <option key={x.id} value={`raid:${x.id}`}>
+                  {x.name} {x.starts_at ? `(${kst(x.starts_at, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : "(대기)"}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={() => setShowOps((v) => !v)}
+            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            aria-pressed={!showOps}
+          >
+            {showOps ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showOps ? "기업 목록 접기" : "기업 목록"}
+          </button>
+          <button
+            onClick={() => setLogosOn(!logos)}
+            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            aria-pressed={logos}
+            title="기업 로고 보이기 — 끄면 글자 머리"
+            data-testid="report-logo-toggle"
+          >
+            {logos ? <ImageIcon className="h-4 w-4" /> : <ImageOff className="h-4 w-4" />} 로고 {logos ? "켬" : "끔"}
+          </button>
+          <button
+            onClick={() => {
+              sessionStorage.removeItem(KEY);
+              setCode(null);
+              setData(null);
+            }}
+            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+          >
+            <LogOut className="h-4 w-4" /> 잠그기
+          </button>
+        </div>
+        {showOps && (
+          <div className="mx-auto mt-2 flex max-w-[1180px] items-center gap-2 overflow-x-auto pb-0.5" data-testid="report-companies">
+            <span className="flex-none text-[12px] font-bold text-on-dark3">
+              회수 {data?.totals.collected ?? 0}개 중 브랜드 확인 {data?.totals.branded ?? 0}개
+            </span>
+            {TAG_GROUPS.map((g) => {
+              const xs = (data?.companies ?? []).filter((x) => (g.k ? x.tags.includes(g.k) : !x.tags.includes("poc") && !x.tags.includes("wish")));
+              if (!xs.length) return null;
+              return [
+                <span key={`h-${g.label}`} className="ml-1 flex-none border-l border-white/15 pl-3 text-[12px] font-extrabold text-on-dark2">
+                  {g.label}
+                </span>,
+                ...xs.map((x) => <CompanyChip key={x.id} x={x} on={x.id === r?.company.id} logos={logos} onClick={() => go({ c: x.id })} />),
+              ];
+            })}
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <p className="no-print mx-auto mt-3 max-w-[1180px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
+          {error}
+        </p>
+      )}
+
+      {/* 기업이 받는 리포트 */}
+      <article className="mx-auto mt-4 max-w-[1180px] rounded-[20px] bg-paper p-4 text-text sm:p-5 print:mt-0 print:max-w-none print:rounded-none print:p-0">
+        {!data ? (
+          <div className="h-[520px] animate-pulse rounded-[14px] bg-white/60" />
+        ) : !r ? (
+          <div className="grid min-h-[360px] place-items-center text-center" data-testid="report-empty">
+            <div>
+              <p className="font-head text-[24px]">이 기간에 브랜드가 보이는 회수 기록이 없어요</p>
+              <p className="mt-2 text-[15px] text-muted">
+                {data.period.label} · 회수 {data.totals.collected}개. 줍기 촬영 때 상표가 보이게 찍으면 AI 가 브랜드를 읽어요.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <ReportBody d={data} r={r} live={live} now={now} flash={flash} logos={logos} />
+        )}
+      </article>
+    </main>
+  );
+}
+
+type Flash = { key: number; item: string; road: string | null } | null;
+function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Report; live: boolean; now: number; flash: Flash; logos: boolean }) {
+  const co = r.company;
+  const w = fmtWeight(r.grams);
+  const areas = [...new Set(r.cells.map((c) => c.area))].filter((a): a is AreaKey => a in AREAS);
+  const area: AreaKey = areas[0] ?? "kondae";
+  const night = NIGHT_BARS.map((h) => r.hours[h]);
+  const day = r.count - night.reduce((s, n) => s + n, 0);
+  const mix = [...r.groups.slice(0, 3), ...(r.groups.length > 3 ? [{ id: "rest", name: "그 밖", count: r.groups.slice(3).reduce((s, g) => s + g.count, 0) }] : [])];
+  const unbranded = d.totals.collected ? 1 - d.totals.branded / d.totals.collected : 0;
+
+  function download() {
+    const blob = new Blob([csv(d, r)], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `줍파민_클린파트너_${co.name}_${d.period.label.replace(/[\s·]+/g, "_")}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  return (
+    <>
+      {/* 머리 — 로고(끄면 글자 머리) · 기업 · 묶음 설명 */}
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <LogoMark name={co.name} logo={logos ? co.logo : null} size="lg" />
+        <div className="min-w-0">
+          <h1 className="font-head text-[26px] leading-none sm:text-[30px]" data-testid="report-company-name">
+            {co.name}
+          </h1>
+          <p className="mt-1 text-[12.5px] text-muted" data-testid="report-company-sub">
+            {co.mapped ? [co.sector, co.sub].filter(Boolean).join(" · ") : "기업 확인 전 브랜드"}
+          </p>
+        </div>
+        {co.mapped && (
+          <span className="flex h-7 items-center gap-1 rounded-full bg-lime px-2.5 text-[13px] font-extrabold text-ink">
+            <BadgeCheck className="h-4 w-4" /> 클린 파트너
+          </span>
+        )}
+        {live && (
+          <span className="no-print flex items-center gap-1.5 text-[12.5px] font-bold text-lime-d" data-testid="report-live">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-lime-d" /> 실시간
+          </span>
+        )}
+        <span className="ml-auto text-[13.5px] text-muted" data-testid="report-period">
+          {d.period.label}, {areas.length ? areas.map((a) => AREAS[a].label).join("·") : AREAS.kondae.label}
+        </span>
+        <button
+          onClick={download}
+          className="flex h-9 items-center gap-1.5 rounded-[9px] bg-ink px-3 text-[13.5px] font-extrabold text-white print:hidden"
+          data-testid="report-download"
+        >
+          <Download className="h-4 w-4 text-lime" /> ESG 요약 내려받기
+        </button>
+        <button
+          onClick={() => window.print()}
+          className="hidden h-9 items-center gap-1.5 rounded-[9px] border border-line bg-white px-3 text-[13.5px] font-bold text-text sm:flex print:hidden"
+          aria-label="인쇄·PDF 저장"
+        >
+          <Printer className="h-4 w-4" /> PDF
+        </button>
+      </header>
+
+      {/* 회수된 자사 브랜드 — 없으면 이 기업 브랜드(대상) */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="report-portfolio">
+        <span className="mr-1 font-extrabold">{!r.brands.length ? "대상 브랜드" : co.mapped ? "회수된 자사 브랜드" : "회수된 브랜드"}</span>
+        {r.brands.length
+          ? r.brands.map((x) => (
+              <span key={x.name} className="flex h-7 items-center gap-1.5 rounded-full bg-white px-2.5 font-bold" data-name={x.name}>
+                {x.name} <b className="font-num text-lime-d">{x.count}</b>
+              </span>
+            ))
+          : co.lineup.slice(0, 8).map((x) => (
+              <span key={x} className="flex h-7 items-center rounded-full border border-line px-2.5 text-muted">
+                {x}
+              </span>
+            ))}
+        {co.mapped && r.brands.length > 0 && <span className="ml-1 text-[12px] text-muted">자사 브랜드 {co.lineup.length}종 중 {r.brands.length}종</span>}
+      </div>
+
+      {/* 방금 들어온 회수 */}
+      {flash && (
+        <p
+          key={flash.key}
+          className="no-print mt-3 flex items-center gap-2 rounded-[11px] bg-ink px-4 py-2.5 text-[15px] font-bold text-white motion-safe:animate-[report-in_0.5s_ease-out]"
+          role="status"
+          data-testid="report-flash"
+        >
+          <Sparkles className="h-4 w-4 text-lime" /> 방금 <b className="text-lime">+1</b> · {flash.road ?? "골목"}에서 {flash.item} 회수
+        </p>
+      )}
+
+      {/* 핵심 숫자 */}
+      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Kpi v={r.count.toLocaleString()} unit="개" label="회수한 자사 포장재" test="report-count" pulse={flash?.key} />
+        <Kpi v={w.v} unit={w.unit} label="재활용으로 보낸 양(추정)" test="report-weight" />
+        <Kpi v={String(r.crews)} unit="팀" label="퀘스트 참여 크루" test="report-crews" />
+        <Kpi v={String(r.cells.length)} unit="칸" label="밝힌 칸(정화)" test="report-cells" />
+      </div>
+
+      {/* 분담 비중 근거 */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-[12px] bg-white px-4 py-2.5 text-[13.5px]" data-testid="report-share">
+        <span className="flex items-center gap-1.5 font-extrabold">
+          <Scale className="h-4 w-4 text-lime-d" /> 브랜드가 보이는 회수 중 {co.mapped ? "자사 제품" : "이 브랜드"} <b className="font-num text-[18px] text-lime-d">{pct(r.share)}</b>
+          {r.rank > 0 && <span className="text-muted">({r.rank}위)</span>}
+        </span>
+        <span className="text-muted">
+          서울형 생산자 참여제(P1) 분담 비중의 근거 · 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개, 브랜드 미확인 {pct(unbranded)}
+        </span>
+        {r.pending > 0 && (
+          <span className="ml-auto rounded-full bg-coral-50 px-2.5 py-0.5 text-[12.5px] font-bold text-[#a8331a]" data-testid="report-pending">
+            수거함 인증 대기 {r.pending}개 — 인증되면 더해져요
+          </span>
+        )}
+      </div>
+
+      {/* 어디서 · 언제 · 무엇이 */}
+      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr]">
+        <Panel title="어디서 회수됐나" sub="건대 실제 칸 위 회수량">
+          <HexMap cells={r.cells} area={area} />
+          <ol className="mt-2 grid gap-1 text-[13px]">
+            {r.cells.slice(0, 4).map((c, i) => (
+              <li key={c.id} className="flex items-center gap-2">
+                <span
+                  className={`font-num grid h-[20px] w-[20px] flex-none place-items-center rounded-full text-[11px] ${i < 3 ? "border-2 border-lime bg-ink text-lime" : "text-muted"}`}
+                >
+                  {i + 1}
+                </span>
+                <b className="truncate">{c.road ?? c.id}</b>
+                <span className="ml-auto font-bold">{c.count}개</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel title="언제" sub="주운 시각(개), 밤 18시~새벽 5시">
+          <Bars
+            test="report-hours"
+            rows={NIGHT_BARS.map((h, i) => ({ k: h, label: String(h), n: night[i] }))}
+            height={170}
+            title={(x) => `${hourLabel(x.k)} ${x.n}개`}
+          />
+          <p className="mt-1.5 text-[12px] text-muted">{day > 0 ? `낮(06~17시)에 주운 것 ${day}개는 막대에서 뺐어요` : " "}</p>
+          <p className="mt-3 mb-1 text-[12.5px] font-bold">요일</p>
+          <Bars
+            test="report-weekdays"
+            rows={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ k: d, label: WEEKDAYS[d], n: r.weekdays[d] }))}
+            height={84}
+            title={(x) => `${WEEKDAYS[x.k]}요일 ${x.n}개`}
+          />
+        </Panel>
+
+        <Panel title="무엇이" sub="품목 구성">
+          <div className="flex h-[22px] overflow-hidden rounded-[6px]" data-testid="report-items">
+            {mix.map((g, i) => (
+              <i key={g.id} style={{ width: `${(g.count / r.count) * 100}%`, background: MIX[i] }} title={`${g.name} ${g.count}개`} />
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-muted">
+            {mix.map((g, i) => (
+              <span key={g.id} className="flex items-center gap-1.5">
+                <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: MIX[i] }} />
+                {g.name} <b className="text-text">{pct(g.count / r.count)}</b>
+              </span>
+            ))}
+          </div>
+          <table className="mt-3 w-full text-[13px]">
+            <thead className="text-left text-[11.5px] text-muted">
+              <tr>
+                <th className="pb-1 font-bold">품목</th>
+                <th className="pb-1 text-right font-bold">개수</th>
+                <th className="pb-1 text-right font-bold">무게(추정)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.items.slice(0, 5).map((i) => {
+                const iw = fmtWeight(i.grams);
+                return (
+                  <tr key={i.id} className="border-t border-line/70">
+                    <td className="py-1 font-bold">
+                      {i.name}
+                      {!i.recycled && <span className="ml-1 text-[11px] font-medium text-muted">일반쓰레기</span>}
+                    </td>
+                    <td className="py-1 text-right">{i.count}</td>
+                    <td className="py-1 text-right text-muted">
+                      {iw.v}
+                      {iw.unit}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
+      </div>
+
+      {/* 다음 달 추천 · 최근 회수 · 공개 범위 */}
+      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr]">
+        <section className="rounded-[12px] bg-ink p-4 text-white" data-testid="report-quest">
+          <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-lime">
+            <Sparkles className="h-4 w-4" /> 다음 달 추천 퀘스트
+          </p>
+          {r.quest ? (
+            <>
+              <p className="font-head mt-2 text-[21px] leading-snug">
+                {r.quest.roads.length ? r.quest.roads.join("·") : AREAS[area].label}
+                <br />
+                {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 퀘스트 2배
+              </p>
+              <p className="mt-2 text-[12.5px] text-on-dark2">회수가 몰린 칸과 시간대 기준{r.count < 10 ? ` · 기록 ${r.count}개라 참고용` : ""}</p>
+            </>
+          ) : (
+            <p className="mt-2 text-[14px] text-on-dark2">회수 기록이 쌓이면 추천해요</p>
+          )}
+          <div className="mt-3 grid grid-cols-3 gap-2 text-[12px] text-on-dark2">
+            <Get icon={<FileCheck className="h-4 w-4" />} t="ESG·생산자책임 실적" />
+            <Get icon={<UsersRound className="h-4 w-4" />} t="청년과 만나는 접점" />
+            <Get icon={<MapPinned className="h-4 w-4" />} t="다음 캠페인 지역" />
+          </div>
+        </section>
+
+        <Panel title="최근 회수" sub="수거함 인증 시각">
+          <ul className="grid gap-1.5 text-[13.5px]" data-testid="report-recent">
+            {r.recent.map((x) => (
+              <li key={x.id} className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 flex-none rounded-full bg-lime-d" />
+                <b className="truncate">{x.item}</b>
+                <span className="truncate text-muted">{x.road ?? ""}</span>
+                <span className="ml-auto flex-none text-[12px] text-muted">{ago(x.at, now)}</span>
+              </li>
+            ))}
+            {r.recent.length === 0 && <li className="text-muted">아직 수거함에 들어온 것이 없어요</li>}
+          </ul>
+        </Panel>
+
+        <Panel title="공개 범위" sub="부정 노출 걱정 덜기">
+          <ul className="grid gap-1.5 text-[13px]">
+            <Scope lv="모두에게" cls="bg-lime-50 text-lime-d" t="품목·재질 단위 지도만 공개" />
+            <Scope lv="참여 기업만" cls="bg-ink text-white" t="자사 브랜드 수치는 비공개 리포트로" />
+            <Scope lv="저장 안 함" cls="bg-coral-50 text-[#a8331a]" t="개인 위치(칸 단위만)·사진·얼굴" />
+            <Scope lv="배지" cls="bg-lime text-ink" t="참여 기업에 '클린 파트너' 인증" />
+          </ul>
+        </Panel>
+      </div>
+
+      {/* 그 기업이 이미 하는 일과 이어지는 점 — 공개 자료로 확인한 것만, 날짜·출처와 함께 */}
+      {co.facts.length > 0 && (
+        <section className="mt-2.5 grid gap-3 rounded-[12px] bg-white p-4 lg:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
+          <div>
+            <p className="mb-2.5 flex flex-wrap items-baseline gap-x-1.5 text-[14.5px] font-extrabold">
+              {co.name}
+              {subjectJosa(co.name)} 이미 하고 있는 일
+              <span className="text-[12px] font-medium text-muted">공개 보도·보도자료 기준 · 협업 의사 확인 전</span>
+            </p>
+            <ul className="grid gap-2">
+              {co.facts.map((f) => (
+                <li key={f.t} className="flex items-start gap-2.5" data-testid="report-fact">
+                  <span
+                    className={`font-num mt-0.5 flex h-6 w-[62px] flex-none items-center justify-center rounded-[6px] text-[11.5px] font-extrabold ${
+                      f.kind === "제도" ? "bg-coral-50 text-[#a8331a]" : f.kind === "본선" ? "bg-lime text-ink" : "bg-lime-50 text-lime-d"
+                    }`}
+                    title={f.kind}
+                  >
+                    {f.when}
+                  </span>
+                  <div className="min-w-0 text-[13.5px] leading-snug">
+                    {f.kind !== "활동" && <b className="mr-1 text-[12px] text-muted">{f.kind}</b>}
+                    <span className="font-bold">{f.t}</span>
+                    <a href={f.url} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-[11.5px] text-muted underline">
+                      {f.src} <ExternalLink className="h-3 w-3 print:hidden" />
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-[10px] bg-ink p-4 text-white">
+            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lime">
+              <Handshake className="h-4 w-4" /> 줍파민이 더하는 것
+            </p>
+            <p className="mt-1.5 text-[14.5px] leading-snug font-bold">{co.link}</p>
+            {co.quest && (
+              <>
+                <p className="mt-3 text-[12.5px] font-extrabold text-lime">함께 해 볼 실증</p>
+                <p className="mt-1 text-[14px] leading-snug" data-testid="report-partner-quest">
+                  {co.quest}
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+        회수 = 수거함 QR 인증까지 끝난 줍기 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(길거리 쓰레기는 절반가량 브랜드를 알아볼 수 없음), 국내 제조·수입·유통사 기준으로 기업에 묶음 ·
+        무게 = 품목별 빈 용기 평균 무게로 추정 · 칸 = 건대 일대 음식점 인허가 데이터로 만든 한 변 40m 육각 칸. 시연용 리포트로, 표시된 기업과 제휴 관계가 아니에요. 로고·상표는 각
+        회사의 것으로, 받는 기업을 알아보기 쉽게 표시했어요.
+      </p>
+    </>
+  );
+}
+
+/** 세로 막대(가장 많은 것 진한 연두, 위에 개수) */
+function Bars({ rows, height, title, test }: { rows: { k: number; label: string; n: number }[]; height: number; title: (x: { k: number; n: number }) => string; test: string }) {
+  const max = Math.max(1, ...rows.map((x) => x.n));
+  const peak = Math.max(...rows.map((x) => x.n));
+  return (
+    <div className="flex items-end gap-[5px]" style={{ height }} data-testid={test}>
+      {rows.map((x) => {
+        const top = x.n > 0 && x.n === peak;
+        return (
+          <div key={x.k} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={title(x)}>
+            {x.n > 0 && <span className={`font-num text-[12px] ${top ? "text-lime-d" : "text-muted"}`}>{x.n}</span>}
+            <span className={`w-full rounded-t-[5px] ${top ? "bg-lime-d" : "bg-[#BFD88A]"}`} style={{ height: `${x.n ? Math.max(4, (x.n / max) * 72) : 0}%` }} />
+            <span className={`text-[11px] ${top ? "font-bold text-text" : "text-muted"}`}>{x.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Kpi({ v, unit, label, test, pulse }: { v: string; unit: string; label: string; test: string; pulse?: number }) {
+  return (
+    <div
+      key={pulse}
+      className={`rounded-[12px] bg-white px-4 py-3 ${pulse ? "motion-safe:animate-[report-pop_0.9s_ease-out]" : ""}`}
+      data-testid={test}
+      data-value={v}
+    >
+      <p className="font-num text-[30px] leading-none sm:text-[34px]">
+        {v}
+        <small className="ml-0.5 font-sans text-[15px] font-extrabold">{unit}</small>
+      </p>
+      <p className="mt-1.5 text-[13px] text-muted">{label}</p>
+    </div>
+  );
+}
+
+function Panel({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+  return (
+    <section className="rounded-[12px] bg-white p-4">
+      <p className="mb-2.5 flex items-baseline gap-1.5 text-[14.5px] font-extrabold">
+        {title}
+        <span className="text-[12px] font-medium text-muted">{sub}</span>
+      </p>
+      {children}
+    </section>
+  );
+}
+
+function Get({ icon, t }: { icon: ReactNode; t: string }) {
+  return (
+    <span className="flex flex-col items-start gap-1 rounded-[9px] bg-white/8 p-2 leading-tight">
+      <span className="text-lime">{icon}</span>
+      {t}
+    </span>
+  );
+}
+
+/** 주격 조사 이/가 — 한글은 받침, 영문·숫자는 읽는 소리 끝(엘·엠·엔·알, 영·일·삼·육·칠·팔)으로 */
+function subjectJosa(name: string) {
+  const ch = name.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? "이" : "가";
+  return /[lmnr013678]/i.test(ch) ? "이" : "가";
+}
+
+/** 기업 로고(흰 판 · 흰 글자 로고는 어두운 판) 또는 첫 글자 머리 */
+function LogoMark({ name, logo, size }: { name: string; logo: Logo | null; size: "lg" | "sm" }) {
+  const lg = size === "lg";
+  if (!logo) {
+    return (
+      <span
+        className={`font-head grid flex-none place-items-center bg-ink text-white ${lg ? "h-12 w-12 rounded-[12px] text-[22px]" : "h-5 w-5 rounded-[5px] text-[11px]"}`}
+        aria-hidden
+      >
+        {[...name][0]}
+      </span>
+    );
+  }
+  // 넓은 로고(가로가 세로의 4배 넘음)는 높이를 줄여 크기를 맞춘다
+  const wide = logo.w / logo.h > 4;
+  const h = lg ? (wide ? 22 : 30) : wide ? 13 : 17;
+  return (
+    <span
+      className={`grid flex-none place-items-center ${logo.dark ? "bg-[#1b2a6b]" : "bg-white"} ${
+        lg ? "h-12 min-w-12 rounded-[12px] border border-line px-3" : "h-[22px] rounded-[6px] px-1.5"
+      }`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- 작은 로고 파일 그대로(public/partners) */}
+      <img src={logo.src} alt={`${name} 로고`} style={{ height: h, width: Math.round((h * logo.w) / logo.h) }} data-testid={lg ? "report-logo" : undefined} />
+    </span>
+  );
+}
+
+function CompanyChip({ x, on, logos, onClick }: { x: ReportCompanyChip; on: boolean; logos: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`chip h-9 flex-none text-[13px] ${logos && x.logo ? "pl-1.5" : ""} ${on ? "chip-lime" : "chip-od"} ${x.count === 0 && !on ? "opacity-60" : ""}`}
+      title={x.tags.includes("venue") ? "본선 장소(KT&G 상상플래닛)" : undefined}
+      data-testid="report-company"
+      data-id={x.id}
+      data-count={x.count}
+    >
+      {logos && x.logo && <LogoMark name={x.name} logo={x.logo} size="sm" />}
+      {x.name}
+      {x.tags.includes("venue") && <span className={`rounded-[4px] px-1 text-[10.5px] ${on ? "bg-ink text-lime" : "bg-lime text-ink"}`}>본선장</span>}
+      <span className="font-num opacity-70">{x.count}</span>
+    </button>
+  );
+}
+
+function Scope({ lv, cls, t }: { lv: string; cls: string; t: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <span className={`flex h-6 w-[78px] flex-none items-center justify-center rounded-[6px] text-[11.5px] font-extrabold ${cls}`}>{lv}</span>
+      {t}
+    </li>
+  );
+}

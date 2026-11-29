@@ -1,9 +1,10 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { AttributionControl, Map as MLMap, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { AttributionControl, Map as MLMap, Marker, Popup, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import { bboxOf, riskColor, riskOpacity, type AreaKey, type RiskCollection, type RiskFeature } from "@/lib/risk";
+import { NIGHT_OPEN, OPEN_LABEL, type ToiletCollection, type ToiletProps } from "@/lib/toilets";
 
 // 지도 계산용 worker(scripts/copy-maplibre-worker.mjs 가 빌드 때 복사)
 setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
@@ -40,7 +41,12 @@ type Props = {
   interactive?: boolean;
   /** 이 칸들이 꽉 차게 보이도록 맞춤(전광판: 레이드 목표 칸) — 없으면 구역 전체 */
   fitIds?: string[];
+  /** 공중화장실 점(흰 점 = 밤에 염, 회색 = 밤엔 닫음) — 누르면 이름·개방 시간 */
+  toilets?: ToiletCollection | null;
 };
+
+const EMPTY = { type: "FeatureCollection", features: [] } as never;
+const NIGHT_LIST = [...NIGHT_OPEN];
 
 const inFilter = (ids: string[]) => ["in", ["get", "id"], ["literal", ids]] as never;
 
@@ -67,6 +73,7 @@ export default function RiskMap({
   dimRisk = false,
   interactive = true,
   fitIds = [],
+  toilets = null,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -224,6 +231,43 @@ export default function RiskMap({
         filter: ["==", ["get", "id"], L.focusId ?? ""],
         paint: { "line-color": "#D2F54A", "line-width": 3.5 },
       });
+      // 공중화장실: 밤에 연 곳은 흰 점, 밤엔 닫는 곳은 작은 회색 점(위험 칸 위)
+      m.addSource("toilets", { type: "geojson", data: (toilets ?? EMPTY) as never });
+      m.addLayer({
+        id: "toilet-day",
+        type: "circle",
+        source: "toilets",
+        filter: ["!", ["in", ["get", "open"], ["literal", NIGHT_LIST]]] as never,
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2, 17, 4] as never, "circle-color": "#8791A4", "circle-opacity": 0.75 },
+      });
+      m.addLayer({
+        id: "toilet-night",
+        type: "circle",
+        source: "toilets",
+        filter: ["in", ["get", "open"], ["literal", NIGHT_LIST]] as never,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5, 17, 7] as never,
+          "circle-color": "#EEF2F6",
+          "circle-stroke-color": "#0F1522",
+          "circle-stroke-width": 2,
+        },
+      });
+      const showToilet = (e: { features?: { properties: unknown; geometry: unknown }[] }) => {
+        const f = e.features?.[0];
+        if (!f) return;
+        const p = f.properties as ToiletProps;
+        const [x, y] = (f.geometry as { coordinates: [number, number] }).coordinates;
+        const el = document.createElement("div");
+        el.className = "toilet-pop";
+        const b = document.createElement("b");
+        b.textContent = p.name;
+        const s = document.createElement("span");
+        s.textContent = `${p.until ? `${p.until}까지` : OPEN_LABEL[p.open]}${p.kind ? ` · ${p.kind}` : ""}`;
+        el.append(b, s);
+        new Popup({ closeButton: false, offset: 10 }).setLngLat([x, y]).setDOMContent(el).addTo(m);
+      };
+      m.on("click", "toilet-night", showToilet);
+      m.on("click", "toilet-day", showToilet);
       m.on("click", "risk-fill", (e) => {
         const id = e.features?.[0]?.properties?.id;
         if (typeof id === "string") latest.current.onSelect(id);
@@ -307,6 +351,13 @@ export default function RiskMap({
     const fs = data.features.filter((f) => f.properties.area === area);
     m.fitBounds(bboxOf(fs), { padding: latest.current.padding, duration: 900 });
   }, [area, data]);
+
+  // 공중화장실 파일이 지도보다 늦게 오면 그때 채움
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded.current) return;
+    (m.getSource("toilets") as GeoJSONSource | undefined)?.setData((toilets ?? EMPTY) as never);
+  }, [toilets]);
 
   // 소스 데이터가 바뀌는 경우
   useEffect(() => {

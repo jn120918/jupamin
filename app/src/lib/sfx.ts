@@ -50,6 +50,11 @@ function tone(f0: number, f1: number, dur: number, type: OscillatorType = "squar
 export const sfx = {
   /** 휘익(던지기) */
   whoosh: () => tone(220, 880, 0.28, "triangle", 0.08),
+  /** 쿵(호리병 착지) */
+  thud: () => {
+    tone(180, 55, 0.14, "square", 0.08);
+    tone(120, 60, 0.08, "triangle", 0.06, 0.2);
+  },
   /** 뽁(코르크 열림·빨아들임) */
   pop: () => tone(900, 260, 0.1, "square", 0.06),
   /** 덜컹(들썩) */

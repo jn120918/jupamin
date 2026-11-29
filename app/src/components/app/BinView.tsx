@@ -2,10 +2,11 @@
 // 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
 // 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
 // 도깨비 대장이 '뚝딱!' 하면 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
+// 지금 붐비면 인파 보너스(계열 점수 ×1.5·×2, 서울시 실시간 도시데이터) · 마지막은 손 씻기: 밤에 연 가장 가까운 공중화장실(OA-22586)
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Camera, MapPinned, Sparkles } from "lucide-react";
+import { Camera, Droplets, MapPinned, Navigation, Sparkles, Users } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
@@ -13,6 +14,9 @@ import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
 import { api } from "@/lib/supabase/browser";
+import type { Crowd } from "@/lib/live";
+import type { RiskCollection } from "@/lib/risk";
+import { OPEN_LABEL, TOILET_SOURCE, cellCenter, nearestToilet, walkUrl, type ToiletCollection, type ToiletFeature } from "@/lib/toilets";
 
 type Got = {
   id: string;
@@ -20,6 +24,7 @@ type Got = {
   icon: string;
   points: number;
   bonus: number;
+  crowdExtra?: number; // 인파 보너스로 더해진 몫
   newItem: boolean;
   setDone: string | null;
   evolved?: boolean;
@@ -33,6 +38,7 @@ type Ok = {
   road: string;
   bin: { id: string; label: string };
   alleys: { scope: "raid" | "night"; list: AlleyState[] } | null;
+  crowd?: Crowd;
 };
 type Fail = { code: string; message: string; bin?: { label: string } };
 
@@ -67,6 +73,18 @@ export default function BinView() {
           <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">
             {ok.items.length > 1 ? `${ok.items.length}개 수집 완료!` : "수집 완료!"}
           </h1>
+          {ok.crowd && ok.crowd.mult > 1 && (
+            <p
+              className="feed-in mx-auto mt-3 flex w-fit items-center gap-1.5 rounded-full bg-coral px-3.5 py-1.5 text-[14px] font-extrabold text-white"
+              data-testid="bin-crowd"
+              data-mult={ok.crowd.mult}
+            >
+              <Users className="h-4 w-4" /> 인파 보너스 ×{ok.crowd.mult}
+              <span className="font-bold opacity-85">
+                · 지금 {ok.crowd.place} {ok.crowd.level}
+              </span>
+            </p>
+          )}
           {ok.items.some((it) => it.kkaebi) && (
             <div className="mx-auto mt-4 flex w-full max-w-sm items-end justify-center gap-2" data-testid="bin-guide">
               <Guide className="bonk h-[92px] w-[70px] flex-none" />
@@ -127,6 +145,7 @@ export default function BinView() {
               </p>
             )}
           </div>
+          <Wash cellId={ok.cellId} />
           <Link
             href={`/map?lit=${encodeURIComponent(ok.cellId)}`}
             className="mx-auto mt-5 flex h-[52px] w-full max-w-sm items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
@@ -205,8 +224,65 @@ function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
         +{it.points}
         <small className="text-[13px]">P</small>
         {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
+        {!!it.crowdExtra && (
+          <span className="mt-1 block font-sans text-[11.5px] font-bold text-coral" data-testid="bin-crowd-extra">
+            인파 +{it.crowdExtra}
+          </span>
+        )}
       </span>
     </li>
+  );
+}
+
+/** 손 씻는 곳: 수거함 칸에서 밤에 연(24시간·자정 넘어) 가장 가까운 공중화장실 — 줍기 → 버리기 → 손 씻기로 한 판 마무리 */
+function Wash({ cellId }: { cellId: string }) {
+  const [near, setNear] = useState<{ f: ToiletFeature; dist: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      fetch("/data/risk.geojson").then((r) => r.json() as Promise<RiskCollection>),
+      fetch("/data/toilets.geojson").then((r) => r.json() as Promise<ToiletCollection>),
+    ])
+      .then(([risk, toilets]) => {
+        const cell = risk.features.find((f) => f.properties.id === cellId);
+        if (alive && cell) setNear(nearestToilet(cellCenter(cell), toilets.features));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [cellId]);
+  if (!near) return null;
+  const p = near.f.properties;
+  return (
+    <div className="feed-in mx-auto mt-4 w-full max-w-sm text-left" style={{ animationDelay: "1.8s" }} data-testid="bin-wash" data-dist={near.dist}>
+      <div className="flex items-end gap-2">
+        <Guide className="h-[64px] w-[48px] flex-none" />
+        <p className="rounded-[14px] rounded-bl-[4px] bg-white px-3.5 py-2 text-[14.5px] leading-snug font-extrabold text-ink">
+          줍깨비 만진 손은 씻고 가!
+          <span className="block text-[12px] font-bold text-ink/60">밤에도 열린 가장 가까운 화장실</span>
+        </p>
+      </div>
+      <div className="glass mt-2 flex items-center gap-3 rounded-[16px] px-4 py-3">
+        <Droplets className="h-6 w-6 flex-none text-on-dark" />
+        <div className="min-w-0">
+          <p className="truncate text-[15.5px] font-extrabold text-white">{p.name}</p>
+          <p className="truncate text-[12.5px] text-on-dark2">
+            수거함에서 <b className="font-num text-[14px] text-white">{near.dist}m</b> · {p.until ? `${p.until}까지` : OPEN_LABEL[p.open]} · {p.kind}
+          </p>
+        </div>
+        <a
+          href={walkUrl(near.f)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-auto flex h-11 flex-none items-center gap-1 rounded-[11px] border border-white/25 px-3 text-[13.5px] font-bold text-on-dark"
+          data-testid="bin-wash-go"
+        >
+          <Navigation className="h-4 w-4" /> 길찾기
+        </a>
+      </div>
+      <p className="mt-1 text-[10.5px] text-on-dark3">{TOILET_SOURCE} · 개방 시간은 현장 사정에 따라 다를 수 있어요</p>
+    </div>
   );
 }
 
