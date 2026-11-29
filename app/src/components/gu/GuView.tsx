@@ -1,0 +1,543 @@
+"use client";
+// 구청 대시보드 — 기획안 4장 시나리오 C · 5-4 '구청용 휴지통·청결기동대 배치 추천'. 광진구 청소행정과·청결기동대가 보는 화면.
+// 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 위 어두운 띠 = 운영자 보기(기간·구역, 인쇄 땐 숨김), 아래 밝은 종이 = 구청이 받는 대시보드(월간 효과 리포트로 인쇄).
+// 수거량은 운영 DB 실기록(/api/admin/gu, 10초마다), 위험·화장실·휴지통·민원은 공공데이터 파일, 해산 시각은 서울시 실시간 도시데이터(/api/live).
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck } from "lucide-react";
+import GuMap, { GuLegend } from "@/components/gu/GuMap";
+import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
+import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
+import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
+import { AREAS, riskAt, type AreaKey, type RiskCollection } from "@/lib/risk";
+import { TOILET_SOURCE, OPEN_LABEL, type ToiletCollection } from "@/lib/toilets";
+import { useLive } from "@/lib/use-live";
+
+const KEY = "jupamin-admin";
+const POLL_MS = 10_000;
+const WALK_M_PER_MIN = 67; // 시속 4km
+
+type Meta = { hourly_factor: Record<AreaKey, number[]> };
+
+async function call<T>(code: string, path: string) {
+  const res = await fetch(path, { cache: "no-store", headers: { "x-admin-key": code } });
+  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
+  return { ok: res.ok, status: res.status, data };
+}
+const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
+
+export default function GuView() {
+  const router = useRouter();
+  const sp = useSearchParams();
+  const p = sp.get("p") || "weekend";
+  const area = (sp.get("a") === "ttukseom" ? "ttukseom" : "kondae") as AreaKey;
+  const [code, setCode] = useState<string | null>(null);
+  const [input, setInput] = useState("");
+  const [data, setData] = useState<GuData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [risk, setRisk] = useState<RiskCollection | null>(null);
+  const [toilets, setToilets] = useState<ToiletCollection | null>(null);
+  const [ctx, setCtx] = useState<GuContext | null>(null);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const live = useLive();
+
+  // 공공데이터 파일(한 번)
+  useEffect(() => {
+    const get = <T,>(u: string) => fetch(u).then((r) => (r.ok ? (r.json() as Promise<T>) : null));
+    get<RiskCollection>("/data/risk.geojson").then(setRisk).catch(() => {});
+    get<ToiletCollection>("/data/toilets.geojson").then(setToilets).catch(() => {});
+    get<GuContext>("/data/gu_context.json").then(setCtx).catch(() => {});
+    get<Meta>("/data/risk_meta.json").then(setMeta).catch(() => {});
+  }, []);
+
+  // 고르는 사이 늦게 온 옛 기간 응답은 버린다
+  const wantRef = useRef(p);
+  useEffect(() => {
+    wantRef.current = p;
+  });
+  const fetchGu = useCallback((k: string) => call<GuData>(k, `/api/admin/gu?p=${encodeURIComponent(p)}`).then((r) => ({ r, k, w: p })), [p]);
+  const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchGu>>) => {
+    if (r.status === 401) {
+      sessionStorage.removeItem(KEY);
+      setCode(null);
+      setError(r.data.message || "운영 암호가 맞지 않아요");
+      return;
+    }
+    if (w !== wantRef.current) return;
+    if (!r.ok) return setError(r.data.message || "불러오지 못했어요");
+    sessionStorage.setItem(KEY, k);
+    setCode(k);
+    setError(null);
+    setData(r.data);
+  }, []);
+  useEffect(() => {
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) fetchGu(saved).then(apply);
+  }, [fetchGu, apply]);
+  useEffect(() => {
+    if (!code) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") fetchGu(code).then(apply);
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, [code, fetchGu, apply]);
+
+  function go(next: { p?: string; a?: AreaKey }) {
+    const q = new URLSearchParams();
+    const np = next.p ?? p;
+    const na = next.a ?? area;
+    if (np !== "weekend") q.set("p", np);
+    if (na !== "kondae") q.set("a", na);
+    router.replace(`/report/gu${q.size ? `?${q}` : ""}`, { scroll: false });
+  }
+
+  const cells = useMemo(() => risk?.features.filter((f) => f.properties.area === area) ?? [], [risk, area]);
+  const counts = useMemo(() => new Map((data?.cells ?? []).filter((c) => c.area === area).map((c) => [c.id, c.count])), [data, area]);
+  const tAll = useMemo(() => toilets?.features.filter((t) => t.properties.area === area) ?? [], [toilets, area]);
+  const plan = useMemo(() => (cells.length ? guPlan(cells, counts, tAll, area === "kondae" ? (ctx?.bins ?? []) : []) : null), [cells, counts, tAll, ctx, area]);
+
+  if (!code) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-ink2 px-5" data-testid="gu-page" data-auth="0">
+        <form
+          className="w-full max-w-sm rounded-[18px] border border-white/10 bg-ink p-6"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            apply(await fetchGu(input.trim()));
+            setBusy(false);
+          }}
+        >
+          <h1 className="font-head text-[26px] text-white">구청 대시보드</h1>
+          <p className="mt-1 text-[14px] text-on-dark2">광진구 청소행정과·청결기동대 화면이에요. 운영 암호를 넣어 주세요.</p>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="운영 암호"
+            className="mt-5 h-12 w-full rounded-[11px] border border-white/20 bg-ink2 px-4 text-[16px] text-white outline-none focus:border-lime"
+            data-testid="gu-code"
+          />
+          {error && (
+            <p className="mt-2 text-[14px] text-coral" role="alert" data-testid="gu-error">
+              {error}
+            </p>
+          )}
+          <button disabled={busy || !input} className="mt-4 h-12 w-full rounded-[11px] bg-lime text-[16px] font-extrabold text-ink disabled:opacity-50" data-testid="gu-login">
+            열기
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  const liveA = live?.areas[area];
+  return (
+    <main
+      className="min-h-dvh bg-ink2 pb-10 print:bg-white print:pb-0"
+      data-testid="gu-page"
+      data-auth="1"
+      data-period={data?.period.key ?? ""}
+      data-area={area}
+      data-collected={data?.totals.collected ?? 0}
+      data-ready={data && plan ? "1" : "0"}
+    >
+      {/* 운영자 띠 */}
+      <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-2">
+          <Link href="/admin" className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+            <ArrowLeft className="h-4 w-4" /> 운영 콘솔
+          </Link>
+          <span className="chip chip-od h-7 text-[12px]">
+            <Lock className="h-3.5 w-3.5" /> 운영자 보기
+          </span>
+          <Seg label="기간" items={GU_PERIODS.map((x) => [x.k, x.label])} on={p} onPick={(k) => go({ p: k })} test="gu-period" />
+          <Seg label="구역" items={(Object.keys(AREAS) as AreaKey[]).map((a) => [a, AREAS[a].label])} on={area} onPick={(k) => go({ a: k as AreaKey })} test="gu-area" />
+          <button
+            disabled={!data || !plan}
+            onClick={() => data && plan && download(csv(data, area, plan, liveA?.dispersal ?? null), `줍파민_구청_${AREAS[area].short}_${data.period.key}.csv`)}
+            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2 disabled:opacity-50"
+            data-testid="gu-csv"
+          >
+            <Download className="h-4 w-4" /> 월간 효과 리포트(CSV)
+          </button>
+          <button onClick={() => print()} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+            <Printer className="h-4 w-4" /> 인쇄
+          </button>
+          <button
+            onClick={() => {
+              sessionStorage.removeItem(KEY);
+              setCode(null);
+              setData(null);
+            }}
+            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+          >
+            <LogOut className="h-4 w-4" /> 잠그기
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <p className="no-print mx-auto mt-3 max-w-[1180px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
+          {error}
+        </p>
+      )}
+
+      <article className="mx-auto mt-4 max-w-[1180px] rounded-[20px] bg-paper p-4 text-text sm:p-5 print:mt-0 print:max-w-none print:rounded-none print:p-0">
+        {!data || !plan ? (
+          <div className="h-[560px] animate-pulse rounded-[14px] bg-white/60" />
+        ) : (
+          <Body d={data} area={area} plan={plan} counts={counts} cells={cells} toilets={tAll} ctx={ctx} meta={meta} live={liveA ?? null} />
+        )}
+      </article>
+    </main>
+  );
+}
+
+type Plan = NonNullable<ReturnType<typeof guPlan>>;
+type LiveA = NonNullable<ReturnType<typeof useLive>>["areas"]["kondae"];
+
+function Body({
+  d,
+  area,
+  plan,
+  counts,
+  cells,
+  toilets,
+  ctx,
+  meta,
+  live,
+}: {
+  d: GuData;
+  area: AreaKey;
+  plan: Plan;
+  counts: Map<string, number>;
+  cells: RiskCollection["features"];
+  toilets: ToiletCollection["features"];
+  ctx: GuContext | null;
+  meta: Meta | null;
+  live: LiveA | null;
+}) {
+  const t = d.totals;
+  const w = fmtWeight(t.grams);
+  const cleanedWatch = plan.watch.filter((c) => counts.get(c.properties.id)).length;
+  const cleanedHigh = plan.high.filter((c) => counts.get(c.properties.id)).length;
+  const walkMin = Math.max(1, Math.round(plan.routeM / WALK_M_PER_MIN));
+  const areaPickups = [...counts.values()].reduce((s, n) => s + n, 0);
+  // 투입 시각: 오늘 해산 예상(서울시 실시간 도시데이터) → 없으면 이 기간 실제로 가장 많이 주운 밤 시각 다음 → 없으면 22시 다음
+  const nightPeak = NIGHT_BARS.reduce((b, h) => (d.hours[h] > d.hours[b] ? h : b), NIGHT_BARS[0]);
+  const after = d.hours[nightPeak] > 0 ? (nightPeak + 1) % 24 : (GU_HOUR + 1) % 24;
+  const go = live?.dispersal ? { at: hhmm(live.dispersal.to), why: `오늘 ${hourOf(live.dispersal.from)}시 → ${hourOf(live.dispersal.to)}시에 약 ${fmtCount(live.dispersal.drop)} 명이 빠져요(해산 예상)` } : null;
+
+  return (
+    <div data-testid="gu-body">
+      {/* 머리 */}
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-line pb-3">
+        <div>
+          <p className="text-[13px] font-bold text-muted">광진구 청소행정과 · 청결기동대</p>
+          <h1 className="font-head text-[28px] leading-tight">클린 대시보드 · {AREAS[area].label}</h1>
+          <p className="text-[13.5px] text-muted" data-testid="gu-period-label">
+            {d.period.label}
+            {d.period.from ? ` (${kst(d.period.from, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} ~ ${kst(d.period.to, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : ""}
+          </p>
+        </div>
+        {live && (
+          <div className="ml-auto rounded-[12px] bg-ink px-3 py-2 text-[13px] text-on-dark2" data-testid="gu-live">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: CONGEST_COLOR[live.now.level] }} />
+              지금 {live.place} <b className="text-white">{live.now.level}</b>
+              {live.dispersal ? <span className="chip chip-coral ml-1 h-6 px-2 text-[11.5px]">해산 {hourOf(live.dispersal.to)}시</span> : null}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-on-dark3">
+              {hhmm(live.now.at)} {LIVE_SOURCE}
+            </span>
+          </div>
+        )}
+      </header>
+
+      {/* 핵심 숫자 */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6" data-testid="gu-tiles">
+        <Tile k="수거" v={t.collected.toLocaleString()} u="개" sub={`${AREAS[area].short} ${areaPickups}개 · 인증 대기 ${t.pending}개`} test="gu-tile-collected" />
+        <Tile k="추정 무게" v={w.v} u={w.unit} sub={`재활용으로 ${t.grams ? pct(t.recycledGrams / t.grams) : "0%"}`} />
+        <Tile k="참여 청년" v={String(t.users)} u="명" sub={`크루 ${t.crews}팀 · 레이드 ${t.raids}회`} />
+        <Tile k="치운 위험 칸" v={`${cleanedWatch}/${plan.watch.length}`} u="칸" sub={`높음 칸 ${cleanedHigh}/${plan.high.length}`} test="gu-tile-cleaned" />
+        <Tile k="잔존 칸" v={String(plan.remain.length)} u="칸" sub="위험한데 이 기간 아무도 안 치움" coral test="gu-tile-remain" />
+        <Tile k="인파 보너스 수거" v={String(t.boosted)} u="개" sub="붐빌 때 치운 것(×1.5·×2)" />
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        {/* 지도 */}
+        <section className="rounded-[16px] bg-white p-3.5">
+          <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
+            칸별 위험 · 수거 · 청결기동대 동선
+            <span className="ml-auto text-[12px] font-bold text-muted">한 변 40m 육각 칸 {cells.length}개</span>
+          </h2>
+          <div className="mt-2">
+            <GuMap cells={cells} counts={counts} route={plan.route} binCands={plan.binCands} toilets={toilets} bins={area === "kondae" ? (ctx?.bins ?? []) : []} />
+          </div>
+          <GuLegend />
+        </section>
+
+        {/* 배치 추천 */}
+        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-plan">
+          <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
+            <Truck className="h-5 w-5 text-coral-d" /> 다음 청결기동대 배치 추천
+          </h2>
+          <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-paper px-3 py-2.5" data-testid="gu-when">
+            <Clock className="mt-0.5 h-4 w-4 flex-none text-muted" />
+            <div className="text-[13.5px]">
+              {go ? (
+                <>
+                  <b className="font-head text-[18px]">{go.at} 투입</b>
+                  <span className="block text-muted">{go.why}</span>
+                </>
+              ) : (
+                <>
+                  <b className="font-head text-[18px]">{String(after).padStart(2, "0")}:00 투입</b>
+                  <span className="block text-muted">
+                    {d.hours[nightPeak] > 0 ? `이 기간 ${nightPeak}시에 가장 많이 주웠어요 — 그 뒤` : `금·토 ${GU_HOUR}시 위험 피크 뒤`}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
+            <Route className="h-4 w-4" /> 동선 {plan.route.length}곳 · {plan.routeM.toLocaleString()}m · 걸어서 약 {walkMin}분
+          </h3>
+          {plan.route.length ? (
+            <ol className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2" data-testid="gu-route">
+              {plan.route.map((s) => (
+                <li key={s.cell.properties.id} className="flex items-center gap-2 rounded-[9px] border border-line px-2 py-1.5 text-[13px]">
+                  <span className="font-num grid h-5 w-5 flex-none place-items-center rounded-full bg-ink text-[11px] text-white">{s.step}</span>
+                  <span className="truncate font-bold">{s.cell.properties.road ?? s.cell.properties.id}</span>
+                  <span className="ml-auto flex-none text-[12px] text-muted">
+                    위험 {Math.round(s.risk * 100)}%{s.legM ? ` · ${s.legM}m` : ""}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-1.5 rounded-[9px] bg-lime-50 px-3 py-2 text-[13px]" data-testid="gu-route-empty">
+              이 기간에 위험 칸을 모두 치웠어요 — 청결기동대는 아침 정리만
+            </p>
+          )}
+
+          <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
+            <Trash2 className="h-4 w-4" /> 임시 휴지통 후보
+            <span className="text-[12px] font-bold text-muted">가장 가까운 가로휴지통 {BIN_FAR_M}m 밖</span>
+          </h3>
+          {area === "kondae" ? (
+            <ul className="mt-1.5 space-y-1" data-testid="gu-bins">
+              {plan.binCands.map((b) => (
+                <li key={b.cell.properties.id} className="flex items-center gap-2 text-[13px]">
+                  <span className="h-3 w-3 flex-none rounded-full border-2 border-dashed border-lime-d" />
+                  <b>{b.cell.properties.road ?? b.cell.properties.id}</b>
+                  <span className="ml-auto text-[12px] text-muted">
+                    휴지통 {b.binM}m · 위험 {Math.round(b.risk * 100)}% · 수거 {b.count}개
+                  </span>
+                </li>
+              ))}
+              {!plan.binCands.length && <li className="text-[13px] text-muted">휴지통이 먼 위험 칸이 없어요</li>}
+            </ul>
+          ) : (
+            <p className="mt-1.5 text-[13px] text-muted">뚝섬한강공원은 공원 쓰레기통·한강사업본부 수거 체계라 가로휴지통 자료(OA-15069)와 따로 봐요</p>
+          )}
+
+          <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
+            <Droplets className="h-4 w-4" /> 화장실 안내 표지 후보
+          </h3>
+          <p className="mt-0.5 text-[12.5px] text-muted" data-testid="gu-wash-summary">
+            위험 높음 칸 {plan.high.length}곳 중 {plan.highNear}곳은 {WASH_NEAR_M}m 안에 밤에 여는 화장실이 있어요 — 새로 짓기보다 &lsquo;여기 있어요&rsquo; 안내가 먼저
+          </p>
+          <ul className="mt-1.5 space-y-1" data-testid="gu-wash">
+            {plan.wash.slice(0, 4).map((x) => (
+              <li key={x.toilet.properties.id} className="flex items-center gap-2 text-[13px]">
+                <span className="h-3 w-3 flex-none rounded-full border-2 border-ink bg-white" />
+                <span className="truncate">
+                  <b>{x.cell.properties.road ?? x.cell.properties.id}</b> → {x.toilet.properties.name}
+                </span>
+                <span className="ml-auto flex-none text-[12px] text-muted">
+                  {x.dist}m · {x.toilet.properties.until ? `${x.toilet.properties.until}까지` : OPEN_LABEL[x.toilet.properties.open]} · {x.toilet.properties.kind}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-hours">
+          <h2 className="text-[15px] font-extrabold">위험 예측 vs 실제 수거 · 밤 시각별</h2>
+          <p className="text-[12px] text-muted">둘 다 가장 높은 시각 = 100 으로 맞춰 견줘요(축 하나)</p>
+          <Bars label="실제 수거" values={NIGHT_BARS.map((h) => d.hours[h])} fmt={(n) => `${n}개`} color="#5E8A12" test="gu-hours-actual" />
+          <Bars label="위험 예측" values={NIGHT_BARS.map((h) => meta?.hourly_factor[area]?.[h] ?? 0)} fmt={(n) => `계수 ${n.toFixed(2)}`} color="#E2754F" />
+          <div className="font-num mt-1 flex text-[11px] text-muted">
+            {NIGHT_BARS.map((h) => (
+              <span key={h} className="flex-1 text-center">
+                {h}
+              </span>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11.5px] text-muted">예측: 생활인구·S-DoT 시간대 계수(금·토) · 실제: 이 기간 주운 시각</p>
+        </section>
+
+        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-items">
+          <h2 className="text-[15px] font-extrabold">무엇이 나왔나 · 품목 상위</h2>
+          {d.items.length ? (
+            <ul className="mt-2 space-y-1.5">
+              {d.items.slice(0, 6).map((it) => (
+                <li key={it.id} className="text-[13px]">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-bold">{it.name}</span>
+                    <span className={`rounded-full px-1.5 text-[10.5px] font-extrabold ${it.recycled ? "bg-lime-50 text-lime-d" : "bg-line text-muted"}`}>{it.recycled ? "재활용" : "일반"}</span>
+                    <span className="font-num ml-auto">{it.count}</span>
+                  </div>
+                  <div className="mt-0.5 h-2 rounded-full bg-paper">
+                    <div className="h-2 rounded-full" style={{ width: `${(it.count / d.items[0].count) * 100}%`, background: it.recycled ? "#5E8A12" : "#8791A4" }} title={`${it.name} ${it.count}개`} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-[13px] text-muted">이 기간 수거 기록이 없어요</p>
+          )}
+        </section>
+
+        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-baseline">
+          <h2 className="text-[15px] font-extrabold">효과 측정 기준선</h2>
+          {ctx?.cleanComplaints?.length ? (
+            <>
+              <p className="text-[12px] text-muted">서울 &lsquo;청소&rsquo; 불편신고 · 월별(서울 전체)</p>
+              <Bars label="" values={ctx.cleanComplaints.map((x) => x.n)} fmt={(n) => `${n.toLocaleString()}건`} color="#8791A4" titles={ctx.cleanComplaints.map((x) => x.ym)} />
+              <div className="font-num flex justify-between text-[11px] text-muted">
+                <span>{ctx.cleanComplaints[0].ym}</span>
+                <span>{ctx.cleanComplaints[ctx.cleanComplaints.length - 1].ym}</span>
+              </div>
+            </>
+          ) : null}
+          <ul className="mt-2 space-y-1 text-[12.5px]">
+            <li>
+              <b>아침 청소 시간·인력</b> — 광진구 미화원·청결기동대 기록으로 실증 전후 비교, 목표 <b>20% 감소</b>
+            </li>
+            <li>
+              <b>구역 쓰레기 민원</b> — 구청 자료 연동(공개 자료는 구·분야 단위까지), 감소 추세 확인
+            </li>
+            <li>
+              <b>치운 위험 칸</b> — 이 화면 숫자(지금 {cleanedWatch}/{plan.watch.length})
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <p className="mt-4 text-[11px] leading-relaxed text-muted">
+        수거 = 수거함 QR 인증까지 끝난 줍기(운영 DB, 시연·테스트 기록 포함) · 위험 = 서울 열린데이터광장 인허가(OA-23056·23059)·생활인구(OA-23016, 서울시·KT)·S-DoT(OA-15964)
+        · {ctx?.binsSource ?? "가로휴지통(OA-15069)"} · {TOILET_SOURCE} · {ctx?.cleanSource ?? ""} · 해산 = {LIVE_SOURCE} · 동선 = 남은 위험 칸 상위 {plan.route.length}곳을 가장
+        위험한 칸부터 가까운 칸으로 이은 것(걷기 시속 4km) · 시연용 화면
+      </p>
+    </div>
+  );
+}
+
+function Seg({ label, items, on, onPick, test }: { label: string; items: string[][]; on: string; onPick: (k: string) => void; test: string }) {
+  return (
+    <div className="flex gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label={label}>
+      {items.map(([k, l]) => (
+        <button
+          key={k}
+          role="radio"
+          aria-checked={on === k}
+          onClick={() => onPick(k)}
+          className={`h-8 rounded-[8px] px-3 text-[13px] font-extrabold whitespace-nowrap ${on === k ? "bg-white text-ink" : "text-on-dark2"}`}
+          data-testid={`${test}-${k}`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Tile({ k, v, u, sub, coral, test }: { k: string; v: string; u: string; sub: ReactNode; coral?: boolean; test?: string }) {
+  return (
+    <div className={`rounded-[14px] px-3 py-2.5 ${coral ? "bg-coral-50" : "bg-white"}`} data-testid={test}>
+      <p className="text-[12.5px] font-bold text-muted">{k}</p>
+      <p className={`font-num text-[28px] leading-tight ${coral ? "text-coral-d" : ""}`}>
+        {v}
+        <small className="ml-0.5 text-[14px]">{u}</small>
+      </p>
+      <p className="truncate text-[11.5px] text-muted">{sub}</p>
+    </div>
+  );
+}
+
+/** 막대 하나 줄(가장 큰 값 = 100) — 마우스를 올리면 값 */
+function Bars({ label, values, fmt, color, titles, test }: { label: string; values: number[]; fmt: (n: number) => string; color: string; titles?: string[]; test?: string }) {
+  const max = Math.max(...values, 0);
+  return (
+    <div className="mt-2" data-testid={test} data-sum={values.reduce((s, n) => s + n, 0)}>
+      {label && <p className="text-[11.5px] font-bold text-muted">{label}</p>}
+      <div className="mt-0.5 flex h-[54px] items-end gap-[3px] border-b border-line">
+        {values.map((n, i) => (
+          <div key={i} className="flex h-full flex-1 items-end" title={`${titles?.[i] ?? `${NIGHT_BARS[i]}시`} · ${fmt(n)}`}>
+            <span className="block w-full rounded-t-[3px]" style={{ height: max ? `${Math.max(n ? 4 : 0, (n / max) * 100)}%` : 0, background: color }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function download(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** 월간 효과 리포트(CSV, 엑셀에서 바로 열림) */
+function csv(d: GuData, area: AreaKey, plan: Plan, disp: { from: string; to: string; drop: number } | null) {
+  const q = (v: string | number) => `"${String(v).replaceAll('"', '""')}"`;
+  const w = fmtWeight(d.totals.grams);
+  const rows: (string | number)[][] = [
+    ["줍파민 구청 대시보드 — 효과 리포트"],
+    ["자치구 · 구역", `광진구 · ${AREAS[area].label}`],
+    ["기간", `${d.period.label} (${d.period.from ? kst(d.period.from, { dateStyle: "medium", timeStyle: "short" }) : "처음"} ~ ${kst(d.period.to, { dateStyle: "medium", timeStyle: "short" })})`],
+    ["수거(개, 수거함 인증까지)", d.totals.collected],
+    [`추정 무게(${w.unit})`, w.v],
+    ["재활용으로 보낸 비율(무게)", d.totals.grams ? pct(d.totals.recycledGrams / d.totals.grams) : "0%"],
+    ["참여 청년(명) · 크루(팀)", `${d.totals.users} · ${d.totals.crews}`],
+    ["치운 위험 칸(0.3 이상)", `${plan.watch.filter((c) => d.cells.some((x) => x.id === c.properties.id)).length}/${plan.watch.length}`],
+    ["잔존 칸", plan.remain.length],
+    ["인파 보너스 받은 수거(개)", d.totals.boosted],
+    ["해산 예상(실시간)", disp ? `${hourOf(disp.from)}시 → ${hourOf(disp.to)}시, 약 ${fmtCount(disp.drop)} 명 감소` : "없음"],
+    [],
+    ["청결기동대 동선", "칸", "골목", "위험(22시)", "앞 칸에서(m)"],
+    ...plan.route.map((s) => [s.step, s.cell.properties.id, s.cell.properties.road ?? "", `${Math.round(s.risk * 100)}%`, s.legM]),
+    ["합계(m)", plan.routeM],
+    [],
+    ["임시 휴지통 후보", "칸", "골목", "가장 가까운 휴지통(m)", "위험(22시)", "수거(개)"],
+    ...plan.binCands.map((b, i) => [i + 1, b.cell.properties.id, b.cell.properties.road ?? "", b.binM, `${Math.round(b.risk * 100)}%`, b.count]),
+    [],
+    ["화장실 안내 표지 후보", "위험 칸 골목", "화장실", "거리(m)", "개방", "공공/민간"],
+    ...plan.wash.map((x, i) => [i + 1, x.cell.properties.road ?? "", x.toilet.properties.name, x.dist, x.toilet.properties.until ?? OPEN_LABEL[x.toilet.properties.open], x.toilet.properties.kind]),
+    [],
+    ["칸", "골목", "수거(개)", "위험(22시)"],
+    ...plan.watch.map((c) => [c.properties.id, c.properties.road ?? "", d.cells.find((x) => x.id === c.properties.id)?.count ?? 0, `${Math.round(riskAt(c, GU_HOUR) * 100)}%`]),
+    [],
+    ["품목", "개수", "추정 무게(g)", "재활용"],
+    ...d.items.map((i) => [i.name, i.count, Math.round(i.grams), i.recycled ? "예" : "아니오(일반쓰레기)"]),
+    [],
+    ["주운 시각(시)", "개수"],
+    ...d.hours.map((n, h) => [h, n]),
+    [],
+    ["근거", "수거 = 수거함 QR 인증까지 끝난 줍기 · 위험 = 열린데이터 인허가·생활인구·S-DoT로 만든 칸별 지수(금·토 22시) · 휴지통 = OA-15069(주소 근사) · 화장실 = OA-22586 · 해산 = OA-21285"],
+    ["알림", "시연용 — 운영 DB 기록에 시연·테스트가 섞여 있음"],
+  ];
+  return "﻿" + rows.map((x) => x.map(q).join(",")).join("\r\n");
+}

@@ -1,0 +1,97 @@
+// 운영자·구청: 구청 대시보드 집계(GET ?p=weekend|night|month|all). 머리글 x-admin-key 필요(구청 구독 화면 — 운영 콘솔과 같은 암호).
+// 칸별 수거량 · 주운 시각 · 품목 · 참여 인원 수만 낸다(사진·사용자·크루 이름은 내보내지 않음). 추천 계산은 화면(lib/gu.ts guPlan)이 공공데이터 파일과 합쳐서 한다.
+import { isAdmin } from "@/lib/admin";
+import { CATALOG_BY_ID } from "@/lib/catalog";
+import { guPeriod, type GuData } from "@/lib/gu";
+import { GRAMS, NOT_RECYCLED, kstHour } from "@/lib/report";
+import { json, supabaseAdmin } from "@/lib/supabase/server";
+
+type Row = { id: string; item: string | null; user_id: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null; crowd_mult: number | null };
+type Cell = { id: string; road: string | null; area: string };
+type Page<T> = PromiseLike<{ data: T[] | null; error: unknown }>;
+
+/** 1000줄씩 끝까지 읽기(Supabase 한 번 응답 상한) */
+async function readAll<T>(page: (from: number, to: number) => Page<T>) {
+  const out: T[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await page(i, i + 999);
+    if (error) throw error;
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
+export async function GET(req: Request) {
+  if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
+  const now = new Date();
+  const period = guPeriod(new URL(req.url).searchParams.get("p") || "weekend", now);
+  if (!period) return json({ code: "bad_period", message: "기간을 알 수 없어요" }, 400);
+  const db = supabaseAdmin();
+
+  let done: Row[], cells: Cell[], pending: number, raids: number;
+  try {
+    const [d, c, pq, rq] = await Promise.all([
+      readAll<Row>((a, b) => {
+        let q = db.from("pickups").select("id, item, user_id, crew_id, cell_id, created_at, collected_at, crowd_mult").eq("status", "collected").lte("collected_at", period.to);
+        if (period.from) q = q.gte("collected_at", period.from);
+        return q.order("collected_at", { ascending: false }).range(a, b);
+      }),
+      readAll<Cell>((a, b) => db.from("cells").select("id, road, area").order("id").range(a, b)),
+      (() => {
+        let q = db.from("pickups").select("id", { count: "exact", head: true }).eq("status", "pending").lte("created_at", period.to);
+        if (period.from) q = q.gte("created_at", period.from);
+        return q;
+      })(),
+      (() => {
+        let q = db.from("raids").select("id", { count: "exact", head: true }).not("starts_at", "is", null).lte("starts_at", period.to);
+        if (period.from) q = q.gte("starts_at", period.from);
+        return q;
+      })(),
+    ]);
+    if (pq.error || rq.error) throw pq.error ?? rq.error;
+    [done, cells, pending, raids] = [d, c, pq.count ?? 0, rq.count ?? 0];
+  } catch {
+    return json({ code: "db_error", message: "기록을 읽지 못했어요" }, 500);
+  }
+
+  const cellBy = new Map(cells.map((c) => [c.id, c]));
+  const cellN = new Map<string, number>();
+  const itemN = new Map<string, number>();
+  const hours = Array<number>(24).fill(0);
+  const users = new Set<string>();
+  const crews = new Set<string>();
+  let boosted = 0;
+  for (const r of done) {
+    const item = r.item && CATALOG_BY_ID[r.item] ? r.item : "other";
+    itemN.set(item, (itemN.get(item) ?? 0) + 1);
+    if (r.cell_id) cellN.set(r.cell_id, (cellN.get(r.cell_id) ?? 0) + 1);
+    if (r.user_id) users.add(r.user_id);
+    if (r.crew_id) crews.add(r.crew_id);
+    if ((r.crowd_mult ?? 1) > 1) boosted++;
+    hours[kstHour(r.created_at)]++;
+  }
+  const items = [...itemN.entries()]
+    .map(([id, count]) => ({ id, name: CATALOG_BY_ID[id].name, count, grams: (GRAMS[id] ?? 5) * count, recycled: !NOT_RECYCLED.has(id) }))
+    .sort((a, b) => b.count - a.count);
+  const body: GuData = {
+    now: now.getTime(),
+    period,
+    totals: {
+      collected: done.length,
+      grams: items.reduce((s, i) => s + i.grams, 0),
+      recycledGrams: items.filter((i) => i.recycled).reduce((s, i) => s + i.grams, 0),
+      users: users.size,
+      crews: crews.size,
+      boosted,
+      raids,
+      pending,
+    },
+    cells: [...cellN.entries()]
+      .map(([id, count]) => ({ id, road: cellBy.get(id)?.road ?? null, area: cellBy.get(id)?.area ?? "kondae", count }))
+      .sort((a, b) => b.count - a.count),
+    hours,
+    items,
+    last: done[0]?.id ?? null,
+  };
+  return json(body);
+}
