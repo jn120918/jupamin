@@ -121,7 +121,9 @@ test.describe("서울 실시간 데이터", () => {
       expect(v.forecast.length).toBeGreaterThanOrEqual(6);
       expect(Array.isArray(d.events[a])).toBe(true);
     }
-    expect(r.headers()["cache-control"]).toContain("s-maxage");
+    // CDN 캐시: 로컬(next start)은 s-maxage 머리가 그대로, Vercel 은 s-maxage 를 쓰고 지운 뒤 x-vercel-cache 를 붙인다
+    const h = r.headers();
+    expect(h["cache-control"]?.includes("s-maxage") || !!h["x-vercel-cache"]).toBe(true);
   });
 
   test("위험 지수 지도: 지금 인파 · 오늘 예측 막대 · 해산 시각 · 근처 행사, 막대를 누르면 그 시각 지도로", async ({ page }, info) => {
