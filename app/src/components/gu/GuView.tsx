@@ -268,7 +268,7 @@ function Body({
         <Tile k="참여 청년" v={String(t.users)} u="명" sub={`크루 ${t.crews}팀 · 레이드 ${t.raids}회`} />
         <Tile k="치운 위험 칸" v={`${cleanedWatch}/${plan.watch.length}`} u="칸" sub={`높음 칸 ${cleanedHigh}/${plan.high.length}`} test="gu-tile-cleaned" />
         <Tile k="잔존 칸" v={String(plan.remain.length)} u="칸" sub="아직 안 치운 위험 칸" coral test="gu-tile-remain" />
-        <Tile k="인파 보너스 수거" v={String(t.boosted)} u="개" sub="붐빌 때 치운 것" />
+        <Tile k="골목 쿠폰 사용" v={String(area === "kondae" ? t.coupons : 0)} u="장" sub={area === "kondae" ? `가게로 ${t.couponWon.toLocaleString("ko-KR")}원` : "건대 골목 가게만"} test="gu-tile-coupons" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
@@ -546,6 +546,7 @@ function csv(d: GuData, area: AreaKey, plan: Plan, disp: { from: string; to: str
     ["치운 위험 칸(0.3 이상)", `${plan.watch.filter((c) => d.cells.some((x) => x.id === c.properties.id)).length}/${plan.watch.length}`],
     ["잔존 칸", plan.remain.length],
     ["인파 보너스 받은 수거(개)", d.totals.boosted],
+    ["골목 가게에서 쓴 쿠폰(장) · 가게로 간 금액(원)", `${d.totals.coupons} · ${d.totals.couponWon}`],
     ["해산 예상(실시간)", disp ? `${hourOf(disp.from)}시 → ${hourOf(disp.to)}시, 약 ${fmtCount(disp.drop)} 명 감소` : "없음"],
     [],
     ["청결기동대 동선", "칸", "골목", "위험(22시)", "앞 칸에서(m)"],

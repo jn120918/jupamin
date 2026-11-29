@@ -2,7 +2,7 @@
 // 운영 콘솔 — 레이드 만들기·시작·종료, 진행 현황, 전광판 열기. 운영 암호는 이 탭(sessionStorage)에만 기억.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, FileChartColumn, Landmark, LogOut, MonitorPlay, Play, Square } from "lucide-react";
+import { ExternalLink, FileChartColumn, Landmark, LogOut, MonitorPlay, Play, Square, Store } from "lucide-react";
 import RaidAdvisor from "@/components/admin/RaidAdvisor";
 import InfoTip from "@/components/InfoTip";
 import { fmtClock, phaseOf, remainingMs, useServerNow, type Raid } from "@/lib/raid";
@@ -139,6 +139,13 @@ export default function AdminView() {
             data-testid="admin-open-gu"
           >
             <Landmark className="h-4 w-4" /> 구청 대시보드
+          </Link>
+          <Link
+            href="/shop"
+            className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
+            data-testid="admin-open-shop"
+          >
+            <Store className="h-4 w-4" /> 상인 화면
           </Link>
           <button
             onClick={() => {

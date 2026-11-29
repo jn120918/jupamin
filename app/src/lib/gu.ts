@@ -52,7 +52,10 @@ export type GuItem = { id: string; name: string; count: number; grams: number; r
 export type GuData = {
   now: number;
   period: Period;
-  totals: { collected: number; grams: number; recycledGrams: number; users: number; crews: number; boosted: number; raids: number; pending: number };
+  totals: {
+    collected: number; grams: number; recycledGrams: number; users: number; crews: number; boosted: number; raids: number; pending: number;
+    coupons: number; couponWon: number; // 이 기간 골목 가게에서 쓴 쿠폰(건대 골목) · 가게로 간 금액
+  };
   cells: GuCell[]; // 칸별 수거량 — 많은 순
   hours: number[]; // 24칸, 주운 시각(한국 시각)
   items: GuItem[]; // 많은 순

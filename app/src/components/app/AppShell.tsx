@@ -1,8 +1,8 @@
 "use client";
-// 참여자 화면 틀: 위 크루 띠 + 아래 탭(반딧불 맵 · 줍기 · 도감). 덱 12장 휴대폰 시안의 어두운 톤.
+// 참여자 화면 틀: 위 크루 띠 + 아래 탭(반딧불 맵 · 줍기 · 도감 · 쿠폰). 덱 12장 휴대폰 시안의 어두운 톤.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Camera, Map } from "lucide-react";
+import { BookOpen, Camera, Map, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Me } from "@/lib/me";
 
@@ -10,6 +10,7 @@ const TABS = [
   { href: "/map", label: "반딧불 맵", Icon: Map },
   { href: "/capture", label: "줍기 촬영", Icon: Camera },
   { href: "/dex", label: "도감", Icon: BookOpen },
+  { href: "/wallet", label: "쿠폰", Icon: Ticket },
 ];
 
 export default function AppShell({ me, points, children, overlay = false }: { me: Me | null; points?: number | null; children: ReactNode; overlay?: boolean }) {
@@ -30,7 +31,7 @@ export default function AppShell({ me, points, children, overlay = false }: { me
         )}
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>
-      <nav className="z-20 grid grid-cols-3 border-t border-white/10 bg-ink2/95 pb-[env(safe-area-inset-bottom)]" aria-label="메뉴">
+      <nav className="z-20 grid grid-cols-4 border-t border-white/10 bg-ink2/95 pb-[env(safe-area-inset-bottom)]" aria-label="메뉴">
         {TABS.map(({ href, label, Icon }) => {
           const on = path?.startsWith(href);
           return (

@@ -28,9 +28,9 @@ export async function GET(req: Request) {
   if (!period) return json({ code: "bad_period", message: "기간을 알 수 없어요" }, 400);
   const db = supabaseAdmin();
 
-  let done: Row[], cells: Cell[], pending: number, raids: number;
+  let done: Row[], cells: Cell[], pending: number, raids: number, coupons: { value_won: number }[];
   try {
-    const [d, c, pq, rq] = await Promise.all([
+    const [d, c, pq, rq, cq] = await Promise.all([
       readAll<Row>((a, b) => {
         let q = db.from("pickups").select("id, item, user_id, crew_id, cell_id, created_at, collected_at, crowd_mult").eq("status", "collected").lte("collected_at", period.to);
         if (period.from) q = q.gte("collected_at", period.from);
@@ -47,9 +47,15 @@ export async function GET(req: Request) {
         if (period.from) q = q.gte("starts_at", period.from);
         return q;
       })(),
+      // 골목 리턴 루프: 이 기간 골목 가게에서 쓴 쿠폰
+      readAll<{ value_won: number }>((a, b) => {
+        let q = db.from("coupons").select("value_won").eq("status", "used").lte("used_at", period.to);
+        if (period.from) q = q.gte("used_at", period.from);
+        return q.order("used_at", { ascending: false }).range(a, b);
+      }),
     ]);
     if (pq.error || rq.error) throw pq.error ?? rq.error;
-    [done, cells, pending, raids] = [d, c, pq.count ?? 0, rq.count ?? 0];
+    [done, cells, pending, raids, coupons] = [d, c, pq.count ?? 0, rq.count ?? 0, cq];
   } catch {
     return json({ code: "db_error", message: "기록을 읽지 못했어요" }, 500);
   }
@@ -83,6 +89,8 @@ export async function GET(req: Request) {
       users: users.size,
       crews: crews.size,
       boosted,
+      coupons: coupons.length,
+      couponWon: coupons.reduce((s, x) => s + (x.value_won ?? 0), 0),
       raids,
       pending,
     },

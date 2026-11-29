@@ -154,6 +154,9 @@ export default function BinView() {
           <Link href="/capture" className="mx-auto mt-3 flex h-12 w-full max-w-sm items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
             또 줍기
           </Link>
+          <Link href="/wallet" className="mx-auto mt-3 block w-full max-w-sm text-center text-[14px] font-bold text-lime underline underline-offset-4" data-testid="bin-to-wallet">
+            모은 포인트로 골목 쿠폰 받기
+          </Link>
         </section>
       )}
 
