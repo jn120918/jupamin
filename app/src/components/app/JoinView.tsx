@@ -47,7 +47,7 @@ export default function JoinView() {
           <br />
           <span className="text-lime">바로 퀘스트!</span>
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">줍고, 찍고, 수거함에 쏙! 그러면 골목에 불이 켜져요.</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">줍고, 찍고, 수거함에 쏙! 그러면 골목이 반딧불처럼 켜져요.</p>
       </div>
 
       <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">

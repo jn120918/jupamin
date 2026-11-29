@@ -286,7 +286,7 @@ export default function StageView() {
               {totalPickups}
               <small className="font-sans ml-1 text-[24px] font-extrabold">개</small>
             </span>
-            <span className="text-[26px] font-extrabold text-white">줍고, 찍고, 수거함에 쏙! 치운 칸에 불이 켜져요</span>
+            <span className="text-[26px] font-extrabold text-white">줍고, 찍고, 수거함에 쏙! 치운 칸이 반딧불처럼 켜져요</span>
             <span className="ml-auto text-[18px] text-on-dark3">크루 {board.length}팀 · 정화 칸 {cleared.length}/{targets.length}</span>
           </div>
         </footer>

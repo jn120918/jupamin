@@ -20,6 +20,7 @@ export default function Home() {
           <br />
           깜깜한 골목에 불 켜기!
         </p>
+        <p className="mt-3 text-[14px] leading-relaxed text-on-dark3">버리던 청년이 줍고, 포장재를 만든 기업이 치울 비용을 나눠요. 치운 골목은 반딧불처럼 켜져요.</p>
       </div>
       <div className="flex flex-col gap-3">
         <Link
