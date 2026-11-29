@@ -4,7 +4,8 @@
 <script src="kit.js"></script>
 <style>
   /* 대·중견기업 PoC 후보 8곳 — 위 줄: 먼저 제안할 세 축(행사 한화 · 퀘스트 한국코카콜라 · 인증 수퍼빈)을 크게, 왜를 큰 숫자로.
-     아래 줄: 나머지 다섯 업종(주류 · 담배 · 배달 · 편의점 · 통신). 카드마다 업종 육각 아이콘 · 이름(글자만, 로고 없음) · 왜 · 실증. */
+     아래 줄: 나머지 다섯 업종(주류 · 담배 · 배달 · 편의점 · 통신). 카드마다 업종 육각 아이콘 · 이름 · 공식 로고(흰 판, 예시 표시) · 왜 · 실증.
+     로고: assets/logos/(원본 assets/logos/src — 출처는 docs/10 5절). 여러 회사 카드는 로고 띠가 카드 폭에 맞게 줄어든다. */
   .top { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
   .top .chip { height: 26px; font-size: 13px; padding: 0 12px; }
   .top span.t { font-size: 13.5px; color: var(--on-dark2); }
@@ -33,6 +34,8 @@
   .pc.go .poc { background: rgba(210,245,74,.10); display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 38px; }
   .pc.go .poc .x { margin-top: 0; font-size: 14px; }
   .k-basis { left: 0; top: 456px; }
+  .lp { position: absolute; display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; background: #fff; }
+  .lp img { display: block; }
 </style></head><body><div class="a2">
   <div class="top"><span class="chip hy">협업 후보, 의사 확인 전</span><span class="t">쓰레기가 나오는 업종마다 실증 시나리오 하나, 이름은 공개 자료 기준</span></div>
   <div class="lg"><span class="chip l">먼저 제안</span><span>행사·퀘스트·인증 세 축부터</span></div>
@@ -43,7 +46,7 @@
     <div class="bar"><span class="num" data-num>8<small>곳</small></span><span class="tail">행사, 음료, 주류, 담배, 회수기, 배달, 편의점, 통신</span>
       <span class="basis">후보, 협업 의사 확인 전</span></div>
   </div>
-  <div class="k-basis on">근거: 뉴데일리(2026.9.7.) 불꽃축제 밤샘 수거, 원더플 캠페인 시즌 6 발표(2025.7.), 뉴시스(2026.4.16.) 한강 배달 용기, 음식점 인허가(OA-23059) 편의점, 생활인구(OA-23016) 서울시·KT 공동 저작물</div>
+  <div class="k-basis on">근거: 뉴데일리(2026.9.7.) 불꽃축제 밤샘 수거, 원더플 시즌 6(2025.7.), 뉴시스(2026.4.16.) 한강 배달 용기, 인허가(OA-23059) 편의점, 생활인구(OA-23016) 서울시·KT · 로고는 각 회사 상표(제휴 아님)</div>
 </div>
 <script>
 (() => {
@@ -51,18 +54,26 @@
   const hex = (w, h, go) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="${w * .25},1.5 ${w * .75},1.5 ${w - 1.5},${h / 2} ${w * .75},${h - 1.5} ${w * .25},${h - 1.5} 1.5,${h / 2}"`
     + ` fill="${go ? '#D2F54A' : 'rgba(255,255,255,0.08)'}" stroke="${go ? '#D2F54A' : 'rgba(255,255,255,0.45)'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const add = (html, cls, st) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, st); d.innerHTML = html; a2.insertBefore(d, host); return d; };
+  // 로고 가로세로비(assets/logos/*.png, 높이 160px 기준 폭/160) — 띠 폭이 avail 을 넘지 않게 높이를 정한다(최대 maxH)
+  const AR = { hanwha: 1.53, 'coca-cola': 3.19, superbin: 3.59, ob: 4.21, hitejinro: 3.72, 'lotte-chilsung': 6.08, ktng: 2.54, pmk: 3.57,
+    baemin: 4.39, 'coupang-eats': 5.77, gs25: 2.89, cu: 1.48, kt: 1.225 };
+  const logos = (ids, avail, maxH) => {
+    const h = Math.min(maxH, Math.floor((avail - 16 - 8 * (ids.length - 1)) / ids.reduce((s, k) => s + AR[k], 0)));
+    return { h, html: ids.map((k) => `<img data-photo src="../assets/logos/${k}.png" style="height:${h}px; width:${Math.round(AR[k] * h)}px">`).join('') };
+  };
 
   // 위 줄: 먼저 제안 3곳
   const GO = [
-    { ic: 'party-popper', ind: '행사 주최', nm: '한화', ax: '행사 축', v: '1,200', u: '명', c: '임직원 밤샘 수거, 2026 불꽃축제', poc: '2027 불꽃축제 레이드, 수거 인력·시간 비교' },
-    { ic: 'cup-soda', ind: '음료', nm: '한국코카콜라', ax: '퀘스트 축', v: '15.5만', u: '명', c: '원더플 6시즌 참여, 91톤 회수', poc: '캔·페트 도감 퀘스트 공동 운영' },
-    { ic: 'recycle', ind: '회수기', nm: '수퍼빈', ax: '인증 축', v: '680', u: '여 대', c: 'AI 회수기, 포인트 체계', poc: '버리기 인증 인프라, 회수 데이터 연동' },
+    { ic: 'party-popper', ind: '행사 주최', nm: '한화', lg: ['hanwha'], ax: '행사 축', v: '1,200', u: '명', c: '임직원 밤샘 수거, 2026 불꽃축제', poc: '2027 불꽃축제 레이드, 수거 인력·시간 비교' },
+    { ic: 'cup-soda', ind: '음료', nm: '한국코카콜라', lg: ['coca-cola'], ax: '퀘스트 축', v: '15.5만', u: '명', c: '원더플 6시즌 참여, 91톤 회수', poc: '캔·페트 도감 퀘스트 공동 운영' },
+    { ic: 'recycle', ind: '회수기', nm: '수퍼빈', lg: ['superbin'], ax: '인증 축', v: '680', u: '여 대', c: 'AI 회수기, 포인트 체계', poc: '버리기 인증 인프라, 회수 데이터 연동' },
   ];
   const W1 = (1280 - 24) / 3;
   GO.forEach((d, i) => {
     add(`<div class="hx">${hex(46, 40, true)}<i data-lucide="${d.ic}" style="left:12px; top:9px; width:22px; height:22px; color:#0F1522"></i></div>`
       + `<span class="ind" style="left:72px; top:15px">${d.ind}</span><span class="nm" data-head style="left:72px; top:33px; font-size:22px">${d.nm}</span>`
       + `<div class="ax"><span class="px" data-pix>${d.ax}</span><span class="chip l">먼저 제안</span></div>`
+      + `<div class="lp" style="right:14px; top:44px">${logos(d.lg, 150, 22).html}</div>`
       + `<div class="big" style="top:80px"><span class="v" data-num>${d.v}<small>${d.u}</small></span><span class="c">${d.c}</span></div>`
       + `<div class="poc"><span class="k"><i data-lucide="flask-conical"></i>실증</span><span class="x">${d.poc}</span></div>`,
       'pc go', { left: (i * (W1 + 12)) + 'px', top: '42px', width: W1 + 'px', height: '190px' });
@@ -70,18 +81,19 @@
 
   // 아래 줄: 다섯 업종
   const R = [
-    { ic: 'beer', ind: '주류', nm: '오비맥주·하이트진로·롯데칠성', fs: 15, w: ['건대 밤 술집 주력 상품', '병·캔이 골목 쓰레기로'], poc: '건대맛의거리 리턴 퀘스트' },
-    { ic: 'cigarette', ind: '담배', nm: 'KT&G·한국필립모리스', fs: 16.5, w: ['본선 장소 운영사, 지자체 꽁초 수거함', '2026.11. 성수 정화 활동'], poc: '꽁초 퀘스트, 흡연 핫스팟' },
-    { ic: 'bike', ind: '배달', nm: '배민·쿠팡이츠', fs: 17, w: ['한강공원 쓰레기 60~70%가', '배달 용기'], poc: '뚝섬 배달존 용기 반납 퀘스트' },
-    { ic: 'store', ind: '편의점', nm: 'GS리테일·BGF리테일', fs: 16.5, w: ['건대 골목 편의점 15곳', '포인트 리워드 사용처'], poc: '편의점 앞 클린 퀘스트' },
-    { ic: 'radio-tower', ind: '통신', nm: 'KT', fs: 17, w: ['생활인구 데이터 공동 보유', '서울시·KT 공동 저작물'], poc: '데이터 파트너, 예측 고도화' },
+    { ic: 'beer', ind: '주류', nm: '오비맥주·하이트진로·롯데칠성', lg: ['ob', 'hitejinro', 'lotte-chilsung'], fs: 14, w: ['건대 밤 술집 주력 상품', '병·캔이 골목 쓰레기로'], poc: '건대맛의거리 리턴 퀘스트' },
+    { ic: 'cigarette', ind: '담배', nm: 'KT&G·한국필립모리스', lg: ['ktng', 'pmk'], fs: 15, w: ['본선 장소 운영사, 지자체 꽁초 수거함', '2026.11. 성수 정화 활동'], poc: '꽁초 퀘스트, 흡연 핫스팟' },
+    { ic: 'bike', ind: '배달', nm: '배민·쿠팡이츠', lg: ['baemin', 'coupang-eats'], fs: 15, w: ['한강공원 쓰레기 60~70%가', '배달 용기'], poc: '뚝섬 배달존 용기 반납 퀘스트' },
+    { ic: 'store', ind: '편의점', nm: 'GS리테일·BGF리테일', lg: ['gs25', 'cu'], fs: 15, w: ['건대 골목 편의점 15곳', '포인트 리워드 사용처'], poc: '편의점 앞 클린 퀘스트' },
+    { ic: 'radio-tower', ind: '통신', nm: 'KT', lg: ['kt'], fs: 15, w: ['생활인구 데이터 공동 보유', '서울시·KT 공동 저작물'], poc: '데이터 파트너, 예측 고도화' },
   ];
   const W2 = (1280 - 48) / 5;
   R.forEach((d, i) => {
     add(`<div class="hx">${hex(38, 33, false)}<i data-lucide="${d.ic}" style="left:10px; top:7.5px; width:18px; height:18px; color:#EEF2F6"></i></div>`
       + `<span class="ind" style="left:62px; top:22px">${d.ind}</span>`
-      + `<span class="nm" data-head style="left:16px; top:58px; font-size:${d.fs}px">${d.nm}</span>`
-      + `<div class="why" style="top:88px">${d.w.join('<br>')}</div>`
+      + `<div class="lp" style="left:16px; top:54px">${logos(d.lg, W2 - 32, 17).html}</div>`
+      + `<span class="nm" data-head style="left:16px; top:86px; font-size:${d.fs}px">${d.nm}</span>`
+      + `<div class="why" style="top:108px; font-size:12.5px; line-height:1.4">${d.w.join('<br>')}</div>`
       + `<div class="poc" style="height:46px"><span class="k"><i data-lucide="flask-conical"></i>실증</span><div class="x">${d.poc}</div></div>`,
       'pc', { left: (i * (W2 + 12)) + 'px', top: '244px', width: W2 + 'px', height: '202px' });
   });
