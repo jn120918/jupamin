@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Camera, Flag, Timer } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
-import { LiveNow } from "@/components/live/Live";
-import { CROWD_MULT, LIVE_SOURCE, hourOf } from "@/lib/live";
+import InfoTip from "@/components/InfoTip";
+import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/lib/live";
 import { useLive } from "@/lib/use-live";
 import { loadLitCells, loadScores, useMe, type CrewScore } from "@/lib/me";
 import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, useServerNow, type BoardRow, type Raid } from "@/lib/raid";
@@ -18,7 +18,7 @@ const PAD = { top: 250, bottom: 230, left: 24, right: 24 };
 
 function nightHour() {
   const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Seoul" }).format(new Date())) % 24;
-  return h >= 5 && h < 18 ? { hour: 22, label: "오늘 밤 22시 예상" } : { hour: h, label: `지금 ${h}시` };
+  return h >= 5 && h < 18 ? { hour: 22, label: "오늘 밤 22시" } : { hour: h, label: `지금 ${h}시` };
 }
 
 export default function MapView() {
@@ -154,25 +154,36 @@ export default function MapView() {
           <div className="flex items-center gap-2 text-[13px] font-bold text-on-dark2">
             <span className="h-2 w-2 rounded-full bg-coral" /> 오늘의 퀘스트 · {label}
           </div>
-          <p className="font-head mt-1.5 text-[20px] leading-snug text-white">{top?.properties.road ?? "건대맛의거리"} 일대 위험 높음</p>
+          <p className="font-head mt-1.5 text-[20px] leading-snug text-white">{top?.properties.road ?? "건대맛의거리"} 쪽이 제일 지저분해요!</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className="chip chip-coral">위험 칸 {highCount}개</span>
             <span className="chip chip-lime" data-testid="lit-count">밝힌 칸 {lit.length}개</span>
           </div>
           {liveK && (
-            <div className="mt-2.5 border-t border-white/10 pt-2">
-              <LiveNow live={liveK} />
-              <p className="mt-0.5 flex items-center gap-1 text-[12px] text-on-dark3" data-testid="live-hint">
-                <span className="truncate" data-testid="live-mult" data-mult={CROWD_MULT[liveK.now.level]}>
-                  {CROWD_MULT[liveK.now.level] > 1 ? (
-                    <b className="text-coral">지금 치우면 인파 보너스 ×{CROWD_MULT[liveK.now.level]}</b>
-                  ) : (
-                    "붐비면 인파 보너스 ×1.5~2"
-                  )}
-                  {liveK.dispersal ? ` · ${hourOf(liveK.dispersal.to)}시 해산 예상` : ""}
+            <div className="mt-2.5 border-t border-white/10 pt-2" data-testid="live-hint">
+              <p className="flex items-center gap-1.5 text-[13px] text-on-dark2" data-testid="live-now" data-level={liveK.now.level}>
+                <span className="h-2 w-2 flex-none rounded-full" style={{ background: CONGEST_COLOR[liveK.now.level], boxShadow: `0 0 8px ${CONGEST_COLOR[liveK.now.level]}` }} />
+                <span className="truncate">
+                  {liveK.place} 지금 <b className="text-white">{liveK.now.level}</b>
                 </span>
-                <span className="ml-auto flex-none text-[10.5px]">{LIVE_SOURCE.replace("(OA-21285)", "")}</span>
+                {CROWD_MULT[liveK.now.level] > 1 && (
+                  <span className="chip chip-coral h-6 flex-none px-2 text-[12px]" data-testid="live-mult" data-mult={CROWD_MULT[liveK.now.level]}>
+                    점수 ×{CROWD_MULT[liveK.now.level]}
+                  </span>
+                )}
+                <span className="ml-auto flex-none">
+                  <InfoTip label="실시간 인파 안내" title="실시간 인파" test="live-info">
+                    {hhmm(liveK.now.at)} 기준 {liveK.place}에 {fmtPop(liveK.now.min, liveK.now.max)}이 있어요. 붐빌 때 수거함에 넣으면 기본 점수가 1.5배, 아주 붐비면 2배예요.
+                    {liveK.dispersal ? ` 해산 시각은 앞으로 12시간 인구 예측에서 사람이 가장 많이 빠지는 때예요.` : ""}
+                    <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {LIVE_SOURCE}</span>
+                  </InfoTip>
+                </span>
               </p>
+              {liveK.dispersal && (
+                <p className="mt-0.5 text-[12.5px] text-on-dark3">
+                  {hourOf(liveK.dispersal.to)}시쯤 사람들이 빠져요. 그때가 줍기 찬스!
+                </p>
+              )}
             </div>
           )}
           <Link
@@ -180,7 +191,7 @@ export default function MapView() {
             className="mt-3 flex h-[50px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[16px] font-extrabold text-ink"
             data-testid="quest-accept"
           >
-            <Camera className="h-5 w-5" /> 줍기 촬영 →
+            <Camera className="h-5 w-5" /> 줍기 촬영
           </Link>
         </div>
         {pulseId && (

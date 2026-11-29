@@ -9,14 +9,16 @@ export default function Home() {
         className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-lime/20 blur-3xl"
       />
       <div>
-        <span className="chip chip-od">2026 서울 야간경제 해커톤 · 02 공공 상생</span>
+        <span className="chip chip-od">2026 서울 야간경제 해커톤</span>
         <h1 className="font-head mt-6 text-[44px] leading-[1.05] text-white">
           서울의 밤을
           <br />
           <span className="text-lime">줍는 도파민</span>
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-on-dark2">
-          버리던 청년이 줍고, 포장재를 만든 기업이 비용을 나눠요. 치운 칸은 반딧불처럼 켜져요.
+          쓰레기 줍고, 줍깨비 잡고,
+          <br />
+          깜깜한 골목에 불 켜기!
         </p>
       </div>
       <div className="flex flex-col gap-3">
@@ -24,7 +26,7 @@ export default function Home() {
           href="/join"
           className="flex h-[52px] items-center justify-center rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
         >
-          시작하기 →
+          시작하기
         </Link>
         <Link
           href="/risk"
@@ -32,7 +34,7 @@ export default function Home() {
         >
           위험 지도 보기
         </Link>
-        <p className="text-center text-[13px] text-on-dark3">본선 MVP 준비 중 · 팀 으라차차</p>
+        <p className="text-center text-[13px] text-on-dark3">팀 으라차차</p>
       </div>
     </main>
   );

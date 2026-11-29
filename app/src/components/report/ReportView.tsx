@@ -10,6 +10,7 @@ import {
   ArrowLeft, BadgeCheck, Download, ExternalLink, Eye, EyeOff, FileCheck, Handshake, Image as ImageIcon, ImageOff, Lock, LogOut, MapPinned, Printer, Scale, Sparkles,
   UsersRound,
 } from "lucide-react";
+import InfoTip from "@/components/InfoTip";
 import HexMap from "@/components/report/HexMap";
 import type { Logo } from "@/lib/partners";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
@@ -191,7 +192,7 @@ export default function ReportView() {
           }}
         >
           <h1 className="font-head text-[26px] text-white">클린 파트너 리포트</h1>
-          <p className="mt-1 text-[14px] text-on-dark2">기업별 수치는 참여 기업에게만 보여 줘요. 운영 암호를 넣어 주세요.</p>
+          <p className="mt-1 text-[14px] text-on-dark2">참여 기업에게만 보내는 리포트예요. 운영 암호를 넣어 주세요.</p>
           <input
             type="password"
             autoComplete="current-password"
@@ -335,7 +336,7 @@ export default function ReportView() {
             <div>
               <p className="font-head text-[24px]">이 기간에 브랜드가 보이는 회수 기록이 없어요</p>
               <p className="mt-2 text-[15px] text-muted">
-                {data.period.label} · 회수 {data.totals.collected}개. 줍기 촬영 때 상표가 보이게 찍으면 AI 가 브랜드를 읽어요.
+                {data.period.label} 회수 {data.totals.collected}개 중 상표를 읽은 것이 없어요. 상표가 보이게 찍으면 브랜드를 알아봐요.
               </p>
             </div>
           </div>
@@ -452,12 +453,13 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
           <Scale className="h-4 w-4 text-lime-d" /> 브랜드가 보이는 회수 중 {co.mapped ? "자사 제품" : "이 브랜드"} <b className="font-num text-[18px] text-lime-d">{pct(r.share)}</b>
           {r.rank > 0 && <span className="text-muted">({r.rank}위)</span>}
         </span>
-        <span className="text-muted">
-          서울형 생산자 참여제(P1) 분담 비중의 근거 · 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개, 브랜드 미확인 {pct(unbranded)}
-        </span>
+        <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
+          서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 브랜드를 읽지 못한 것이{" "}
+          {pct(unbranded)}예요.
+        </InfoTip>
         {r.pending > 0 && (
           <span className="ml-auto rounded-full bg-coral-50 px-2.5 py-0.5 text-[12.5px] font-bold text-[#a8331a]" data-testid="report-pending">
-            수거함 인증 대기 {r.pending}개 — 인증되면 더해져요
+            인증 대기 {r.pending}개
           </span>
         )}
       </div>
@@ -481,14 +483,14 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
           </ol>
         </Panel>
 
-        <Panel title="언제" sub="주운 시각(개), 밤 18시~새벽 5시">
+        <Panel title="언제" sub="밤 18시~새벽 5시">
           <Bars
             test="report-hours"
             rows={NIGHT_BARS.map((h, i) => ({ k: h, label: String(h), n: night[i] }))}
             height={170}
             title={(x) => `${hourLabel(x.k)} ${x.n}개`}
           />
-          <p className="mt-1.5 text-[12px] text-muted">{day > 0 ? `낮(06~17시)에 주운 것 ${day}개는 막대에서 뺐어요` : " "}</p>
+          <p className="mt-1.5 text-[12px] text-muted">{day > 0 ? `낮에 주운 ${day}개 제외` : " "}</p>
           <p className="mt-3 mb-1 text-[12.5px] font-bold">요일</p>
           <Bars
             test="report-weekdays"
@@ -555,7 +557,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
                 <br />
                 {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 퀘스트 2배
               </p>
-              <p className="mt-2 text-[12.5px] text-on-dark2">회수가 몰린 칸과 시간대 기준{r.count < 10 ? ` · 기록 ${r.count}개라 참고용` : ""}</p>
+              <p className="mt-2 text-[12.5px] text-on-dark2">회수가 몰린 골목과 시간대로 골랐어요{r.count < 10 ? `(기록 ${r.count}개라 참고용)` : ""}</p>
             </>
           ) : (
             <p className="mt-2 text-[14px] text-on-dark2">회수 기록이 쌓이면 추천해요</p>
@@ -581,7 +583,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
           </ul>
         </Panel>
 
-        <Panel title="공개 범위" sub="부정 노출 걱정 덜기">
+        <Panel title="공개 범위" sub="데이터를 이렇게 다뤄요">
           <ul className="grid gap-1.5 text-[13px]">
             <Scope lv="모두에게" cls="bg-lime-50 text-lime-d" t="품목·재질 단위 지도만 공개" />
             <Scope lv="참여 기업만" cls="bg-ink text-white" t="자사 브랜드 수치는 비공개 리포트로" />
@@ -598,7 +600,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
             <p className="mb-2.5 flex flex-wrap items-baseline gap-x-1.5 text-[14.5px] font-extrabold">
               {co.name}
               {subjectJosa(co.name)} 이미 하고 있는 일
-              <span className="text-[12px] font-medium text-muted">공개 보도·보도자료 기준 · 협업 의사 확인 전</span>
+              <span className="text-[12px] font-medium text-muted">공개 보도 기준, 협업 의사 확인 전</span>
             </p>
             <ul className="grid gap-2">
               {co.facts.map((f) => (
@@ -639,10 +641,17 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
         </section>
       )}
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-        회수 = 수거함 QR 인증까지 끝난 줍기 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(길거리 쓰레기는 절반가량 브랜드를 알아볼 수 없음), 국내 제조·수입·유통사 기준으로 기업에 묶음 ·
-        무게 = 품목별 빈 용기 평균 무게로 추정 · 칸 = 건대 일대 음식점 인허가 데이터로 만든 한 변 40m 육각 칸. 시연용 리포트로, 표시된 기업과 제휴 관계가 아니에요. 로고·상표는 각
-        회사의 것으로, 받는 기업을 알아보기 쉽게 표시했어요.
+      <p className="mt-3 flex items-center gap-1 text-[11.5px] text-muted">
+        시연용 리포트예요. 표시된 기업과 제휴 관계가 아니고, 로고·상표는 각 회사의 것이에요.
+        <InfoTip label="숫자 기준" title="숫자 기준" className="text-muted" test="report-basis">
+          <span className="block">회수: 수거함 QR 인증까지 끝난 줍기</span>
+          <span className="block">브랜드: AI가 상표 글자·로고를 읽은 것. 길거리 쓰레기는 절반 정도 브랜드를 알아볼 수 없어요. 국내 제조·수입·유통사 기준으로 기업에 묶어요.</span>
+          <span className="block">무게: 품목별 빈 용기 평균 무게로 추정</span>
+          <span className="block">칸: 음식점 인허가 데이터로 만든 한 변 40m 육각 칸</span>
+        </InfoTip>
+      </p>
+      <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
+        회수는 수거함 QR 인증까지 끝난 줍기, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 칸은 한 변 40m 육각 칸이에요.
       </p>
     </>
   );

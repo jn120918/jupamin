@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import InfoTip from "@/components/InfoTip";
 import { LiveBars, LiveSummary } from "@/components/live/Live";
 import { useLive } from "@/lib/use-live";
 import { cellCenter, nearestToilet, type ToiletCollection } from "@/lib/toilets";
@@ -125,8 +126,13 @@ export default function RiskView() {
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
             <h1 className="font-head text-[20px] leading-none text-white">반딧불 맵</h1>
-            <span className="ml-1 text-[13px] text-on-dark2">금·토 밤 위험 지수</span>
-            <span className="chip chip-od ml-auto">v1 · 실데이터</span>
+            <span className="ml-1 text-[13px] text-on-dark2">금·토 밤 쓰레기 위험</span>
+            <span className="ml-auto">
+              <InfoTip label="위험 지수란" title="위험 지수란" test="risk-about">
+                한 변 40m 육각 칸마다 밤 술집·편의점·음식점 수로 기본 점수를 내요. 가장 가까운 휴지통이 300m 넘게 멀면 1.2배예요. 시간대별 변화는 생활인구와
+                S-DoT 유동인구(금·토 평균)로 맞췄어요. 칸을 누르면 그 칸을 볼 수 있어요.
+              </InfoTip>
+            </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-[14px] bg-ink/70 p-1" role="tablist" aria-label="구역">
             {(Object.keys(AREAS) as AreaKey[]).map((a) => (
@@ -231,11 +237,18 @@ export default function RiskView() {
 
         <LiveSummary live={liveArea} events={live?.events[area]} />
 
-        {/* 출처(지도 타일 표기는 지도 오른쪽 아래 표기 칸에) */}
-        <p className="mt-2 text-[11px] leading-snug text-on-dark3">
-          한 변 40m 육각 칸 · 서울 열린데이터광장 인허가(OA-23056·23059), 생활인구(OA-23016, 서울시·KT), S-DoT(OA-15964), 휴지통(OA-15069)
-          {liveArea ? ", 실시간 도시데이터(OA-21285)·문화행사(OA-15486)" : ""}
-          {toilets ? ", 공중화장실(OA-22586, 흰 점 = 밤에도 염)" : ""}
+        {/* 출처: 짧게 + ⓘ(지도 타일 표기는 지도 오른쪽 아래 표기 칸에) */}
+        <p className="mt-2 flex items-center gap-1 text-[11px] text-on-dark3">
+          {toilets && <span className="mr-1.5 inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-ink bg-on-dark" /> 밤에 여는 화장실</span>}
+          출처: 서울 열린데이터광장
+          <InfoTip label="데이터 출처" title="데이터 출처" test="risk-src">
+            <span className="block">음식점 인허가(OA-23056·23059)</span>
+            <span className="block">생활인구(OA-23016, 서울시·KT)</span>
+            <span className="block">S-DoT 유동인구(OA-15964)</span>
+            <span className="block">가로휴지통(OA-15069)</span>
+            {liveArea && <span className="block">실시간 도시데이터(OA-21285) · 문화행사(OA-15486)</span>}
+            {toilets && <span className="block">공중화장실(OA-22586)</span>}
+          </InfoTip>
         </p>
       </section>
 

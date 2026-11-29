@@ -143,8 +143,18 @@ test.describe("서울 실시간 데이터", () => {
     await expect(page.getByTestId("live-bars")).toHaveAttribute("data-bars", "13");
     await expect(page.getByTestId("live-dispersal")).toContainText("해산 1시");
     await expect(page.getByTestId("live-young")).toContainText("20·30대 58%");
-    await expect(page.getByTestId("live-events")).toContainText("겨울밤 골목 콘서트");
-    await expect(main).toContainText("실시간 도시데이터(OA-21285)"); // 출처 표시(데이터셋 이용조건)
+    await expect(page.getByTestId("live-events")).toContainText("근처 행사 1개");
+    // 행사 이름·예측 설명·출처는 ⓘ 안(누르면 열림)
+    await page.getByTestId("live-info").click();
+    await expect(page.getByTestId("live-info-pop")).toContainText("겨울밤 골목 콘서트");
+    await expect(page.getByTestId("live-info-pop")).toContainText("OA-21285");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("live-info-pop")).toHaveCount(0);
+    // 출처: 화면엔 짧게, ⓘ 에 데이터 번호(데이터셋 이용조건의 출처 표시)
+    await expect(main).toContainText("출처: 서울 열린데이터광장");
+    await page.getByTestId("risk-src").click();
+    await expect(page.getByTestId("risk-src-pop")).toContainText("실시간 도시데이터(OA-21285)");
+    await page.keyboard.press("Escape");
     // 막대가 슬라이더 위 같은 시각 자리에: 21시(지금) 막대가 23시 막대보다 왼쪽
     const x21 = (await page.locator('[data-testid="live-bar"][data-hour="21"]').boundingBox())?.x ?? 0;
     const x23 = (await page.locator('[data-testid="live-bar"][data-hour="23"]').boundingBox())?.x ?? 0;
@@ -169,7 +179,9 @@ test.describe("서울 실시간 데이터", () => {
     await page.getByTestId("area-kondae").click();
     await expect(page.getByTestId("wash-chip")).toBeVisible();
     expect(Number(await page.getByTestId("wash-chip").getAttribute("data-dist"))).toBeLessThan(400);
-    await expect(main).toContainText("공중화장실(OA-22586");
+    await page.getByTestId("risk-src").click();
+    await expect(page.getByTestId("risk-src-pop")).toContainText("공중화장실(OA-22586)");
+    await page.keyboard.press("Escape");
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __jupaminMap: MapQ }).__jupaminMap.queryRenderedFeatures({ layers: ["toilet-night"] }).length))
       .toBeGreaterThan(3);
@@ -207,9 +219,11 @@ test.describe("서울 실시간 데이터", () => {
     await expect(adv).toHaveAttribute("data-dispersal", "1");
     await expect(page.getByTestId("admin-advisor-time")).toHaveText("01:00 레이드 시작 추천");
     await expect(page.getByTestId("admin-advisor-mult")).toHaveText("인파 보너스 ×2");
-    await expect(adv).toContainText("0시 → 1시에 약 8천 명이 빠져요");
+    await expect(adv).toContainText("0시에서 1시 사이 약 8천 명이 빠져요");
     await expect(page.getByTestId("admin-advisor-events")).toContainText("겨울밤 골목 콘서트");
-    await expect(adv).toContainText("OA-21285");
+    await page.getByTestId("admin-advisor-info").click();
+    await expect(page.getByTestId("admin-advisor-info-pop")).toContainText("OA-21285");
+    await page.keyboard.press("Escape");
     await adv.screenshot({ path: info.outputPath("admin-advisor.png") });
   });
 
@@ -232,6 +246,6 @@ test.describe("서울 실시간 데이터", () => {
     await expect(crowd).toContainText("건대입구역");
     await expect(crowd).toContainText("붐빔");
     await expect(crowd).toHaveAttribute("data-level", "붐빔");
-    await expect(page.getByTestId("stage-mult")).toHaveText("보너스 ×2");
+    await expect(page.getByTestId("stage-mult")).toHaveText("점수 ×2");
   });
 });

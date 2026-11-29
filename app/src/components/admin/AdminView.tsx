@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, FileChartColumn, Landmark, LogOut, MonitorPlay, Play, Square } from "lucide-react";
 import RaidAdvisor from "@/components/admin/RaidAdvisor";
+import InfoTip from "@/components/InfoTip";
 import { fmtClock, phaseOf, remainingMs, useServerNow, type Raid } from "@/lib/raid";
 
 const KEY = "jupamin-admin";
@@ -88,7 +89,7 @@ export default function AdminView() {
           }}
         >
           <h1 className="font-head text-[26px] text-white">운영 콘솔</h1>
-          <p className="mt-1 text-[14px] text-on-dark2">레이드 시작·종료는 운영 암호가 있어야 해요</p>
+          <p className="mt-1 text-[14px] text-on-dark2">운영 암호를 넣어 주세요</p>
           <input
             type="password"
             autoComplete="current-password"
@@ -194,7 +195,7 @@ export default function AdminView() {
                 </div>
               </>
             ) : (
-              <p className="mt-3 text-[14px] text-on-dark2">오른쪽에서 레이드를 시작하면 여기서 남은 시간과 현황을 볼 수 있어요.</p>
+              <p className="mt-3 text-[14px] text-on-dark2">레이드를 시작하면 여기에 남은 시간이 나와요.</p>
             )}
           </section>
 
@@ -227,9 +228,8 @@ export default function AdminView() {
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-[13px] text-on-dark2">
-              목표 칸: 시연 수거함 {data?.bins.length ?? 0}곳의 골목 칸{live ? " · 진행 중인 레이드는 끝나고 새로 시작돼요" : ""}
-            </p>
+            <p className="mt-3 text-[13px] text-on-dark2">목표: 수거함 {data?.bins.length ?? 0}곳이 있는 골목</p>
+            {live && <p className="mt-1 text-[13px] text-coral">지금 레이드는 끝나고 새로 시작해요</p>}
             <button
               disabled={busy || !name.trim()}
               onClick={() => act("/api/admin/raids", { name, minutes, start: true })}
@@ -303,7 +303,12 @@ export default function AdminView() {
 
         {/* 수거함 */}
         <section className="mt-4 rounded-[18px] border border-white/10 bg-ink p-5">
-          <b className="text-[17px] text-white">시연 수거함</b>
+          <div className="flex items-center gap-1.5">
+            <b className="text-[17px] text-white">시연 수거함</b>
+            <InfoTip label="QR 인쇄물 만들기" title="QR 인쇄물" test="admin-print-info">
+              입장 QR 포스터와 수거함 QR 카드는 <code className="text-white">pnpm print:qr</code> 로 만들어요. 결과는 <code className="text-white">bins/print_a4.pdf</code>.
+            </InfoTip>
+          </div>
           <ul className="mt-3 grid gap-2 sm:grid-cols-4">
             {(data?.bins ?? []).map((b) => (
               <li key={b.id} className="rounded-[12px] border border-white/10 bg-ink2 px-3 py-2">
@@ -313,9 +318,6 @@ export default function AdminView() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[13px] text-on-dark3">
-            인쇄물(입장 QR 포스터 · 수거함 QR 카드): <code className="text-on-dark2">pnpm print:qr</code> → <code className="text-on-dark2">bins/print_a4.pdf</code>
-          </p>
         </section>
       </div>
     </main>

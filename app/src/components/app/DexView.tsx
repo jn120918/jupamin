@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, MapPin, QrCode, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
+import InfoTip from "@/components/InfoTip";
 import { DEX, GROUPS, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, stars, type CatalogItem } from "@/lib/catalog";
 import { EVOLVE_AT, EVO_BONUS, KKAEBI, josa } from "@/lib/kkaebi";
 import { useMe } from "@/lib/me";
@@ -90,19 +91,20 @@ export default function DexView() {
           <div className="h-2 rounded bg-lime transition-[width] duration-500" style={{ width: `${(collected / DEX.length) * 100}%` }} />
         </div>
         {/* 점수 규칙 */}
-        <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="dex-rules">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-testid="dex-rules">
           <span className="chip chip-lime h-6 text-[12px]">새 칸 +{NEW_BONUS}P</span>
           <span className="chip chip-lime h-6 text-[12px]">세트 완성 +{SET_BONUS}P</span>
-          <span className="chip chip-lime h-6 text-[12px]">
-            진화 +{EVO_BONUS}P · 같은 품목 {EVOLVE_AT}번
-          </span>
-          <span className="chip chip-od h-6 text-[12px]">기본 10P · 유리·담배·음식 20P</span>
-          <span className="chip chip-coral h-6 text-[12px]" data-testid="dex-crowd-rule">
-            붐비면 기본 ×1.5 · 아주 붐비면 ×2
-          </span>
+          <span className="chip chip-lime h-6 text-[12px]">진화 +{EVO_BONUS}P</span>
+          <InfoTip label="점수 규칙 전체" title="점수 규칙" test="dex-rules-info">
+            <span className="block">한 번 주우면 10P, 유리·담배·음식은 20P.</span>
+            <span className="block">처음 보는 칸 +{NEW_BONUS}P, 세트를 다 모으면 +{SET_BONUS}P.</span>
+            <span className="block">같은 품목을 {EVOLVE_AT}번 넣으면 진화 +{EVO_BONUS}P.</span>
+            <span className="block" data-testid="dex-crowd-rule">붐빌 때 넣으면 기본 점수 1.5배, 아주 붐비면 2배.</span>
+            <span className="mt-1.5 block text-on-dark3">★ 개수는 찾기 어려운 정도예요. 수거함 QR까지 찍어야 도감에 올라가요.</span>
+          </InfoTip>
         </div>
         <p className="mt-2 text-[12.5px] leading-snug text-on-dark2">
-          ★ 찾기 어려움 · <span className="text-coral">★★★</span> 숨은 희귀 {rareLeft}종 남음 · 수거함 인증까지 해야 수집 완료 · 진화 {evolvedN}종
+          숨은 희귀 <span className="text-coral">★★★</span> {rareLeft}종이 남았어!{evolvedN ? ` 진화 ${evolvedN}종 완료!` : ""}
         </p>
 
         {GROUPS.map((g) => {
@@ -135,7 +137,7 @@ export default function DexView() {
         })}
 
         <p className="mt-5 rounded-[12px] border border-dashed border-white/20 px-3 py-2.5 text-[12.5px] leading-snug text-on-dark2" data-testid="dex-other">
-          기타 쓰레기(알아보기 어려운 조각 등) <b className="font-num text-lime">{others}</b>개 — 도감 칸은 아니지만 줍기 점수(+10P)는 받아요
+          정체를 알 수 없는 조각 <b className="font-num text-lime">{others}</b>개 — 도감엔 없어도 하나에 +10P!
         </p>
       </div>
       {open && <DexSheet item={open} rows={byItem[open.id] ?? []} onClose={() => setOpen(null)} />}
@@ -304,19 +306,19 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
           </div>
         )}
         <p className="mt-3 text-[13px] text-on-dark2">
-          {group.name} 계열 · 같은 계열은 점수가 같아요 · 계열 {groupItems(item.group).length}종을 다 모으면 +{SET_BONUS}P
+          {group.name} 세트 {groupItems(item.group).length}종을 다 모으면 +{SET_BONUS}P
         </p>
         {!hidden && item.note && (
           <p className="mt-1.5 text-[13px] text-on-dark2" data-testid="dex-sheet-note">
-            재질·버리는 법: <span className="text-white">{item.note}</span>
+            버리는 법: <span className="text-white">{item.note}</span>
           </p>
         )}
 
         {rows.length === 0 ? (
           <p className="mt-4 rounded-[14px] border border-dashed border-white/20 px-4 py-4 text-[14.5px] leading-relaxed text-on-dark2" data-testid="dex-sheet-empty">
             {hidden
-              ? `아직 정체가 숨겨진 희귀 품목이에요. 밤 골목에서 찾아 찍으면 이름이 공개되고 +${item.points + NEW_BONUS}P예요.`
-              : `아직 못 주웠어요. 찾아서 찍고 수거함 QR까지 찍으면 도감에 등록돼요(처음엔 +${item.points + NEW_BONUS}P).`}
+              ? `정체를 숨긴 희귀 줍깨비! 밤 골목에서 찾아 찍으면 이름이 나오고 +${item.points + NEW_BONUS}P!`
+              : `아직 못 잡았어! 찍고 수거함에 넣으면 도감에 올라가요. 처음엔 +${item.points + NEW_BONUS}P!`}
           </p>
         ) : (
           <>
@@ -339,11 +341,13 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       <p className="font-bold text-white">{when(done && r.collected_at ? r.collected_at : r.created_at)}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-on-dark2">
                         <MapPin className="h-3.5 w-3.5 flex-none" />
-                        {done ? `${r.cells?.road ?? "골목"} · 수거함 ${r.bins?.id ?? ""}` : "아직 버리기 인증 전"}
+                        {done ? `${r.cells?.road ?? "골목"} · 수거함 ${r.bins?.id ?? ""}` : "아직 수거함에 안 넣었어요"}
                       </p>
-                      <p className="mt-0.5 text-on-dark2">
-                        브랜드: {r.brand ? <b className="text-lime">{r.brand}</b> : <span className="text-on-dark3">보이지 않음</span>}
-                      </p>
+                      {r.brand && (
+                        <p className="mt-0.5 text-on-dark2">
+                          <b className="text-lime">{r.brand}</b>
+                        </p>
+                      )}
                     </div>
                     {done ? (
                       <span className="flex flex-col items-end gap-1 self-start">

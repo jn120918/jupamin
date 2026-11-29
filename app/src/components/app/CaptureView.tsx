@@ -82,7 +82,6 @@ export default function CaptureView() {
   const [res, setRes] = useState<Ok | null>(null);
   const [shown, setShown] = useState(false); // 잡은 뒤 결과 카드
   const [fail, setFail] = useState<Fail | null>(null);
-  const [fixed, setFixed] = useState(false);
   const [pending, setPending] = useState(0);
   const muted = useSfxOff();
   // 3D 호리병 · 던지기 패드
@@ -265,7 +264,6 @@ export default function CaptureView() {
     setRes(null);
     setShown(false);
     setFail(null);
-    setFixed(false);
     setWob(0);
     try {
       let dataUrl: string;
@@ -357,7 +355,6 @@ export default function CaptureView() {
     const r = await api<{ item: Ok["item"] }>(`/api/pickups/${res.pickupId}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
     if (r.ok) {
       setRes({ ...res, item: r.data.item, lowConfidence: false });
-      setFixed(true);
     }
   }
 
@@ -393,7 +390,7 @@ export default function CaptureView() {
               <img src={photo} alt="찍은 사진" className="absolute inset-0 h-full w-full object-cover" />
             )}
             {!photo && !live && (
-              <p className="absolute inset-x-0 bottom-3 text-center text-[13px] text-on-dark3">주운 쓰레기를 가까이에서 겨누고 아래 호리병을 위로 튕기세요</p>
+              <p className="absolute inset-x-0 bottom-3 text-center text-[13px] text-on-dark3">쓰레기를 가까이 비추고, 호리병을 위로 휙!</p>
             )}
             <div aria-hidden className="pointer-events-none absolute inset-[18%] rounded-md border-[3px] border-lime/90 [mask:linear-gradient(#000_0_0)_top/100%_22%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_22%_no-repeat]" />
 
@@ -646,18 +643,19 @@ export default function CaptureView() {
                 ) : after >= EVOLVE_AT ? (
                   <b className="text-lime">수거함에 넣으면 {josa(kb.evo, "로")} 진화해요!</b>
                 ) : (
-                  <>아직 흑백이에요. 수거함에 넣으면 정화돼요 · 진화까지 {EVOLVE_AT - after}번 더</>
+                  <>수거함에 넣으면 색이 돌아와요! 진화까지 {EVOLVE_AT - after}번 더</>
                 )}
               </p>
             )}
-            <p className="mt-3 text-[14px] text-on-dark" data-testid="brand">
-              브랜드 인식: {res.result.brand ? <b className="text-lime">{res.result.brand}</b> : <span className="text-on-dark3">보이지 않음</span>}
-              {fixed && <span className="ml-2 text-on-dark3">(직접 고름)</span>}
-            </p>
+            {res.result.brand && (
+              <p className="mt-2.5 text-[13.5px] text-on-dark2" data-testid="brand">
+                <b className="text-lime">{res.result.brand}</b> 확인!
+              </p>
+            )}
 
             {res.lowConfidence && (
               <div className="mt-3" data-testid="candidates">
-                <p className="text-[13.5px] font-bold text-on-dark2">확실하지 않아요. 이 중 어느 것인가요?</p>
+                <p className="text-[13.5px] font-bold text-on-dark2">음… 이 중에 뭐예요?</p>
                 <div className="mt-2 grid grid-cols-3 gap-2">
                   {res.candidates.map((c) => (
                     <button
@@ -677,11 +675,9 @@ export default function CaptureView() {
             <div className="mt-4 flex items-center gap-2 rounded-[12px] border-[1.5px] border-coral bg-coral/15 px-3 py-3" data-testid="pending-bar">
               <QrCode className="h-5 w-5 flex-none text-coral" />
               <div className="text-[13.5px] leading-snug text-white">
-                <b>버리기 인증 남음</b>
+                <b>수거함에 넣어야 점수!</b>
                 <br />
-                <span className="text-on-dark2">
-                  {pending > 1 ? "다 버리고 수거함 QR은 한 번만 찍으면 모두 인증돼요" : "가까운 수거함에 버리고 QR을 휴대폰 카메라로 찍으세요"}
-                </span>
+                <span className="text-on-dark2">{pending > 1 ? "다 모아서 수거함 QR 한 번만 찍으면 끝" : "가까운 수거함 QR을 폰 카메라로 찍어요"}</span>
               </div>
               <b className="font-num ml-auto text-[20px] text-coral" data-testid="pending-count">
                 {Math.max(1, pending)}

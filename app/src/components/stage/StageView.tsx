@@ -11,7 +11,7 @@ import Kkaebi from "@/components/app/Kkaebi";
 import { alleyLevel, hasAlley } from "@/lib/alleys";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
-import { CONGEST_COLOR, CROWD_MULT, fmtPop, hhmm } from "@/lib/live";
+import { CONGEST_COLOR, CROWD_MULT } from "@/lib/live";
 import { useLive } from "@/lib/use-live";
 import { fmtClock, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
@@ -120,16 +120,14 @@ export default function StageView() {
               className="flex items-center gap-2.5 rounded-full bg-ink2/80 px-4 py-1.5 text-[18px] font-bold text-on-dark2"
               data-testid="stage-crowd"
               data-level={crowd.now.level}
-              title="서울시 실시간 도시데이터(OA-21285)"
             >
               <span className="h-3 w-3 rounded-full" style={{ background: CONGEST_COLOR[crowd.now.level], boxShadow: `0 0 12px ${CONGEST_COLOR[crowd.now.level]}` }} />
-              지금 {crowd.place} <b className="text-white">{crowd.now.level}</b> · {fmtPop(crowd.now.min, crowd.now.max)}
+              {crowd.place} 지금 <b className="text-white">{crowd.now.level}</b>
               {CROWD_MULT[crowd.now.level] > 1 && (
                 <b className="rounded-full bg-coral px-2.5 py-0.5 text-[16px] text-white" data-testid="stage-mult">
-                  보너스 ×{CROWD_MULT[crowd.now.level]}
+                  점수 ×{CROWD_MULT[crowd.now.level]}
                 </b>
               )}
-              <span className="font-num text-[15px] text-on-dark3">{hhmm(crowd.now.at)} 서울시 도시데이터</span>
             </span>
           )}
           <span className="ml-auto flex items-center gap-2 text-[18px] font-bold text-on-dark2" data-testid="stage-live">
@@ -207,12 +205,12 @@ export default function StageView() {
               <Hex className="fill-lime" /> 정화
             </span>
             <span className="flex items-center gap-2">
-              <Hex className="fill-coral" /> 남은 칸(수거함 1곳씩)
+              <Hex className="fill-coral" /> 남은 칸
             </span>
             <span className="flex items-center gap-2">
-              <Hex className="fill-coral-d/60" /> 위험 지수(금요일 22시)
+              <Hex className="fill-coral-d/60" /> 쓰레기 많은 곳
             </span>
-            <span className="ml-auto text-[16px] text-on-dark3">위험 지수: 서울 열린데이터광장 · 지도 © OpenStreetMap</span>
+            <span className="ml-auto text-[16px] text-on-dark3">출처 서울 열린데이터광장 · 지도 © OpenStreetMap</span>
           </div>
         </section>
 
@@ -221,7 +219,6 @@ export default function StageView() {
           <div className="flex items-center gap-3">
             <span className="h-3 w-3 rounded-full bg-coral" />
             <b className="font-head text-[30px] text-white">실시간 크루 순위</b>
-            <span className="text-[18px] text-on-dark2">전광판</span>
             <span className="ml-auto flex gap-8 pr-2 text-[18px] font-bold text-on-dark2">
               <span>정화 칸</span>
               <span>점수</span>
@@ -230,7 +227,7 @@ export default function StageView() {
           <ol className="mt-4 flex flex-col gap-1.5">
             {board.length === 0 && (
               <li className="rounded-[14px] border border-dashed border-white/20 px-5 py-8 text-center text-[22px] text-on-dark2">
-                첫 칸을 밝힐 크루를 기다려요
+                첫 칸의 주인공은 누구?
               </li>
             )}
             {board.slice(0, 6).map((b, i) => (
@@ -243,7 +240,7 @@ export default function StageView() {
         <section className="glass absolute top-[622px] left-[1228px] h-[298px] w-[380px] rounded-[24px] px-6 py-5" data-testid="stage-feed">
           <b className="font-head text-[24px] text-white">최근 줍기</b>
           <ul className="mt-3 flex flex-col gap-2.5">
-            {events.length === 0 && <li className="text-[18px] text-on-dark3">아직 없어요</li>}
+            {events.length === 0 && <li className="text-[18px] text-on-dark3">아직 조용해요…</li>}
             {events.slice(0, 4).map((e) => {
               const it = CATALOG_BY_ID[e.item] ?? CATALOG_BY_ID.other;
               const kb = KKAEBI[e.item];
@@ -278,7 +275,7 @@ export default function StageView() {
             <QrCode className="h-[150px] w-[150px] text-ink" />
           )}
           <p className="mt-2 text-[19px] leading-tight font-extrabold text-ink">QR 찍고 바로 참여</p>
-          <p className="text-[14px] font-bold text-muted">설치 없이 · 크루 자동 생성</p>
+          <p className="text-[14px] font-bold text-muted">설치 없이 바로!</p>
         </section>
 
         {/* 결론 띠 */}
@@ -289,7 +286,7 @@ export default function StageView() {
               {totalPickups}
               <small className="font-sans ml-1 text-[24px] font-extrabold">개</small>
             </span>
-            <span className="text-[26px] font-extrabold text-white">줍고 · 찍고 · 수거함 QR — 치운 칸이 반딧불처럼 켜져요</span>
+            <span className="text-[26px] font-extrabold text-white">줍고, 찍고, 수거함에 쏙! 치운 칸에 불이 켜져요</span>
             <span className="ml-auto text-[18px] text-on-dark3">크루 {board.length}팀 · 정화 칸 {cleared.length}/{targets.length}</span>
           </div>
         </footer>
@@ -337,7 +334,7 @@ export default function StageView() {
             <div className="text-center">
               <p className="font-head text-[96px] leading-none text-white">곧 시작해요</p>
               <p className="mt-5 text-[34px] font-bold text-on-dark2">
-                {raid.minutes ?? 5}분 동안 건대 골목 칸 {targets.length}개를 치워 차지하세요
+                {raid.minutes ?? 5}분 안에 골목 {targets.length}칸을 먼저 치우는 크루가 이겨요!
               </p>
             </div>
           </div>

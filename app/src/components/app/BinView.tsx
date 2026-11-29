@@ -10,6 +10,7 @@ import { Camera, Droplets, MapPinned, Navigation, Sparkles, Users } from "lucide
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
+import InfoTip from "@/components/InfoTip";
 import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
@@ -79,10 +80,7 @@ export default function BinView() {
               data-testid="bin-crowd"
               data-mult={ok.crowd.mult}
             >
-              <Users className="h-4 w-4" /> 인파 보너스 ×{ok.crowd.mult}
-              <span className="font-bold opacity-85">
-                · 지금 {ok.crowd.place} {ok.crowd.level}
-              </span>
+              <Users className="h-4 w-4" /> 붐빌 때 치웠다! 점수 ×{ok.crowd.mult}
             </p>
           )}
           {ok.items.some((it) => it.kkaebi) && (
@@ -151,7 +149,7 @@ export default function BinView() {
             className="mx-auto mt-5 flex h-[52px] w-full max-w-sm items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
             data-testid="bin-to-map"
           >
-            <MapPinned className="h-5 w-5" /> 반딧불 맵에서 보기 →
+            <MapPinned className="h-5 w-5" /> 반딧불 맵에서 보기
           </Link>
           <Link href="/capture" className="mx-auto mt-3 flex h-12 w-full max-w-sm items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
             또 줍기
@@ -266,7 +264,13 @@ function Wash({ cellId }: { cellId: string }) {
       <div className="glass mt-2 flex items-center gap-3 rounded-[16px] px-4 py-3">
         <Droplets className="h-6 w-6 flex-none text-on-dark" />
         <div className="min-w-0">
-          <p className="truncate text-[15.5px] font-extrabold text-white">{p.name}</p>
+          <p className="flex items-center gap-1 text-[15.5px] font-extrabold text-white">
+            <span className="truncate">{p.name}</span>
+            <InfoTip label="화장실 정보 출처" test="wash-info">
+              개방 시간은 현장 사정에 따라 다를 수 있어요.
+              <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {TOILET_SOURCE}</span>
+            </InfoTip>
+          </p>
           <p className="truncate text-[12.5px] text-on-dark2">
             수거함에서 <b className="font-num text-[14px] text-white">{near.dist}m</b> · {p.until ? `${p.until}까지` : OPEN_LABEL[p.open]} · {p.kind}
           </p>
@@ -281,7 +285,6 @@ function Wash({ cellId }: { cellId: string }) {
           <Navigation className="h-4 w-4" /> 길찾기
         </a>
       </div>
-      <p className="mt-1 text-[10.5px] text-on-dark3">{TOILET_SOURCE} · 개방 시간은 현장 사정에 따라 다를 수 있어요</p>
     </div>
   );
 }
@@ -321,7 +324,7 @@ function Alleys({ ok }: { ok: Ok }) {
         ))}
       </div>
       <p className="mt-1.5 text-left text-[13px] text-on-dark2">
-        {when} 건대맛의거리 골목 <b className="font-num text-[15px] text-lime">{cleanN}</b>/{all.length} 정화 · 다 치우면 원래 색을 되찾아요
+        {when} 골목 <b className="font-num text-[15px] text-lime">{cleanN}</b>/{all.length} 정화! 다 치우면 골목이 환해져요
       </p>
     </div>
   );

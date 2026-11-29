@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Check, Link2 } from "lucide-react";
+import InfoTip from "@/components/InfoTip";
 import { joinOrCreate, type Me } from "@/lib/me";
 
 export default function JoinView() {
@@ -41,22 +42,19 @@ export default function JoinView() {
     <main className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-ink px-5 py-8" data-testid="join-page" data-ready={me ? "1" : "0"}>
       <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-lime/20 blur-3xl" />
       <div className="relative">
-        <span className="chip chip-od">설치 없는 QR 웹앱</span>
         <h1 className="font-head mt-5 text-[34px] leading-[1.12] text-white">
           QR 한 번이면
           <br />
-          <span className="text-lime">바로 퀘스트</span>
+          <span className="text-lime">바로 퀘스트!</span>
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">
-          쓰레기를 줍고 찍고, 수거함 QR로 인증하면 골목 칸이 반딧불처럼 켜져요.
-        </p>
+        <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">줍고, 찍고, 수거함에 쏙! 그러면 골목에 불이 켜져요.</p>
       </div>
 
       <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">
-        {!me && !error && <p className="text-[15px] text-on-dark2">크루를 준비하는 중…</p>}
+        {!me && !error && <p className="text-[15px] text-on-dark2">크루 만드는 중…</p>}
         {error && (
-          <p className="text-[15px] text-coral" role="alert">
-            시작하지 못했어요: {error}
+          <p className="text-[15px] text-coral" role="alert" title={error}>
+            앗, 시작을 못 했어요. 새로고침해 주세요
           </p>
         )}
         {me?.crew && (
@@ -65,13 +63,14 @@ export default function JoinView() {
             <p className="font-head mt-1 text-[30px] leading-tight text-lime" data-testid="join-crew">
               {me.crew.name}
             </p>
-            <p className="mt-1 text-[14px] text-on-dark2">{me.nickname} · 2인 이상 함께 다니기</p>
+            <p className="mt-1 text-[14px] text-on-dark2">{me.nickname}</p>
+            <p className="mt-2 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-bold text-on-dark">밤엔 둘 이상 같이 다녀요</p>
             <button
               onClick={share}
               className="mt-4 flex h-11 items-center gap-2 rounded-[11px] border border-white/25 px-4 text-[14px] font-bold text-on-dark"
             >
               {copied ? <Check className="h-4 w-4 text-lime" /> : <Link2 className="h-4 w-4" />}
-              {copied ? "초대 링크를 보냈어요" : "크루 초대 링크"}
+              {copied ? "링크 보냈어요!" : "친구 부르기"}
             </button>
           </>
         )}
@@ -84,9 +83,14 @@ export default function JoinView() {
           data-testid="join-go"
           className={`flex h-[52px] items-center justify-center rounded-[12px] text-[17px] font-extrabold ${me ? "bg-lime text-ink" : "pointer-events-none bg-white/10 text-on-dark3"}`}
         >
-          반딧불 맵으로 →
+          출발!
         </Link>
-        <p className="text-center text-[12.5px] text-on-dark3">위치는 칸 단위로만 · 사진은 인식에만 사용</p>
+        <p className="flex items-center justify-center gap-1 text-center text-[12.5px] text-on-dark3">
+          개인정보는 이렇게 다뤄요
+          <InfoTip label="개인정보 안내" title="개인정보">
+            위치는 40m 칸 단위로만 남아요. 사진은 쓰레기 인식에만 쓰고 다른 사람에게 보이지 않아요. 로그인 없이 이 기기에만 기억해요.
+          </InfoTip>
+        </p>
       </div>
     </main>
   );

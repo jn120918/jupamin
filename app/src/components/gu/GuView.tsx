@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck } from "lucide-react";
 import GuMap, { GuLegend } from "@/components/gu/GuMap";
+import InfoTip from "@/components/InfoTip";
 import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
 import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
 import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
@@ -230,7 +231,7 @@ function Body({
   // 투입 시각: 오늘 해산 예상(서울시 실시간 도시데이터) → 없으면 이 기간 실제로 가장 많이 주운 밤 시각 다음 → 없으면 22시 다음
   const nightPeak = NIGHT_BARS.reduce((b, h) => (d.hours[h] > d.hours[b] ? h : b), NIGHT_BARS[0]);
   const after = d.hours[nightPeak] > 0 ? (nightPeak + 1) % 24 : (GU_HOUR + 1) % 24;
-  const go = live?.dispersal ? { at: hhmm(live.dispersal.to), why: `오늘 ${hourOf(live.dispersal.from)}시 → ${hourOf(live.dispersal.to)}시에 약 ${fmtCount(live.dispersal.drop)} 명이 빠져요(해산 예상)` } : null;
+  const go = live?.dispersal ? { at: hhmm(live.dispersal.to), why: `오늘 ${hourOf(live.dispersal.from)}시에서 ${hourOf(live.dispersal.to)}시 사이 약 ${fmtCount(live.dispersal.drop)} 명이 빠져요` } : null;
 
   return (
     <div data-testid="gu-body">
@@ -250,10 +251,12 @@ function Body({
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: CONGEST_COLOR[live.now.level] }} />
               지금 {live.place} <b className="text-white">{live.now.level}</b>
               {live.dispersal ? <span className="chip chip-coral ml-1 h-6 px-2 text-[11.5px]">해산 {hourOf(live.dispersal.to)}시</span> : null}
+              <InfoTip label="실시간 인파 출처" test="gu-live-info">
+                {hhmm(live.now.at)} 기준이에요. 해산은 앞으로 12시간 인구 예측에서 사람이 가장 많이 빠지는 때예요.
+                <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {LIVE_SOURCE}</span>
+              </InfoTip>
             </span>
-            <span className="mt-0.5 block text-[11px] text-on-dark3">
-              {hhmm(live.now.at)} {LIVE_SOURCE}
-            </span>
+
           </div>
         )}
       </header>
@@ -264,16 +267,21 @@ function Body({
         <Tile k="추정 무게" v={w.v} u={w.unit} sub={`재활용으로 ${t.grams ? pct(t.recycledGrams / t.grams) : "0%"}`} />
         <Tile k="참여 청년" v={String(t.users)} u="명" sub={`크루 ${t.crews}팀 · 레이드 ${t.raids}회`} />
         <Tile k="치운 위험 칸" v={`${cleanedWatch}/${plan.watch.length}`} u="칸" sub={`높음 칸 ${cleanedHigh}/${plan.high.length}`} test="gu-tile-cleaned" />
-        <Tile k="잔존 칸" v={String(plan.remain.length)} u="칸" sub="위험한데 이 기간 아무도 안 치움" coral test="gu-tile-remain" />
-        <Tile k="인파 보너스 수거" v={String(t.boosted)} u="개" sub="붐빌 때 치운 것(×1.5·×2)" />
+        <Tile k="잔존 칸" v={String(plan.remain.length)} u="칸" sub="아직 안 치운 위험 칸" coral test="gu-tile-remain" />
+        <Tile k="인파 보너스 수거" v={String(t.boosted)} u="개" sub="붐빌 때 치운 것" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         {/* 지도 */}
         <section className="rounded-[16px] bg-white p-3.5">
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
-            칸별 위험 · 수거 · 청결기동대 동선
-            <span className="ml-auto text-[12px] font-bold text-muted">한 변 40m 육각 칸 {cells.length}개</span>
+            칸별 위험과 청결기동대 동선
+            <span className="ml-auto">
+              <InfoTip label="지도 보는 법" title="지도 보는 법" className="text-muted" test="gu-map-info">
+                한 칸은 한 변 40m 육각형이에요({cells.length}칸). 색이 진할수록 금·토 {GU_HOUR}시에 쓰레기가 많이 나오는 곳이고, 빗금 칸은 이 기간 누군가 치운
+                곳이에요. 칸에 마우스를 올리면 골목과 수거량이 나와요.
+              </InfoTip>
+            </span>
           </h2>
           <div className="mt-2">
             <GuMap cells={cells} counts={counts} route={plan.route} binCands={plan.binCands} toilets={toilets} bins={area === "kondae" ? (ctx?.bins ?? []) : []} />
@@ -298,7 +306,7 @@ function Body({
                 <>
                   <b className="font-head text-[18px]">{String(after).padStart(2, "0")}:00 투입</b>
                   <span className="block text-muted">
-                    {d.hours[nightPeak] > 0 ? `이 기간 ${nightPeak}시에 가장 많이 주웠어요 — 그 뒤` : `금·토 ${GU_HOUR}시 위험 피크 뒤`}
+                    {d.hours[nightPeak] > 0 ? `이 기간엔 ${nightPeak}시에 가장 많이 주웠어요` : `금·토 ${GU_HOUR}시가 가장 지저분해요`}
                   </span>
                 </>
               )}
@@ -322,13 +330,16 @@ function Body({
             </ol>
           ) : (
             <p className="mt-1.5 rounded-[9px] bg-lime-50 px-3 py-2 text-[13px]" data-testid="gu-route-empty">
-              이 기간에 위험 칸을 모두 치웠어요 — 청결기동대는 아침 정리만
+              위험 칸을 모두 치웠어요. 아침 정리만 하면 돼요
             </p>
           )}
 
           <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
             <Trash2 className="h-4 w-4" /> 임시 휴지통 후보
-            <span className="text-[12px] font-bold text-muted">가장 가까운 가로휴지통 {BIN_FAR_M}m 밖</span>
+            <InfoTip label="휴지통 후보 기준" title="고른 기준" className="text-muted" test="gu-bins-info">
+              가장 가까운 가로휴지통이 {BIN_FAR_M}m 넘게 먼 칸 중에서 위험이 높고 실제로 많이 주운 곳을 골목마다 하나씩 골랐어요. 가로휴지통 위치는 주소를 근처 가게 좌표로
+              맞춘 근사값이에요.
+            </InfoTip>
           </h3>
           {area === "kondae" ? (
             <ul className="mt-1.5 space-y-1" data-testid="gu-bins">
@@ -344,14 +355,15 @@ function Body({
               {!plan.binCands.length && <li className="text-[13px] text-muted">휴지통이 먼 위험 칸이 없어요</li>}
             </ul>
           ) : (
-            <p className="mt-1.5 text-[13px] text-muted">뚝섬한강공원은 공원 쓰레기통·한강사업본부 수거 체계라 가로휴지통 자료(OA-15069)와 따로 봐요</p>
+            <p className="mt-1.5 text-[13px] text-muted">한강공원은 한강사업본부가 쓰레기통을 따로 관리해요</p>
           )}
 
           <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
             <Droplets className="h-4 w-4" /> 화장실 안내 표지 후보
           </h3>
           <p className="mt-0.5 text-[12.5px] text-muted" data-testid="gu-wash-summary">
-            위험 높음 칸 {plan.high.length}곳 중 {plan.highNear}곳은 {WASH_NEAR_M}m 안에 밤에 여는 화장실이 있어요 — 새로 짓기보다 &lsquo;여기 있어요&rsquo; 안내가 먼저
+            {plan.highNear === plan.high.length ? `위험 칸 ${plan.high.length}곳 모두` : `위험 칸 ${plan.high.length}곳 중 ${plan.highNear}곳은`} {WASH_NEAR_M}m 안에 밤에 여는
+            화장실이 있어요. 새로 짓기보다 안내 표지부터 붙이면 돼요.
           </p>
           <ul className="mt-1.5 space-y-1" data-testid="gu-wash">
             {plan.wash.slice(0, 4).map((x) => (
@@ -371,8 +383,12 @@ function Body({
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-hours">
-          <h2 className="text-[15px] font-extrabold">위험 예측 vs 실제 수거 · 밤 시각별</h2>
-          <p className="text-[12px] text-muted">둘 다 가장 높은 시각 = 100 으로 맞춰 견줘요(축 하나)</p>
+          <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold">
+            밤 시각별 예측과 실제
+            <InfoTip label="그래프 보는 법" className="text-muted" test="gu-hours-info">
+              두 그래프 모두 가장 높은 시각을 꽉 차게 그려 모양을 견줘요. 예측은 생활인구·S-DoT 유동인구로 만든 금·토 시간대 계수, 실제는 이 기간에 주운 시각이에요.
+            </InfoTip>
+          </h2>
           <Bars label="실제 수거" values={NIGHT_BARS.map((h) => d.hours[h])} fmt={(n) => `${n}개`} color="#5E8A12" test="gu-hours-actual" />
           <Bars label="위험 예측" values={NIGHT_BARS.map((h) => meta?.hourly_factor[area]?.[h] ?? 0)} fmt={(n) => `계수 ${n.toFixed(2)}`} color="#E2754F" />
           <div className="font-num mt-1 flex text-[11px] text-muted">
@@ -382,11 +398,10 @@ function Body({
               </span>
             ))}
           </div>
-          <p className="mt-1.5 text-[11.5px] text-muted">예측: 생활인구·S-DoT 시간대 계수(금·토) · 실제: 이 기간 주운 시각</p>
         </section>
 
         <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-items">
-          <h2 className="text-[15px] font-extrabold">무엇이 나왔나 · 품목 상위</h2>
+          <h2 className="text-[15px] font-extrabold">많이 나온 쓰레기</h2>
           {d.items.length ? (
             <ul className="mt-2 space-y-1.5">
               {d.items.slice(0, 6).map((it) => (
@@ -408,10 +423,16 @@ function Body({
         </section>
 
         <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-baseline">
-          <h2 className="text-[15px] font-extrabold">효과 측정 기준선</h2>
+          <h2 className="text-[15px] font-extrabold">효과 측정</h2>
           {ctx?.cleanComplaints?.length ? (
             <>
-              <p className="text-[12px] text-muted">서울 &lsquo;청소&rsquo; 불편신고 · 월별(서울 전체)</p>
+              <p className="flex items-center gap-1 text-[12px] text-muted">
+                서울 청소 민원(월별)
+                <InfoTip label="민원 자료 안내" className="text-muted" test="gu-baseline-info">
+                  서울 전체 &lsquo;청소&rsquo; 분야 불편신고예요. 공개 자료는 구·분야 단위까지만 있어서, 골목 단위 민원은 광진구 자료를 받아 실증 전후로 비교해요.
+                  <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {ctx.cleanSource}</span>
+                </InfoTip>
+              </p>
               <Bars label="" values={ctx.cleanComplaints.map((x) => x.n)} fmt={(n) => `${n.toLocaleString()}건`} color="#8791A4" titles={ctx.cleanComplaints.map((x) => x.ym)} />
               <div className="font-num flex justify-between text-[11px] text-muted">
                 <span>{ctx.cleanComplaints[0].ym}</span>
@@ -421,22 +442,32 @@ function Body({
           ) : null}
           <ul className="mt-2 space-y-1 text-[12.5px]">
             <li>
-              <b>아침 청소 시간·인력</b> — 광진구 미화원·청결기동대 기록으로 실증 전후 비교, 목표 <b>20% 감소</b>
+              아침 청소 시간 <b>20% 줄이기</b>
             </li>
+            <li>골목 쓰레기 민원 줄이기</li>
             <li>
-              <b>구역 쓰레기 민원</b> — 구청 자료 연동(공개 자료는 구·분야 단위까지), 감소 추세 확인
-            </li>
-            <li>
-              <b>치운 위험 칸</b> — 이 화면 숫자(지금 {cleanedWatch}/{plan.watch.length})
+              치운 위험 칸 늘리기 <span className="text-muted">(지금 {cleanedWatch}/{plan.watch.length})</span>
             </li>
           </ul>
         </section>
       </div>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-muted">
-        수거 = 수거함 QR 인증까지 끝난 줍기(운영 DB, 시연·테스트 기록 포함) · 위험 = 서울 열린데이터광장 인허가(OA-23056·23059)·생활인구(OA-23016, 서울시·KT)·S-DoT(OA-15964)
-        · {ctx?.binsSource ?? "가로휴지통(OA-15069)"} · {TOILET_SOURCE} · {ctx?.cleanSource ?? ""} · 해산 = {LIVE_SOURCE} · 동선 = 남은 위험 칸 상위 {plan.route.length}곳을 가장
-        위험한 칸부터 가까운 칸으로 이은 것(걷기 시속 4km) · 시연용 화면
+      <p className="mt-4 flex items-center gap-1 text-[11.5px] text-muted">
+        출처: 서울 열린데이터광장, 줍파민 수거 기록
+        <InfoTip label="데이터 출처와 계산" title="데이터 출처와 계산" className="text-muted" test="gu-src">
+          <span className="block">수거: 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함)</span>
+          <span className="block">위험: 음식점 인허가(OA-23056·23059) · 생활인구(OA-23016, 서울시·KT) · S-DoT(OA-15964)</span>
+          <span className="block">{ctx?.binsSource ?? "가로휴지통(OA-15069)"}</span>
+          <span className="block">{TOILET_SOURCE}</span>
+          <span className="block">해산: {LIVE_SOURCE}</span>
+          <span className="mt-1.5 block text-on-dark3">
+            동선은 남은 위험 칸 상위 {plan.route.length}곳을 가장 위험한 칸부터 가까운 칸으로 이었어요. 걷는 시간은 시속 4km로 셈해요.
+          </span>
+        </InfoTip>
+      </p>
+      <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
+        수거는 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함), 위험은 음식점 인허가·생활인구(서울시·KT)·S-DoT, 휴지통은 OA-15069(주소 근사), 화장실은 OA-22586, 해산은
+        서울시 실시간 도시데이터예요. 동선은 남은 위험 칸을 가장 위험한 칸부터 가까운 칸으로 이었어요.
       </p>
     </div>
   );
