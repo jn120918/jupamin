@@ -51,8 +51,8 @@
   <img data-photo class="bg" src="../assets/art/c01_toc_bg.jpg">
   <div class="sh"></div>
 
-  <div class="cap ttl" data-head data-stroke="0F1522:6:5">오늘 밝힐 다섯 칸</div>
-  <div class="lead">발표 순서 = <b>서울 밤 지도</b>의 <em>칸을 하나씩 밝히는</em> 순서</div>
+  <div class="cap ttl" data-head data-stroke="0F1522:6:5">쓰레기 하나의 한 바퀴</div>
+  <div class="lead">버려진 캔 하나가 <b>골목 가게의 매출</b>로 <em>돌아오기까지</em></div>
 
   <div class="glass hud">
     <div class="h"><b>밝힌 칸</b><span class="n" data-num>0 / 5</span></div>
@@ -68,7 +68,7 @@
     <div class="row" id="exprow"></div>
   </div>
 
-  <div class="foot"><b>팀 으라차차</b><i></i><span>예선 기획안</span><i></i><span>2026. 12.</span></div>
+  <div class="foot"><b>팀 으라차차</b><i></i><span>본선 발표</span><i></i><span>2026. 12.</span></div>
   <div class="ai" style="right:28px; top:690px">연출 이미지(생성형 AI)</div>
 </div>
 <script>
@@ -77,11 +77,11 @@
   const Rt = 140, R = 132, DX = 1.5 * Rt, DY = Rt * Math.sqrt(3) / 2;
   const X0 = 220, YH = 308;
   const S = [
-    { no: '1단계', nm: '어둠', ds: ['건대 골목·한강 밤 쓰레기', '처벌 중심 규제'], pg: '4~8장', ev: '타당성' },
-    { no: '2단계', nm: '퀘스트', ds: ['청년이 줍는 게임', '클린 레이드'], pg: '9~15장', ev: '창의성' },
-    { no: '3단계', nm: '엔진', ds: ['열린데이터 10종 위험 지수', '사전 분석'], pg: '16~18장', ev: '완성도' },
-    { no: '4단계', nm: '레이드', ds: ['본선 MVP', '실증·성과 지표'], pg: '19~21장', ev: '완성도·실증' },
-    { no: '5단계', nm: '정화', ds: ['가격 근거, 기업 리포트', 'PoC, 제도 6건'], pg: '22~26장', ev: '사업성·제도' },
+    { no: '1단계', nm: '어둠', ds: ['골목에 쌓이는 밤 쓰레기', '빠져 있는 기업'], pg: '4~6장', ev: '타당성' },
+    { no: '2단계', nm: '줍는다', ds: ['반딧불 맵과 줍깨비', '클린 레이드'], pg: '7~10장', ev: '창의성' },
+    { no: '3단계', nm: '쌓인다', ds: ['진짜로 치운 기록만', '열린데이터 위험 지수'], pg: '11~12장', ev: '완성도' },
+    { no: '4단계', nm: '나눈다', ds: ['기업·주최사·구청이', '치울 비용을 나눔'], pg: '13~16장', ev: '사업성' },
+    { no: '5단계', nm: '돌아온다', ds: ['골목 쿠폰, 본선 한 바퀴', '실증과 제도'], pg: '17~21장', ev: '실증·제도' },
   ];
   const hex = (cx, cy, r) => { const p = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
   let g = '';
@@ -106,11 +106,11 @@
 
   // ── 대회가 기대한 결과물
   const E = [
-    ['누가·어디서', '이용 대상·장소', '10장'],
-    ['열린데이터 결합', '10종', '4~8, 16~17장'],
-    ['Working MVP', '심사위원 체험', '19장'],
-    ['실증 계획', '장소·기간·지표', '20~21장'],
-    ['정책·제도 개선', '근거 데이터', '26장'],
+    ['누가·어디서', '이용 대상·장소', '19, 26장'],
+    ['열린데이터 결합', '10종', '4~5, 12장'],
+    ['Working MVP', '심사위원 체험', '18장'],
+    ['실증 계획', '장소·기간·지표', '19~20장'],
+    ['정책·제도 개선', '근거 데이터', '21장'],
   ];
   const exp = document.getElementById('exprow');
   E.forEach(([t, s, p], i) => {

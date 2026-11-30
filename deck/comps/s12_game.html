@@ -87,18 +87,15 @@
 
   <!-- 도감 -->
   <div class="card dx">
-    <div class="hd"><b data-head>도감 카드</b><span class="chip o">품목 약 30종 × 브랜드 변형</span></div>
+    <div class="hd"><b data-head>도감 카드</b><span class="chip o">줍깨비 32종, 세 번 넣으면 진화</span></div>
     <div class="dc" style="left:20px"><span class="no" data-pix>No.01</span>
-      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
-      <span class="ic"><i data-lucide="cup-soda"></i></span><div class="nm">플라스틱 컵</div><div class="sr">★<i data-nolegi>★★</i></div></div>
+      <img data-photo style="position:absolute; left:22px; top:34px; width:62px; height:62px" src="../assets/art/k_cup.png"><div class="nm">컵깨비</div><div class="sr">★<i data-nolegi>★★</i></div></div>
     <div class="dc" style="left:133px"><span class="no" data-pix>No.02</span>
-      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
-      <span class="ic"><i data-lucide="cylinder"></i></span><div class="nm">알루미늄 캔</div><div class="sr">★★<i data-nolegi>★</i></div></div>
+      <img data-photo style="position:absolute; left:22px; top:34px; width:62px; height:62px" src="../assets/art/k_can.png"><div class="nm">캔깨비</div><div class="sr">★<i data-nolegi>★★</i></div></div>
     <div class="dc" style="left:246px"><span class="no" data-pix>No.03</span>
-      <svg class="hx6" width="54" height="48" viewBox="0 0 54 48"><polygon points="53,24 40,47 14,47 1,24 14,1 40,1" fill="#EEF9C8" stroke="#D2F54A" stroke-width="2"/></svg>
-      <span class="ic"><i data-lucide="cigarette"></i></span><div class="nm">담배꽁초</div><div class="sr">★<i data-nolegi>★★</i></div></div>
+      <img data-photo style="position:absolute; left:22px; top:34px; width:62px; height:62px" src="../assets/art/k_butt.png"><div class="nm">꽁깨비</div><div class="sr">★<i data-nolegi>★★</i></div></div>
     <div class="dc q" style="left:359px"><span class="no" data-pix>No.??</span>
-      <div class="qq" data-num>?</div><div class="nm">이번 주 한정</div><div class="sr">★★★</div></div>
+      <div class="qq" data-num>?</div><div class="nm">숨은 희귀</div><div class="sr">★★★</div></div>
   </div>
 
   <!-- 근거 -->
@@ -117,7 +114,7 @@
     <div class="bar"><span class="num" data-num>4<small>단</small></span><span class="tail">골목 쿠폰부터 시즌 배지까지</span>
       <span class="basis">원더플 캠페인 시즌 6 발표(2025.7.)</span></div>
   </div>
-  <div class="k-basis">출처: 한국코카콜라 원더플 캠페인 시즌 6(2025.7.), 내 손안에 서울(러닝순찰대), 서울시 줍깅 서포터즈 모집 공고. 도감 품목·희귀도는 설계 예시</div>
+  <div class="k-basis">출처: 한국코카콜라 원더플 캠페인 시즌 6(2025.7.), 내 손안에 서울(러닝순찰대), 서울시 줍깅 서포터즈 모집 공고. 3·4단 보상은 실증 때 연계 예정</div>
 </div>
 <script>
 (() => {
@@ -125,7 +122,7 @@
   const CX = 250, CY = 246, RR = 150, HR = 48;
   const steps = [
     ['map-pin', '퀘스트 수락'], ['camera', '줍기 촬영'], ['scan-line', 'AI 인식'], ['package-check', '버리기 인증'],
-    ['sparkles', '칸 정화'], ['ticket', '보상'], ['share-2', '공유']];
+    ['sparkles', '칸 정화'], ['ticket', '골목 쿠폰'], ['store', '가게에서']];
   const hex = (x, y, r) => { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; p.push(`${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); };
   let g = `<circle cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="#D5D8CE" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
   const pos = steps.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 7; return [CX + RR * Math.cos(a), CY + RR * Math.sin(a), a]; });

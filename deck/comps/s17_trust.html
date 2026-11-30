@@ -75,7 +75,7 @@
       <polygon points="33,11 41,15 33,19" fill="#5E6676"/>
       <polygon points="49,1 63,1 70,15 63,29 49,29 42,15" fill="#D2F54A" stroke="#0F1522" stroke-width="2"/>
     </svg>
-    <b data-head>칸 청결도</b><div class="t">전후 사진 비교로 판정</div>
+    <b data-head>칸 몫</b><div class="t">다 치운 칸은 0점</div>
   </div>
   <svg class="brk" width="540" height="14" viewBox="0 0 540 14">
     <polyline points="4,1 4,9 347,9 347,1" fill="none" stroke="#0F1522" stroke-width="2"/>
@@ -86,8 +86,8 @@
 
   <div class="rw">
     <span class="chip l">보상 기준</span>
-    <span class="ln"><span class="del" data-strike="0" data-sw="2.5" data-nolegi>주운 개수</span><i data-lucide="arrow-right"></i><b data-head>칸 청결도 결과</b><span class="e" style="margin-left:-5px">에 비례</span></span>
-    <span class="cap2">1인 일일 상한</span>
+    <span class="ln"><span class="del" data-strike="0" data-sw="2.5" data-nolegi>주운 개수</span><i data-lucide="arrow-right"></i><b data-head>칸이 깨끗해진 만큼</b><span class="e" style="margin-left:-3px"> 보상</span></span>
+    <span class="cap2">하룻밤 30개까지</span>
   </div>
 
   <!-- 위험 ↔ 설계 -->
@@ -97,11 +97,11 @@
     <div class="thl"></div>
   </div>
 
-  <div class="k-basis">기준: 예선 기획안 4-3 어뷰징·안전 설계. 사진은 회수기 버리기 인증 장면 연출</div>
+  <div class="k-basis">앱에 넣은 점수 규칙(2026.11.30). 칸 몫은 위험 기본값에 비례한 시연용 추정(20~120개). 사진은 버리기 인증 장면 연출</div>
   <div class="k-lower">
     <div class="tab" data-head>어뷰징</div>
-    <div class="bar"><span class="num" data-num>0<small>P</small></span><span class="tail">지정 구역 밖, 생활 쓰레기 유형은 0점</span>
-      <span class="basis">보상은 칸 청결도에 비례</span></div>
+    <div class="bar"><span class="num" data-num>0<small>P</small></span><span class="tail">시간 밖, 다 치운 칸, 같은 사진, 생활 쓰레기</span>
+      <span class="basis">점수만 막고 기록은 남김</span></div>
   </div>
 </div>
 <script>
@@ -111,11 +111,11 @@
   document.querySelectorAll('.stp .ic[data-ic]').forEach((e) => { e.innerHTML = HEX + `<i data-lucide="${e.dataset.ic}"></i>`; });
 
   const R = [
-    ['house', '집 쓰레기로 포인트 벌기', [['지정 핫스팟·21~03시에만 보상, 1인 일일 상한'], ['종량제 봉투·음식물은', '0P']], '보상 기준'],
-    ['copy', '같은 쓰레기 반복 촬영', [['줍기와 버리기 2단계 인증'], ['중복 이미지·위치·시간 검증']], '1차·2차 인증'],
-    ['moon', '야간 안전', [['차도·공사장 제외 구역, 장갑·집게 키트'], ['2인 이상 크루 권장, 미성년자 22시 이후 제한·보호자 동의']], ''],
-    ['trash-2', '주운 쓰레기 처리', [['파트너 거점 수거함, 구청 줍깅 봉투'], ['레이드는 주최 측 수거 거점']], '2차 인증'],
-    ['eye-off', '개인정보', [['위치는 칸 단위로만 저장'], ['사진 속 얼굴·번호판 자동 흐림']], ''],
+    ['house', '집 쓰레기로 포인트 벌기', [['점수는 21~03시와 레이드 때만, 하룻밤 30개'], ['종량제 봉투는 AI가 거절', '0P']], '앱에 있음'],
+    ['copy', '같은 쓰레기 반복 촬영', [['줍기와 수거함 QR 2단계 인증'], ['사진 지문으로 같은 사진 다시 올리기 차단']], '앱에 있음'],
+    ['moon', '야간 안전', [['2인 이상 크루 권장, 장갑·집게 키트'], ['안전 구역·미성년 22시 이후 제한은 실증 때']], ''],
+    ['trash-2', '주운 쓰레기 처리', [['파트너 거점 수거함, 구청 줍깅 봉투'], ['레이드는 주최 측 수거 거점']], ''],
+    ['eye-off', '개인정보', [['위치는 칸 단위로만 저장'], ['얼굴·번호판을 찾아 흐려서 저장']], '앱에 있음'],
   ];
   const tb = document.getElementById('tb');
   R.forEach(([ic, rk, ds, ref], i) => {

@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 클린 레이드 — 환호하는 크루 사진 위 실제 무대 전광판 화면(크루 3팀이 뛴 5분 레이드). 오른쪽: 세 흐름 + 실측. */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; object-fit: cover; object-position: 50% 17%; }
+  .sh { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; background: linear-gradient(90deg, rgba(15,21,34,.82) 0%, rgba(15,21,34,.62) 60%, rgba(15,21,34,.45) 100%); }
+  .fr { position: absolute; left: 22px; top: 22px; width: 716px; height: 403px; border-radius: 14px; background: #0F1522; border: 3px solid #4A5875; }
+  .fi { position: absolute; left: 25px; top: 25px; width: 710px; height: 397px; border-radius: 11px; object-fit: cover; object-position: 0 0; }
+  .tg { position: absolute; left: 782px; top: 330px; height: 26px; padding: 0 11px; border-radius: 8px; background: rgba(15,21,34,.86); color: #fff; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tg i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+  .st { left: 762px; width: 496px; height: 92px; border-radius: 16px; }
+  .st .ic { position: absolute; left: 18px; top: 22px; width: 48px; height: 48px; border-radius: 13px; background: var(--lime); display: grid; place-items: center; color: var(--ink); }
+  .st .ic svg { width: 26px; height: 26px; }
+  .st b { position: absolute; left: 82px; top: 17px; font-size: 20px; color: #fff; white-space: nowrap; }
+  .st span.d { position: absolute; left: 82px; top: 52px; font-size: 15px; color: var(--on-dark); white-space: nowrap; }
+  .cap1 { left: 780px; top: 364px; font-size: 50px; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/raid.jpg">
+  <div class="sh"></div>
+  <div class="fr"></div><img data-photo class="fi" src="../assets/art/live_stage.jpg">
+  <div class="tg"><i></i>실제 전광판, 5분 레이드</div>
+  <div class="glass st" style="top:22px"><span class="ic"><i data-lucide="users-round"></i></span><b data-head>언제 열까요? 사람이 빠질 때</b><span class="d">서울시 12시간 인구 예측에서 해산 시각을 찾아 추천</span></div>
+  <div class="glass st" style="top:126px"><span class="ic"><i data-lucide="hexagon"></i></span><b data-head>30분 동안 칸을 차지해요</b><span class="d">먼저 치운 크루가 칸 주인, 붐빌 때 치우면 점수 2배</span></div>
+  <div class="glass st" style="top:230px"><span class="ic"><i data-lucide="truck"></i></span><b data-head>남은 칸에만 수거팀을 보내요</b><span class="d">2026 불꽃축제는 1,300명이 밤새 전체를 치움</span></div>
+  <div class="cap cap1" data-head data-stroke="0F1522:6:5">정화 완료!</div>
+  <div class="ai" style="right:16px; top:416px">연출 이미지(생성형 AI)</div>
+  <div class="k-basis on">화면: 2026.11.30 시험 레이드(크루 3팀, 줍기 6개). 불꽃축제 수거: 뉴데일리(2026.9.7.). 전광판 반영 시간은 운영 주소에서 잰 0.4~0.9초</div>
+  <div class="k-lower">
+    <div class="tab" data-head>레이드</div>
+    <div class="bar"><span class="num" data-num>1<small>초</small></span><span class="tail">수거함을 찍으면 무대 전광판에 뜨기까지</span>
+      <span class="basis">실측 0.4~0.9초</span></div>
+  </div>
+<script>window.lucide && lucide.createIcons();</script>
+</div></body></html>

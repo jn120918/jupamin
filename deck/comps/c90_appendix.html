@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x720">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 부록 — 질문이 나오면 여는 근거 장 목록 */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; }
+  .sh { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(15,21,34,.72); }
+  .ttl { left: 72px; top: 120px; font-size: 72px; }
+  .lead { position: absolute; left: 76px; top: 226px; font-size: 21px; color: var(--on-dark); white-space: nowrap; }
+  .ls { left: 72px; top: 300px; width: 1136px; height: 300px; border-radius: 20px; }
+  .r { position: absolute; width: 520px; height: 58px; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .r .p { flex: none; width: 62px; height: 34px; border-radius: 9px; background: var(--lime); color: var(--ink); font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+  .r b { font-size: 19px; color: #fff; }
+  .foot { position: absolute; left: 76px; top: 660px; font-size: 14px; color: var(--on-dark2); white-space: nowrap; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/c01_toc_bg.jpg"><div class="sh"></div>
+  <div class="cap ttl" data-head data-stroke="0F1522:6:5">부록</div>
+  <div class="lead">질문이 나오면 여는 근거예요</div>
+  <div class="glass ls" id="ls"></div>
+  <div class="foot">팀 으라차차, 본선 발표, 2026. 12.</div>
+</div>
+<script>
+(() => {
+  const L = [['24장', '왜 건대인가: 밤 청년 서울 5위'], ['25장', '휴지통은 정류장에, 쓰레기는 골목에'], ['26장', '누가 어디서 쓰나'], ['27장', '크루 새벽세탁소의 금요일 밤'],
+    ['28장', '비슷한 서비스와 다른 점'], ['29장', '직접 돌려 본 분석 6건'], ['30장', '가격의 근거와 시장']];
+  const ls = document.getElementById('ls');
+  L.forEach(([p, t], i) => {
+    const d = document.createElement('div'); d.className = 'r';
+    d.style.left = (30 + (i > 3 ? 560 : 0)) + 'px'; d.style.top = (26 + (i % 4) * 64) + 'px';
+    d.innerHTML = `<span class="p" data-num>${p}</span><b>${t}</b>`; ls.appendChild(d);
+  });
+})();
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 돌아온다 — 포인트가 같은 골목 가게로: 쿠폰(손님) → 사용 처리(상인) → 사용 완료(손님) + 구청 칸. 아래 돈 흐름 띠. */
+  .card { position: absolute; top: 0; height: 352px; border-radius: 16px; }
+  .step { position: absolute; top: 14px; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .step b { font-size: 18px; color: #fff; }
+  .step .num-c { background: var(--lime); color: var(--ink); }
+  .pf { position: absolute; top: 52px; width: 196px; height: 286px; border-radius: 22px; background: #0F1522; border: 3px solid #4A5875; }
+  .pi { position: absolute; top: 55px; width: 190px; height: 280px; border-radius: 19px; object-fit: cover; object-position: 50% 0; }
+  .sf { position: absolute; left: 328px; top: 52px; width: 310px; height: 286px; border-radius: 16px; background: #0F1522; border: 3px solid #4A5875; }
+  .si { position: absolute; left: 331px; top: 55px; width: 304px; height: 280px; border-radius: 13px; object-fit: cover; object-position: 50% 0; }
+  .ar { position: absolute; top: 178px; width: 34px; height: 34px; color: var(--lime); }
+  .ar svg { width: 34px; height: 34px; stroke-width: 2.8; }
+  .gt { position: absolute; left: 968px; top: 52px; width: 294px; height: 148px; border-radius: 14px; object-fit: cover; }
+  .nt { position: absolute; left: 968px; top: 214px; width: 294px; white-space: nowrap; font-size: 14.5px; line-height: 1.6; color: var(--on-dark); }
+  .nt b { color: var(--lime); }
+  .flow { position: absolute; left: 0; top: 366px; width: 1280px; height: 76px; border-radius: 16px; background: var(--ink2); border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; white-space: nowrap; }
+  .flow .t { font-size: 15px; color: var(--lime); margin-right: 8px; }
+  .flow .n { height: 44px; padding: 0 16px; border-radius: 11px; background: rgba(255,255,255,.1); color: #fff; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .flow .n svg { width: 18px; height: 18px; color: var(--lime); }
+  .flow .n.on { background: var(--lime); color: var(--ink); }
+  .flow .n.on svg { color: var(--ink); }
+  .flow .a svg { width: 20px; height: 20px; color: var(--on-dark2); }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <div class="step" style="left:24px"><span class="num-c">1</span><b data-head>포인트로 쿠폰</b></div>
+  <div class="pf" style="left:24px"></div><img data-photo class="pi" style="left:27px" src="../assets/art/live_wallet.jpg">
+  <div class="ar" style="left:258px"><i data-lucide="arrow-right"></i></div>
+  <div class="step" style="left:328px"><span class="num-c">2</span><b data-head>가게가 번호로 사용 처리</b></div>
+  <div class="sf"></div><img data-photo class="si" src="../assets/art/live_shop.jpg">
+  <div class="ar" style="left:658px"><i data-lucide="arrow-right"></i></div>
+  <div class="step" style="left:716px"><span class="num-c">3</span><b data-head>손님 폰도 바로</b></div>
+  <div class="pf" style="left:716px"></div><img data-photo class="pi" style="left:719px" src="../assets/art/live_wallet_used.jpg">
+  <div class="step" style="left:968px"><span class="num-c">4</span><b data-head>구청 화면에 남음</b></div>
+  <img data-photo class="gt" src="../assets/art/live_gu_tile.jpg">
+  <div class="nt">크루 순위 점수는 <b>그대로</b>예요<br>쓸 수 있는 포인트만 빠져요<br>가게는 건대 골목 4곳, 8곳 <b>(가상 이름)</b><br>같은 쿠폰은 <b>한 번만</b>, 그 가게에서만</div>
+
+  <div class="flow"><span class="t" data-head>돈의 길</span>
+    <span class="n"><i data-lucide="factory"></i>브랜드 퀘스트 예산</span><span class="a"><i data-lucide="arrow-right"></i></span>
+    <span class="n"><i data-lucide="ticket"></i>청년의 골목 쿠폰</span><span class="a"><i data-lucide="arrow-right"></i></span>
+    <span class="n"><i data-lucide="store"></i>가게 정산</span><span class="a"><i data-lucide="arrow-right"></i></span>
+    <span class="n on"><i data-lucide="footprints"></i>깨끗한 골목에 다시 손님</span></div>
+  <div class="k-basis on">화면: 2026.11.30 시험 기록. 가게 이름은 지어낸 것이고 위치와 업종은 음식점 인허가(OA-23056)를 따름. 달빛상품권 예산 10.57억 원 삭감(서울신문 2026.9.10.)</div>
+  <div class="k-lower">
+    <div class="tab" data-head>돌아온다</div>
+    <div class="bar"><span class="num" data-num>0<small>원</small></span><span class="tail">보상에 쓰는 세금, 쿠폰 값은 브랜드 예산에서</span>
+      <span class="basis">제도 제안 P4 달빛상품권 민간 재원 매칭</span></div>
+  </div>
+<script>window.lucide && lucide.createIcons();</script>
+</div></body></html>

@@ -35,7 +35,7 @@ const W = 13.333, MX = 0.6, CW = W - 2 * MX;
 const BODY = { x: MX, y: 1.68, w: CW, h: CW * 540 / 1280 };   // 장면 1280×540px → 12.13 × 5.12인치
 const SLIDES = DECK.slides || [];
 const TOTAL = DECK.total || SLIDES.length;
-const PARTS = DECK.parts || ["어둠", "퀘스트", "엔진", "레이드", "정화"];
+const PARTS = DECK.parts || ["어둠", "줍는다", "쌓인다", "나눈다", "돌아온다"];
 const FOOT_Y = 6.98;
 const TAG_W = 1.34, HEAD_X = MX + TAG_W + 0.26;
 const Q_W = 0.4;   // 키커 = 심사위원 질문: 앞에 코랄 말풍선, 제목 = 그 질문에 대한 대답(대화형)
@@ -79,7 +79,7 @@ function stageTag(s, d, t) {
   s.addShape(pres.shapes.HEXAGON, { x: x + 0.035, y: y + 0.05, w, h, fill: { color: t.dark ? "000000" : HEX.ink }, line: { type: "none" }, objectName: nm("tag-shadow") });
   s.addShape(pres.shapes.HEXAGON, { x, y, w, h, fill: { color: HEX.lime }, line: { color: HEX.ink, width: 1.5 }, objectName: nm("tag") });
   txt(s, stage, { x: x + 0.12, y: y + 0.13, w: w - 0.24, h: 0.24, fontSize: 10.5, fontFace: F.P, color: HEX.ink, align: "center" });
-  txt(s, name, { x: x + 0.06, y: y + 0.38, w: w - 0.12, h: 0.48, fontSize: name.length > 2 ? 19 : 23, fontFace: F.H, color: HEX.ink, align: "center" });
+  txt(s, name, { x: x + 0.06, y: y + 0.38, w: w - 0.12, h: 0.48, fontSize: name.length > 3 ? 16 : name.length > 2 ? 19 : 23, fontFace: F.H, color: HEX.ink, align: "center" });
 }
 
 // 오른쪽 위 반딧불 HUD: 육각 다섯 칸(지나온 칸 + 지금 칸 = 연두로 켜짐, 지금 칸은 코랄 테두리, 남은 칸 = 꺼짐) + 이름, 오른쪽 '밝힌 칸 n/5'
