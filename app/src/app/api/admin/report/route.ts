@@ -6,26 +6,15 @@ import { canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID, GROUP_BY_ID } from "@/lib/catalog";
 import { PARTNERS, PARTNER_BY_ID, groupIdOf, type Partner } from "@/lib/partners";
 import { GRAMS, NIGHT_BARS, NOT_RECYCLED, kstHour, kstWeekday, periodOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
+import { readAll } from "@/lib/read-all";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
 type Row = { id: string; item: string | null; brand: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null };
 type Cell = { id: string; road: string | null; area: string };
-type Page<T> = PromiseLike<{ data: T[] | null; error: unknown }>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COLS = "id, item, brand, crew_id, cell_id, created_at, collected_at";
 const TAG_ORDER = (p: Partner | null) => (p?.tags?.includes("poc") ? 0 : p?.tags?.includes("wish") ? 1 : 2);
-
-/** 1000줄씩 끝까지 읽기(Supabase 한 번 응답 상한) */
-async function readAll<T>(page: (from: number, to: number) => Page<T>) {
-  const out: T[] = [];
-  for (let i = 0; ; i += 1000) {
-    const { data, error } = await page(i, i + 999);
-    if (error) throw error;
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) return out;
-  }
-}
 
 /** 많은 순으로 센 것 중 1등(같으면 먼저 나온 것) */
 function top<K>(counts: Map<K, number>) {
@@ -81,15 +70,16 @@ export async function GET(req: Request) {
         let q = db.from("pickups").select(COLS).eq("status", "collected");
         if (period.raid) q = q.eq("raid_id", period.raid);
         else if (period.from) q = q.gte("collected_at", period.from);
-        return q.order("collected_at", { ascending: false }).range(a, b);
+        return q.order("collected_at", { ascending: false }).order("id").range(a, b);
       }),
       // 인증 대기(레이드 기간은 인증 때 레이드가 붙으므로 없음)
       period.raid
         ? Promise.resolve([] as Row[])
         : readAll<Row>((a, b) => {
-            let q = db.from("pickups").select(COLS).eq("status", "pending").not("brand", "is", null);
-            if (period.from) q = q.gte("created_at", period.from);
-            return q.order("created_at", { ascending: false }).range(a, b);
+            // 아직 넣을 수 있는 것만(2시간이 지나면 인증할 수 없음)
+            const alive = new Date(Date.now() - 2 * 3600_000).toISOString();
+            const q = db.from("pickups").select(COLS).eq("status", "pending").not("brand", "is", null).gte("created_at", period.from && period.from > alive ? period.from : alive);
+            return q.order("created_at", { ascending: false }).order("id").range(a, b);
           }),
       readAll<Cell>((a, b) => db.from("cells").select("id, road, area").order("id").range(a, b)),
     ]);

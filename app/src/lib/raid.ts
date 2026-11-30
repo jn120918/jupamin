@@ -80,50 +80,58 @@ export function useServerNow(tickMs = 250) {
 }
 
 export async function loadRaid(id: string) {
-  const { data } = await supabase().from("raids").select(RAID_COLS).eq("id", id).maybeSingle();
+  const { data, error } = await supabase().from("raids").select(RAID_COLS).eq("id", id).maybeSingle();
+  if (error) throw error;
   return (data as Raid | null) ?? null;
 }
 
 /** 맵·전광판 첫 화면용: 진행 중 레이드, 없으면 최근(60분 안) 끝난 레이드 */
 export async function loadActiveRaid(): Promise<Raid | null> {
   const sb = supabase();
-  const { data: live } = await sb.from("raids").select(RAID_COLS).eq("status", "live").order("starts_at", { ascending: false }).limit(1);
+  const { data: live, error: e1 } = await sb.from("raids").select(RAID_COLS).eq("status", "live").order("starts_at", { ascending: false }).limit(1);
+  if (e1) throw e1;
   const r = (live?.[0] as Raid | undefined) ?? null;
   if (r && r.ends_at && Date.parse(r.ends_at) > Date.now() - 60 * 60_000) return r;
   const since = new Date(Date.now() - 60 * 60_000).toISOString();
-  const { data: ended } = await sb
+  const { data: ended, error: e2 } = await sb
     .from("raids")
     .select(RAID_COLS)
     .eq("status", "ended")
     .gt("ends_at", since)
     .order("ends_at", { ascending: false })
     .limit(1);
+  if (e2) throw e2;
   return (ended?.[0] as Raid | undefined) ?? r;
 }
 
 export async function loadLatestRaid(): Promise<Raid | null> {
-  const { data } = await supabase().from("raids").select(RAID_COLS).order("created_at", { ascending: false }).limit(1);
+  const { data, error } = await supabase().from("raids").select(RAID_COLS).order("created_at", { ascending: false }).limit(1);
+  if (error) throw error;
   return (data?.[0] as Raid | undefined) ?? null;
 }
 
 export async function loadBoard(id: string) {
-  const { data } = await supabase().rpc("raid_board", { p_raid: id });
+  const { data, error } = await supabase().rpc("raid_board", { p_raid: id });
+  if (error) throw error;
   return ((data as BoardRow[]) ?? []).map((r) => ({ ...r, cells: Number(r.cells), pickups: Number(r.pickups), points: Number(r.points) }));
 }
 
 export async function loadCells(id: string) {
-  const { data } = await supabase().rpc("raid_cells", { p_raid: id });
+  const { data, error } = await supabase().rpc("raid_cells", { p_raid: id });
+  if (error) throw error;
   return (data as CellOwner[]) ?? [];
 }
 
 export type BinInfo = { id: string; label: string; cell_id: string };
 export async function loadBins() {
-  const { data } = await supabase().from("bins").select("id, label, cell_id").order("id");
+  const { data, error } = await supabase().from("bins").select("id, label, cell_id").order("id");
+  if (error) throw error;
   return (data as BinInfo[]) ?? [];
 }
 
 export async function loadEvents(id: string, limit = 6) {
-  const { data } = await supabase().from("raid_events").select("*").eq("raid_id", id).order("id", { ascending: false }).limit(limit);
+  const { data, error } = await supabase().from("raid_events").select("*").eq("raid_id", id).order("id", { ascending: false }).limit(limit);
+  if (error) throw error;
   return (data as RaidEvent[]) ?? [];
 }
 
@@ -178,7 +186,7 @@ export function useRaidLive(raidId: string | null): LiveState {
         if (!alive || my < applied) return;
         applied = my;
         setSt((s) => ({ ...s, raid, board, cells, events, loaded: true }));
-      });
+      }).catch(() => {}); // 한 번 못 읽으면 지금 화면을 그대로 두고 다음 차례에(10초)
     };
     let ch: RealtimeChannel | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
@@ -224,7 +232,7 @@ export function useRaidLive(raidId: string | null): LiveState {
     refetch();
     subscribe();
     const poll = setInterval(refetch, 10_000);
-    const wake = () => document.visibilityState === "visible" && refetch();
+    const wake = () => void (document.visibilityState === "visible" && refetch());
     window.addEventListener("online", refetch);
     document.addEventListener("visibilitychange", wake);
     return () => {

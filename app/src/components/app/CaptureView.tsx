@@ -18,6 +18,8 @@ import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
+import { hhOf } from "@/lib/rules";
+import { useRewards } from "@/lib/use-rewards";
 import { setSfxOff, sfx, unlock, useSfxOff, vib } from "@/lib/sfx";
 
 type Cand = { item: string; confidence: number; name: string; icon: string };
@@ -64,12 +66,14 @@ async function shrink(file: File, max = 1024): Promise<string> {
 
 export default function CaptureView() {
   const { me } = useMe();
+  const rewards = useRewards(); // 지금 점수를 주는 때인가
   const input = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const camOk = useRef(false); // 이 기기에서 화면 속 카메라가 된 적 있나
   const ringT0 = useRef(0);
   const running = useRef(false);
+  const taken = useRef(false); // 사진을 찍어 연출·결과를 보여 주는 중(돌아왔을 때 카메라를 켜지 않음)
   const alive = useRef(true);
   const retry = useRef<(() => void) | null>(null);
   const [live, setLive] = useState(false);
@@ -96,13 +100,13 @@ export default function CaptureView() {
 
   // 화면 속 카메라(뒤 카메라) — 못 쓰면(권한 거부·PC·자동 테스트) 휴대폰 기본 카메라로
   async function startCam() {
-    if (stream.current || !navigator.mediaDevices?.getUserMedia) return;
+    if (stream.current || taken.current || !navigator.mediaDevices?.getUserMedia) return;
     try {
       const s = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
-      if (!alive.current) return s.getTracks().forEach((t) => t.stop());
+      if (!alive.current || taken.current) return s.getTracks().forEach((t) => t.stop());
       stream.current = s;
       camOk.current = true;
       if (video.current) {
@@ -243,6 +247,7 @@ export default function CaptureView() {
   function again() {
     if (running.current) return;
     unlock();
+    taken.current = false;
     setPhoto(null);
     setRes(null);
     setShown(false);
@@ -274,6 +279,7 @@ export default function CaptureView() {
         setStage("fail");
         return;
       }
+      taken.current = true;
       setPhoto(dataUrl);
       stopCam();
       // 인식은 바로 시작 — 던지고 들썩이는 동안 답이 온다
@@ -285,8 +291,10 @@ export default function CaptureView() {
       const shake = async () => {
         w++;
         setWob(w);
-        sfx.wobble();
-        vib(25);
+        if (alive.current) {
+          sfx.wobble();
+          vib(25);
+        }
         await wait(950);
       };
       if (!fast) {
@@ -301,12 +309,19 @@ export default function CaptureView() {
         while (!done && w < 6) await shake();
       }
       const r = await req;
-      if (!alive.current) return;
       if (!(r.ok && r.data.pickupId)) {
         setFail({ code: r.data.code || String(r.status), message: r.data.message || "인식하지 못했어요" });
         setStage("fail");
+        if (!alive.current) return;
         sfx.fail();
         vib([60, 40, 60]);
+        return;
+      }
+      // 그사이 다른 탭에 가 있으면 연출·소리 없이 결과만 남겨 둔다(돌아오면 바로 결과 카드)
+      if (!alive.current) {
+        setRes(r.data);
+        setStage("caught");
+        setShown(true);
         return;
       }
       const rarity = r.data.item.rarity;
@@ -328,6 +343,11 @@ export default function CaptureView() {
           setTimeout(ok, 3500);
         });
         retry.current = null;
+        if (!alive.current) {
+          setStage("caught");
+          setShown(true);
+          return;
+        }
         setRethrow(true);
         setWob(0);
         w = 0;
@@ -341,8 +361,10 @@ export default function CaptureView() {
         await shake();
       }
       setStage("caught");
-      sfx.caught();
-      vib([30, 40, 30, 40, 90]);
+      if (alive.current) {
+        sfx.caught();
+        vib([30, 40, 30, 40, 90]);
+      }
       await wait(fast ? 0 : 1600);
       setShown(true);
     } finally {
@@ -487,7 +509,7 @@ export default function CaptureView() {
                       {kb ? `${josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 봉인!` : "잡았다!"}
                     </span>
                     <span className="float-up font-num absolute top-[36%] left-1/2 z-20 text-[22px] whitespace-nowrap text-white" style={{ animationDelay: "0.35s" }}>
-                      +{res.item.points}P{res.item.newItem ? ` · 새 도감 +${res.item.newBonus}P` : ""}
+                      {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P${res.item.newItem ? ` · 새 도감 +${res.item.newBonus}P` : ""}`}
                     </span>
                   </>
                 )}
@@ -627,10 +649,14 @@ export default function CaptureView() {
                   <span className="text-[14px]" style={{ color: RARE_COLOR[res.item.rarity] }}>
                     {stars(res.item.rarity)}
                   </span>
-                  <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
+                  {rewards && !rewards.open ? (
+                    <span className="chip chip-od h-6 text-[12.5px]">기록만</span>
+                  ) : (
+                    <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
+                  )}
                   {res.item.newItem && (
                     <span className="chip h-6 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
-                      새 도감 +{res.item.newBonus}P
+                      새 도감{rewards && !rewards.open ? "!" : ` +${res.item.newBonus}P`}
                     </span>
                   )}
                 </div>
@@ -675,9 +701,15 @@ export default function CaptureView() {
             <div className="mt-4 flex items-center gap-2 rounded-[12px] border-[1.5px] border-coral bg-coral/15 px-3 py-3" data-testid="pending-bar">
               <QrCode className="h-5 w-5 flex-none text-coral" />
               <div className="text-[13.5px] leading-snug text-white">
-                <b>수거함에 넣어야 점수!</b>
+                <b data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
                 <br />
-                <span className="text-on-dark2">{pending > 1 ? "다 모아서 수거함 QR 한 번만 찍으면 끝" : "가까운 수거함 QR을 폰 카메라로 찍어요"}</span>
+                <span className="text-on-dark2">
+                  {rewards && !rewards.open
+                    ? `점수는 ${hhOf(rewards.next!)}부터 찍은 것만 줘요`
+                    : pending > 1
+                      ? "다 모아서 수거함 QR 한 번만 찍으면 끝"
+                      : "가까운 수거함 QR을 폰 카메라로 찍어요"}
+                </span>
               </div>
               <b className="font-num ml-auto text-[20px] text-coral" data-testid="pending-count">
                 {Math.max(1, pending)}

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck } from "lucide-react";
 import GuMap, { GuLegend } from "@/components/gu/GuMap";
 import InfoTip from "@/components/InfoTip";
+import { adminCall as call } from "@/lib/admin-call";
 import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
 import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
 import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
@@ -21,11 +22,6 @@ const WALK_M_PER_MIN = 67; // 시속 4km
 
 type Meta = { hourly_factor: Record<AreaKey, number[]> };
 
-async function call<T>(code: string, path: string) {
-  const res = await fetch(path, { cache: "no-store", headers: { "x-admin-key": code } });
-  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
-  return { ok: res.ok, status: res.status, data };
-}
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 
 export default function GuView() {
@@ -59,7 +55,9 @@ export default function GuView() {
     wantRef.current = p;
   });
   const fetchGu = useCallback((k: string) => call<GuData>(k, `/api/admin/gu?p=${encodeURIComponent(p)}`).then((r) => ({ r, k, w: p })), [p]);
+  const locked = useRef(false); // 잠근 뒤 늦게 온 응답이 다시 열지 않게
   const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchGu>>) => {
+    if (locked.current) return;
     if (r.status === 401) {
       sessionStorage.removeItem(KEY);
       setCode(null);
@@ -107,6 +105,7 @@ export default function GuView() {
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            locked.current = false;
             apply(await fetchGu(input.trim()));
             setBusy(false);
           }}
@@ -170,6 +169,7 @@ export default function GuView() {
           </button>
           <button
             onClick={() => {
+              locked.current = true;
               sessionStorage.removeItem(KEY);
               setCode(null);
               setData(null);

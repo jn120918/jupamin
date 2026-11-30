@@ -1,26 +1,18 @@
 "use client";
 // 운영 콘솔 — 레이드 만들기·시작·종료, 진행 현황, 전광판 열기. 운영 암호는 이 탭(sessionStorage)에만 기억.
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, FileChartColumn, Landmark, LogOut, MonitorPlay, Play, Square, Store } from "lucide-react";
+import PlayGuard from "@/components/admin/PlayGuard";
 import RaidAdvisor from "@/components/admin/RaidAdvisor";
 import InfoTip from "@/components/InfoTip";
+import { adminCall as call } from "@/lib/admin-call";
 import { fmtClock, phaseOf, remainingMs, useServerNow, type Raid } from "@/lib/raid";
 
 const KEY = "jupamin-admin";
 type AdminRaid = Raid & { crews: number; pickups: number; cleared: number; created_at: string };
 type Bin = { id: string; label: string; cell_id: string };
 type Data = { raids: AdminRaid[]; bins: Bin[] };
-
-async function call<T>(code: string, path: string, init: RequestInit = {}) {
-  const res = await fetch(path, {
-    ...init,
-    cache: "no-store",
-    headers: { "content-type": "application/json", "x-admin-key": code, ...(init.headers || {}) },
-  });
-  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
-  return { ok: res.ok, status: res.status, data };
-}
 
 const hhmm = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
@@ -34,8 +26,10 @@ export default function AdminView() {
   const [name, setName] = useState("본선 미니 레이드");
   const [minutes, setMinutes] = useState(5);
   const now = useServerNow(500);
+  const locked = useRef(false); // 잠근 뒤 늦게 온 응답이 다시 열지 않게
 
   const apply = useCallback((c: string, r: Awaited<ReturnType<typeof call<Data>>>) => {
+    if (locked.current) return false;
     if (r.status === 401) {
       sessionStorage.removeItem(KEY);
       setCode(null);
@@ -71,9 +65,9 @@ export default function AdminView() {
     if (!code) return;
     setBusy(true);
     const r = await call<{ id?: string }>(code, path, { method: "POST", body: JSON.stringify(body) });
-    if (!r.ok) setError(r.data.message || "실패했어요");
     await load(code);
     setBusy(false);
+    if (!r.ok) setError(r.data.message || "실패했어요"); // 다시 읽기가 지우지 않게 나중에
   }
 
   if (!code) {
@@ -84,6 +78,7 @@ export default function AdminView() {
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            locked.current = false;
             await load(input.trim());
             setBusy(false);
           }}
@@ -123,7 +118,7 @@ export default function AdminView() {
   return (
     <main className="min-h-dvh bg-ink2 px-5 py-6 text-on-dark" data-testid="admin-page" data-auth="1" data-live={live?.id ?? ""}>
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="font-head text-[28px] text-white">운영 콘솔</h1>
           <span className="chip chip-od">클린 레이드 · 건대맛의거리</span>
           <Link
@@ -149,6 +144,7 @@ export default function AdminView() {
           </Link>
           <button
             onClick={() => {
+              locked.current = true;
               sessionStorage.removeItem(KEY);
               setCode(null);
               setData(null);
@@ -248,12 +244,15 @@ export default function AdminView() {
           </section>
         </div>
 
+        <PlayGuard code={code} />
+
         <RaidAdvisor />
 
         {/* 최근 레이드 */}
         <section className="mt-4 rounded-[18px] border border-white/10 bg-ink p-5" data-testid="admin-raids">
           <b className="text-[17px] text-white">최근 레이드</b>
-          <table className="mt-3 w-full text-left text-[14px]">
+          <div className="overflow-x-auto">
+          <table className="mt-3 w-full min-w-[560px] text-left text-[14px]">
             <thead className="text-on-dark3">
               <tr>
                 <th className="py-1 font-bold">이름</th>
@@ -306,6 +305,7 @@ export default function AdminView() {
               )}
             </tbody>
           </table>
+          </div>
         </section>
 
         {/* 수거함 */}

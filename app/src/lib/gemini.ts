@@ -3,6 +3,7 @@ import { CATALOG, CATALOG_BY_ID, ITEM_IDS, MATERIALS } from "./catalog";
 import { canonBrand } from "./brands";
 
 export const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"; // docs/08 모델 비교로 결정(고정 버전)
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"; // 기본 모델이 잠깐 과부하일 때만(docs/08 에서 기준 충족)
 export const LOW_CONFIDENCE = 0.6; // 이 밑이면 후보 3개 중 고르게 한다
 
 export type Recognition = {
@@ -12,7 +13,12 @@ export type Recognition = {
   brand: string | null;
   confidence: number;
   candidates: { item: string; confidence: number }[];
+  household: boolean; // 종량제 봉투처럼 집에서 내놓은 생활 쓰레기(점수 없음 — 기획안 4-3)
 };
+
+/** 도감 품목이 아닌 칸 — 집에서 배출하려고 내놓은 것. is_trash 를 묻는 문장에 섞으면 세워 둔 병·캔까지 쓰레기가 아니라고 해서(docs/15) 품목 하나로 고르게 한다 */
+const HOUSEHOLD = "household_waste";
+const HOUSEHOLD_HINT = "household garbage set out for collection: tied volume-rate (pay-as-you-throw) garbage bag, food-waste bag or bin, furniture or home appliance. NOT loose bottles, cans, cups, containers or wrappers, even if there are several";
 
 const PROMPT = [
   "너는 길거리 쓰레기 줍기 게임 '줍파민'의 사진 인식기다.",
@@ -24,13 +30,14 @@ const PROMPT = [
   "",
   "품목 목록(id: 이름 — 설명):",
   ...CATALOG.map((c) => `- ${c.id}: ${c.name} — ${c.hint}`),
+  `- ${HOUSEHOLD}: 집에서 내놓은 생활 쓰레기 — ${HOUSEHOLD_HINT}`,
 ].join("\n");
 
 const SCHEMA = {
   type: "OBJECT",
   properties: {
     is_trash: { type: "BOOLEAN" },
-    item: { type: "STRING", enum: ITEM_IDS },
+    item: { type: "STRING", enum: [...ITEM_IDS, HOUSEHOLD] },
     material: { type: "STRING", enum: MATERIALS },
     brand: { type: "STRING", nullable: true },
     confidence: { type: "NUMBER" },
@@ -38,7 +45,7 @@ const SCHEMA = {
       type: "ARRAY",
       items: {
         type: "OBJECT",
-        properties: { item: { type: "STRING", enum: ITEM_IDS }, confidence: { type: "NUMBER" } },
+        properties: { item: { type: "STRING", enum: [...ITEM_IDS, HOUSEHOLD] }, confidence: { type: "NUMBER" } },
         required: ["item", "confidence"],
       },
     },
@@ -46,35 +53,88 @@ const SCHEMA = {
   required: ["is_trash", "item", "material", "brand", "confidence", "candidates"],
 };
 
-export async function recognizeImage(
-  image: Uint8Array,
-  mime: string,
-  opts: { model?: string; apiKey?: string; timeoutMs?: number } = {},
-): Promise<{ result: Recognition; ms: number; model: string }> {
-  const model = opts.model || DEFAULT_MODEL;
+type AskOpts = { model?: string; apiKey?: string; timeoutMs?: number };
+
+export async function recognizeImage(image: Uint8Array, mime: string, opts: AskOpts = {}): Promise<{ result: Recognition; ms: number; model: string }> {
+  const { data, ms, model } = await ask(image, mime, PROMPT, SCHEMA, opts);
+  return { result: normalize(data as Partial<Recognition>), ms, model };
+}
+
+const PRIVACY_PROMPT = [
+  "Detect every human face and every vehicle license plate that is clearly visible in this photo.",
+  "Return tight bounding boxes: for a face only the head from hairline to chin, never the body; for a plate only the plate itself, never the whole vehicle.",
+  "Ignore faces printed on products, posters or signs, faces seen from behind, and people too small or blurry to recognize. Return an empty list when there is none.",
+  "box_2d is [ymin, xmin, ymax, xmax] normalized to 0-1000.",
+].join("\n");
+const PRIVACY_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    found: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { label: { type: "STRING", enum: ["face", "license_plate"] }, box_2d: { type: "ARRAY", items: { type: "INTEGER" } } },
+        required: ["label", "box_2d"],
+      },
+    },
+  },
+  required: ["found"],
+};
+
+/** 저장 전에 가릴 곳(얼굴·번호판) — [ymin, xmin, ymax, xmax] 0~1000. 인식과 따로 물어야 인식이 흔들리지 않는다(docs/15) */
+export async function findPrivacy(image: Uint8Array, mime: string, opts: AskOpts = {}): Promise<number[][]> {
+  const { data } = await ask(image, mime, PRIVACY_PROMPT, PRIVACY_SCHEMA, opts);
+  const found = (data as { found?: { box_2d?: number[] }[] }).found;
+  if (!Array.isArray(found)) throw new Error("가릴 곳 응답 모양이 다름");
+  const boxes = found.map((f) => f?.box_2d ?? []);
+  // 못 쓸 칸이 하나라도 있으면 가리지 못한 얼굴이 남을 수 있으니 실패로 본다(사진을 남기지 않음)
+  if (boxes.some((b) => b.length !== 4 || !b.every((v) => Number.isFinite(v)) || b[2] <= b[0] || b[3] <= b[1])) throw new Error("가릴 곳 좌표가 이상함");
+  return boxes;
+}
+
+const BUSY = new Set([429, 500, 502, 503, 504]);
+
+/** 과부하·시간 초과면 0.6초 쉬고 한 번 더, 그래도 안 되면 예비 모델로(여러 명이 한꺼번에 찍을 때 503 이 섞여 나왔음 — docs/15) */
+async function ask(image: Uint8Array, mime: string, prompt: string, schema: object, opts: AskOpts) {
+  const main = opts.model || DEFAULT_MODEL;
+  const plan = opts.model ? [main] : [main, main, FALLBACK_MODEL];
+  const t0 = Date.now();
+  for (let i = 0; ; i++) {
+    try {
+      const r = await askOnce(image, mime, prompt, schema, { ...opts, model: plan[i] });
+      return { ...r, ms: Date.now() - t0 };
+    } catch (e) {
+      const again = e instanceof Busy || (e as Error).name === "TimeoutError";
+      if (!again || i + 1 >= plan.length) throw e;
+      await new Promise((ok) => setTimeout(ok, 600));
+    }
+  }
+}
+class Busy extends Error {}
+
+async function askOnce(image: Uint8Array, mime: string, prompt: string, schema: object, opts: AskOpts & { model: string }) {
+  const model = opts.model;
   const key = opts.apiKey || process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY 없음");
   const body = {
-    contents: [
-      {
-        role: "user",
-        parts: [{ inline_data: { mime_type: mime, data: Buffer.from(image).toString("base64") } }, { text: PROMPT }],
-      },
-    ],
-    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
+    contents: [{ role: "user", parts: [{ inline_data: { mime_type: mime, data: Buffer.from(image).toString("base64") } }, { text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 },
   };
   const t0 = Date.now();
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? 15000),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 9000),
   });
   const ms = Date.now() - t0;
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    const msg = `Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`;
+    throw BUSY.has(res.status) ? new Busy(msg) : new Error(msg);
+  }
   const json = await res.json();
   const text: string = json?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-  return { result: normalize(JSON.parse(text)), ms, model };
+  return { data: JSON.parse(text) as unknown, ms, model };
 }
 
 /** 모델 출력 정리: 목록 밖 id 는 other, 확률 0~1, 후보 3개(첫 번째 = item) */
@@ -105,5 +165,6 @@ export function normalize(r: Partial<Recognition>): Recognition {
     brand: canonBrand(r.brand == null ? null : String(r.brand)), // 표기 맞춤(Cass → 카스)
     confidence: clamp(r.confidence),
     candidates: cands,
+    household: r.item === HOUSEHOLD,
   };
 }

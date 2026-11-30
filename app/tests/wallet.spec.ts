@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { expect, test } from "@playwright/test";
+import { openRewards } from "./helpers";
 
 // 골목 리턴 루프(기획안 해법 ③): 줍기 → 포인트 → 골목 가게 쿠폰 → 상인 화면에서 사용 처리 → 손님 화면 '사용 완료' → 구청 대시보드 '골목 쿠폰'.
 // 실제 익명 로그인 · Gemini 호출 · DB 기록이 일어나므로 한 기종(pixel-7)에서만. 운영 암호는 루트 .env.local, 수거함 경로는 ../bins/bins.local.json.
@@ -20,6 +21,7 @@ test("줍기 → 포인트 → 골목 쿠폰 → 가게 사용 처리 → 손님
   expect((await page.request.get("/api/wallet")).status()).toBe(401);
   expect((await page.request.get("/api/shop?s=S01")).status()).toBe(401);
 
+  await openRewards(page.request); // 낮에 돌려도 점수를 주게
   // 1) 합류 → 두 개 찍기 → 수거함 인증(포인트 모으기)
   await page.goto("/join");
   await expect(page.getByTestId("join-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });

@@ -10,14 +10,21 @@ export default function StageIndex() {
   const [none, setNone] = useState(false);
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const r = (await loadActiveRaid()) ?? (await loadLatestRaid());
-      if (!alive) return;
-      if (r) router.replace(`/stage/${r.id}`);
-      else setNone(true);
-    })();
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const go = async () => {
+      try {
+        const r = (await loadActiveRaid()) ?? (await loadLatestRaid());
+        if (!alive) return;
+        if (r) router.replace(`/stage/${r.id}`);
+        else setNone(true);
+      } catch {
+        if (alive) t = setTimeout(go, 3000); // 망이 끊겼으면 다시
+      }
+    };
+    void go();
     return () => {
       alive = false;
+      if (t) clearTimeout(t);
     };
   }, [router]);
   return (

@@ -5,6 +5,7 @@
 //   + 도감 새 칸 +20P · 계열 칸을 다 모으면 +50P — 실제 계산은 서버(supabase collect_pickups)가 이 규칙(scoreRules)으로 한다.
 // 아이콘 이름은 lucide-react (ItemIcon)
 
+import { byId } from "@/lib/by-id";
 import { EVOLVE_AT, EVO_BONUS } from "@/lib/kkaebi";
 
 export type Rarity = 1 | 2 | 3;
@@ -23,7 +24,7 @@ export const GROUPS: Group[] = [
   { id: "etc", name: "그 밖의 것", points: 10 },
 ];
 const OTHER_GROUP: Group = { id: "other", name: "기타", points: 10 };
-export const GROUP_BY_ID = Object.fromEntries([...GROUPS, OTHER_GROUP].map((g) => [g.id, g])) as Record<string, Group>;
+export const GROUP_BY_ID = byId(Object.fromEntries([...GROUPS, OTHER_GROUP].map((g) => [g.id, g]))) as Record<string, Group>;
 
 export const NEW_BONUS = 20; // 도감 새 칸
 export const SET_BONUS = 50; // 계열 칸을 다 모음
@@ -162,7 +163,7 @@ const DEFS: Def[] = [
 ];
 
 export const CATALOG: CatalogItem[] = DEFS.map((d) => ({ ...d, points: GROUP_BY_ID[d.group].points, slot: d.slot ?? true }));
-export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((c) => [c.id, c])) as Record<string, CatalogItem>;
+export const CATALOG_BY_ID = byId(Object.fromEntries(CATALOG.map((c) => [c.id, c]))) as Record<string, CatalogItem>;
 export const DEX = CATALOG.filter((c) => c.slot); // 도감 칸
 export const ITEM_IDS = CATALOG.map((c) => c.id);
 export const MATERIALS: Material[] = ["알루미늄", "플라스틱", "유리", "종이", "비닐", "금속", "기타"];

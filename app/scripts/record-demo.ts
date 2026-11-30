@@ -248,7 +248,8 @@ async function main() {
     const prev = await ph.getAttribute('[data-testid="result-card"]', "data-pickup");
     await sleep(900);
     await tap(ph, 'button:has-text("또 찍기")', false);
-    await ph.locator('[data-testid="capture-input"]').setInputFiles(FIX("can_beer_1.jpg"));
+    // 같은 사진을 또 올리면 막히므로(어뷰징 대책) 다른 각도 사진
+    await ph.locator('[data-testid="capture-input"]').setInputFiles(path.join(APP, "tests", "fixtures", "abuse", n ? "can_beer_1_c.jpg" : "can_beer_1_b.jpg"));
     // 새 결과 카드(다른 줍기 id)가 뜰 때까지 — 다시 찍는 동안엔 카드가 잠깐 사라진다
     await ph.waitForFunction(
       `(() => { const v = document.querySelector('[data-testid="result-card"]')?.getAttribute("data-pickup"); return !!v && v !== ${JSON.stringify(prev)}; })()`,

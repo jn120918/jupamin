@@ -3,23 +3,12 @@
 import { isAdmin } from "@/lib/admin";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { guPeriod, type GuData } from "@/lib/gu";
+import { readAll } from "@/lib/read-all";
 import { GRAMS, NOT_RECYCLED, kstHour } from "@/lib/report";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
 type Row = { id: string; item: string | null; user_id: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null; crowd_mult: number | null };
 type Cell = { id: string; road: string | null; area: string };
-type Page<T> = PromiseLike<{ data: T[] | null; error: unknown }>;
-
-/** 1000줄씩 끝까지 읽기(Supabase 한 번 응답 상한) */
-async function readAll<T>(page: (from: number, to: number) => Page<T>) {
-  const out: T[] = [];
-  for (let i = 0; ; i += 1000) {
-    const { data, error } = await page(i, i + 999);
-    if (error) throw error;
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) return out;
-  }
-}
 
 export async function GET(req: Request) {
   if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
@@ -34,12 +23,14 @@ export async function GET(req: Request) {
       readAll<Row>((a, b) => {
         let q = db.from("pickups").select("id, item, user_id, crew_id, cell_id, created_at, collected_at, crowd_mult").eq("status", "collected").lte("collected_at", period.to);
         if (period.from) q = q.gte("collected_at", period.from);
-        return q.order("collected_at", { ascending: false }).range(a, b);
+        return q.order("collected_at", { ascending: false }).order("id").range(a, b);
       }),
       readAll<Cell>((a, b) => db.from("cells").select("id, road, area").order("id").range(a, b)),
       (() => {
-        let q = db.from("pickups").select("id", { count: "exact", head: true }).eq("status", "pending").lte("created_at", period.to);
-        if (period.from) q = q.gte("created_at", period.from);
+        // 아직 넣을 수 있는 것만(2시간이 지나면 인증할 수 없음)
+        const alive = new Date(now.getTime() - 2 * 3600_000).toISOString();
+        const q = db.from("pickups").select("id", { count: "exact", head: true }).eq("status", "pending").lte("created_at", period.to)
+          .gte("created_at", period.from && period.from > alive ? period.from : alive);
         return q;
       })(),
       (() => {
@@ -51,7 +42,7 @@ export async function GET(req: Request) {
       readAll<{ value_won: number }>((a, b) => {
         let q = db.from("coupons").select("value_won").eq("status", "used").lte("used_at", period.to);
         if (period.from) q = q.gte("used_at", period.from);
-        return q.order("used_at", { ascending: false }).range(a, b);
+        return q.order("used_at", { ascending: false }).order("id").range(a, b);
       }),
     ]);
     if (pq.error || rq.error) throw pq.error ?? rq.error;

@@ -3,6 +3,7 @@
 // 골목·업종·위치는 실제 일반음식점 인허가(OA-23056, 2026.11.24 영업 중)에서 수거함 칸 가까운 가게를 골랐다.
 // 혜택은 술 대신 안주·할인(미성년 참여 고려). 쿠폰 값(won)은 후원 브랜드 퀘스트 예산에서 가게로 정산하는 금액.
 
+import { byId } from "@/lib/by-id";
 export type Offer = { id: string; label: string; cost: number; won: number };
 export type Shop = { id: string; name: string; road: string; kind: string; lng: number; lat: number; cell: string; offers: Offer[] };
 
@@ -19,7 +20,7 @@ export const SHOPS: Shop[] = [
   { id: "S07", name: "야장연구소", road: "능동로13길", kind: "소주방", lng: 127.069217, lat: 37.544865, cell: "K101_82", offers: [discount, treat("어묵탕 한 그릇")] },
   { id: "S08", name: "한잔골목 치킨", road: "능동로13길", kind: "치킨", lng: 127.069356, lat: 37.544742, cell: "K101_82", offers: [discount, treat("치즈볼 세 개")] },
 ];
-export const SHOP_BY_ID = Object.fromEntries(SHOPS.map((s) => [s.id, s])) as Record<string, Shop>;
+export const SHOP_BY_ID = byId(Object.fromEntries(SHOPS.map((s) => [s.id, s]))) as Record<string, Shop>;
 export const SHOP_ROADS = [...new Set(SHOPS.map((s) => s.road))];
 
 export type Coupon = {

@@ -3,19 +3,15 @@
 // 운영 암호 뒤(시연에선 운영자가 가게 역할, 실제 서비스면 가게마다 로그인). 가게는 시연용 가상 가게(lib/shops.ts). 5초마다 현황 다시 읽기.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, LogOut, Store, X } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
+import { adminCall as call } from "@/lib/admin-call";
 import { SHOPS, SHOP_BY_ID, won, type ShopStats } from "@/lib/shops";
 
 const KEY = "jupamin-admin";
 const POLL_MS = 5000;
 
-async function call<T>(code: string, path: string, init: RequestInit = {}) {
-  const res = await fetch(path, { ...init, cache: "no-store", headers: { "content-type": "application/json", "x-admin-key": code } });
-  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
-  return { ok: res.ok, status: res.status, data };
-}
 const kst = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 
@@ -33,7 +29,9 @@ export default function ShopView() {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const fetchStats = useCallback((k: string) => call<ShopStats>(k, `/api/shop?s=${sid}`), [sid]);
+  const locked = useRef(false); // 잠근 뒤 늦게 온 응답이 다시 열지 않게
   const apply = useCallback((k: string, r: Awaited<ReturnType<typeof fetchStats>>) => {
+    if (locked.current) return;
     if (r.status === 401) {
       sessionStorage.removeItem(KEY);
       setCode(null);
@@ -82,6 +80,7 @@ export default function ShopView() {
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            locked.current = false;
             const k = input.trim();
             apply(k, await fetchStats(k));
             setBusy(false);
@@ -121,6 +120,7 @@ export default function ShopView() {
           <h1 className="font-head text-[22px] text-white">상인 화면</h1>
           <button
             onClick={() => {
+              locked.current = true;
               sessionStorage.removeItem(KEY);
               setCode(null);
             }}

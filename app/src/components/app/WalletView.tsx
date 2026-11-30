@@ -35,9 +35,17 @@ export default function WalletView() {
   useEffect(() => {
     if (!me) return;
     let alive = true;
-    fetchWallet().then((d) => alive && apply(d));
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const load = () =>
+      fetchWallet().then((d) => {
+        if (!alive) return;
+        if (d) apply(d);
+        else t = setTimeout(load, 3000); // 못 읽으면 다시(0P 로 보이지 않게)
+      });
+    load();
     return () => {
       alive = false;
+      if (t) clearTimeout(t);
     };
   }, [me, apply]);
   // 안 쓴 쿠폰이 있으면 가게 사용 처리를 기다리며 다시 읽기
@@ -57,14 +65,15 @@ export default function WalletView() {
     const key = `${shop}:${offer}`;
     if (ask !== key) return setAsk(key);
     setBusy(true);
-    const r = await api<{ coupon: { id: string; code: string }; wallet: Wallet; message?: string }>("/api/wallet", {
+    const r = await api<{ coupon: { id: string; code: string }; wallet: Wallet | null; message?: string }>("/api/wallet", {
       method: "POST",
       body: JSON.stringify({ shop, offer }),
     });
     setBusy(false);
     setAsk(null);
     if (!r.ok) return setToast({ key: ++seq.current, text: r.data.message || "쿠폰을 못 받았어요" });
-    setW(r.data.wallet);
+    if (r.data.wallet) setW(r.data.wallet);
+    else void fetchWallet().then(apply);
     setFresh(r.data.coupon.id);
     setToast({ key: ++seq.current, text: "쿠폰 받았다! 가게에 번호를 보여 줘요" });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -91,7 +100,7 @@ export default function WalletView() {
             </InfoTip>
           </p>
           <p className="font-num mt-0.5 text-[40px] leading-none text-lime" data-testid="wallet-balance">
-            {bal.toLocaleString()}
+            {w ? bal.toLocaleString() : "…"}
             <small className="ml-1 text-[18px]">P</small>
           </p>
           <p className="mt-1.5 text-[13px] text-on-dark2">모은 포인트로 골목 가게에서 한턱!</p>

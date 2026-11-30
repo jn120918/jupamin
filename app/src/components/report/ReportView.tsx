@@ -13,6 +13,7 @@ import {
 import InfoTip from "@/components/InfoTip";
 import HexMap from "@/components/report/HexMap";
 import type { Logo } from "@/lib/partners";
+import { adminCall as call } from "@/lib/admin-call";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { AREAS, type AreaKey } from "@/lib/risk";
 
@@ -43,11 +44,6 @@ function setLogosOn(on: boolean) {
   logoSubs.forEach((f) => f());
 }
 
-async function call<T>(code: string, path: string) {
-  const res = await fetch(path, { cache: "no-store", headers: { "x-admin-key": code } });
-  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
-  return { ok: res.ok, status: res.status, data };
-}
 
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 function ago(iso: string, now: number) {
@@ -123,7 +119,9 @@ export default function ReportView() {
       call<ReportData>(k, `/api/admin/report?p=${encodeURIComponent(p)}&c=${encodeURIComponent(c)}&b=${encodeURIComponent(b)}`).then((r) => ({ r, k, w: `${p}|${c}|${b}` })),
     [p, c, b],
   );
+  const locked = useRef(false); // 잠근 뒤 늦게 온 응답이 다시 열지 않게
   const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchReport>>) => {
+    if (locked.current) return;
     if (r.status === 401) {
       sessionStorage.removeItem(KEY);
       setCode(null);
@@ -187,6 +185,7 @@ export default function ReportView() {
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            locked.current = false;
             apply(await fetchReport(input.trim()));
             setBusy(false);
           }}
@@ -293,6 +292,7 @@ export default function ReportView() {
           </button>
           <button
             onClick={() => {
+              locked.current = true;
               sessionStorage.removeItem(KEY);
               setCode(null);
               setData(null);

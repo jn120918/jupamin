@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { FIX, openRewards } from "./helpers";
 
 // 줍깨비 진화: 같은 품목(탄산음료 캔)을 EVOLVE_AT(3)번 찍고 수거함 QR 한 번 → 3번째 줍기에서 톡깨비 → 톡톡대왕 진화 · +30P · 도감 칸이 진화 모습
 // 실제 익명 로그인 · Gemini 호출 · DB 기록이 일어나므로 한 기종(pixel-7)에서만 돈다.
 
 const BINS = path.join(process.cwd(), "..", "bins", "bins.local.json");
-const PHOTO = path.join(process.cwd(), "tests", "fixtures", "recognize", "can_soda_1.jpg");
+// 같은 사진을 또 올리면 막히므로(어뷰징 대책) 같은 품목을 다른 각도로 찍은 사진 3장을 쓴다
+const PHOTOS = ["recognize/can_soda_1.jpg", "abuse/can_soda_1_b.jpg", "abuse/can_soda_1_c.jpg"].map(FIX);
 
 test.beforeEach(async ({ context, baseURL }) => {
   const token = process.env.VERCEL_OIDC_TOKEN;
@@ -23,6 +25,7 @@ test("같은 품목 3번 → 줍깨비 진화", async ({ page }, info) => {
   test.setTimeout(180_000);
   const bin = JSON.parse(readFileSync(BINS, "utf8")).bins.find((b: { id: string }) => b.id === "B02");
 
+  await openRewards(page.request); // 낮에 돌려도 점수를 주게
   await page.goto("/join");
   await expect(page.getByTestId("join-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await page.getByTestId("join-go").click();
@@ -32,7 +35,7 @@ test("같은 품목 3번 → 줍깨비 진화", async ({ page }, info) => {
   // 같은 캔을 3번 찍기 — 줍깨비가 튀어나와 호리병에 잡히고(흑백), 3번째엔 '진화해요' 안내
   let prev = "";
   for (let n = 1; n <= 3; n++) {
-    await page.getByTestId("capture-input").setInputFiles(PHOTO);
+    await page.getByTestId("capture-input").setInputFiles(PHOTOS[n - 1]);
     if (prev) await expect(page.getByTestId("result-card")).not.toHaveAttribute("data-pickup", prev, { timeout: 45_000 });
     await expect(page.getByTestId("result-card")).toBeVisible({ timeout: 45_000 });
     if (await page.getByTestId("candidates").isVisible()) await page.getByTestId("candidate-can_soda").click();

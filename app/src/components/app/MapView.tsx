@@ -8,13 +8,18 @@ import { Camera, Flag, Timer } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
 import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/lib/live";
+import { hhOf } from "@/lib/rules";
 import { useLive } from "@/lib/use-live";
+import { useRewards } from "@/lib/use-rewards";
 import { loadLitCells, loadScores, useMe, type CrewScore } from "@/lib/me";
 import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, useServerNow, type BoardRow, type Raid } from "@/lib/raid";
 import { riskAt, type RiskCollection } from "@/lib/risk";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
-const PAD = { top: 250, bottom: 230, left: 24, right: 24 };
+const PAD = { top: 320, bottom: 160, left: 24, right: 24 }; // 퀘스트 카드(+레이드 띠) 아래 · 순위 위에 칸이 다 보이게
+
+/** 19~23시는 밤, 0~5시는 새벽 */
+const nightHourLabel = (h: number) => (h >= 18 ? `밤 ${h - 12}시` : `새벽 ${h || 12}시`);
 
 function nightHour() {
   const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Seoul" }).format(new Date())) % 24;
@@ -38,6 +43,7 @@ export default function MapView() {
   // 서울시 실시간 도시데이터: 지금 건대입구역 인파 + 오늘 해산 예상 시각
   const live = useLive();
   const liveK = live?.areas.kondae;
+  const rewards = useRewards(); // 지금 점수를 주는 때인가
 
   useEffect(() => {
     fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
@@ -49,7 +55,7 @@ export default function MapView() {
         if (!alive) return;
         setLit(l);
         setScores(s);
-      });
+      }).catch(() => {}); // 못 읽으면 마지막 값 그대로
     load();
     const t = setInterval(load, 15000);
     return () => {
@@ -69,8 +75,9 @@ export default function MapView() {
       setRaidBoard(b);
       setRaidCleared(c.filter((x) => r.target_cells.includes(x.cell_id)).length);
     };
-    load();
-    const t = setInterval(load, 8000);
+    const safe = () => void load().catch(() => {});
+    safe();
+    const t = setInterval(safe, 8000);
     return () => {
       alive = false;
       clearInterval(t);
@@ -158,6 +165,11 @@ export default function MapView() {
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className="chip chip-coral">위험 칸 {highCount}개</span>
             <span className="chip chip-lime" data-testid="lit-count">밝힌 칸 {lit.length}개</span>
+            {rewards && (
+              <span className={`chip ${rewards.open ? "chip-lime" : "chip-od"}`} data-testid="map-rewards" data-open={rewards.open ? "1" : "0"} data-why={rewards.why ?? ""}>
+                {rewards.open ? `보상 시간 ${hhOf(rewards.until!)}까지` : `점수는 ${hhOf(rewards.next!)}부터`}
+              </span>
+            )}
           </div>
           {liveK && (
             <div className="mt-2.5 border-t border-white/10 pt-2" data-testid="live-hint">
@@ -181,7 +193,7 @@ export default function MapView() {
               </p>
               {liveK.dispersal && (
                 <p className="mt-0.5 text-[12.5px] text-on-dark3">
-                  {hourOf(liveK.dispersal.to)}시쯤 사람들이 빠져요. 그때가 줍기 찬스!
+                  {nightHourLabel(hourOf(liveK.dispersal.to))}쯤 사람들이 빠져요. 그때가 줍기 찬스!
                 </p>
               )}
             </div>
@@ -202,7 +214,7 @@ export default function MapView() {
       </section>
 
       {/* 크루 리그 */}
-      <section className="absolute inset-x-0 bottom-2 z-10 px-3">
+      <section className="absolute inset-x-0 bottom-2 z-10 px-3 [@media(max-height:520px)]:hidden">
         <div className="glass rounded-[18px] px-3 py-2.5" data-testid="league" data-mode={inRaid ? "raid" : "all"}>
           <div className="mb-1 flex items-center px-1 text-[12.5px] font-bold text-on-dark2">
             {inRaid ? "레이드 순위" : "크루 리그"} <span className="ml-auto">칸 · 점수</span>

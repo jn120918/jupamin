@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { Check, Link2, RotateCcw } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { joinOrCreate, type Me } from "@/lib/me";
+import { CROWDED } from "@/lib/supabase/browser";
 
 export default function JoinView() {
   const sp = useSearchParams();
   const invite = sp.get("crew");
   const n = sp.get("next");
-  const next = n && n.startsWith("/") && !n.startsWith("//") ? n : "/map"; // 바깥 주소로는 보내지 않음
+  const next = n && /^\/(?![/\\])/.test(n) ? n : "/map"; // 바깥 주소로는 보내지 않음
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [tries, setTries] = useState(0); // 다시 시도 횟수
 
   useEffect(() => {
     let alive = true;
@@ -24,7 +26,7 @@ export default function JoinView() {
     return () => {
       alive = false;
     };
-  }, [invite]);
+  }, [invite, tries]);
 
   async function share() {
     if (!me?.crew) return;
@@ -53,9 +55,21 @@ export default function JoinView() {
       <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">
         {!me && !error && <p className="text-[15px] text-on-dark2">크루 만드는 중…</p>}
         {error && (
-          <p className="text-[15px] text-coral" role="alert" title={error}>
-            앗, 시작을 못 했어요. 새로고침해 주세요
-          </p>
+          <div role="alert">
+            <p className="text-[15px] text-coral" title={error} data-testid="join-error">
+              {error === CROWDED ? CROWDED : "앗, 시작을 못 했어요"}
+            </p>
+            <button
+              onClick={() => {
+                setError(null);
+                setTries((n) => n + 1);
+              }}
+              className="mt-3 flex h-11 items-center gap-2 rounded-[11px] border border-white/25 px-4 text-[14px] font-bold text-on-dark"
+              data-testid="join-retry"
+            >
+              <RotateCcw className="h-4 w-4" /> 다시 시도
+            </button>
+          </div>
         )}
         {me?.crew && (
           <>
@@ -88,7 +102,7 @@ export default function JoinView() {
         <p className="flex items-center justify-center gap-1 text-center text-[12.5px] text-on-dark3">
           개인정보는 이렇게 다뤄요
           <InfoTip label="개인정보 안내" title="개인정보">
-            위치는 40m 칸 단위로만 남아요. 사진은 쓰레기 인식에만 쓰고 다른 사람에게 보이지 않아요. 로그인 없이 이 기기에만 기억해요.
+            위치는 40m 칸 단위로만 남아요. 사진은 쓰레기 인식에만 쓰고 다른 사람에게 보이지 않아요. 찍힌 얼굴과 번호판은 가려서 저장해요. 로그인 없이 이 기기에만 기억해요.
           </InfoTip>
         </p>
       </div>

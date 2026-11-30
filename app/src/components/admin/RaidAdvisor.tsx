@@ -36,12 +36,12 @@ export default function RaidAdvisor() {
       </div>
 
       <div className="mt-4 grid gap-5 md:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="flex h-[92px] items-end gap-1.5">
             {pts.map((p, i) => {
               const isD = !!d && p.at === d.to;
               return (
-                <div key={p.at} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <div key={p.at} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                   {isD && <span className="text-[11px] font-extrabold text-coral">해산</span>}
                   <span
                     className={`block w-full rounded-t-[4px] ${isD ? "outline-2 outline-offset-2 outline-coral" : ""}`}
@@ -61,7 +61,7 @@ export default function RaidAdvisor() {
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           {d ? (
             <>
               <p className="text-[14px] text-on-dark2">

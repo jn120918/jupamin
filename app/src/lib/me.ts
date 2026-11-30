@@ -7,6 +7,7 @@ export type Crew = { id: string; name: string; color: string };
 export type CrewScore = { crew_id: string; name: string; color: string; cells: number; pickups: number; points: number };
 export type Me = { userId: string; nickname: string | null; crew: Crew | null };
 
+// 낱말을 바꾸면 DB 제약 crews_name_made(마이그레이션 20261130140000)도 같이 바꿔야 한다
 const ADJ = ["새벽", "반딧불", "골목", "달빛", "화양", "한밤", "별빛", "네온"];
 const NOUN = ["세탁소", "줍줍단", "순찰대", "레이드", "청소부", "런크루", "탐험대", "수집가"];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -16,7 +17,8 @@ export const randomNickname = () => `줍는 사람 ${Math.floor(1000 + Math.rand
 export async function loadMe(): Promise<Me> {
   const s = await ensureSession();
   const sb = supabase();
-  const { data: m } = await sb.from("members").select("nickname, crew_id, crews(id, name, color)").eq("user_id", s.user.id).maybeSingle();
+  const { data: m, error } = await sb.from("members").select("nickname, crew_id, crews(id, name, color)").eq("user_id", s.user.id).maybeSingle();
+  if (error) throw error; // 못 읽은 것을 '크루 없음'으로 보지 않게(새 크루로 바뀌지 않게)
   const crew = (m?.crews as unknown as Crew | null) ?? null;
   return { userId: s.user.id, nickname: m?.nickname ?? null, crew };
 }
@@ -26,9 +28,11 @@ export async function joinOrCreate(inviteCrewId: string | null): Promise<Me> {
   const me = await loadMe();
   const sb = supabase();
   if (inviteCrewId && me.crew?.id !== inviteCrewId) {
-    const { data: c } = await sb.from("crews").select("id, name, color").eq("id", inviteCrewId).maybeSingle();
+    const { data: c, error: e0 } = await sb.from("crews").select("id, name, color").eq("id", inviteCrewId).maybeSingle();
+    if (e0 && e0.code !== "22P02") throw e0; // 22P02 = 초대 주소가 크루 번호 모양이 아님 → 새 크루로
     if (c) {
-      await sb.from("members").upsert({ user_id: me.userId, crew_id: c.id, nickname: me.nickname ?? randomNickname() });
+      const { error: e1 } = await sb.from("members").upsert({ user_id: me.userId, crew_id: c.id, nickname: me.nickname ?? randomNickname() });
+      if (e1) throw e1;
       return { ...me, crew: c as Crew };
     }
   }
@@ -42,12 +46,14 @@ export async function joinOrCreate(inviteCrewId: string | null): Promise<Me> {
 }
 
 export async function loadScores(): Promise<CrewScore[]> {
-  const { data } = await supabase().rpc("crew_scores", { p_raid: null });
+  const { data, error } = await supabase().rpc("crew_scores", { p_raid: null });
+  if (error) throw error;
   return (data as CrewScore[]) ?? [];
 }
 
 export async function loadLitCells(): Promise<string[]> {
-  const { data } = await supabase().rpc("lit_cells", { p_raid: null });
+  const { data, error } = await supabase().rpc("lit_cells", { p_raid: null });
+  if (error) throw error;
   return ((data as { cell_id: string }[]) ?? []).map((r) => r.cell_id);
 }
 

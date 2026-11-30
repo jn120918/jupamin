@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { openRewards } from "./helpers";
 
 // 핵심 흐름: 접속 → 크루 → 촬영 2개 → AI 인식 → 수거함 인증 한 번에 2개 → 칸 밝힘 → 중복 막힘 → 도감(세트·보너스)
 // 실제 익명 로그인 · Gemini 호출 · DB 기록이 일어나므로 한 기종(pixel-7)에서만 돈다.
@@ -27,6 +28,7 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   const bin = JSON.parse(readFileSync(BINS, "utf8")).bins.find((b: { id: string }) => b.id === "B01");
 
   // 1) QR 진입 → 익명 로그인 → 크루 자동 생성
+  await openRewards(page.request); // 낮에 돌려도 점수를 주게(어뷰징 대책: 보상 시간)
   await page.goto("/join");
   await expect(page.getByTestId("join-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   const crew = (await page.getByTestId("join-crew").innerText()).trim();

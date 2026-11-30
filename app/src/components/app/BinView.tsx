@@ -2,11 +2,12 @@
 // 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
 // 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
 // 도깨비 대장이 '뚝딱!' 하면 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
+// 어뷰징 대책: 보상 시간 밖 · 하룻밤 상한 · 다 치운 칸이면 점수만 0(기록·도감·정화는 그대로) — 이유를 바로 보여 준다(rules.ts)
 // 지금 붐비면 인파 보너스(계열 점수 ×1.5·×2, 서울시 실시간 도시데이터) · 마지막은 손 씻기: 밤에 연 가장 가까운 공중화장실(OA-22586)
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Camera, Droplets, MapPinned, Navigation, Sparkles, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, Droplets, MapPinned, MoonStar, Navigation, RotateCcw, Sparkles, Users } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
@@ -17,6 +18,7 @@ import { SET_BONUS } from "@/lib/catalog";
 import { api } from "@/lib/supabase/browser";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
+import { GATE_SHORT, GATE_TEXT, GATE_TITLE, NIGHT_CAP, type Gate } from "@/lib/rules";
 import { OPEN_LABEL, TOILET_SOURCE, cellCenter, nearestToilet, walkUrl, type ToiletCollection, type ToiletFeature } from "@/lib/toilets";
 
 type Got = {
@@ -28,18 +30,20 @@ type Got = {
   crowdExtra?: number; // 인파 보너스로 더해진 몫
   newItem: boolean;
   setDone: string | null;
+  gate?: Gate | null; // 점수를 못 받은 이유
   evolved?: boolean;
   kkaebi?: { name: string; evo: string } | null;
 };
 type Ok = {
   items: Got[];
-  sets: { id: string; name: string; size: number }[];
+  sets: { id: string; name: string; size: number; scored: boolean }[];
   points: number;
   cellId: string;
   road: string;
   bin: { id: string; label: string };
   alleys: { scope: "raid" | "night"; list: AlleyState[] } | null;
   crowd?: Crowd;
+  cell?: { n: number; target: number };
 };
 type Fail = { code: string; message: string; bin?: { label: string } };
 
@@ -49,19 +53,25 @@ export default function BinView() {
   const [ok, setOk] = useState<Ok | null>(null);
   const [fail, setFail] = useState<Fail | null>(null);
 
+  // 인증은 QR 을 연 그때 한 번만 — 다른 화면에 갔다가 '뒤로' 돌아와도 다시 보내지 않는다(Next 가 화면을 남겨 두고 effect 를 다시 돌림)
+  const sent = useRef("");
+  const verify = useCallback(
+    (retry: boolean) =>
+      api<Ok & Fail>(`/api/bins/${encodeURIComponent(id)}/verify`, { method: "POST", body: JSON.stringify(retry ? { t, retry } : { t }) }).then((r) => {
+        if (r.ok) {
+          setOk(r.data);
+          setFail(null);
+        } else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인증하지 못했어요", bin: r.data.bin });
+      }),
+    [id, t],
+  );
   useEffect(() => {
-    let alive = true;
-    api<Ok & Fail>(`/api/bins/${encodeURIComponent(id)}/verify`, { method: "POST", body: JSON.stringify({ t }) })
-      .then((r) => {
-        if (!alive) return;
-        if (r.ok) setOk(r.data);
-        else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인증하지 못했어요", bin: r.data.bin });
-      })
-      .catch((e) => alive && setFail({ code: "client", message: String(e?.message || e) }));
-    return () => {
-      alive = false;
-    };
-  }, [id, t]);
+    const key = `${id}|${t}`;
+    if (sent.current === key) return;
+    sent.current = key;
+    void verify(false);
+  }, [id, t, verify]);
+  const canRetry = !!fail && !["no_pending", "bad_qr", "unauthorized"].includes(fail.code);
 
   return (
     <main className="relative flex min-h-dvh flex-col justify-center overflow-hidden bg-ink px-5" data-testid="bin-page" data-state={ok ? "ok" : fail ? fail.code : "busy"}>
@@ -74,7 +84,7 @@ export default function BinView() {
           <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">
             {ok.items.length > 1 ? `${ok.items.length}개 수집 완료!` : "수집 완료!"}
           </h1>
-          {ok.crowd && ok.crowd.mult > 1 && (
+          {ok.crowd && ok.crowd.mult > 1 && ok.items.some((it) => !it.gate) && (
             <p
               className="feed-in mx-auto mt-3 flex w-fit items-center gap-1.5 rounded-full bg-coral px-3.5 py-1.5 text-[14px] font-extrabold text-white"
               data-testid="bin-crowd"
@@ -110,7 +120,7 @@ export default function BinView() {
                 <span className="text-[15.5px] font-extrabold">
                   {josa(it.kkaebi!.name, "이")} {josa(it.kkaebi!.evo, "로")} 진화!
                 </span>
-                <b className="font-num ml-auto text-[20px] text-lime">+{EVO_BONUS}P</b>
+                {!it.gate && <b className="font-num ml-auto text-[20px] text-lime">+{EVO_BONUS}P</b>}
               </div>
             ))}
           {ok.sets.map((st) => (
@@ -124,7 +134,7 @@ export default function BinView() {
               <Sparkles className="h-5 w-5 flex-none" />
               <span className="text-[16px] font-extrabold">{st.name} 세트 완성!</span>
               <span className="text-[13px] font-bold opacity-70">{st.size}종 다 모음</span>
-              <b className="font-num ml-auto text-[20px]">+{SET_BONUS}P</b>
+              {st.scored && <b className="font-num ml-auto text-[20px]">+{SET_BONUS}P</b>}
             </div>
           ))}
           <div className="glass mx-auto mt-5 w-full max-w-sm rounded-[18px] p-4 text-left" data-testid="bin-items" data-count={ok.items.length}>
@@ -143,6 +153,7 @@ export default function BinView() {
               </p>
             )}
           </div>
+          <Gates ok={ok} />
           <Wash cellId={ok.cellId} />
           <Link
             href={`/map?lit=${encodeURIComponent(ok.cellId)}`}
@@ -167,12 +178,25 @@ export default function BinView() {
             <p className="mt-2 text-[15px] leading-relaxed text-on-dark">{fail.message}</p>
             {fail.bin && <p className="mt-2 text-[13px] text-on-dark2">수거함: {fail.bin.label}</p>}
           </div>
-          <Link
-            href="/capture"
-            className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
-          >
-            <Camera className="h-5 w-5" /> 줍기 촬영 →
-          </Link>
+          {canRetry ? (
+            <button
+              onClick={() => {
+                setFail(null);
+                void verify(true);
+              }}
+              className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
+              data-testid="bin-retry"
+            >
+              <RotateCcw className="h-5 w-5" /> 다시 시도
+            </button>
+          ) : (
+            <Link
+              href="/capture"
+              className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
+            >
+              <Camera className="h-5 w-5" /> 줍기 촬영 →
+            </Link>
+          )}
         </section>
       )}
     </main>
@@ -198,6 +222,7 @@ function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
       data-item={it.id}
       data-new={it.newItem ? "1" : "0"}
       data-evolved={it.evolved ? "1" : "0"}
+      data-gate={it.gate ?? ""}
       data-phase={phase}
     >
       <span className={`grid h-14 w-14 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/20 ring-2 ring-lime" : "bg-white/[0.06]"}`}>
@@ -221,9 +246,10 @@ function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
         </p>
         <p className="font-head truncate text-[20px] text-white">{kb ? (phase === 2 ? kb.evo : kb.name) : it.name}</p>
       </div>
-      <span className="font-num ml-auto text-right text-[24px] leading-none text-lime" data-testid={single ? "bin-points" : undefined}>
+      <span className={`font-num ml-auto flex-none text-right text-[24px] leading-none ${it.gate ? "text-on-dark3" : "text-lime"}`} data-testid={single ? "bin-points" : undefined}>
         +{it.points}
         <small className="text-[13px]">P</small>
+        {it.gate && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">{GATE_SHORT[it.gate]}</span>}
         {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
         {!!it.crowdExtra && (
           <span className="mt-1 block font-sans text-[11.5px] font-bold text-coral" data-testid="bin-crowd-extra">
@@ -232,6 +258,41 @@ function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
         )}
       </span>
     </li>
+  );
+}
+
+/** 점수를 못 받은 이유 + 이 칸 오늘 밤 몫 */
+function Gates({ ok }: { ok: Ok }) {
+  const kinds = [...new Set(ok.items.map((it) => it.gate).filter((g): g is Gate => !!g))];
+  const cell = ok.cell;
+  return (
+    <div className="mx-auto mt-4 flex w-full max-w-sm flex-col gap-2 text-left">
+      {kinds.map((g) => (
+        <div key={g} className="feed-in flex gap-2.5 rounded-[14px] border border-white/20 bg-white/[0.07] px-4 py-3" data-testid="bin-gate" data-gate={g}>
+          <MoonStar className="mt-0.5 h-5 w-5 flex-none text-lime" />
+          <p className="text-[13.5px] leading-snug text-on-dark2">
+            <b className="block text-[15px] text-white">{GATE_TITLE[g]}</b>
+            {GATE_TEXT[g]}
+          </p>
+        </div>
+      ))}
+      {cell && !kinds.includes("off_hours") && (
+        <div className="rounded-[14px] bg-white/[0.05] px-4 py-2.5" data-testid="bin-cell" data-n={cell.n} data-target={cell.target}>
+          <p className="flex items-center gap-1 text-[12.5px] font-bold text-on-dark2">
+            이 칸 오늘 밤
+            <InfoTip label="칸 몫 안내" title="칸 몫" test="bin-cell-info">
+              칸마다 하룻밤 점수를 주는 개수가 있어요. 술집과 편의점이 많아 지저분한 칸일수록 커요. 다 치우면 다른 골목에 넣어야 점수를 줘요. 한 사람은 하룻밤 {NIGHT_CAP}개까지예요.
+            </InfoTip>
+            <span className="ml-auto">
+              <b className="font-num text-[16px] text-white">{Math.min(cell.n, cell.target)}</b>/{cell.target}개
+            </span>
+          </p>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/12">
+            <div className="h-full rounded-full bg-lime" style={{ width: `${Math.min(100, (cell.n / cell.target) * 100)}%` }} />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

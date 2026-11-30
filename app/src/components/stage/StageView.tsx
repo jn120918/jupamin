@@ -13,7 +13,7 @@ import { CATALOG_BY_ID } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
 import { CONGEST_COLOR, CROWD_MULT } from "@/lib/live";
 import { useLive } from "@/lib/use-live";
-import { fmtClock, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
+import { fmtClock, loadActiveRaid, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
@@ -58,6 +58,18 @@ export default function StageView() {
   const { raid, board, cells, events, last } = live;
   const phase = phaseOf(raid, now);
   const left = remainingMs(raid, now);
+  // 끝난 레이드 화면에 머물러 있을 때 새 레이드가 시작되면 그 전광판으로(무대에서 주소를 다시 치지 않게)
+  useEffect(() => {
+    if (phase !== "ended") return;
+    const t = setInterval(() => {
+      loadActiveRaid()
+        .then((r) => {
+          if (r && r.id !== raidId && phaseOf(r, Date.now()) === "live") window.location.replace(`/stage/${r.id}`); // 화면을 통째로 새로 열어 옛 지도가 남지 않게
+        })
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(t);
+  }, [phase, raidId]);
   const targets = useMemo(() => raid?.target_cells ?? [], [raid]);
   const cleared = cells.filter((c) => targets.includes(c.cell_id));
   const remaining = Math.max(0, targets.length - cleared.length);
@@ -260,7 +272,7 @@ export default function StageView() {
                       {ago(now - Date.parse(e.created_at))}
                     </p>
                   </div>
-                  <b className="font-num ml-auto text-[24px] text-lime">+{e.points}</b>
+                  <b className={`ml-auto flex-none ${e.points ? "font-num text-[24px] text-lime" : "text-[15px] text-on-dark3"}`}>{e.points ? `+${e.points}` : "기록"}</b>
                 </li>
               );
             })}

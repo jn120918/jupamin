@@ -11,6 +11,7 @@ import InfoTip from "@/components/InfoTip";
 import { DEX, GROUPS, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, stars, type CatalogItem } from "@/lib/catalog";
 import { EVOLVE_AT, EVO_BONUS, KKAEBI, josa } from "@/lib/kkaebi";
 import { useMe } from "@/lib/me";
+import { GATE_SHORT, NIGHT_CAP, REWARD_FROM, REWARD_TO, type Gate } from "@/lib/rules";
 import { supabase } from "@/lib/supabase/browser";
 
 type Row = {
@@ -20,6 +21,8 @@ type Row = {
   brand: string | null;
   points: number;
   bonus: number | null;
+  gate: Gate | null; // 점수를 못 받은 이유
+  blurred: number | null; // 가린 얼굴·번호판 수
   new_item: boolean | null;
   evolved: boolean | null;
   created_at: string;
@@ -42,15 +45,24 @@ export default function DexView() {
   useEffect(() => {
     if (!me) return;
     let alive = true;
-    supabase()
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const load = () =>
+      supabase()
       .from("pickups")
-      .select("id, item, status, brand, points, bonus, new_item, evolved, created_at, collected_at, photo_path, cells(road), bins(id, label)")
+      .select("id, item, status, brand, points, bonus, gate, blurred, new_item, evolved, created_at, collected_at, photo_path, cells(road), bins(id, label)")
       .eq("user_id", me.userId)
       .neq("status", "rejected")
       .order("created_at", { ascending: false })
-      .then(({ data }) => alive && setRows((data as unknown as Row[]) ?? []));
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) return void (t = setTimeout(load, 3000)); // 못 읽은 것을 빈 도감으로 보이지 않게
+        const limit = Date.now() - 2 * 3600_000; // 2시간이 지난 대기는 이제 인증할 수 없음
+        setRows((data as unknown as Row[]).map((r) => (r.status === "pending" && Date.parse(r.created_at) < limit ? { ...r, status: "expired" } : r)));
+      });
+    void load();
     return () => {
       alive = false;
+      if (t) clearTimeout(t);
     };
   }, [me]);
 
@@ -100,6 +112,10 @@ export default function DexView() {
             <span className="block">처음 보는 칸 +{NEW_BONUS}P, 세트를 다 모으면 +{SET_BONUS}P.</span>
             <span className="block">같은 품목을 {EVOLVE_AT}번 넣으면 진화 +{EVO_BONUS}P.</span>
             <span className="block" data-testid="dex-crowd-rule">붐빌 때 넣으면 기본 점수 1.5배, 아주 붐비면 2배.</span>
+            <span className="mt-1.5 block" data-testid="dex-time-rule">
+              점수는 밤 {REWARD_FROM - 12}시부터 새벽 {REWARD_TO}시까지 찍은 것만 줘요. 레이드 중에는 언제나! 하룻밤 {NIGHT_CAP}개까지, 다 치운 칸은 빼고요.
+            </span>
+            <span className="block">같은 사진이나 집에서 내놓은 쓰레기는 점수가 없어요.</span>
             <span className="mt-1.5 block text-on-dark3">★ 개수는 찾기 어려운 정도예요. 수거함 QR까지 찍어야 도감에 올라가요.</span>
           </InfoTip>
         </div>
@@ -329,8 +345,9 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
               {rows.map((r) => {
                 const url = r.photo_path ? photos[r.photo_path] : undefined;
                 const done = r.status === "collected";
+                const late = r.status === "expired"; // 2시간이 지나 이제 인증할 수 없음
                 return (
-                  <li key={r.id} className="flex gap-3 rounded-[14px] border border-white/10 bg-ink px-3 py-3" data-testid="dex-record" data-status={r.status}>
+                  <li key={r.id} className="flex gap-3 rounded-[14px] border border-white/10 bg-ink px-3 py-3" data-testid="dex-record" data-status={r.status} data-gate={r.gate ?? ""}>
                     <div className="h-16 w-16 flex-none overflow-hidden rounded-[10px] bg-ink3">
                       {url && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -341,17 +358,18 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       <p className="font-bold text-white">{when(done && r.collected_at ? r.collected_at : r.created_at)}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-on-dark2">
                         <MapPin className="h-3.5 w-3.5 flex-none" />
-                        {done ? `${r.cells?.road ?? "골목"} · 수거함 ${r.bins?.id ?? ""}` : "아직 수거함에 안 넣었어요"}
+                        {done ? `${r.cells?.road ?? "골목"} · 수거함 ${r.bins?.id ?? ""}` : late ? "2시간 안에 못 넣었어요" : "아직 수거함에 안 넣었어요"}
                       </p>
                       {r.brand && (
                         <p className="mt-0.5 text-on-dark2">
                           <b className="text-lime">{r.brand}</b>
                         </p>
                       )}
+                      {!!r.blurred && <p className="mt-0.5 text-[12px] text-on-dark3">얼굴·번호판 {r.blurred}곳 가림</p>}
                     </div>
                     {done ? (
                       <span className="flex flex-col items-end gap-1 self-start">
-                        <span className="chip chip-lime h-7 text-[12.5px]">+{r.points}P</span>
+                        <span className={`chip ${r.gate ? "chip-od" : "chip-lime"} h-7 text-[12.5px]`}>{r.gate ? GATE_SHORT[r.gate] : `+${r.points}P`}</span>
                         {!!r.bonus && (
                           <span className="text-[11px] font-bold text-lime">
                             {r.evolved ? "진화 " : ""}
@@ -359,6 +377,8 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                           </span>
                         )}
                       </span>
+                    ) : late ? (
+                      <span className="chip chip-od h-7 self-start text-[12px]">시간 지남</span>
                     ) : (
                       <span className="chip h-7 self-start border-[1.5px] border-coral text-[12px] text-coral">
                         <QrCode className="h-3.5 w-3.5" /> 인증 남음
