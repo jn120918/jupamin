@@ -3,7 +3,7 @@
 <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 <script src="kit.js"></script>
 <style>
-  /* 엔진 — 왼쪽: 열린데이터 10종을 5묶음(사람·가게·시설·실시간·검증)으로, 묶음마다 쓰임 한 줄.
+  /* 엔진 — 왼쪽: 열린데이터 12종을 5묶음(사람·가게·시설·실시간·검증)으로, 묶음마다 쓰임 한 줄.
      가운데: 먹 엔진 카드 '쓰레기 위험 지수'(칸 한 변 약 40m × 1시간, 1단계 규칙 기반 v0 식 · 2단계 학습) + 작은 육각 열지도.
      오른쪽: 산출물 4. 아래: 산출물 → 엔진 되돌림 고리(청년의 줍기 기록이 2단계 학습의 정답). */
   .src { left: 0; top: 0; width: 372px; height: 446px; }
@@ -74,7 +74,7 @@
 </style></head><body><div class="a2">
   <!-- 입력 -->
   <div class="card src" id="src">
-    <div class="h"><b data-head>열린데이터 10종</b><span class="chip o">서울 열린데이터광장</span></div>
+    <div class="h"><b data-head>열린데이터 12종</b><span class="chip o">서울 열린데이터광장</span></div>
   </div>
 
   <!-- 화살표 -->
@@ -112,7 +112,7 @@
   <div class="k-basis">출처: 서울 열린데이터광장(ID는 카드 안). 기본값은 음식점 인허가와 휴지통 위치, 시간대는 생활인구와 S-DoT. v1은 앱에서 쓰는 중, 검증 데이터는 실증 때</div>
   <div class="k-lower">
     <div class="tab" data-head>엔진</div>
-    <div class="bar"><span class="num" data-num>10<small>종</small></span><span class="tail">생활인구부터 한강 쓰레기까지 칸 하나에</span>
+    <div class="bar"><span class="num" data-num>12<small>종</small></span><span class="tail">생활인구부터 한강 쓰레기까지 칸 하나에</span>
       <span class="basis">생활인구는 서울시·KT 공동 저작물, 분석 결과물만 상업 이용</span></div>
   </div>
 </div>
@@ -121,10 +121,10 @@
   // ── 입력 5묶음
   const G = [
     ['users', '사람', [['생활인구 250m', 'OA-23016'], ['S-DoT 유동인구', 'OA-15964']], '밤 청년 인구, 시간대 보정'],
-    ['store', '가게', [['일반음식점 인허가', 'OA-23056'], ['휴게음식점 인허가', 'OA-23059']], '밤 술집·편의점 밀도'],
-    ['trash-2', '시설', [['가로휴지통', 'OA-15069'], ['공중화장실', 'OA-22586']], '휴지통 공백, 화장실 거리'],
+    ['store', '가게', [['음식점 인허가', 'OA-23056·23059'], ['상권분석 점포', 'OA-22172']], '밤 술집·편의점 밀도, 동 이름'],
+    ['trash-2', '시설', [['가로휴지통', 'OA-15069'], ['공중화장실', 'OA-22586']], '휴지통 공백, 손 씻을 곳'],
     ['radio', '실시간', [['실시간 도시데이터', 'OA-21285'], ['문화행사', 'OA-15486']], '당일 인파, 행사 종료 시각'],
-    ['badge-check', '검증', [['한강공원 쓰레기', 'OA-22371'], ['위치별 불편신고', 'OA-12053']], '실제 쓰레기량, 민원 추이'],
+    ['badge-check', '검증', [['한강공원 쓰레기', 'OA-22371'], ['불편신고', 'OA-12051·12053']], '실제 쓰레기량, 민원 추이'],
   ];
   const src = document.getElementById('src');
   G.forEach(([ic, nm, ds, u], i) => {
