@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
   },
+  // 빌드 파일 캐시 끔: Vercel 이 되살린 캐시에서 globals.css 만 옛 내용으로 나간 적이 있다(2026-11-30 — 유틸리티는 새것, 직접 쓴 CSS 는 옛것)
+  experimental: { turbopackFileSystemCacheForBuild: false },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
