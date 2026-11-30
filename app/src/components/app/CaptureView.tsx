@@ -1,15 +1,15 @@
 "use client";
-// 줍기 촬영 = 호리병 던지기. 덱 12장 ② 줍기 인식 시안.
-// 카메라 화면 위 정체 모를 '?' 줍깨비를 겨누고(둘레 원이 줄었다 커짐 — 작을 때 찍으면 '완벽해!') 아래 패드의 호리병을 손가락으로 위로 튕기면
-// (누르기만 해도 됨) 사진이 찍히며 3D 호리병이 포물선을 그리며 날아간다(Gourd3D — 세게 튕길수록 높이·빨리, 옆으로 튕기면 휘어 날아감).
-// 빨아들여 들썩이는 동안 서버 인식(Gemini, 2초 안팎) → 결과: 부적 '철썩' 봉인, 또는 탈출(★★ 15% · ★★★ 40%, 한 번만 · 두 번째는 반드시 성공 · '완벽해!'면 탈출 없음).
+// 줍기 촬영 = 호리병 던지기. 카메라가 화면을 꽉 채우고 그 위에 3D 장면(Gourd3D)이 겹친다.
+// 정체 모를 도깨비불을 겨누고(육각이 줄었다 커짐 — 작을 때 던지면 '완벽해!') 나전칠기 호리병을 손가락으로 위로 튕기면(누르기만 해도 됨)
+// 사진이 찍히며 포착(찰칵 + 초점 줌) → 호리병이 포물선으로 날아가 쿵 → 사진이 소용돌이치며 빨려 들고 → 들썩이는 동안 서버 인식(Gemini, 2초 안팎)
+// → 부적 '철썩' 봉인, 또는 탈출(★★ 15% · ★★★ 40%, 한 번만 · 두 번째는 반드시 성공 · '완벽해!'면 탈출 없음).
 // 점수·기록은 사진을 올리는 순간 서버에 저장된다 — 포획은 재미 연출일 뿐 못 잡는 일은 없다. 카메라를 못 쓰면 휴대폰 기본 카메라(파일 입력)로 찍고 같은 연출.
 // 잡은 줍깨비는 흑백(아직 정화 전) — 수거함에 넣으면 컬러, 같은 품목 EVOLVE_AT 번째면 진화. 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만.
-// 소리(8비트, 직접 합성)·진동은 머리의 스피커 버튼으로 끄고 켠다. 동작 줄이기 설정이면 연출 없이 바로 결과.
-// WebGL 을 못 쓰는 기기(또는 3D 를 불러오기 전)는 예전 2D 호리병 연출 그대로.
+// 소리(public/sfx · 못 불러오면 합성음)·진동은 오른쪽 위 스피커 버튼으로 끄고 켠다. 동작 줄이기 설정이면 연출 없이 바로 결과.
+// WebGL 을 못 쓰는 기기(또는 3D 를 불러오기 전)는 2D 호리병 연출.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Link from "next/link";
-import { ChevronsUp, QrCode, RotateCcw, ScanLine, Volume2, VolumeX } from "lucide-react";
+import { ChevronsUp, QrCode, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import Gourd3D, { type Flick, type GourdCtl } from "@/components/app/Gourd3D";
 import ItemIcon from "@/components/app/ItemIcon";
@@ -40,7 +40,8 @@ const ESCAPE: Record<Rarity, number> = { 1: 0, 2: 0.15, 3: 0.4 };
 const NEAR = ["앗, 바로 빠져나왔다!", "아깝다!", "조금만 더였는데!"];
 const RARE_COLOR: Record<Rarity, string> = { 1: "#D2F54A", 2: "#F7D84A", 3: "#FF6B45" };
 const RING_MS = 1400;
-const PAD_TEXT: Partial<Record<Stage, string>> = { throw: "휘익—!", suck: "빨아들이는 중…", wobble: "들썩들썩… 버텨라!", caught: "봉인 성공!" };
+const PAD_TEXT: Partial<Record<Stage, string>> = { throw: "포착!", suck: "빨아들이는 중…", wobble: "들썩들썩… 버텨라!", caught: "봉인 성공!" };
+const HEX = "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -90,10 +91,12 @@ export default function CaptureView() {
   const muted = useSfxOff();
   // 3D 호리병 · 던지기 패드
   const [gl, setGl] = useState<"wait" | "on" | "off">("wait");
+  const [lite, setLite] = useState(false); // 3D 효과를 가볍게(사진 효과는 DOM 으로)
   const [nudge, setNudge] = useState(false);
+  const [holding, setHolding] = useState(false); // 호리병을 들고 있음(카메라가 살짝 당겨짐)
+  const [shake, setShake] = useState(0); // 흔들림 번호(홀짝으로 애니메이션을 다시 시작)
   const ctl = useRef<GourdCtl | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x0: number; y0: number; pts: { x: number; y: number; t: number }[]; moved: boolean } | null>(null);
   const eatClick = useRef(false);
@@ -155,9 +158,13 @@ export default function CaptureView() {
     };
   }, [me, res]);
 
-  function ringTier(): Tier {
+  /** 겨누기 육각 크기 1 → 0.35 → 1 */
+  function ringScale() {
     const t = ((performance.now() - ringT0.current) % RING_MS) / RING_MS;
-    const scale = 1 - 0.65 * (1 - Math.abs(1 - 2 * t));
+    return 1 - 0.65 * (1 - Math.abs(1 - 2 * t));
+  }
+  function ringTier(): Tier {
+    const scale = ringScale();
     return scale < 0.5 ? "perfect" : scale < 0.75 ? "great" : "nice";
   }
 
@@ -199,7 +206,11 @@ export default function CaptureView() {
     } catch {
       /* 이미 끝난 포인터 */
     }
-    ctl.current?.hold(e.clientX, e.clientY);
+    if (ctl.current?.hold(e.clientX, e.clientY)) {
+      sfx.grab();
+      vib(8);
+    }
+    setHolding(true);
   }
   function padMove(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
@@ -214,6 +225,7 @@ export default function CaptureView() {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
+    setHolding(false);
     if (!d.moved) return void ctl.current?.drop(); // 그냥 누름 → click 에서 던짐
     eatClick.current = true;
     const a = d.pts[0];
@@ -229,6 +241,7 @@ export default function CaptureView() {
   }
   function padCancel() {
     drag.current = null;
+    setHolding(false);
     ctl.current?.drop();
   }
   function padTap() {
@@ -292,18 +305,20 @@ export default function CaptureView() {
         w++;
         setWob(w);
         if (alive.current) {
-          sfx.wobble();
-          vib(25);
+          sfx.wobble(w);
+          vib([20 + w * 8, 60, 14]);
         }
         await wait(950);
       };
       if (!fast) {
         setStage("throw");
+        sfx.lock();
         sfx.whoosh();
-        vib(15);
+        vib([14, 30, 20]);
         await wait(flyMs);
         setStage("suck");
-        sfx.pop();
+        sfx.suck();
+        vib([8, 30, 8, 30, 12]);
         await wait(520);
         setStage("wobble");
         while (!done && w < 6) await shake();
@@ -355,7 +370,7 @@ export default function CaptureView() {
         sfx.whoosh();
         await wait(flyMs);
         setStage("suck");
-        sfx.pop();
+        sfx.suck();
         await wait(520);
         setStage("wobble");
         await shake();
@@ -363,9 +378,10 @@ export default function CaptureView() {
       setStage("caught");
       if (alive.current) {
         sfx.caught();
-        vib([30, 40, 30, 40, 90]);
+        vib([0, 150, 60, 40, 30, 40, 120]);
+        if (!fast) setTimeout(() => setShake((n) => n + 1), 160); // 부적이 붙는 순간
       }
-      await wait(fast ? 0 : 1600);
+      await wait(fast ? 0 : 1900);
       setShown(true);
     } finally {
       running.current = false;
@@ -386,73 +402,64 @@ export default function CaptureView() {
   const after = had + (res?.item.waiting ?? 1); // 지금 기다리는 것까지 다 넣으면
   const throwing = !!photo && stage !== "fail" && !(stage === "caught" && shown);
   const pageState = stage === "fail" ? "fail" : shown ? "result" : photo ? "busy" : "idle";
+  const tint = RARE_COLOR[res?.item.rarity ?? 1];
+  const flat = gl !== "on"; // 2D 연출(3D 를 못 쓰거나 불러오기 전)
 
   return (
-    <AppShell me={me}>
-      <div className="h-full overflow-y-auto px-4 pb-6" data-testid="capture-page" data-state={pageState} data-stage={stage}>
-        <div className="flex items-center gap-2 pt-1">
-          <ScanLine className="h-5 w-5 text-lime" />
-          <h1 className="font-head text-[20px] text-white">줍기 촬영</h1>
-          <button
-            onClick={() => setSfxOff(!muted)}
-            aria-label={muted ? "소리·진동 켜기" : "소리·진동 끄기"}
-            className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-white/20 text-on-dark2"
-            data-testid="sfx-toggle"
-          >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-        </div>
-
-        {/* 카메라 · 사진 + 포획 연출, 그 아래 던지기 패드(손) — 3D 호리병 캔버스가 둘 다 덮는다(부적·글자 같은 연출은 그 위 z-20) */}
-        <div ref={wrapRef} className="relative isolate mt-3">
-          <div ref={boxRef} className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-ink2" data-testid="capture-photo">
-            <video ref={video} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${live && !photo ? "" : "invisible"}`} />
+    <AppShell me={me} overlay>
+      <div className="relative h-full overflow-hidden bg-ink" data-testid="capture-page" data-state={pageState} data-stage={stage}>
+        <h1 className="sr-only">줍기 촬영</h1>
+        {/* 카메라 · 사진이 화면을 채우고, 3D 캔버스(z-10)와 글자 연출(z-20)이 그 위에 */}
+        <div ref={wrapRef} className={`absolute inset-0 isolate ${shake ? (shake % 2 ? "cap-shake-a" : "cap-shake-b") : ""}`}>
+          <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_36%,#1c2740_0%,#0f1522_70%)]" data-testid="capture-photo">
+            <video
+              ref={video}
+              playsInline
+              muted
+              className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out ${holding ? "scale-[1.07]" : "scale-100"} ${live && !photo ? "" : "invisible"}`}
+            />
             {photo && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="찍은 사진" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={photo} alt="찍은 사진" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ${shown ? "scale-[1.04]" : ""}`} />
             )}
-            {!photo && !live && (
-              <p className="absolute inset-x-0 bottom-3 text-center text-[13px] text-on-dark3">쓰레기를 가까이 비추고, 호리병을 위로 휙!</p>
-            )}
-            <div aria-hidden className="pointer-events-none absolute inset-[18%] rounded-md border-[3px] border-lime/90 [mask:linear-gradient(#000_0_0)_top/100%_22%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_22%_no-repeat]" />
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/85 to-transparent" />
+            <span aria-hidden className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/60 to-transparent transition-[height] duration-500 ${shown ? "h-full" : "h-[46%]"}`} />
+            {photo && (flat || lite) && <span aria-hidden className={`pointer-events-none absolute inset-0 bg-ink/50 transition-opacity duration-500 ${throwing || stage === "fail" ? "opacity-100" : "opacity-0"}`} />}
 
-            {/* 겨누기: '?' 줍깨비 + 줄었다 커지는 원 */}
+            {/* 겨누기 */}
             {!photo && stage === "aim" && (
-              <div className="pointer-events-none absolute inset-0" data-testid="capture-aim" aria-hidden>
-                <span className="ring-pulse absolute top-[44%] left-1/2 block aspect-square h-[70%] rounded-full border-[3px] border-lime/90 shadow-[0_0_14px_rgba(210,245,74,0.6)]" />
-                <span className="absolute top-[44%] left-1/2 block aspect-square h-[70%] -translate-x-1/2 -translate-y-1/2 scale-[0.5] rounded-full border border-dashed border-white/40" />
-                <Mystery className="kb-bob absolute top-[44%] left-1/2 h-[34%]" />
+              <div className="pointer-events-none absolute inset-0" data-testid="capture-aim">
+                {flat && (
+                  <span aria-hidden>
+                    <span className="ring-pulse absolute top-[36%] left-1/2 block aspect-square h-[30%] rounded-full border-[3px] border-lime/90 shadow-[0_0_14px_rgba(210,245,74,0.6)]" />
+                    <Mystery className="kb-bob absolute top-[36%] left-1/2 h-[20%]" />
+                  </span>
+                )}
               </div>
             )}
 
             {/* 포획 연출 */}
             {photo && (
               <div
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${throwing || stage === "fail" ? "opacity-100" : "opacity-0"}`}
+                className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-500 ${throwing || stage === "fail" ? "opacity-100" : "opacity-0"}`}
                 data-testid="capture-catch"
                 data-stage={stage}
                 aria-hidden={!throwing}
               >
-                <div className="absolute inset-0 bg-ink/55" />
-                {/* 과녁: 처음엔 '?', 다시 던질 땐 튀어나온 줍깨비 */}
-                {(stage === "throw" || stage === "suck") && (
-                  <span
-                    className={`absolute top-[40%] left-1/2 block h-[38%] ${stage === "suck" ? "kb-suck" : ""}`}
-                    style={{ transform: "translate(-50%, -50%)" }}
-                  >
-                    {rethrow && res && kb ? (
-                      <Kkaebi id={res.item.id} look="lost" className="h-full w-auto" />
-                    ) : (
-                      <Mystery className="h-full w-auto" />
-                    )}
+                {/* 찰칵 번쩍 */}
+                {stage === "throw" && <span className="cap-flash absolute inset-0 bg-white" />}
+                {/* 과녁: 3D 면 도깨비불(캔버스), 다시 던질 땐 튀어나온 줍깨비 */}
+                {(stage === "throw" || stage === "suck") && (flat || rethrow) && (
+                  <span className={`absolute top-[36%] left-1/2 block h-[22%] ${stage === "suck" ? "kb-suck" : ""}`} style={{ transform: "translate(-50%, -50%)" }}>
+                    {rethrow && res && kb ? <Kkaebi id={res.item.id} look="lost" className="h-full w-auto" /> : <Mystery className="h-full w-auto" />}
                   </span>
                 )}
-                {stage === "fail" && <Mystery className="kb-flee absolute top-[40%] left-1/2 h-[34%]" />}
+                {stage === "fail" && flat && <Mystery className="kb-flee absolute top-[36%] left-1/2 h-[20%]" />}
                 {/* 호리병(2D — 3D 를 못 쓸 때) */}
-                {stage !== "fail" && gl !== "on" && (
+                {stage !== "fail" && flat && (
                   <span
                     key={stage === "wobble" ? `w${wob}` : stage}
-                    className={`absolute top-[50%] left-1/2 block h-[38%] ${stage === "throw" ? "gourd-fly" : stage === "wobble" && wob > 0 ? "gourd-wobble" : ""}`}
+                    className={`absolute top-[46%] left-1/2 block h-[20%] ${stage === "throw" ? "gourd-fly" : stage === "wobble" && wob > 0 ? "gourd-wobble" : ""}`}
                     style={{ transform: "translate(-50%, 0)" }}
                   >
                     <Gourd
@@ -463,54 +470,49 @@ export default function CaptureView() {
                     {stage === "caught" && <Talisman className="seal-slap absolute top-[62%] left-1/2 h-[46%]" />}
                   </span>
                 )}
-                {/* 3D 호리병 몸통(촬영 칸 79%)에 부적 철썩 */}
-                {stage === "caught" && gl === "on" && <Talisman className="seal-slap absolute top-[79%] left-1/2 z-20 h-[14%]" />}
-                {/* 들썩 게이지 3칸 */}
+                {/* 들썩 게이지: 육각 3칸 */}
                 {(stage === "wobble" || stage === "caught") && (
-                  <div className="absolute top-[90%] left-1/2 z-20 flex -translate-x-1/2 gap-1.5" data-testid="catch-gauge" data-wob={wob}>
-                    {[1, 2, 3].map((i) => (
-                      <span key={i} className={`h-2 w-5 rounded-full ${stage === "caught" || wob >= i ? "bg-lime" : "bg-white/25"}`} />
-                    ))}
+                  <div className="absolute top-[69%] left-1/2 flex -translate-x-1/2 gap-1.5" data-testid="catch-gauge" data-wob={wob}>
+                    {[1, 2, 3].map((i) => {
+                      const on = stage === "caught" || wob >= i;
+                      return <span key={`${i}${on}`} className={`h-[15px] w-[17px] ${on ? "cap-cell bg-lime" : "bg-white/20"}`} style={{ clipPath: HEX }} />;
+                    })}
                   </div>
                 )}
                 {/* 던진 한마디 */}
                 {stage === "throw" && tier && !rethrow && (
-                  <span className="tier-pop font-head absolute top-[8%] left-1/2 z-20 text-[30px] whitespace-nowrap text-lime drop-shadow-[0_3px_0_#0F1522]">
-                    {TIER_TEXT[tier]}
-                  </span>
+                  <span className={`cap-word font-head absolute top-[13%] left-1/2 text-[46px] whitespace-nowrap ${tier === "perfect" ? "cap-gold" : tier === "great" ? "cap-lime" : "cap-white"}`}>{TIER_TEXT[tier]}</span>
                 )}
                 {/* 탈출 */}
                 {stage === "escaped" && res && kb && (
                   <>
-                    <span className="kb-taunt absolute top-[34%] left-1/2 z-20 block h-[40%]">
+                    <span className="kb-taunt absolute top-[36%] left-1/2 block h-[24%] drop-shadow-[0_0_24px_rgba(210,245,74,0.5)]">
                       <Kkaebi id={res.item.id} look="lost" className="h-full w-auto" />
                     </span>
-                    <span className="tier-pop font-head absolute top-[6%] left-1/2 z-20 text-[26px] whitespace-nowrap text-coral drop-shadow-[0_3px_0_#0F1522]">
-                      {near}
-                    </span>
+                    <span className="cap-word cap-coral font-head absolute top-[14%] left-1/2 text-[32px] whitespace-nowrap">{near}</span>
                   </>
                 )}
                 {/* 봉인 */}
                 {stage === "caught" && res && (
                   <>
-                    {Array.from({ length: 12 }, (_, i) => (
-                      <span
-                        key={i}
-                        className={`spark absolute ${gl === "on" ? "top-[79%]" : "top-[62%]"} left-1/2 z-20 block h-4 w-1.5 rounded-full bg-lime`}
-                        style={{ ["--a" as string]: `${i * 30}deg`, transformOrigin: "50% 100%" }}
-                      />
-                    ))}
-                    <span
-                      className="stamp-in font-head absolute top-[22%] left-1/2 z-20 flex items-center gap-1.5 rounded-[12px] border-[3px] bg-ink/85 py-1 pr-4 pl-2 text-[24px] whitespace-nowrap"
-                      style={{ borderColor: RARE_COLOR[res.item.rarity], color: RARE_COLOR[res.item.rarity] }}
-                      data-testid="catch-stamp"
-                    >
-                      {kb && <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="-my-3 h-12 w-12" />}
-                      {kb ? `${josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 봉인!` : "잡았다!"}
-                    </span>
-                    <span className="float-up font-num absolute top-[36%] left-1/2 z-20 text-[22px] whitespace-nowrap text-white" style={{ animationDelay: "0.35s" }}>
-                      {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P${res.item.newItem ? ` · 새 도감 +${res.item.newBonus}P` : ""}`}
-                    </span>
+                    <span className="cap-flash absolute inset-0" style={{ background: `color-mix(in srgb, ${tint} 35%, white)`, animationDelay: "0.15s" }} />
+                    {flat &&
+                      Array.from({ length: 12 }, (_, i) => (
+                        <span key={i} className="spark absolute top-[56%] left-1/2 block h-4 w-1.5 rounded-full bg-lime" style={{ ["--a" as string]: `${i * 30}deg`, transformOrigin: "50% 100%" }} />
+                      ))}
+                    <div className="absolute inset-x-0 top-[10%] flex flex-col items-center bg-[radial-gradient(ellipse_at_center,rgba(9,13,22,0.82)_20%,transparent_72%)] pt-[2%] pb-6" style={{ ["--tint" as string]: tint }}>
+                      <span className="cap-sub text-[14px] font-extrabold" style={{ color: tint }}>
+                        {stars(res.item.rarity)} {kb ? "봉인 성공" : "잡았다"}
+                      </span>
+                      <span className="cap-name font-head mt-1 text-[44px] leading-none whitespace-nowrap text-white" data-testid="catch-stamp">
+                        {kb ? (had >= EVOLVE_AT ? kb.evo : kb.name) : res.item.name}
+                      </span>
+                      <span className="cap-line mt-3 block h-[3px] w-[180px]" style={{ background: `linear-gradient(90deg, transparent, ${tint}, transparent)` }} />
+                      <span className="cap-pts font-num mt-3 text-[26px] whitespace-nowrap text-white">
+                        {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P`}
+                        {res.item.newItem && rewards?.open !== false && <span className="ml-2 text-[19px] text-lime">새 도감 +{res.item.newBonus}P</span>}
+                      </span>
+                    </div>
                   </>
                 )}
               </div>
@@ -518,18 +520,14 @@ export default function CaptureView() {
             {stage === "escaped" && (
               <button
                 onClick={() => retry.current?.()}
-                className="absolute bottom-3 left-1/2 z-20 h-11 -translate-x-1/2 rounded-full bg-lime px-5 text-[15px] font-extrabold text-ink"
+                className="absolute top-[50%] left-1/2 z-20 h-12 -translate-x-1/2 rounded-full bg-lime px-6 text-[16px] font-extrabold text-ink shadow-[0_0_30px_rgba(210,245,74,0.55)]"
                 data-testid="rethrow"
               >
                 다시 던지기!
               </button>
             )}
-            {res && shown && (
-              <span className="chip chip-lime font-pix absolute right-3 bottom-3" data-testid="tag">
-                {res.item.name} {pct}%
-              </span>
-            )}
           </div>
+
           {/* 던지기 패드(손) — 위로 튕기거나 누르면 던짐. 3D 를 불러오기 전·못 쓸 땐 2D 호리병 그림 */}
           {!shown && stage !== "fail" && (
             <div
@@ -546,55 +544,74 @@ export default function CaptureView() {
               onPointerCancel={padCancel}
               onClick={padTap}
               onKeyDown={padKey}
-              className={`relative mt-3 grid h-[160px] touch-none grid-cols-[1fr_92px_1fr] items-center rounded-[16px] border px-3.5 select-none ${
-                padLive
-                  ? "cursor-grab border-lime/35 bg-[radial-gradient(ellipse_at_50%_86%,rgba(210,245,74,0.24),transparent_62%)] active:cursor-grabbing"
-                  : "border-white/10 bg-white/[0.03]"
-              }`}
+              className={`absolute inset-x-0 bottom-0 z-[5] h-[38%] min-h-[min(220px,42dvh)] touch-none outline-none select-none focus-visible:shadow-[inset_0_0_0_3px_#d2f54a] ${padLive ? "cursor-grab active:cursor-grabbing" : ""}`}
             >
-              <span className="leading-tight">
+              <span className="sr-only">호리병을 위로 휙!</span>
+              {padLive && flat && <Gourd className="pointer-events-none absolute bottom-[78px] left-1/2 h-[56%] w-auto -translate-x-1/2" />}
+            </div>
+          )}
+          {/* 안내 글 — 캔버스 위 */}
+          {!shown && stage !== "fail" && (
+            <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
+              {padLive && stage === "aim" && (
+                <p className="absolute top-[58px] left-1/2 -translate-x-1/2 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
+                  육각이 작을 때 던지면 <b className="text-[#FFDB75]">완벽해!</b>
+                </p>
+              )}
+              <div className="absolute inset-x-0 bottom-3 text-center leading-tight [text-shadow:0_1px_6px_#0f1522]">
                 {padLive ? (
                   <>
-                    <b className="block text-[18px] font-extrabold text-lime">{stage === "escaped" ? "다시 던지기!" : "호리병 던지기"}</b>
-                    <span className={`text-[13px] font-bold ${nudge ? "text-coral" : "text-on-dark2"}`}>{nudge ? "더 세게 위로!" : "위로 휙 튕기기"}</span>
-                    <span className="mt-0.5 block text-[12px] text-on-dark3">누르기만 해도 돼요</span>
+                    <ChevronsUp className={`chev-up mx-auto mb-0.5 h-5 w-5 text-lime ${holding ? "invisible" : ""}`} />
+                    <b className={`block text-[17px] font-extrabold ${nudge ? "text-coral" : "text-white"}`}>{nudge ? "더 세게 위로!" : stage === "escaped" ? "호리병을 다시 던져요!" : "호리병을 위로 휙!"}</b>
+                    <span className="text-[12.5px] font-bold text-on-dark2">{live || stage === "escaped" ? "누르기만 해도 돼요" : "던지면 카메라가 열려요"}</span>
                   </>
                 ) : (
-                  <b className="text-[15px] font-extrabold text-white">{PAD_TEXT[stage] ?? ""}</b>
+                  <b key={stage} className="feed-in block pb-3 text-[18px] font-extrabold text-white">
+                    {PAD_TEXT[stage] ?? ""}
+                  </b>
                 )}
-              </span>
-              <span />
-              <span className="text-right text-[12.5px] leading-tight font-bold text-on-dark2">
-                {stage === "aim" && padLive && (
-                  <>
-                    원이 작을 때
-                    <br />
-                    던지면 <b className="text-lime">완벽해!</b>
-                  </>
-                )}
-              </span>
-              {padLive && <ChevronsUp className="chev-up pointer-events-none absolute top-1 left-1/2 h-6 w-6 -translate-x-1/2 text-lime/80" aria-hidden />}
-              {padLive && gl !== "on" && <Gourd className="pointer-events-none absolute bottom-[20%] left-1/2 h-[58%] w-auto -translate-x-1/2 -rotate-12" />}
+              </div>
             </div>
           )}
           {gl !== "off" && (
             <Gourd3D
               ctl={ctl}
               wrap={wrapRef}
-              box={boxRef}
               pad={padRef}
               stage={stage}
               wob={wob}
               show={!shown}
+              photo={photo}
+              live={live}
+              again={rethrow}
+              tint={tint}
+              ring={ringScale}
               onLand={() => {
                 sfx.thud();
-                vib(20);
+                vib(40);
+                setShake((n) => n + 1);
               }}
-              onReady={() => setGl("on")}
+              onHot={() => {
+                sfx.tick();
+                vib(7);
+              }}
+              onReady={(l) => {
+                setLite(l);
+                setGl("on");
+              }}
               onNoGL={() => setGl("off")}
             />
           )}
         </div>
+
+        <button
+          onClick={() => setSfxOff(!muted)}
+          aria-label={muted ? "소리·진동 켜기" : "소리·진동 끄기"}
+          className="absolute top-[54px] right-4 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-ink/55 text-on-dark"
+          data-testid="sfx-toggle"
+        >
+          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+        </button>
 
         <input
           ref={input}
@@ -611,121 +628,121 @@ export default function CaptureView() {
         />
 
         {fail && (
-          <div className="mt-3" role="alert">
-            <p className="rounded-[12px] border border-coral/70 bg-coral/10 px-4 py-3 text-[14px] text-white" data-testid="capture-fail">
+          <div className="sheet-up absolute inset-x-0 bottom-0 z-30 mx-auto max-w-[560px] rounded-t-[26px] bg-ink2 px-4 pt-5 pb-5" role="alert">
+            <p className="rounded-[14px] border border-coral/70 bg-coral/10 px-4 py-3.5 text-[15px] font-bold text-white" data-testid="capture-fail">
               {fail.message}
             </p>
-            <button
-              onClick={again}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark"
-            >
+            <button onClick={again} className="mt-3 flex h-[52px] w-full items-center justify-center gap-2 rounded-[13px] bg-lime text-[16px] font-extrabold text-ink">
               <RotateCcw className="h-4 w-4" /> 다시 찍기
             </button>
           </div>
         )}
 
-        {/* 인식 결과 카드(잡은 뒤) */}
+        {/* 인식 결과(잡은 뒤) — 줍깨비가 튀어나온 아래 창 */}
         {res && shown && (
-          <section className="feed-in mt-3 rounded-[16px] border border-white/12 bg-white/[0.07] p-4" data-testid="result-card" data-pickup={res.pickupId}>
-            <div className="flex items-center gap-3">
-              <span className="grid h-[72px] w-[72px] flex-none place-items-center rounded-[14px] bg-white/[0.06]">
+          <div className="sheet-up absolute inset-x-0 bottom-0 z-30 mx-auto flex max-h-[86%] w-full max-w-[560px] flex-col rounded-t-[28px] border-t border-white/12 bg-[linear-gradient(180deg,#1d273b_0%,#131a29_60%)] shadow-[0_-18px_60px_rgba(4,7,14,0.7)]">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-[92px] flex justify-center">
+              <span className="cap-glow absolute top-[4px] h-[150px] w-[150px] rounded-full" style={{ background: `radial-gradient(circle, ${tint}99 0%, ${tint}00 68%)` }} />
+              <span className="cap-hero relative grid h-[150px] w-[150px] place-items-center">
                 {kb ? (
-                  <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[68px] w-[68px]" testId="result-kkaebi" />
+                  <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[148px] w-[148px] drop-shadow-[0_12px_18px_rgba(4,7,14,0.65)]" testId="result-kkaebi" />
                 ) : (
-                  <ItemIcon name={res.item.icon} className="h-7 w-7 text-lime" />
+                  <span className="grid h-[92px] w-[92px] place-items-center bg-ink3" style={{ clipPath: HEX }}>
+                    <ItemIcon name={res.item.icon} className="h-10 w-10 text-lime" />
+                  </span>
                 )}
               </span>
-              <div className="min-w-0">
-                {kb && (
-                  <p className="text-[13px] font-bold text-lime" data-testid="kkaebi-name">
-                    {josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 잡았다!
+            </div>
+            <div className="overflow-y-auto px-4 pt-[66px] pb-4">
+              <section data-testid="result-card" data-pickup={res.pickupId}>
+                <div className="flex flex-col items-center text-center">
+                  {kb && (
+                    <p className="text-[14px] font-extrabold" style={{ color: tint }} data-testid="kkaebi-name">
+                      {josa(had >= EVOLVE_AT ? kb.evo : kb.name, "을")} 잡았다!
+                    </p>
+                  )}
+                  <p className="font-head mt-0.5 text-[30px] leading-tight text-white" data-testid="item-name">
+                    {res.item.name}
                   </p>
-                )}
-                <p className="font-head text-[24px] leading-tight text-white" data-testid="item-name">
-                  {res.item.name}
-                </p>
-                <div className="mt-1 flex items-center gap-1.5">
-                  <span className="chip chip-od h-6 text-[12px]">{res.result.material}</span>
-                  <span className="text-[14px]" style={{ color: RARE_COLOR[res.item.rarity] }}>
-                    {stars(res.item.rarity)}
-                  </span>
-                  {rewards && !rewards.open ? (
-                    <span className="chip chip-od h-6 text-[12.5px]">기록만</span>
-                  ) : (
-                    <span className="chip chip-lime h-6 text-[12.5px]">+{res.item.points}P</span>
-                  )}
-                  {res.item.newItem && (
-                    <span className="chip h-6 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
-                      새 도감{rewards && !rewards.open ? "!" : ` +${res.item.newBonus}P`}
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                    <span className="text-[16px]" style={{ color: tint }}>
+                      {stars(res.item.rarity)}
                     </span>
+                    <span className="chip chip-od h-7 text-[12.5px]">{res.result.material}</span>
+                    {rewards && !rewards.open ? <span className="chip chip-od h-7 text-[12.5px]">기록만</span> : <span className="chip chip-lime h-7 text-[13px]">+{res.item.points}P</span>}
+                    {res.item.newItem && (
+                      <span className="chip h-7 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
+                        새 도감{rewards && !rewards.open ? "!" : ` +${res.item.newBonus}P`}
+                      </span>
+                    )}
+                    <span className="chip chip-od font-pix h-7 text-[12px]" data-testid="tag">
+                      AI {pct}%
+                    </span>
+                  </div>
+                  {res.result.brand && (
+                    <p className="mt-2 text-[14px] text-on-dark2" data-testid="brand">
+                      <b className="text-lime">{res.result.brand}</b> 확인!
+                    </p>
+                  )}
+                  {kb && (
+                    <p className="mt-2 text-[14px] leading-snug text-on-dark2" data-testid="kkaebi-hint">
+                      {had >= EVOLVE_AT ? (
+                        "수거함에 넣으면 다시 깨끗해져요"
+                      ) : after >= EVOLVE_AT ? (
+                        <b className="text-lime">수거함에 넣으면 {josa(kb.evo, "로")} 진화해요!</b>
+                      ) : (
+                        <>수거함에 넣으면 색이 돌아와요! 진화까지 {EVOLVE_AT - after}번 더</>
+                      )}
+                    </p>
                   )}
                 </div>
-              </div>
-            </div>
-            {kb && (
-              <p className="mt-2.5 text-[13px] leading-snug text-on-dark2" data-testid="kkaebi-hint">
-                {had >= EVOLVE_AT ? (
-                  "수거함에 넣으면 다시 깨끗해져요"
-                ) : after >= EVOLVE_AT ? (
-                  <b className="text-lime">수거함에 넣으면 {josa(kb.evo, "로")} 진화해요!</b>
-                ) : (
-                  <>수거함에 넣으면 색이 돌아와요! 진화까지 {EVOLVE_AT - after}번 더</>
+
+                {res.lowConfidence && (
+                  <div className="mt-3" data-testid="candidates">
+                    <p className="text-[14px] font-bold text-on-dark">음… 이 중에 뭐예요?</p>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {res.candidates.map((c) => (
+                        <button
+                          key={c.item}
+                          onClick={() => choose(c)}
+                          className="flex h-[76px] flex-col items-center justify-center gap-1 rounded-[12px] border border-white/20 bg-white/[0.04] text-[12.5px] font-bold text-white"
+                          data-testid={`candidate-${c.item}`}
+                        >
+                          <ItemIcon name={c.icon} className="h-6 w-6 text-lime" />
+                          {c.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 )}
-              </p>
-            )}
-            {res.result.brand && (
-              <p className="mt-2.5 text-[13.5px] text-on-dark2" data-testid="brand">
-                <b className="text-lime">{res.result.brand}</b> 확인!
-              </p>
-            )}
 
-            {res.lowConfidence && (
-              <div className="mt-3" data-testid="candidates">
-                <p className="text-[13.5px] font-bold text-on-dark2">음… 이 중에 뭐예요?</p>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {res.candidates.map((c) => (
-                    <button
-                      key={c.item}
-                      onClick={() => choose(c)}
-                      className="flex h-[76px] flex-col items-center justify-center gap-1 rounded-[12px] border border-white/20 text-[12.5px] font-bold text-white"
-                      data-testid={`candidate-${c.item}`}
-                    >
-                      <ItemIcon name={c.icon} className="h-6 w-6 text-lime" />
-                      {c.name}
-                    </button>
-                  ))}
+                <div className="mt-4 flex items-center gap-3 rounded-[14px] bg-coral/15 px-3.5 py-3" data-testid="pending-bar">
+                  <QrCode className="h-6 w-6 flex-none text-coral" />
+                  <div className="text-[14px] leading-snug text-white">
+                    <b data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
+                    <br />
+                    <span className="text-[13px] text-on-dark2">
+                      {rewards && !rewards.open
+                        ? `점수는 ${hhOf(rewards.next!)}부터 찍은 것만 줘요`
+                        : pending > 1
+                          ? "다 모아서 수거함 QR 한 번만 찍으면 끝"
+                          : "가까운 수거함 QR을 폰 카메라로 찍어요"}
+                    </span>
+                  </div>
+                  <b className="font-num ml-auto text-[26px] text-coral" data-testid="pending-count">
+                    {Math.max(1, pending)}
+                  </b>
                 </div>
+              </section>
+              <div className="mt-3 grid grid-cols-[1.5fr_1fr] gap-2">
+                <button onClick={again} className="flex h-[52px] items-center justify-center gap-2 rounded-[13px] bg-lime text-[16px] font-extrabold text-ink">
+                  <RotateCcw className="h-4 w-4" /> 또 찍기
+                </button>
+                <Link href="/dex" className="flex h-[52px] items-center justify-center rounded-[13px] border border-white/25 text-[15px] font-bold text-on-dark">
+                  도감 보기
+                </Link>
               </div>
-            )}
-
-            <div className="mt-4 flex items-center gap-2 rounded-[12px] border-[1.5px] border-coral bg-coral/15 px-3 py-3" data-testid="pending-bar">
-              <QrCode className="h-5 w-5 flex-none text-coral" />
-              <div className="text-[13.5px] leading-snug text-white">
-                <b data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
-                <br />
-                <span className="text-on-dark2">
-                  {rewards && !rewards.open
-                    ? `점수는 ${hhOf(rewards.next!)}부터 찍은 것만 줘요`
-                    : pending > 1
-                      ? "다 모아서 수거함 QR 한 번만 찍으면 끝"
-                      : "가까운 수거함 QR을 폰 카메라로 찍어요"}
-                </span>
-              </div>
-              <b className="font-num ml-auto text-[20px] text-coral" data-testid="pending-count">
-                {Math.max(1, pending)}
-              </b>
             </div>
-          </section>
-        )}
-
-        {res && shown && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={again} className="flex h-12 items-center justify-center gap-2 rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
-              <RotateCcw className="h-4 w-4" /> 또 찍기
-            </button>
-            <Link href="/dex" className="flex h-12 items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
-              도감 보기
-            </Link>
           </div>
         )}
       </div>

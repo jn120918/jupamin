@@ -56,8 +56,11 @@ async function main() {
   // 쿠폰
   await p.goto(`${BASE}/wallet`);
   await p.waitForSelector('[data-testid="wallet-page"][data-ready="1"]', { timeout: 20_000 });
-  await p.getByTestId("offer-S03-d1000").click();
-  await p.getByTestId("offer-S03-d1000").click();
+  await shot(p, "wallet_list");
+  await p.getByTestId("shop-open-S03").click();
+  await p.waitForTimeout(900);
+  await shot(p, "wallet_sheet");
+  await p.getByTestId("wallet-take").click();
   await p.waitForSelector('[data-testid="wallet-coupon"]', { timeout: 20_000 });
   await p.waitForTimeout(4500);
   await shot(p, "wallet");

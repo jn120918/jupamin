@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>줍파민 사용자별 시뮬레이션</title>
+<style>
+/* 배치: 위 사용자 탭, 가운데 여섯 화면(한눈에) 또는 큰 화면과 이야기(한 사람씩), 아래 단계 막대. 색은 줍파민 디자인 토큰 */
+@font-face { font-family: paperlogy; src: url("Paperlogy-8ExtraBold.woff") format("woff"); }
+@font-face { font-family: pretendard; src: url("PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+@font-face { font-family: wanted; src: url("WantedSans-ExtraBlack.sub.woff") format("woff"); }
+:root { --ink: #0f1522; --ink2: #1a2333; --ink3: #26324a; --line: #34405c; --fg: #eef2f6; --fg2: #b4bccb; --fg3: #8791a4; --lime: #d2f54a; --coral: #ff6b45;
+  --head: paperlogy, pretendard, sans-serif; --body: pretendard, system-ui, sans-serif; --num: wanted, pretendard, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; background: var(--ink); color: var(--fg); font-family: var(--body); letter-spacing: -.015em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+header { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 12px 20px; }
+h1 { font-family: var(--head); font-size: 21px; font-weight: 400; letter-spacing: -.02em; }
+.note { font-size: 13px; color: var(--fg3); }
+nav { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+nav button { height: 38px; padding: 0 15px; border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--fg2); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+nav button i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); opacity: 0; }
+nav button.act i { opacity: 1; }
+nav button[aria-selected="true"] { background: var(--fg); color: var(--ink); border-color: var(--fg); }
+main { flex: 1; min-height: 0; padding: 0 20px 12px; }
+
+/* 한눈에 */
+.grid { height: 100%; display: grid; gap: 12px; grid-template-columns: minmax(200px, 17fr) 33fr 33fr minmax(200px, 17fr); grid-template-rows: 1fr 1fr;
+  grid-template-areas: "youth stage gu shop" "youth admin brand shop"; }
+.panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--ink2); border: 2px solid transparent; position: relative; transition: border-color .25s; cursor: pointer; text-align: left; }
+.panel.act { border-color: var(--lime); }
+.panel .ph { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px 8px; }
+.panel .ph b { font-size: 16px; font-weight: 800; white-space: nowrap; }
+.panel .ph span { font-size: 13px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel .vid { flex: 1; min-height: 0; position: relative; background: #0b101a; }
+.panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.panel[data-r="youth"] video, .panel[data-r="shop"] video, .panel[data-r="stage"] video { object-fit: contain; }
+.panel .ft { padding: 8px 12px 10px; min-height: 64px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.panel .say { font-size: 14px; line-height: 1.35; color: var(--fg3); }
+.panel.act .say { color: var(--fg); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dchip { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 10px; border-radius: 7px; background: var(--lime); color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.dchip em { font-style: normal; font-family: var(--num); font-size: 15px; }
+.dchip svg { width: 13px; height: 10px; }
+.grid[data-mode="one"] { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: 1fr; grid-template-areas: "big side"; }
+.grid[data-mode="one"][data-phone="1"] { grid-template-columns: minmax(0, 560px) minmax(0, 620px); justify-content: center; gap: 28px; }
+.grid[data-mode="one"] .panel { display: none; }
+.grid[data-mode="one"] .panel.sel { display: flex; grid-area: big; cursor: default; }
+.grid[data-mode="one"] .panel.sel .vid { overflow: auto; }
+.grid[data-mode="one"] .panel.sel video { object-fit: contain; }
+.grid[data-mode="one"] .panel.sel.tall video { position: static; height: auto; }
+.grid[data-mode="one"] .panel.sel .ft { display: none; }
+.side { grid-area: side; display: none; min-height: 0; overflow: auto; padding: 4px 4px 4px 8px; }
+.grid[data-mode="one"] .side { display: block; }
+.side h2 { font-family: var(--head); font-weight: 400; font-size: 26px; letter-spacing: -.02em; }
+.side .who { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--fg2); }
+.side dl { margin-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 14.5px; line-height: 1.45; }
+.side dt { color: var(--fg3); white-space: nowrap; }
+.side dd { margin: 0; }
+.side h3 { margin: 20px 0 8px; font-size: 14px; color: var(--fg3); font-weight: 700; }
+.ev { width: 100%; text-align: left; display: grid; grid-template-columns: 58px 1fr; gap: 4px 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid transparent; }
+.ev + .ev { margin-top: 2px; }
+.ev:hover { background: var(--ink2); }
+.ev.now { background: var(--ink2); border-color: var(--lime); }
+.ev .tm { font-family: var(--num); font-size: 15px; color: var(--fg3); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.ev.now .tm { color: var(--lime); }
+.ev .tx { font-size: 15px; line-height: 1.4; }
+.ev .tx b { display: block; font-size: 13px; color: var(--fg3); font-weight: 700; }
+.ev .chips { grid-column: 2; }
+.ev .dchip { background: rgba(210,245,74,.14); color: var(--lime); }
+
+/* 아래 단계 막대 */
+footer { padding: 12px 20px 16px; background: var(--ink2); }
+.cap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cap .no { font-family: var(--num); font-size: 34px; line-height: 1; color: var(--lime); min-width: 88px; font-variant-numeric: tabular-nums; }
+.cap .no small { font-size: 18px; color: var(--fg3); }
+.cap .tt { flex: 1; min-width: 240px; }
+.cap .tt b { display: block; font-family: var(--head); font-weight: 400; font-size: 23px; letter-spacing: -.02em; }
+.cap .tt span { font-size: 15px; color: var(--fg2); }
+.ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ctl button { height: 46px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--line); font-size: 15px; font-weight: 800; }
+.ctl .go { background: var(--lime); color: var(--ink); border-color: var(--lime); min-width: 108px; }
+.ctl label { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--fg2); cursor: pointer; }
+.ctl input { accent-color: var(--lime); width: 17px; height: 17px; }
+.ctl select { height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--ink); color: var(--fg); font: inherit; font-size: 15px; }
+.bar { margin-top: 12px; display: flex; gap: 4px; }
+.bar button { position: relative; height: 30px; min-width: 0; border-radius: 7px; background: var(--ink3); overflow: hidden; font-size: 13px; font-weight: 700; color: var(--fg2); padding: 0 8px; white-space: nowrap; text-overflow: ellipsis; }
+.bar button u { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(210,245,74,.35); }
+.bar button span { position: relative; }
+.bar button.now { color: var(--fg); box-shadow: inset 0 0 0 2px var(--lime); }
+@media (max-width: 1100px) {
+  html, body { height: auto; }
+  main { padding-bottom: 20px; }
+  .grid, .grid[data-mode="one"] { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-template-areas: "youth shop" "stage stage" "admin gu" "brand brand"; }
+  .grid[data-mode="one"], .grid[data-mode="one"][data-phone="1"] { grid-template-columns: 1fr; grid-template-areas: "big" "side"; }
+  .panel .vid { aspect-ratio: 16 / 10; flex: none; }
+  .panel[data-r="youth"] .vid, .panel[data-r="shop"] .vid { aspect-ratio: 390 / 844; }
+  .grid[data-mode="one"] .panel.sel.tall .vid { aspect-ratio: auto; }
+  footer { position: sticky; bottom: 0; z-index: 5; }
+  .bar button span { display: none; }
+  .bar button { height: 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>줍파민 사용자별 시뮬레이션</h1>
+  <span class="note" id="note"></span>
+  <nav role="tablist" aria-label="사용자 고르기" id="tabs"></nav>
+</header>
+<main><div class="grid" id="grid" data-mode="all"></div></main>
+<footer>
+  <div class="cap">
+    <div class="no" id="no"></div>
+    <div class="tt"><b id="tt"></b><span id="ts"></span></div>
+    <div class="ctl">
+      <button id="prev">이전</button>
+      <button id="play" class="go">재생</button>
+      <button id="next">다음 단계</button>
+      <label><input type="checkbox" id="hold" checked>단계마다 멈춤</label>
+      <select id="rate" aria-label="재생 속도"><option value="1">1배속</option><option value="1.5">1.5배속</option><option value="2">2배속</option></select>
+    </div>
+  </div>
+  <div class="bar" id="bar"></div>
+</footer>
+<script src="sim.js"></script>
+<script>
+(() => {
+  const S = window.SIM, $ = (id) => document.getElementById(id);
+  const ROLE = {
+    youth: { n: "청년", dev: "휴대폰", who: "금요일 밤 건대에 놀러 온 청년이에요. 앱을 깔지 않고 QR로 들어와요.", does: "쓰레기를 찍고 수거함에 넣어요", gets: "줍깨비 도감, 크루 순위, 골목 가게 쿠폰" },
+    admin: { n: "행사 운영자", dev: "노트북", who: "행사 주최사나 축제 운영팀이에요.", does: "레이드를 시작하고 끝내요", gets: "남은 곳과 참여 크루를 바로 확인" },
+    stage: { n: "전광판", dev: "무대 화면", who: "행사장에 모인 관람객이 함께 보는 화면이에요.", does: "순위와 밝아지는 골목을 봐요", gets: "QR로 그 자리에서 참여" },
+    gu: { n: "구청", dev: "PC", who: "광진구 청소행정과와 청결기동대를 가정한 화면이에요.", does: "치운 곳과 남은 곳을 보고 다음 청소를 정해요", gets: "출동 시각과 동선, 임시 휴지통 후보" },
+    brand: { n: "기업", dev: "PC", who: "비용을 나누는 포장재 기업을 가정한 리포트예요.", does: "자사 포장재가 얼마나 회수됐는지 봐요", gets: "ESG에 쓸 회수 실적" },
+    shop: { n: "상인", dev: "휴대폰", who: "달빛야장 골목 가게 사장님이에요. 가게 이름은 가상이에요.", does: "손님 쿠폰 번호를 넣고 사용 처리해요", gets: "새 손님, 할인해 준 만큼 정산" },
+  };
+  const KEYS = Object.keys(ROLE), TALL = { gu: 1, brand: 1, admin: 1 };
+  const STEP = {
+    before: ["시작 전", "여섯 사람이 저마다 화면을 열어 둔 상태예요."],
+    start: ["운영자가 레이드를 시작해요", "운영자가 단추를 누르면 전광판이 바로 켜져요."],
+    join: ["청년이 QR로 들어와요", "설치도 가입도 없이 크루 이름이 생기고 지도가 열려요."],
+    shoot: ["쓰레기 3개를 찍어요", "AI가 품목과 브랜드를 알아봐요. 아직은 점수가 없고 구청과 기업에는 '인증 대기'로만 보여요."],
+    bin: ["수거함에 넣고 QR을 찍어요", "진짜로 버린 순간 다섯 화면이 함께 바뀌어요. 이 앱의 핵심 장면이에요."],
+    crews: ["다른 크루 3팀도 치워요", "화면 밖에서 참여한 세 팀이 남은 골목을 하나씩 치워요."],
+    end: ["레이드가 끝나요", "운영자가 끝내면 전광판에 시상대가 나와요."],
+    coupon: ["포인트로 골목 쿠폰을 받아요", "청년이 모은 포인트를 근처 가게 쿠폰으로 바꿔요."],
+    redeem: ["가게에서 쿠폰을 써요", "상인이 번호를 넣으면 청년 화면과 구청 화면이 함께 바뀌어요."],
+    after: ["끝난 뒤 남는 것", "구청은 다음 청소를, 기업은 회수 실적을, 상인은 정산 금액을 봐요."],
+  };
+  // 사용자마다 단계별로 볼 것(없으면 그 단계에서 할 일이 없음)
+  const SAY = {
+    youth: { before: "첫 화면", join: "크루 이름이 자동으로 생기고 지도에서 지저분한 골목을 봐요", shoot: "콜라 캔, 플라스틱 컵, 종이컵을 찍어 줍깨비를 잡아요", bin: "줍깨비가 색을 찾고 포인트를 받아요", crews: "지도에서 방금 치운 골목이 켜지고 우리 크루가 1위예요", coupon: "포인트 50을 내고 1,000원 쿠폰을 받아요", redeem: "쿠폰이 '사용 완료'로 바뀌어요" },
+    admin: { before: "진행 중인 레이드가 없어요", start: "10분 레이드를 시작해요", bin: "남은 칸이 4에서 3으로 줄어요", crews: "남은 칸이 0이 돼요", end: "'지금 종료'를 눌러요" },
+    stage: { before: "지난 레이드 결과가 남아 있어요", start: "남은 시간과 목표 골목 4곳이 켜져요", bin: "'정화 완료!'와 함께 골목 한 칸이 켜져요", crews: "골목 4곳이 다 켜지고 순위가 채워져요", end: "1, 2, 3위 시상대가 나와요" },
+    gu: { before: "이번 달 수거 기록을 보고 있어요", join: "다른 크루가 찍은 것이 '인증 대기'로 먼저 들어와요", shoot: "'인증 대기'가 늘고 수거는 그대로예요", bin: "수거가 3개 늘어요", crews: "다른 크루 것까지 들어와요", redeem: "골목 가게로 돌아간 금액이 늘어요", after: "다음 청결기동대 동선과 임시 휴지통 후보를 봐요" },
+    brand: { before: "이번 달 자사 포장재 회수량을 보고 있어요", shoot: "콜라 캔이 '인증 대기'로 보여요", bin: "자사 캔 회수가 1개 늘어요", after: "어디서 언제 회수됐는지 리포트로 받아요" },
+    shop: { before: "이번 달 줍파민 손님을 보고 있어요", redeem: "번호를 넣고 사용 처리하면 정산 금액이 늘어요", after: "정산 예정 금액이 남아요" },
+  };
+  const pick = (s, re) => { const m = re.exec(s || ""); return m ? m[1] : null; };
+  const metric = (r, id) => {
+    const x = S.samples[id]; if (!x) return [];
+    if (r === "gu") return [["수거", pick(x.gu.collected, /수거 ([\d,]+)개/), "개"], ["인증 대기", pick(x.gu.collected, /인증 대기 ([\d,]+)개/), "개"], ["골목 쿠폰", pick(x.gu.coupons, /사용 ([\d,]+)장/), "장"], ["가게로 돌아간 금액", pick(x.gu.coupons, /가게로 ([\d,]+)원/), "원"]];
+    if (r === "brand") return [["회수", String(x.brand.count), "개"], ["인증 대기", pick(x.brand.pending, /(\d+)/) || "0", "개"]];
+    if (r === "shop") return [["손님", pick(x.shop.stats, /손님 ([\d,]+)명/), "명"], ["쓴 쿠폰", pick(x.shop.stats, /쿠폰 ([\d,]+)장/), "장"], ["정산 예정", pick(x.shop.stats, /예정 ([\d,]+)원/), "원"]];
+    if (r === "stage") return id === "before" ? [] : [["주운 것", pick(x.stage.total, /(\d+)/), "개"], ["남은 칸", pick(x.stage.remain, /(\d+)\/\d+/), "칸"]];
+    if (r === "admin") return id === "before" ? [] : [["남은 칸", pick(x.stage.remain, /(\d+)\/\d+/), "칸"], ["참여 크루", String(x.stage.rows.length), "팀"]];
+    if (r === "youth") { const y = x.youth; return [["포인트", String(y.balance1 ?? (y.points ? pick(y.points, /(\d+)/) : 0)), "P"]]; }
+    return [];
+  };
+  const IDS = S.steps.map((s) => s.id), T = S.steps.map((s) => s.t);
+  const endOf = (i) => (i + 1 < T.length ? T[i + 1] - 0.12 : S.dur - 0.1);
+  const diff = (r, i) => {
+    if (i < 1) return [];
+    const a = metric(r, IDS[i - 1]), b = metric(r, IDS[i]);
+    if (!a.length) return [];
+    return b.map((m, k) => [m[0], a[k][1], m[1], m[2]]).filter((d) => d[1] !== null && d[2] !== null && d[1] !== d[2]);
+  };
+  const ARROW = '<svg viewBox="0 0 13 10" aria-label="에서"><path d="M0 5h10M7 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const chips = (r, i) => diff(r, i).map((d) => `<span class="dchip">${d[0]} <em>${d[1]}</em>${ARROW}<em>${d[2]}${d[3]}</em></span>`).join("");
+  const active = (r, i) => !!(SAY[r][IDS[i]] && i > 0);
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  $("note").textContent = `실제 운영 앱을 ${S.date}에 녹화했어요. 시험 기록이고 가게 이름은 가상이에요.`;
+  const grid = $("grid"), vids = {};
+  for (const r of KEYS) {
+    const p = document.createElement("div");
+    p.className = "panel" + (TALL[r] ? " tall" : ""); p.dataset.r = r; p.style.gridArea = r; p.tabIndex = 0; p.setAttribute("role", "button"); p.setAttribute("aria-label", `${ROLE[r].n} 화면 크게 보기`);
+    p.innerHTML = `<div class="ph"><b>${ROLE[r].n}</b><span>${ROLE[r].dev}</span></div><div class="vid"><video src="${r}.mp4" muted playsinline preload="auto"></video></div><div class="ft"><p class="say"></p><div class="chips"></div></div>`;
+    p.onclick = () => mode === "all" && setMode(r);
+    p.onkeydown = (e) => e.key === "Enter" && mode === "all" && setMode(r);
+    grid.appendChild(p); vids[r] = p.querySelector("video");
+  }
+  const side = document.createElement("aside"); side.className = "side"; grid.appendChild(side);
+  const tabs = $("tabs");
+  for (const r of ["all", ...KEYS]) {
+    const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.r = r;
+    b.innerHTML = r === "all" ? "한눈에" : `<i></i>${ROLE[r].n}`; b.onclick = () => setMode(r); tabs.appendChild(b);
+  }
+  const bar = $("bar");
+  IDS.forEach((id, i) => {
+    const b = document.createElement("button"); b.style.flex = `${Math.max(7, endOf(i) - T[i])} 1 0`; b.title = STEP[id][0];
+    b.innerHTML = `<u></u><span>${STEP[id][0]}</span>`; b.onclick = () => { seek(T[i]); play(); }; bar.appendChild(b);
+  });
+
+  let mode = "all", t = 0, on = false, last = 0, cur = -1, stopAt = null;
+  const stepAt = (x) => { let i = 0; while (i + 1 < T.length && x >= T[i + 1] - 0.01) i++; return i; };
+  function setMode(r) {
+    mode = r; grid.dataset.mode = r === "all" ? "all" : "one"; grid.dataset.phone = r === "youth" || r === "shop" ? "1" : "0";
+    for (const b of tabs.children) b.setAttribute("aria-selected", String(b.dataset.r === r));
+    for (const p of grid.querySelectorAll(".panel")) { const s = p.dataset.r === r; p.classList.toggle("sel", s); p.style.gridArea = s ? "big" : p.dataset.r; p.querySelector(".vid").scrollTop = 0; }
+    if (r !== "all") {
+      const R = ROLE[r];
+      side.innerHTML = `<h2>${R.n}</h2><p class="who">${R.who}</p><dl><dt>하는 일</dt><dd>${R.does}</dd><dt>얻는 것</dt><dd>${R.gets}</dd></dl><h3>이 화면에서 벌어지는 일</h3>` +
+        IDS.map((id, i) => SAY[r][id] ? `<button class="ev" data-i="${i}"><span class="tm">${mmss(T[i])}</span><span class="tx"><b>${STEP[id][0]}</b>${SAY[r][id]}</span>${diff(r, i).length ? `<span class="chips">${chips(r, i)}</span>` : ""}</button>` : "").join("");
+      for (const b of side.querySelectorAll(".ev")) b.onclick = () => { seek(T[+b.dataset.i]); play(); };
+    }
+    cur = -1; paint();
+  }
+  function paint() {
+    const i = stepAt(t);
+    if (i !== cur) {
+      cur = i;
+      $("no").innerHTML = `${i + 1}<small> / ${IDS.length}</small>`;
+      $("tt").textContent = STEP[IDS[i]][0]; $("ts").textContent = STEP[IDS[i]][1];
+      for (const p of grid.querySelectorAll(".panel")) {
+        const r = p.dataset.r; p.classList.toggle("act", active(r, i));
+        p.querySelector(".say").textContent = SAY[r][IDS[i]] || "이 단계에서는 바뀌는 것이 없어요";
+      }
+      for (const b of tabs.children) b.classList.toggle("act", b.dataset.r !== "all" && active(b.dataset.r, i));
+      for (const b of side.querySelectorAll(".ev")) { const n = +b.dataset.i === i; b.classList.toggle("now", n); if (n) b.scrollIntoView({ block: "nearest" }); }
+      [...bar.children].forEach((b, k) => b.classList.toggle("now", k === i));
+    }
+    // 값 변화는 그 단계가 절반쯤 지난 뒤에(화면에서 실제로 바뀐 뒤)
+    const half = t > T[i] + (endOf(i) - T[i]) * 0.45;
+    for (const p of grid.querySelectorAll(".panel")) { const c = p.querySelector(".ft .chips"); const h = half ? chips(p.dataset.r, i) : ""; if (c.innerHTML !== h && c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; } }
+    [...bar.children].forEach((b, k) => { b.firstChild.style.width = `${k < i ? 100 : k > i ? 0 : Math.min(100, ((t - T[k]) / (endOf(k) - T[k])) * 100)}%`; });
+  }
+  function seek(x) { t = Math.max(0, Math.min(S.dur - 0.1, x)); for (const r of KEYS) vids[r].currentTime = t; paint(); }
+  function play() {
+    if (t >= S.dur - 0.2) seek(0);
+    const i = stepAt(t); stopAt = $("hold").checked ? endOf(i) : null;
+    if (stopAt !== null && t >= stopAt - 0.05) { if (i + 1 < T.length) { seek(T[i + 1]); stopAt = endOf(i + 1); } }
+    on = true; last = performance.now(); const rate = +$("rate").value;
+    for (const r of KEYS) { vids[r].playbackRate = rate; vids[r].play().catch(() => {}); }
+    $("play").textContent = "멈춤"; requestAnimationFrame(tick);
+  }
+  function pause() { on = false; for (const r of KEYS) vids[r].pause(); $("play").textContent = stopAt !== null && t >= stopAt - 0.05 && t < S.dur - 0.2 ? "이어서" : t >= S.dur - 0.2 ? "처음부터" : "재생"; }
+  let check = 0;
+  function tick(now) {
+    if (!on) return;
+    t += Math.min(0.25, (now - last) / 1000) * +$("rate").value; last = now;
+    if (stopAt !== null && t >= stopAt) { t = stopAt; for (const r of KEYS) vids[r].currentTime = t; paint(); return pause(); }
+    if (t >= S.dur - 0.1) { t = S.dur - 0.1; paint(); return pause(); }
+    if (now - check > 400) { check = now; for (const r of KEYS) if (Math.abs(vids[r].currentTime - t) > 0.3) vids[r].currentTime = t; }
+    paint(); requestAnimationFrame(tick);
+  }
+  $("play").onclick = () => (on ? pause() : play());
+  $("next").onclick = () => { const i = stepAt(t); if (i + 1 < T.length) { seek(T[i + 1]); play(); } };
+  $("prev").onclick = () => { const i = stepAt(t); seek(T[t - T[i] > 1.5 ? i : Math.max(0, i - 1)]); play(); };
+  $("rate").onchange = () => { for (const r of KEYS) vids[r].playbackRate = +$("rate").value; };
+  $("hold").onchange = () => { stopAt = $("hold").checked ? endOf(stepAt(t)) : null; };
+  addEventListener("keydown", (e) => {
+    if (e.target.closest("input,select")) return;
+    if (e.key === " " && !e.target.closest("button,.panel")) { e.preventDefault(); $("play").click(); }
+    if (e.key === "ArrowRight") $("next").click();
+    if (e.key === "ArrowLeft") $("prev").click();
+    if (e.key === "Escape") setMode("all");
+  });
+  const h = location.hash.slice(1).split(",");
+  setMode(ROLE[h[0]] ? h[0] : "all");
+  if (h[1] && IDS.includes(h[1])) { seek(stopAt = endOf(IDS.indexOf(h[1]))); pause(); } else play();
+})();
+</script>
+</body>
+</html>

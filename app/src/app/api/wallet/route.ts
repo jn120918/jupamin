@@ -5,13 +5,15 @@ import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 async function wallet(userId: string): Promise<Wallet | null> {
   const db = supabaseAdmin();
-  const [{ data: w, error: e1 }, { data: cs, error: e2 }] = await Promise.all([
+  const [{ data: w, error: e1 }, { data: cs, error: e2 }, { data: ps }] = await Promise.all([
     db.rpc("wallet_balance", { p_user: userId }),
     db.from("coupons").select("id, shop_id, offer, cost, value_won, code, status, created_at, used_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+    // 내가 치운 칸(못 읽어도 지갑은 열린다 — 가게 순서와 걷는 시간에만 씀)
+    db.from("pickups").select("cell_id").eq("user_id", userId).eq("status", "collected").not("cell_id", "is", null).order("collected_at", { ascending: false }).limit(300),
   ]);
   if (e1 || e2) return null;
   const b = (Array.isArray(w) ? w[0] : w) as { earned: number; spent: number; balance: number } | undefined;
-  return { earned: b?.earned ?? 0, spent: b?.spent ?? 0, balance: b?.balance ?? 0, coupons: (cs ?? []) as Coupon[] };
+  return { earned: b?.earned ?? 0, spent: b?.spent ?? 0, balance: b?.balance ?? 0, coupons: (cs ?? []) as Coupon[], cells: [...new Set((ps ?? []).map((p) => p.cell_id as string))] };
 }
 
 export async function GET(req: Request) {

@@ -4,10 +4,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, LogOut, Store, X } from "lucide-react";
+import { ArrowLeft, Check, LogOut, X } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { adminCall as call } from "@/lib/admin-call";
-import { SHOPS, SHOP_BY_ID, won, type ShopStats } from "@/lib/shops";
+import { SHOPS, SHOP_BY_ID, shopPhoto, won, type ShopStats } from "@/lib/shops";
 
 const KEY = "jupamin-admin";
 const POLL_MS = 5000;
@@ -141,24 +141,30 @@ export default function ShopView() {
                 setResult(null);
                 router.replace(`/shop?s=${s.id}`, { scroll: false });
               }}
-              className={`h-9 flex-none rounded-[9px] px-3 text-[13px] font-extrabold whitespace-nowrap ${s.id === sid ? "bg-white text-ink" : "border border-white/15 text-on-dark2"}`}
+              className={`flex h-11 flex-none items-center gap-2 rounded-[11px] pr-3 pl-1.5 text-[13px] font-extrabold whitespace-nowrap ${s.id === sid ? "bg-white text-ink" : "border border-white/15 text-on-dark2"}`}
               data-testid={`shop-pick-${s.id}`}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
+              <img src={shopPhoto(s.id)} alt="" className="h-8 w-8 rounded-[8px] object-cover" />
               {s.name}
             </button>
           ))}
         </div>
 
         <section className="mt-3 rounded-[18px] border border-white/10 bg-ink p-4">
-          <div className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-lime" />
-            <b className="text-[18px] text-white" data-testid="shop-name">
-              {shop.name}
-            </b>
-            <span className="text-[13px] text-on-dark3">
-              {shop.road} · {shop.kind}
-            </span>
-            <span className="chip chip-od ml-auto h-6 text-[11.5px]">가상 가게</span>
+          <div className="flex items-center gap-3">
+            {/* 손님 휴대폰 쿠폰과 같은 사진 — 어느 가게 쿠폰인지 바로 알아보게 */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
+            <img src={shopPhoto(shop.id)} alt="" className="h-[60px] w-[60px] flex-none rounded-[13px] object-cover" data-testid="shop-photo" />
+            <div className="min-w-0">
+              <b className="block truncate text-[19px] leading-tight text-white" data-testid="shop-name">
+                {shop.name}
+              </b>
+              <span className="mt-0.5 block truncate text-[13px] text-on-dark2">
+                {shop.kind}, {shop.road}
+              </span>
+            </div>
+            <span className="chip chip-od ml-auto h-6 flex-none text-[11.5px]">가상 가게</span>
             <InfoTip label="가상 가게 안내" test="shop-info">
               시연용으로 지어낸 가게 이름이에요. 골목·업종·위치는 건대맛의거리 실제 음식점 인허가 데이터를 따랐어요. 실제 서비스에선 가게마다 따로 로그인해요.
             </InfoTip>

@@ -50,16 +50,18 @@ export function Guide({ className = "" }: { className?: string }) {
 export function Gourd({ className = "", corkClass = "", glow = 0 }: { className?: string; corkClass?: string; glow?: number }) {
   return (
     <svg viewBox="0 0 64 84" className={`overflow-visible ${className}`} aria-hidden>
-      <ellipse cx="32" cy="60" rx="21" ry="20" fill="#F2C14E" stroke="#1B1B1B" strokeWidth="3" />
-      <ellipse cx="32" cy="29" rx="12" ry="11" fill="#F2C14E" stroke="#1B1B1B" strokeWidth="3" />
+      <ellipse cx="32" cy="60" rx="21" ry="20" fill="#12151d" stroke="#e2b257" strokeWidth="1.6" />
+      <ellipse cx="32" cy="29" rx="12" ry="11" fill="#12151d" stroke="#e2b257" strokeWidth="1.6" />
+      {/* 자개 무늬 */}
+      <path d="M18 56 q4 -6 9 -3 q3 -5 8 -2 q6 -1 6 4 M24 66 q5 -5 10 -1 q5 -3 8 1 M26 27 q3 -4 6 -1 q4 -2 5 2" fill="none" stroke="#bfe9dd" strokeWidth="1.8" strokeLinecap="round" />
       {/* 들썩일 때마다 차오르는 연두 빛(0~3) */}
       {glow > 0 && <ellipse cx="32" cy="62" rx={6 + glow * 4} ry={5 + glow * 4} fill="#D2F54A" opacity={0.25 + glow * 0.15} />}
-      <path d="M21 40 q11 5 22 0" fill="none" stroke="#D2463C" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M41 41 l5 9 M43 41 l7 6" stroke="#D2463C" strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="24" cy="53" rx="5" ry="8" fill="#FFF3C4" opacity="0.8" />
-      <ellipse cx="27" cy="25" rx="3" ry="4" fill="#FFF3C4" opacity="0.8" />
+      <path d="M22 40 q10 4.5 20 0" fill="none" stroke="#9d1730" strokeWidth="4" strokeLinecap="round" />
+      <path d="M41 41 l3 12 M42 41 l6 11" stroke="#b41d36" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M22 78 h20" stroke="#e2b257" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="24" cy="51" rx="3" ry="6" fill="#fff" opacity="0.5" />
       <g className={corkClass} style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}>
-        <rect x="26" y="9" width="12" height="11" rx="3" fill="#8A5A2E" stroke="#1B1B1B" strokeWidth="3" />
+        <rect x="26" y="9" width="12" height="10" rx="4" fill="#58b48a" stroke="#e2b257" strokeWidth="1.6" />
       </g>
     </svg>
   );

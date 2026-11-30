@@ -230,6 +230,41 @@ input[type="range"].hour-range::-moz-range-thumb {
 .feed-in {
   animation: feed-in 0.4s ease-out both;
 }
+/* 골목 쿠폰: 표 모양(사진과 번호 사이가 파임) · 혜택 고르는 아래 창 */
+.wallet-ticket {
+  --photo: 104px;
+  --cut: radial-gradient(circle 9px at var(--photo) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--photo) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+@media (max-width: 359px) {
+  .wallet-ticket {
+    --photo: 84px;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet-dim {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-dim {
+  animation: sheet-dim 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up,
+  .sheet-dim {
+    animation: none;
+  }
+}
+
 /* 종료 임박: 남은 시간 깜빡임 */
 @keyframes hurry {
   50% { opacity: 0.55; }
@@ -237,6 +272,84 @@ input[type="range"].hour-range::-moz-range-thumb {
 .hurry {
   animation: hurry 1s steps(2, jump-none) infinite;
 }
+
+/* 포획(촬영) — 화면 전체 연출: 흔들림 · 번쩍 · 한마디 · 이름표 */
+@keyframes cap-shake-a {
+  0% { transform: translate(0, 0); }
+  14% { transform: translate(-7px, 9px) rotate(-0.5deg); }
+  32% { transform: translate(6px, -6px) rotate(0.4deg); }
+  52% { transform: translate(-4px, 4px) rotate(-0.2deg); }
+  74% { transform: translate(2px, -2px); }
+  100% { transform: none; }
+}
+@keyframes cap-shake-b {
+  0% { transform: translate(0, 0); }
+  14% { transform: translate(8px, 8px) rotate(0.5deg); }
+  32% { transform: translate(-6px, -6px) rotate(-0.4deg); }
+  52% { transform: translate(4px, 3px) rotate(0.2deg); }
+  74% { transform: translate(-2px, -2px); }
+  100% { transform: none; }
+}
+.cap-shake-a { animation: cap-shake-a 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.cap-shake-b { animation: cap-shake-b 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes cap-flash {
+  0% { opacity: 0; }
+  14% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+.cap-flash { opacity: 0; animation: cap-flash 0.34s ease-out both; }
+@keyframes cap-word {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(2.1) skewX(-8deg); filter: blur(8px); }
+  22% { opacity: 1; transform: translate(-50%, 0) scale(0.95) skewX(-8deg); filter: blur(0); }
+  32% { transform: translate(-50%, 0) scale(1) skewX(-8deg); }
+  78% { opacity: 1; transform: translate(-50%, -4px) scale(1.02) skewX(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, -22px) scale(1.06) skewX(-8deg); filter: blur(3px); }
+}
+.cap-word { animation: cap-word 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; -webkit-text-fill-color: transparent; background-clip: text; -webkit-background-clip: text; padding: 0 0.15em; }
+.cap-gold { background-image: linear-gradient(180deg, #fffbe6 8%, #ffdb75 48%, #e09a2d 92%); filter: drop-shadow(0 0 18px rgba(255, 205, 96, 0.65)); }
+.cap-lime { background-image: linear-gradient(180deg, #fbffe2 8%, #d2f54a 55%, #86b81c 95%); filter: drop-shadow(0 0 16px rgba(210, 245, 74, 0.55)); }
+.cap-white { background-image: linear-gradient(180deg, #ffffff 10%, #c9d6e4 90%); }
+.cap-coral { background-image: linear-gradient(180deg, #ffe3d8 8%, #ff6b45 70%); }
+@keyframes cap-cell {
+  0% { transform: scale(2.2); filter: brightness(2.4); }
+  100% { transform: none; filter: none; }
+}
+.cap-cell { animation: cap-cell 0.35s ease-out both; }
+@keyframes cap-sub {
+  from { opacity: 0; letter-spacing: 0.5em; }
+  to { opacity: 1; letter-spacing: 0.06em; }
+}
+.cap-sub { animation: cap-sub 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+@keyframes cap-name {
+  0% { opacity: 0; transform: scale(1.7); filter: blur(10px); }
+  55% { opacity: 1; transform: scale(0.97); filter: blur(0); }
+  100% { opacity: 1; transform: none; }
+}
+.cap-name { animation: cap-name 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) 0.2s both; text-shadow: 0 0 26px var(--tint), 0 3px 10px rgba(4, 7, 14, 0.7); }
+@keyframes cap-line {
+  from { transform: scaleX(0); }
+}
+.cap-line { animation: cap-line 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both; }
+@keyframes cap-pts {
+  from { opacity: 0; transform: translateY(14px); }
+}
+.cap-pts { animation: cap-pts 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.62s both; text-shadow: 0 2px 8px rgba(4, 7, 14, 0.8); }
+/* 결과 창: 줍깨비가 튀어 올라 둥실 · 뒤의 빛 */
+@keyframes cap-hero {
+  0% { opacity: 0; transform: translateY(80px) scale(0.3) rotate(-14deg); }
+  60% { opacity: 1; transform: translateY(-12px) scale(1.1) rotate(3deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes cap-float {
+  50% { transform: translateY(-7px); }
+}
+.cap-hero { animation: cap-hero 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.14s both, cap-float 3.2s ease-in-out 0.8s infinite; }
+@keyframes cap-glow {
+  0% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0.75; transform: scale(1); }
+}
+.cap-glow { animation: cap-glow 0.9s ease-out 0.14s both; }
 
 /* 포획(촬영) — 겨누기: '?' 줍깨비가 둥실, 둘레 원이 줄었다 커짐(작을 때 찍으면 '완벽해!') */
 @keyframes kb-bob {

@@ -4,11 +4,14 @@
 // 혜택은 술 대신 안주·할인(미성년 참여 고려). 쿠폰 값(won)은 후원 브랜드 퀘스트 예산에서 가게로 정산하는 금액.
 
 import { byId } from "@/lib/by-id";
+import { meters } from "@/lib/toilets";
 export type Offer = { id: string; label: string; cost: number; won: number };
 export type Shop = { id: string; name: string; road: string; kind: string; lng: number; lat: number; cell: string; offers: Offer[] };
 
-const discount: Offer = { id: "d1000", label: "1,000원 할인", cost: 50, won: 1000 };
-const treat = (label: string): Offer => ({ id: "treat", label, cost: 150, won: 3000 });
+/** 혜택 두 단계(모든 가게 같음): 할인 → 메뉴 한 접시 */
+export const COST = { discount: 50, treat: 150 } as const;
+const discount: Offer = { id: "d1000", label: "1,000원 할인", cost: COST.discount, won: 1000 };
+const treat = (label: string): Offer => ({ id: "treat", label, cost: COST.treat, won: 3000 });
 
 export const SHOPS: Shop[] = [
   { id: "S01", name: "반딧불 포차", road: "동일로22길", kind: "소주방", lng: 127.068099, lat: 37.541688, cell: "K99_78", offers: [discount, treat("콘치즈 한 접시")] },
@@ -23,6 +26,23 @@ export const SHOPS: Shop[] = [
 export const SHOP_BY_ID = byId(Object.fromEntries(SHOPS.map((s) => [s.id, s]))) as Record<string, Shop>;
 export const SHOP_ROADS = [...new Set(SHOPS.map((s) => s.road))];
 
+/** 대표 메뉴 사진(scripts/make-shops.ts — 시연용 가상 가게라 생성 이미지) */
+export const shopPhoto = (id: string) => `/shops/${id}.webp`;
+/** 카카오맵 길찾기(도착지) 주소 */
+export const shopWalkUrl = (s: Shop) => `https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}`;
+// 수거함 칸의 가운데(risk.geojson 에서 잰 값 — 지도 파일을 다 받지 않고 거리만 재려고)
+const CELL_AT = byId({
+  K99_78: [127.068, 37.541739],
+  K103_76: [127.070716, 37.541737],
+  K105_84: [127.072079, 37.547355],
+  K101_82: [127.069361, 37.544859],
+}) as Record<string, [number, number] | undefined>;
+/** 수거함 칸에서 가게까지 걷는 분(어림): 곧은 거리 × 1.3(골목을 도는 만큼) ÷ 분당 67m. 모르는 칸이면 null */
+export function walkMin(cell: string | undefined, s: Shop): number | null {
+  const at = cell ? CELL_AT[cell] : undefined;
+  return at ? Math.max(1, Math.round((meters(at[1], at[0], s.lat, s.lng) * 1.3) / 67)) : null;
+}
+
 export type Coupon = {
   id: string;
   shop_id: string;
@@ -34,7 +54,8 @@ export type Coupon = {
   created_at: string;
   used_at: string | null;
 };
-export type Wallet = { earned: number; spent: number; balance: number; coupons: Coupon[] };
+/** cells: 내가 치운 칸(최근 것 먼저) */
+export type Wallet = { earned: number; spent: number; balance: number; coupons: Coupon[]; cells: string[] };
 export type ShopStats = {
   shop: string;
   month: { guests: number; used: number; won: number }; // 이번 달(한국 시각 1일부터): 쿠폰 손님 수 · 사용 장수 · 정산 예정 금액

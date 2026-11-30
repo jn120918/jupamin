@@ -82,11 +82,11 @@ test("수거함: 뒤로 가기로 다시 인증되지 않고, 응답을 잃으�
   const bal = shown;
   test.info().annotations.push({ type: "잔액", description: String(bal) });
   if (bal >= 50) {
-    const offer = page.getByTestId("offer-S01-d1000");
-    await offer.click();
-    await offer.click();
+    await page.getByTestId("shop-open-S01").click();
+    const take = page.getByTestId("wallet-take");
+    await take.click();
     await expect(page.getByTestId("wallet-toast")).toContainText("끊겼어요");
-    await expect(offer).toBeEnabled();
+    await expect(take).toBeEnabled(); // 창은 그대로 — 다시 누를 수 있다
   }
 });
 
