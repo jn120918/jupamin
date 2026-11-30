@@ -77,7 +77,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#0F1522;color:#EEF2F6
 <div class="glow" style="left:-200px;top:-240px;width:700px;height:700px;background:rgba(210,245,74,.12)"></div>
 <div class="glow" style="right:-160px;bottom:-220px;width:620px;height:620px;background:rgba(255,107,69,.1)"></div>
 <div id="top"><span class="dot"></span><h1>줍파민</h1><span class="chip">실제 운영 앱 ${BASE.replace(/^https?:\/\//, "")}</span><span class="chip" style="margin-left:auto">카메라 자리에는 준비한 사진</span><span class="chip">시험 기록, 가상 가게</span></div>
-${["stage", "gu", "brand", "shop"].map((k) => `<div class="pan" id="p_${k}"><iframe id="${k}" src="about:blank"></iframe><span class="nm"><i></i>${{ stage: "무대 전광판", gu: "구청", brand: "기업", shop: "상인" }[k]}</span><span class="up"></span></div>`).join("")}
+${["stage", "gu", "brand", "shop"].map((k) => `<div class="pan" id="p_${k}"><iframe id="${k}" src="about:blank"></iframe>${k === "gu" || k === "brand" ? `<span class="nm"><i></i>${k === "gu" ? "구청" : "기업"}</span>` : ""}<span class="up"></span></div>`).join("")}
 <div id="phone"><div><iframe id="ph" src="about:blank" allow="camera *; microphone *"></iframe></div></div>
 <div id="finger"></div>
 <div id="cap"><div class="head"><small id="capN"></small><b id="capW"></b></div><div class="band"><div><p id="capT"></p><p id="capS"></p></div><div id="dots"></div></div></div>
@@ -89,15 +89,15 @@ for(const k in SIZE){const f=document.getElementById(k);f.style.width=SIZE[k][0]
 const X=48,Y=92;
 const MODES={
  solo:{stage:[0,0,1370,772,.7135,0,0]},
- trio:{stage:[0,0,1370,446,.7135,0,0],gu:[0,462,677,310,.575,-131,-76],brand:[693,462,677,310,.575,-131,-118]},
- shop:{shop:[0,0,748,772,1.2065,0,0],gu:[764,0,606,772,.98,-694,-100]},
+ trio:{stage:[0,0,1370,446,.7135,0,-192],gu:[0,462,677,310,.575,-131,-76],brand:[693,462,677,310,.575,-131,-118]},
+ shop:{shop:[0,0,748,772,1.2065,0,0],gu:[764,0,606,772,.98,-712,-100]},
 };
 window.setMode=(m)=>{const M=MODES[m];for(const k in SIZE){const p=document.getElementById('p_'+k),c=M[k];if(!c){p.style.opacity=0;p.style.zIndex=0;continue}
  p.style.cssText='opacity:1;z-index:2;left:'+(X+c[0])+'px;top:'+(Y+c[1])+'px;width:'+c[2]+'px;height:'+c[3]+'px';
  document.getElementById(k).style.transform='scale('+c[4]+') translate('+c[5]+'px,'+c[6]+'px)'}};
 window.cap=(n,w,t,s)=>{const b=document.querySelector('#cap .band');b.classList.remove('fade');void b.offsetWidth;b.classList.add('fade');
- capN.textContent=n?n+' / 4':'';capW.textContent=w;capT.textContent=t;capS.textContent=s;
- dots.innerHTML=[1,2,3,4].map(i=>'<svg viewBox="0 0 40 36"><polygon points="10,1 30,1 39,18 30,35 10,35 1,18" fill="'+(i<=n?'#D2F54A':'none')+'" stroke="'+(i<=n?'#D2F54A':'#4A5878')+'" stroke-width="2"/></svg>').join('')};
+ const lit=Math.abs(n);capN.textContent=n>0?n+' / 4':'';capW.textContent=w;capT.textContent=t;capS.textContent=s;
+ dots.innerHTML=[1,2,3,4].map(i=>'<svg viewBox="0 0 40 36"><polygon points="10,1 30,1 39,18 30,35 10,35 1,18" fill="'+(i<=lit?'#D2F54A':'none')+'" stroke="'+(i<=lit?'#D2F54A':'#4A5878')+'" stroke-width="2"/></svg>').join('')};
 window.up=(k,html)=>{const p=document.getElementById('p_'+k),u=p.querySelector('.up');u.classList.remove('on');void u.offsetWidth;u.innerHTML=html;if(html){u.classList.add('on');p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}};
 window.card=(h)=>{const c=document.getElementById('card');if(h){c.innerHTML=h;c.classList.remove('hide')}else c.classList.add('hide')};
 window.finger=(x,y,o)=>{const f=document.getElementById('finger');f.style.left=x+'px';f.style.top=y+'px';f.style.opacity=o};
@@ -257,17 +257,17 @@ async function main() {
 
     // 0) 여는 카드
     await cap(1, "줍는다", "QR을 찍으면 바로 시작", "설치도 가입도 없이 크루가 생겨요");
-    await sleep(3600);
+    await sleep(3000);
     await js("card(null)");
     mark("입장");
-    await sleep(2600);
+    await sleep(2300);
 
     // 1) 줍는다
     await tap(fr.ph, '[data-testid="join-go"]');
     await fr.ph.waitForSelector('[data-testid="map-page"][data-ready="1"]', { timeout: 45_000 });
     await cap(1, "줍는다", "제일 지저분한 골목을 찾아요", "서울 열린데이터로 만든 위험 지수 지도");
     mark("지도");
-    await sleep(4200);
+    await sleep(3600);
     await tap(fr.ph, '[data-testid="tab-capture"]');
     await fr.ph.waitForSelector('canvas[data-testid="gourd-3d"].opacity-100', { timeout: 30_000 });
     await fr.ph.waitForFunction(`!document.querySelector('[data-testid="capture-button"] svg')`, null, { timeout: 30_000 });
@@ -277,19 +277,22 @@ async function main() {
     const a = await flick();
     await cap(1, "줍는다", `AI가 알아봤어요: ${a.item}${a.brand ? `, ${a.brand}` : ""}`, "버려진 쓰레기가 줍깨비가 되어 도감에 모여요");
     mark(`인식 ${a.item} ${a.brand}`);
-    await sleep(3600);
+    await sleep(3000);
     await js(`window.__camKey = "cup"`);
     await tap(fr.ph, 'button:has-text("또 찍기")');
-    await sleep(2300);
+    await cap(1, "줍는다", "컵도 하나 더", "눈이 손가락을 따라보는 도깨비불을 겨눠요");
+    await fr.ph.waitForFunction(`!document.querySelector('[data-testid="capture-page"] video').classList.contains("invisible")`, null, { timeout: 15_000 }).catch(() => {});
+    await fr.ph.waitForFunction(`!document.querySelector('[data-testid="capture-button"] svg')`, null, { timeout: 15_000 }).catch(() => {});
+    await sleep(1300);
     const b = await flick();
-    await cap(1, "줍는다", `하나 더: ${b.item}`, "수거함에 넣기 전까지는 점수가 없어요");
+    await cap(1, "줍는다", `AI가 알아봤어요: ${b.item}`, "수거함에 넣기 전까지는 점수가 없어요");
     mark(`인식 ${b.item}`);
-    await sleep(2400);
+    await sleep(2200);
 
     // 2·3) 쌓인다 · 나눈다
     await cap(2, "쌓인다", "진짜로 버려야 점수를 줘요", "수거함에 넣고 QR을 찍으면 인증돼요");
     await mode("trio");
-    await sleep(2600);
+    await sleep(2300);
     const g0 = await guNow();
     const b0 = await brandNow();
     const prevBase = { g0, b0 };
@@ -307,25 +310,25 @@ async function main() {
     await sleep(700);
     await up("brand", `자사 캔 <b>${b0}</b> → <b>${b1}</b>`);
     mark(`구청 ${g0.got}→${g1.got} 기업 ${b0}→${b1}`);
-    await sleep(4600);
+    await sleep(4000);
 
     // 다른 크루 · 시상대
     await up("gu", "");
     await up("brand", "");
     await up("stage", "");
     await mode("solo");
-    await cap(2, "쌓인다", "다른 크루도 골목을 켜요", "네 곳을 다 치우면 흑백 골목이 원래 색으로");
+    await cap(-3, "레이드", "다른 크루도 골목을 켜요", "네 곳을 다 치우면 흑백 골목이 원래 색으로");
     const ps = await others;
     for (const [i, id] of ["B03", "B04", "B01"].entries()) {
       await ps[i].goto(BASE + bin(id).path);
       await ps[i].waitForSelector('[data-testid="bin-success"]', { timeout: 30_000 });
-      await sleep(i === 2 ? 5200 : 3200);
+      await sleep(i === 2 ? 4400 : 2700);
     }
     mark("골목 4곳");
     await fetch(`${BASE}/api/admin/raids/${raid}`, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": PASS }, body: JSON.stringify({ action: "end" }) });
     await fr.stage.waitForSelector('[data-testid="stage-final"]', { timeout: 20_000 });
-    await cap(2, "쌓인다", "레이드가 끝나면 시상대", "운영자가 끝내면 전광판과 휴대폰에 순위가 떠요");
-    await sleep(5600);
+    await cap(-3, "레이드", "레이드가 끝나면 시상대", "운영자가 끝내면 전광판과 휴대폰에 순위가 떠요");
+    await sleep(4600);
 
     // 4) 돌아온다
     await fr.ph.goto(`${BASE}/wallet`);
@@ -333,14 +336,14 @@ async function main() {
     await cap(4, "돌아온다", "모은 포인트로 같은 골목 가게 쿠폰을", "내가 켠 골목의 가게가 맨 위에 와요");
     await mode("shop");
     mark("쿠폰");
-    await sleep(3200);
+    await sleep(2800);
     await tap(fr.ph, `[data-testid="shop-open-${SHOP}"]`);
     await sleep(1900);
     await tap(fr.ph, '[data-testid="wallet-take"]');
     const card = fr.ph.locator('[data-testid="wallet-coupon"][data-status="active"]').first();
     await card.waitFor({ timeout: 20_000 });
     const code = (await card.getAttribute("data-code"))!;
-    await sleep(2600);
+    await sleep(2200);
     const c0 = await guNow();
     await cap(4, "돌아온다", "가게가 번호를 넣으면 사용 완료", "할인해 준 만큼 후원 기업 예산에서 정산받아요(세금 0원)");
     await tap(fr.shop, '[data-testid="shop-input"]');
@@ -353,7 +356,7 @@ async function main() {
     const c1 = await guNow();
     await up("gu", `골목 쿠폰 <b>${c0.coupon}</b> → <b>${c1.coupon}</b>`);
     mark(`쿠폰 ${c0.coupon}→${c1.coupon}`);
-    await sleep(4200);
+    await sleep(3600);
 
     // 닫는 카드
     await js(
@@ -375,7 +378,7 @@ async function main() {
     writeFileSync(lf, `${list.join("\n")}\nfile '${use[use.length - 1].file.replace(/\\/g, "/")}'\n`);
     const ev = sfx.filter((e) => e.t >= t0 && e.t < t0 + dur);
     const flt = ev.map((e, i) => `[${i + 1}:a]asetrate=${Math.round(44100 * e.r)},aresample=48000,adelay=${Math.round((e.t - t0) * 1000)}:all=1,volume=${(e.v * 1.5).toFixed(2)}[a${i}]`);
-    const audio = ev.length ? ["-filter_complex", `${flt.join(";")};${ev.map((_, i) => `[a${i}]`).join("")}amix=inputs=${ev.length}:normalize=0,alimiter=limit=0.95,apad[a]`, "-map", "0:v", "-map", "[a]"] : [];
+    const audio = ev.length ? ["-filter_complex", `${flt.join(";")};${ev.map((_, i) => `[a${i}]`).join("")}amix=inputs=${ev.length}:normalize=0,alimiter=limit=0.8:level=disabled,apad[a]`, "-map", "0:v", "-map", "[a]"] : [];
     execFileSync(
       "ffmpeg",
       ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lf, ...ev.flatMap((e) => ["-i", path.join(APP, "public", "sfx", `${e.n}.mp3`)]), ...audio,

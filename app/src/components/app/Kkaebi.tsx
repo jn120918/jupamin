@@ -41,9 +41,9 @@ export default function Kkaebi({
 }
 
 /** 도깨비 대장(안내 캐릭터) */
-export function Guide({ className = "" }: { className?: string }) {
+export function Guide({ className = "", lazy = false }: { className?: string; lazy?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/kkaebi/guide_kkaebi.webp" alt="도깨비 대장" draggable={false} className={`select-none object-contain ${className}`} />;
+  return <img src="/kkaebi/guide_kkaebi.webp" alt="도깨비 대장" loading={lazy ? "lazy" : undefined} draggable={false} className={`select-none object-contain ${className}`} />;
 }
 
 /** 줍깨비를 잡는 호리병 — corkClass 로 코르크만 따로 움직인다(열림·펑) */
