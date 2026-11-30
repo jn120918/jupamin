@@ -106,7 +106,7 @@ export function buildGourd(T: Three, tex: { body: THREE.Texture; inlay: THREE.Te
           float h = vEmissiveMapUv.y;
           float lv = uCharge * 1.12;
           float fill = smoothstep(lv + 0.02, lv - 0.07, h) * step(0.004, uCharge);
-          float edge = exp(-pow((h - lv) * 16.0, 2.0)) * step(0.004, uCharge) * (1.0 - smoothstep(0.96, 1.0, uCharge));
+          float ek = (h - lv) * 16.0; float edge = exp(-ek * ek) * step(0.004, uCharge) * (1.0 - smoothstep(0.96, 1.0, uCharge));
           float breathe = 0.82 + 0.18 * sin(uTime * 5.0 - h * 9.0);
           totalEmissiveRadiance *= fill * breathe * 1.25 + edge * 2.6;
         }`,
@@ -231,7 +231,7 @@ export function buildGourd(T: Three, tex: { body: THREE.Texture; inlay: THREE.Te
       {
         float q = clamp(-position.y / ${LEN.toFixed(2)}, 0.0, 1.0);
         vec2 o = instanceMatrix[3].xz;
-        float k = pow(q, 1.6);
+        float k = pow(max(q, 0.0001), 1.6);
         transformed.xz += o * (0.9 * q + 0.35 * q * q);
         transformed.z -= 0.17 * q * q; // 끝은 곧게 아래로
         transformed.xz += uSway * k + vec2(sin(uTime * 1.7 + o.x * 90.0), cos(uTime * 1.3 + o.y * 70.0)) * 0.006 * k;

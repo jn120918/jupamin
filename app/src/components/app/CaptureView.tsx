@@ -71,6 +71,8 @@ export default function CaptureView() {
   const input = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
+  const camGen = useRef(0); // 카메라 켜기 번호 — 그사이 탭을 떠났으면 늦게 온 카메라를 바로 끈다
+  const camWait = useRef(0); // 카메라를 켜기 시작한 시각(0 = 켜는 중 아님)
   const camOk = useRef(false); // 이 기기에서 화면 속 카메라가 된 적 있나
   const ringT0 = useRef(0);
   const running = useRef(false);
@@ -92,8 +94,10 @@ export default function CaptureView() {
   // 3D 호리병 · 던지기 패드
   const [gl, setGl] = useState<"wait" | "on" | "off">("wait");
   const [lite, setLite] = useState(false); // 3D 효과를 가볍게(사진 효과는 DOM 으로)
-  const [nudge, setNudge] = useState(false);
+  const [nudge, setNudge] = useState(""); // 패드 안내(약하게 던짐 · 카메라 켜는 중)
   const [holding, setHolding] = useState(false); // 호리병을 들고 있음(카메라가 살짝 당겨짐)
+  const [pickErr, setPickErr] = useState("");
+  const choosing = useRef(false);
   const [shake, setShake] = useState(0); // 흔들림 번호(홀짝으로 애니메이션을 다시 시작)
   const ctl = useRef<GourdCtl | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -103,13 +107,15 @@ export default function CaptureView() {
 
   // 화면 속 카메라(뒤 카메라) — 못 쓰면(권한 거부·PC·자동 테스트) 휴대폰 기본 카메라로
   async function startCam() {
-    if (stream.current || taken.current || !navigator.mediaDevices?.getUserMedia) return;
+    if (stream.current || camWait.current || taken.current || !navigator.mediaDevices?.getUserMedia) return;
+    const g = ++camGen.current;
+    camWait.current = performance.now();
     try {
       const s = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
-      if (!alive.current || taken.current) return s.getTracks().forEach((t) => t.stop());
+      if (g !== camGen.current || !alive.current || taken.current) return s.getTracks().forEach((t) => t.stop());
       stream.current = s;
       camOk.current = true;
       if (video.current) {
@@ -119,21 +125,29 @@ export default function CaptureView() {
       setLive(true);
     } catch {
       setLive(false);
+    } finally {
+      if (g === camGen.current) camWait.current = 0;
     }
   }
   function stopCam() {
+    camGen.current++;
+    camWait.current = 0;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
     setLive(false);
   }
   useEffect(() => {
     alive.current = true;
+    const gen = camGen;
     const t = setTimeout(() => void startCam(), 0);
     return () => {
       clearTimeout(t);
       alive.current = false;
+      gen.current++;
+      camWait.current = 0;
       stream.current?.getTracks().forEach((t) => t.stop());
       stream.current = null;
+      setLive(false); // 돌아와서 새 카메라가 켜지기 전에 예전 장면이 찍히지 않게
     };
   }, []);
 
@@ -178,12 +192,22 @@ export default function CaptureView() {
     return c.toDataURL("image/jpeg", 0.82);
   }
 
+  function hint(text: string) {
+    setNudge(text);
+    setTimeout(() => setNudge((x) => (x === text ? "" : x)), 1400);
+  }
+
   /** 호리병 던지기 = 셔터 */
   function onShutter() {
     if (running.current) return;
     unlock();
-    if (live && video.current?.videoWidth) void shoot(Promise.resolve(grab()));
-    else {
+    const track = stream.current?.getVideoTracks()[0];
+    if (live && track?.readyState === "live" && video.current?.videoWidth) void shoot(Promise.resolve(grab()));
+    else if (camWait.current && performance.now() - camWait.current < 4000) {
+      // 아직 켜지는 중 — 기본 카메라를 엉뚱하게 열지 않고 잠깐 기다리게(권한 창을 오래 두면 기본 카메라로)
+      ctl.current?.drop();
+      hint("카메라 켜는 중이에요!");
+    } else {
       ctl.current?.drop(); // 기본 카메라로 찍고 돌아오면 손에서 다시 날아감(튕긴 세기·방향은 기억)
       input.current?.click();
     }
@@ -235,8 +259,7 @@ export default function CaptureView() {
     if (-vy > 450 && d.y0 - e.clientY > 30) throwIt({ power: clamp(-vy / 1500, 0.7, 1.3), side: clamp(vx / 1100, -1, 1) });
     else {
       ctl.current?.drop();
-      setNudge(true);
-      setTimeout(() => setNudge(false), 1400);
+      hint("더 세게 위로!");
     }
   }
   function padCancel() {
@@ -265,6 +288,7 @@ export default function CaptureView() {
     setRes(null);
     setShown(false);
     setFail(null);
+    setPickErr("");
     setStage("aim");
     if (camOk.current) void startCam();
     else input.current?.click();
@@ -389,11 +413,15 @@ export default function CaptureView() {
   }
 
   async function choose(c: Cand) {
-    if (!res) return;
-    const r = await api<{ item: Ok["item"] }>(`/api/pickups/${res.pickupId}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
-    if (r.ok) {
-      setRes({ ...res, item: r.data.item, lowConfidence: false });
-    }
+    if (!res || choosing.current) return;
+    choosing.current = true;
+    setPickErr("");
+    const id = res.pickupId;
+    const r = await api<{ item: Ok["item"]; message?: string }>(`/api/pickups/${id}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
+    choosing.current = false;
+    // 그사이 '또 찍기'를 눌렀으면 새 결과를 덮지 않음
+    if (r.ok) setRes((x) => (x && x.pickupId === id ? { ...x, item: r.data.item, lowConfidence: false } : x));
+    else setPickErr(r.data.message || "바꾸지 못했어요. 다시 눌러 주세요");
   }
 
   const pct = res ? Math.round(res.result.confidence * 100) : 0;
@@ -410,7 +438,9 @@ export default function CaptureView() {
       <div className="relative h-full overflow-hidden bg-ink" data-testid="capture-page" data-state={pageState} data-stage={stage}>
         <h1 className="sr-only">줍기 촬영</h1>
         {/* 카메라 · 사진이 화면을 채우고, 3D 캔버스(z-10)와 글자 연출(z-20)이 그 위에 */}
-        <div ref={wrapRef} className={`absolute inset-0 isolate ${shake ? (shake % 2 ? "cap-shake-a" : "cap-shake-b") : ""}`}>
+        <div ref={wrapRef} className={`absolute inset-0 isolate ${shake ? (shake % 2 ? "cap-shake-a" : "cap-shake-b") : ""}`}
+          onAnimationEnd={(e) => e.target === e.currentTarget && setShake(0)} // 탭을 갔다 와도 다시 흔들리지 않게
+        >
           <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_36%,#1c2740_0%,#0f1522_70%)]" data-testid="capture-photo">
             <video
               ref={video}
@@ -554,7 +584,7 @@ export default function CaptureView() {
           {!shown && stage !== "fail" && (
             <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
               {padLive && stage === "aim" && (
-                <p className="absolute top-[58px] left-1/2 -translate-x-1/2 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
+                <p className="absolute top-[58px] left-1/2 -translate-x-1/2 max-[359px]:left-4 max-[359px]:translate-x-0 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
                   육각이 작을 때 던지면 <b className="text-[#FFDB75]">완벽해!</b>
                 </p>
               )}
@@ -562,12 +592,12 @@ export default function CaptureView() {
                 {padLive ? (
                   <>
                     <ChevronsUp className={`chev-up mx-auto mb-0.5 h-5 w-5 text-lime ${holding ? "invisible" : ""}`} />
-                    <b className={`block text-[17px] font-extrabold ${nudge ? "text-coral" : "text-white"}`}>{nudge ? "더 세게 위로!" : stage === "escaped" ? "호리병을 다시 던져요!" : "호리병을 위로 휙!"}</b>
+                    <b className={`block text-[17px] font-extrabold ${nudge ? "text-coral" : "text-white"}`}>{nudge || (stage === "escaped" ? "호리병을 다시 던져요!" : "호리병을 위로 휙!")}</b>
                     <span className="text-[12.5px] font-bold text-on-dark2">{live || stage === "escaped" ? "누르기만 해도 돼요" : "던지면 카메라가 열려요"}</span>
                   </>
                 ) : (
-                  <b key={stage} className="feed-in block pb-3 text-[18px] font-extrabold text-white">
-                    {PAD_TEXT[stage] ?? ""}
+                  <b key={stage} className="feed-in block pb-3 text-[18px] font-extrabold text-white" role="status">
+                    {stage === "aim" ? "알아보는 중…" : (PAD_TEXT[stage] ?? "")}
                   </b>
                 )}
               </div>
@@ -600,6 +630,7 @@ export default function CaptureView() {
                 setGl("on");
               }}
               onNoGL={() => setGl("off")}
+              onGone={() => setGl((g) => (g === "off" ? g : "wait"))}
             />
           )}
         </div>
@@ -713,6 +744,11 @@ export default function CaptureView() {
                         </button>
                       ))}
                     </div>
+                    {pickErr && (
+                      <p className="mt-2 text-[13.5px] font-bold text-coral" role="alert">
+                        {pickErr}
+                      </p>
+                    )}
                   </div>
                 )}
 

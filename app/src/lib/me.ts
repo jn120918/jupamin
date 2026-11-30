@@ -66,20 +66,28 @@ export function useMe(redirectIfNoCrew = true) {
       const m = await loadMe();
       if (!m.crew && redirectIfNoCrew) {
         window.location.replace(`/join?next=${encodeURIComponent(location.pathname + location.search)}`);
-        return;
+        return true;
       }
       setMe(m);
+      setError(null);
+      return true;
     } catch (e) {
       setError(String((e as Error).message || e));
+      return false;
     }
   }, [redirectIfNoCrew]);
   useEffect(() => {
     let alive = true;
-    (async () => {
-      if (alive) await refresh();
-    })();
+    let t: ReturnType<typeof setTimeout> | null = null;
+    // 망이 잠깐 끊겼으면 조금씩 늘려 가며 다시(3 · 6 · 12 · 24초)
+    const run = async (n: number) => {
+      const ok = await refresh();
+      if (alive && !ok && n < 4) t = setTimeout(() => void run(n + 1), 3000 * 2 ** n);
+    };
+    void run(0);
     return () => {
       alive = false;
+      if (t) clearTimeout(t);
     };
   }, [refresh]);
   return { me, error, refresh };

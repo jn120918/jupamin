@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   // 빌드 파일 캐시 끔: Vercel 이 되살린 캐시에서 globals.css 만 옛 내용으로 나간 적이 있다(2026-11-30 — 유틸리티는 새것, 직접 쓴 CSS 는 옛것)
   experimental: { turbopackFileSystemCacheForBuild: false },
   cacheComponents: true,
+  // 그림·소리·칸 데이터는 한 시간 동안 다시 묻지 않음(행사장 와이파이에서 화면을 오갈 때 빨라지게)
+  headers: async () => [
+    {
+      source: "/:dir(gourd|hero|kkaebi|shops|sfx|alleys|partners|data)/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+    },
+  ],
   partialPrefetching: true,
   turbopack: {
     rules: {

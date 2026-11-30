@@ -80,7 +80,7 @@ test("줍기 → 포인트 → 골목 쿠폰 → 가게 사용 처리 → 손님
   // 2-1) 포인트보다 비싼 쿠폰은 서버가 거절(화면 버튼을 우회해도)
   const pricey = await page.evaluate(async () => {
     const tok = JSON.parse(localStorage.getItem("jupamin-auth") || "{}").access_token;
-    const r = await fetch("/api/wallet", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ shop: "S01", offer: "treat" }) });
+    const r = await fetch("/api/wallet", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ shop: "S01", offer: "treat", request: crypto.randomUUID() }) });
     return r.status;
   });
   expect(pricey).toBe(before - 50 >= 150 ? 200 : 409);
@@ -92,7 +92,7 @@ test("줍기 → 포인트 → 골목 쿠폰 → 가게 사용 처리 → 손님
   await shop.getByTestId("shop-code").fill(process.env.ADMIN_PASSCODE!);
   await shop.getByTestId("shop-login").click();
   await expect(shop.getByTestId("shop-page")).toHaveAttribute("data-auth", "1");
-  await expect(shop.getByTestId("shop-photo")).toHaveAttribute("src", "/shops/S02.webp");
+  await expect(shop.getByTestId("shop-photo")).toHaveAttribute("src", "/shops/S02-s.webp");
   await shop.getByTestId("shop-input").fill(code);
   await shop.getByTestId("shop-redeem").click();
   await expect(shop.getByTestId("shop-result")).toContainText("다른 가게 쿠폰");

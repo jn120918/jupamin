@@ -86,7 +86,8 @@ export default function InfoTip({ children, label = "자세히 보기", title, c
         }}
         onMouseEnter={enter}
         onMouseLeave={leave}
-        className={`no-print -m-1.5 inline-grid flex-none place-items-center rounded-full p-1.5 align-middle ${className}`}
+        // 보이는 크기는 그대로, 눌리는 자리만 넓힘(약 44px)
+        className={`no-print relative -m-1.5 inline-grid flex-none place-items-center rounded-full p-1.5 align-middle after:absolute after:-inset-2 after:content-[''] ${className}`}
         data-testid={test}
       >
         <Info style={{ width: size, height: size }} aria-hidden />

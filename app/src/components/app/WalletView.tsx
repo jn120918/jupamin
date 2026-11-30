@@ -8,10 +8,11 @@ import { Check, CookingPot, Navigation, Ticket, TicketPercent, X } from "lucide-
 import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
 import { useMe } from "@/lib/me";
-import { COST, SHOPS, SHOP_BY_ID, SHOP_ROADS, shopPhoto, shopWalkUrl, walkMin, type Coupon, type Shop, type Wallet } from "@/lib/shops";
+import { COST, SHOPS, SHOP_BY_ID, SHOP_ROADS, shopPhoto, shopThumb, shopWalkUrl, walkMin, type Coupon, type Shop, type Wallet } from "@/lib/shops";
 import { api } from "@/lib/supabase/browser";
 
 const POLL_MS = 4000;
+const uuid = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
 
 export default function WalletView() {
   const { me } = useMe();
@@ -24,8 +25,13 @@ export default function WalletView() {
   const prevUsed = useRef<Set<string> | null>(null);
   const seq = useRef(0); // 알림 번호(같은 글이어도 다시 뜨게)
   const page = useRef<HTMLDivElement>(null);
+  const rev = useRef(0); // 쿠폰을 받은 뒤, 그 전에 떠난 다시 읽기가 옛 내용으로 덮지 않게
+  const ask = useRef<{ key: string; id: string } | null>(null); // 답을 못 받은 요청 — 다시 눌러도 같은 번호
 
-  const fetchWallet = () => api<Wallet>("/api/wallet").then((r) => (r.ok ? r.data : null));
+  const fetchWallet = () => {
+    const n = rev.current;
+    return api<Wallet>("/api/wallet").then((r) => (r.ok && n === rev.current ? r.data : null));
+  };
   const apply = useCallback((d: Wallet | null) => {
     if (!d) return;
     setW(d);
@@ -65,17 +71,24 @@ export default function WalletView() {
   }, [toast]);
 
   async function take(shop: string, offer: string) {
+    const key = `${shop}:${offer}`;
+    if (ask.current?.key !== key) ask.current = { key, id: uuid() };
+    const id = ask.current.id;
     setBusy(true);
     const r = await api<{ coupon: { id: string; code: string }; wallet: Wallet | null; message?: string }>("/api/wallet", {
       method: "POST",
-      body: JSON.stringify({ shop, offer }),
+      body: JSON.stringify({ shop, offer, request: id }),
     });
+    rev.current++;
+    // 응답이 끊겼어도 서버는 만들었을 수 있다 — 지갑을 다시 읽어 확인
+    const now = r.ok && r.data.wallet ? r.data.wallet : r.ok || r.status === 0 ? await fetchWallet() : null;
+    const got = r.ok ? r.data.coupon.id : (now?.coupons.find((c) => c.request_id === id)?.id ?? null);
     setBusy(false);
-    if (!r.ok) return setToast({ key: ++seq.current, text: r.data.message || "쿠폰을 못 받았어요" }); // 창은 그대로 — 다시 누를 수 있게
+    if (now) apply(now);
+    if (r.status !== 0 || got) ask.current = null;
+    if (!got) return setToast({ key: ++seq.current, text: r.data.message || "쿠폰을 못 받았어요" }); // 창은 그대로 — 다시 누를 수 있게
     setOpen(null);
-    if (r.data.wallet) setW(r.data.wallet);
-    else void fetchWallet().then(apply);
-    setFresh(r.data.coupon.id);
+    setFresh(got);
     setToast({ key: ++seq.current, text: "쿠폰 받았다! 가게에 번호를 보여 줘요" });
     page.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -155,7 +168,7 @@ export default function WalletView() {
                     <button onClick={() => setOpen(s.id)} className="grid w-full grid-cols-[88px_1fr_auto] items-center gap-3 py-2.5 text-left" data-testid={`shop-open-${s.id}`}>
                       <span className="relative block aspect-square overflow-hidden rounded-[13px] bg-ink3">
                         {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
-                        <img src={shopPhoto(s.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        <img src={shopThumb(s.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
                         {lit >= 0 && <span className="absolute inset-x-0 bottom-0 bg-lime py-[3px] text-center text-[11.5px] font-extrabold text-ink">내가 켠 골목</span>}
                       </span>
                       <span className="min-w-0">
@@ -251,7 +264,7 @@ function TicketCard({ c, fresh }: { c: Coupon; fresh: boolean }) {
   return (
     <li className={`wallet-ticket grid grid-cols-[var(--photo)_minmax(0,1fr)] overflow-hidden rounded-[16px] bg-lime text-ink ${fresh ? "feed-in" : ""}`} data-testid="wallet-coupon" data-status="active" data-code={c.code}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
-      <span className="relative bg-ink3">{shop && <img src={shopPhoto(shop.id)} alt="" className="absolute inset-0 h-full w-full object-cover" />}</span>
+      <span className="relative bg-ink3">{shop && <img src={shopThumb(shop.id)} alt="" className="absolute inset-0 h-full w-full object-cover" />}</span>
       <div className="min-w-0 border-l-2 border-dashed border-ink/30 py-3 pr-3.5 pl-4 max-[359px]:pr-3 max-[359px]:pl-3.5">
         <p className="flex items-baseline justify-between gap-2 text-[14.5px]">
           <b className="truncate font-extrabold">{shop?.name ?? c.shop_id}</b>
@@ -288,7 +301,7 @@ function UsedCard({ c }: { c: Coupon }) {
   return (
     <li className="flex items-center gap-3 rounded-[14px] bg-white/[0.05] px-3 py-2.5" data-testid="wallet-coupon" data-status="used" data-code={c.code}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
-      <span className="h-10 w-10 flex-none overflow-hidden rounded-[9px] bg-ink3">{shop && <img src={shopPhoto(shop.id)} alt="" className="h-full w-full object-cover opacity-70" />}</span>
+      <span className="h-10 w-10 flex-none overflow-hidden rounded-[9px] bg-ink3">{shop && <img src={shopThumb(shop.id)} alt="" className="h-full w-full object-cover opacity-70" />}</span>
       <span className="min-w-0">
         <b className="block truncate text-[14.5px] text-on-dark">{shop?.name ?? c.shop_id}</b>
         <span className="block truncate text-[12.5px] text-on-dark2">{offerLabel(c)}</span>
@@ -312,7 +325,25 @@ function OfferSheet({ shop, min, bal, busy, onTake, onClose }: { shop: Shop; min
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    // 창이 열린 동안 탭 키가 뒤 화면으로 새지 않게 · 위아래 키로 혜택 고르기
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      const all = [...(box.current?.querySelectorAll<HTMLElement>("button:not([disabled])") ?? [])];
+      if (e.key === "Tab" && all.length) {
+        const i = all.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (i <= 0 ? all.length - 1 : i - 1) : i === all.length - 1 ? 0 : i + 1;
+        e.preventDefault();
+        all[next].focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const radios = all.filter((x) => x.getAttribute("role") === "radio");
+        if (!radios.length) return;
+        const i = radios.indexOf(document.activeElement as HTMLElement);
+        const x = radios[(i + (e.key === "ArrowDown" ? 1 : -1) + radios.length) % radios.length];
+        e.preventDefault();
+        x.focus();
+        x.click();
+      }
+    };
     addEventListener("keydown", key);
     return () => {
       removeEventListener("keydown", key);

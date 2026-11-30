@@ -194,8 +194,8 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
             testId="dex-cell-kkaebi"
           />
         )}
-        {!hidden && <span className={`mt-0.5 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-white/35" : "text-white"}`}>{label}</span>}
-        <span className={`mt-0.5 text-[11px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/30" : "text-lime"}`}>{stars(c.rarity)}</span>
+        {!hidden && <span className={`mt-0.5 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-on-dark2/85" : "text-white"}`}>{label}</span>}
+        <span className={`mt-0.5 text-[11px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/55" : "text-lime"}`}>{stars(c.rarity)}</span>
         {c.season && st === "empty" && <span className="absolute top-1 left-1.5 text-[10px] font-bold text-coral">{c.season}</span>}
         {st === "pending" && <span className="absolute top-1 right-1.5 text-[10px] font-bold text-lime">인증 남음</span>}
         {evolved && <span className="absolute top-1 left-1 rounded-[5px] bg-lime px-1 text-[10px] leading-[15px] font-extrabold text-ink">진화</span>}

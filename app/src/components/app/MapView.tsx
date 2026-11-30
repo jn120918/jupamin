@@ -11,6 +11,7 @@ import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/
 import { hhOf } from "@/lib/rules";
 import { useLive } from "@/lib/use-live";
 import { useRewards } from "@/lib/use-rewards";
+import { warmCapture } from "@/lib/warm";
 import { loadLitCells, loadScores, useMe, type CrewScore } from "@/lib/me";
 import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, useServerNow, type BoardRow, type Raid } from "@/lib/raid";
 import { riskAt, type RiskCollection } from "@/lib/risk";
@@ -114,7 +115,10 @@ export default function MapView() {
             focusId={top?.properties.id ?? null}
             padding={PAD}
             onSelect={() => {}}
-            onReady={() => setReady(true)}
+            onReady={() => {
+              setReady(true);
+              warmCapture();
+            }}
             litIds={lit}
             pulseId={pulseId}
           />
@@ -214,7 +218,7 @@ export default function MapView() {
       </section>
 
       {/* 크루 리그 */}
-      <section className="absolute inset-x-0 bottom-2 z-10 px-3 [@media(max-height:520px)]:hidden">
+      <section className="absolute inset-x-0 bottom-2 z-10 px-3 [@media(max-height:600px)]:hidden">
         <div className="glass rounded-[18px] px-3 py-2.5" data-testid="league" data-mode={inRaid ? "raid" : "all"}>
           <div className="mb-1 flex items-center px-1 text-[12.5px] font-bold text-on-dark2">
             {inRaid ? "레이드 순위" : "크루 리그"} <span className="ml-auto">칸 · 점수</span>

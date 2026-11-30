@@ -2,7 +2,7 @@
 //   pnpm tsx scripts/make-shops.ts            없는 것만
 //   pnpm tsx scripts/make-shops.ts S03 S07    고른 것만 새로
 //   pnpm tsx scripts/make-shops.ts webp       원본 PNG 로 webp 만 다시
-// 출력: public/shops/S01.webp …(640px) · 원본 PNG 는 ../video/shops_raw/ (git 제외)
+// 출력: public/shops/S01.webp(640px, 받기 창) · S01-s.webp(320px, 목록·쿠폰 표) … · 원본 PNG 는 ../video/shops_raw/ (git 제외)
 // 글자·간판·사람·술이 없게 만든다(상호·상표가 섞이지 않게, 미성년 참여 고려).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -73,7 +73,9 @@ async function main() {
     const img = sharp(readFileSync(src));
     const w = (await img.metadata()).width!;
     const [x, y, s] = CROP[id].map((v) => Math.round(v * w));
-    await img.extract({ left: x, top: y, width: s, height: s }).resize(640, 640).webp({ quality: 78 }).toFile(path.join(OUT, `${id}.webp`));
+    const cut = await img.extract({ left: x, top: y, width: s, height: s }).png().toBuffer();
+    await sharp(cut).resize(640, 640).webp({ quality: 78 }).toFile(path.join(OUT, `${id}.webp`));
+    await sharp(cut).resize(320, 320).webp({ quality: 76 }).toFile(path.join(OUT, `${id}-s.webp`));
   }
   console.log("webp 완료");
 }

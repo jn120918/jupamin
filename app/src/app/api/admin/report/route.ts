@@ -114,14 +114,14 @@ export async function GET(req: Request) {
   }
   chips.sort((a, b) => b.count - a.count || TAG_ORDER(PARTNER_BY_ID[a.id] ?? null) - TAG_ORDER(PARTNER_BY_ID[b.id] ?? null) || a.name.localeCompare(b.name, "ko"));
 
-  // 고른 기업 — c(기업 id) > b(브랜드 → 기업) > 가장 최근에 회수된 기업(방금 주운 것이 바로 보이게)
+  // 고른 기업 — c(기업 id) > b(브랜드 → 기업) > 가장 최근에 회수된 기업(방금 주운 것이 바로 보이게 · 확인된 기업 먼저, 없으면 확인 전 브랜드)
   const askC = url.searchParams.get("c");
   const askB = canonBrand(url.searchParams.get("b"));
   let key: string | null = null;
   if (askC && (PARTNER_BY_ID[askC] || groups.has(askC))) key = askC;
   else if (askB) key = groupIdOf(askB);
   else {
-    const r = done.find((x) => gid(x));
+    const r = done.find((x) => PARTNER_BY_ID[gid(x) ?? ""]) ?? done.find((x) => gid(x));
     key = r ? gid(r) : null;
   }
 

@@ -29,8 +29,11 @@ const galmuri = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jupamin.vercel.app"),
   title: "줍파민 — 서울의 밤을 줍는 도파민",
   description: "청년이 게임처럼 밤 쓰레기를 줍고, 치운 칸이 반딧불처럼 켜지는 서비스",
+  openGraph: { type: "website", locale: "ko_KR", siteName: "줍파민", title: "서울의 밤을 줍는 도파민, 줍파민", description: "쓰레기 줍고, 줍깨비 잡고, 깜깜한 골목에 불 켜기!" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

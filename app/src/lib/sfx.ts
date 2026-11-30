@@ -26,7 +26,7 @@ export function useSfxOff() {
 export function unlock() {
   try {
     ac ??= new AudioContext();
-    if (ac.state === "suspended") void ac.resume();
+    if (ac.state !== "running") void ac.resume(); // 아이폰은 전화·음악에 끊기면 "interrupted"
     load();
   } catch {
     ac = null;

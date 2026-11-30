@@ -69,6 +69,7 @@ export function makePhoto(T: Three, lite: boolean) {
         vec2 p = uC + q / vec2(uAsp, 1.0) - (uM - uC) * g * 0.55;
         p = uC + (p - uC) / uZoom;
         vec2 dir = p - uC;
+        if (uBlur + abs(uAb) < 0.002) { col = pick(p); } else {
         vec3 sum = vec3(0.0); float w = 0.0;
         for (int i = 0; i < ${taps}; i++) {
           float k = float(i) / ${taps}.0;
@@ -76,7 +77,7 @@ export function makePhoto(T: Three, lite: boolean) {
           float ww = 1.0 - k * 0.6;
           sum += vec3(pick(uC + o * (1.0 + uAb)).r, pick(uC + o).g, pick(uC + o * (1.0 - uAb)).b) * ww; w += ww;
         }
-        col = sum / w;
+        col = sum / w; }
       } else {
         col = mix(vec3(0.075, 0.105, 0.16), vec3(0.03, 0.045, 0.075), smoothstep(0.1, 0.9, r));
       }
@@ -86,7 +87,7 @@ export function makePhoto(T: Three, lite: boolean) {
       // 육각 칸 훑기
       vec3 hx = hexGrid(d * 13.0);
       float ln = smoothstep(0.075, 0.0, hx.x);
-      float front = exp(-pow((r - uScan) * 9.0, 2.0));
+      float fk = (r - uScan) * 9.0; float front = exp(-fk * fk);
       float trail = smoothstep(uScan, uScan - 0.5, r) * smoothstep(-0.02, 0.1, uScan - r);
       float tw = 0.5 + 0.5 * sin(uTime * 3.0 + hash(hx.yz) * 6.28);
       float fade = 1.0 - smoothstep(0.9, 1.5, uScan);
@@ -160,7 +161,7 @@ export function makeWisp(T: Three, lite: boolean) {
       vec2 a = B - A, b = A - 2.0 * B + C, c = a * 2.0, d = A - p;
       float best = 9.0; float bt = 0.0;
       for (int i = 0; i <= 10; i++) { float t = float(i) / 10.0; float l = length(d + (c + b * t) * t); if (l < best) { best = l; bt = t; } }
-      return best - mix(0.13, 0.012, pow(bt, 0.85));
+      return best - mix(0.13, 0.012, pow(max(bt, 0.0001), 0.85));
     }
     void main() {
       vec2 p = (vUv - 0.5) * 2.4; p.y += 0.18;
@@ -238,8 +239,8 @@ export function makeShock(T: Three) {
     `uniform float uT;
     void main() {
       vec2 p = (vUv - 0.5) * 2.0; float h = sdHex(p, 0.1 + uT * 0.85);
-      float w = mix(0.07, 0.01, uT); float l = exp(-pow(h / w, 2.0));
-      float h2 = sdHex(p, 0.06 + uT * 0.55); float l2 = exp(-pow(h2 / (w * 0.6), 2.0)) * 0.5;
+      float w = mix(0.07, 0.01, uT); float lk = h / w; float l = exp(-lk * lk);
+      float h2 = sdHex(p, 0.06 + uT * 0.55); float mk = h2 / (w * 0.6); float l2 = exp(-mk * mk) * 0.5;
       gl_FragColor = vec4(mix(vec3(1.0, 1.0, 0.92), LIME, smoothstep(0.0, 0.5, uT)) * (l + l2) * (1.0 - uT), 1.0) * uA;
     }`,
     { uT: { value: 1 } },
@@ -331,7 +332,7 @@ export function makeArc(T: Three, n = 16) {
   const m = new T.ShaderMaterial({
     uniforms: u,
     vertexShader: `attribute float k; uniform float uTime, uPx, uA; varying float vA; varying vec3 vC;
-    void main() { gl_Position = vec4(position, 1.0); float run = exp(-pow(fract(k - uTime * 0.9) * 4.0 - 0.6, 2.0) * 3.0);
+    void main() { gl_Position = vec4(position, 1.0); float rk = fract(k - uTime * 0.9) * 4.0 - 0.6; float run = exp(-rk * rk * 3.0);
       vA = uA * (0.25 + 0.75 * run) * smoothstep(0.0, 0.12, k) * (1.0 - k * 0.35); vC = vec3(0.824, 0.961, 0.29); gl_PointSize = uPx * mix(11.0, 5.0, k) * (1.0 + run * 0.4); }`,
     fragmentShader: POINT_F,
     transparent: true,
@@ -361,7 +362,7 @@ export function makeTrail(T: Three, n = 26) {
     uniforms: u,
     vertexShader: `attribute float k; attribute float side; varying float vK; varying float vS; void main() { vK = k; vS = side; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `precision highp float; varying float vK; varying float vS; uniform float uA;
-    void main() { float e = 1.0 - abs(vS); float a = pow(1.0 - vK, 1.6) * (e * 0.5 + pow(e, 6.0)); vec3 c = mix(vec3(1.0, 1.0, 0.9), vec3(0.55, 0.95, 0.35), smoothstep(0.0, 0.5, vK)); gl_FragColor = vec4(c * a, a) * uA; }`,
+    void main() { float e = 1.0 - abs(vS); float a = pow(max(1.0 - vK, 0.0001), 1.6) * (e * 0.5 + pow(max(e, 0.0001), 6.0)); vec3 c = mix(vec3(1.0, 1.0, 0.9), vec3(0.55, 0.95, 0.35), smoothstep(0.0, 0.5, vK)); gl_FragColor = vec4(c * a, a) * uA; }`,
     transparent: true,
     depthTest: false,
     depthWrite: false,

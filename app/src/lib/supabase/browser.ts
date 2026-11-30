@@ -36,10 +36,16 @@ async function openSession(): Promise<Session> {
   return d2.session;
 }
 
+/** 30초 안에 안 끝나면 끊긴 것으로 — 토큰을 바꾸다 망이 멈추면 끝없이 기다리게 된다 */
+function inTime<T>(p: Promise<T>): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<never>((_, no) => (t = setTimeout(() => no(new Error(OFFLINE)), TIMEOUT_MS)))]).finally(() => clearTimeout(t));
+}
+
 /** 우리 API 호출(Authorization 헤더에 토큰). 던지지 않는다 — 망이 끊기거나 30초를 넘기면 status 0 과 안내 문구 */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; data: T }> {
   try {
-    const s = await ensureSession();
+    const s = await inTime(ensureSession());
     const res = await fetch(path, {
       ...init,
       signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS),

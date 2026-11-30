@@ -87,6 +87,18 @@ test("수거함: 뒤로 가기로 다시 인증되지 않고, 응답을 잃으�
     await take.click();
     await expect(page.getByTestId("wallet-toast")).toContainText("끊겼어요");
     await expect(take).toBeEnabled(); // 창은 그대로 — 다시 누를 수 있다
+
+    // 4-1) 서버는 만들었는데 응답만 끊김 → 지갑을 다시 읽어 그 쿠폰이 보이고, 포인트는 한 번만 빠진다
+    await page.unroute("**/api/wallet");
+    await page.route("**/api/wallet", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await route.fetch();
+      await route.abort("connectionreset");
+    });
+    await take.click();
+    await expect(page.getByTestId("wallet-sheet")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator('[data-testid="wallet-coupon"][data-status="active"]')).toHaveCount(1);
+    await expect(page.getByTestId("wallet-page")).toHaveAttribute("data-balance", String(bal - 50));
   }
 });
 

@@ -344,6 +344,11 @@ input[type="range"].hour-range::-moz-range-thumb {
   50% { transform: translateY(-7px); }
 }
 .cap-hero { animation: cap-hero 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.14s both, cap-float 3.2s ease-in-out 0.8s infinite; }
+/* 첫 화면: 줍깨비가 둥실 */
+@keyframes hero-float {
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.hero-float { animation: hero-float 4.4s ease-in-out infinite; }
 @keyframes cap-glow {
   0% { opacity: 0; transform: scale(0.4); }
   40% { opacity: 1; transform: scale(1.25); }

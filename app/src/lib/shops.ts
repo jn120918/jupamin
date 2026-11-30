@@ -28,6 +28,7 @@ export const SHOP_ROADS = [...new Set(SHOPS.map((s) => s.road))];
 
 /** 대표 메뉴 사진(scripts/make-shops.ts — 시연용 가상 가게라 생성 이미지) */
 export const shopPhoto = (id: string) => `/shops/${id}.webp`;
+export const shopThumb = (id: string) => `/shops/${id}-s.webp`;
 /** 카카오맵 길찾기(도착지) 주소 */
 export const shopWalkUrl = (s: Shop) => `https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}`;
 // 수거함 칸의 가운데(risk.geojson 에서 잰 값 — 지도 파일을 다 받지 않고 거리만 재려고)
@@ -53,6 +54,7 @@ export type Coupon = {
   status: "active" | "used";
   created_at: string;
   used_at: string | null;
+  request_id?: string | null; // 받을 때 보낸 요청 번호(같은 번호는 한 장만)
 };
 /** cells: 내가 치운 칸(최근 것 먼저) */
 export type Wallet = { earned: number; spent: number; balance: number; coupons: Coupon[]; cells: string[] };

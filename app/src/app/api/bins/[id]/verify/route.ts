@@ -21,7 +21,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
 
   const { data: bin } = await db.from("bins").select("id, label, cell_id, secret").eq("id", id).maybeSingle();
   if (!bin || !verifyBinToken(bin.secret, bin.id, body?.t)) {
-    return json({ code: "bad_qr", message: "수거함 QR 이 맞지 않아요" }, 403);
+    return json({ code: "bad_qr", message: "수거함 QR이 맞지 않아요" }, 403);
   }
 
   const area = areaOfCell(bin.cell_id);

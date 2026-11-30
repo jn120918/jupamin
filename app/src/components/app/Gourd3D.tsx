@@ -28,6 +28,7 @@ type Props = {
   onHot?: () => void; // 들고 있을 때 육각이 '완벽' 자리에 들어옴
   onReady: (lite: boolean) => void;
   onNoGL: () => void;
+  onGone: () => void; // 탭을 떠나거나 그래픽이 끊겨 장면이 없어짐(다시 준비될 때까지 2D)
 };
 
 const FOV = 32;
@@ -80,10 +81,13 @@ export default function Gourd3D(props: Props) {
       const lite = soft;
       const loader = new T.TextureLoader();
       const load = (src: string, srgb: boolean) =>
-        loader.loadAsync(src).then((t) => {
-          if (srgb) t.colorSpace = T.SRGBColorSpace;
-          return t;
-        });
+        loader
+          .loadAsync(src)
+          .catch(() => new Promise((ok) => setTimeout(ok, 900)).then(() => loader.loadAsync(src))) // 한 번 더
+          .then((t) => {
+            if (srgb) t.colorSpace = T.SRGBColorSpace;
+            return t;
+          });
       let tex: { body: THREE.Texture; inlay: THREE.Texture; talisman: THREE.Texture };
       try {
         const [body, inlay, talisman] = await Promise.all([load("/gourd/body.webp", true), load("/gourd/inlay.webp", false), load("/gourd/talisman.webp", true)]);
@@ -261,10 +265,13 @@ export default function Gourd3D(props: Props) {
         const w = live.current.wrap.current;
         if (!w) return false;
         const wr = w.getBoundingClientRect();
-        if (wr.width < 2 || wr.height < 2) return false;
-        if (wr.width !== A.W || wr.height !== A.H) {
-          A.W = wr.width;
-          A.H = wr.height;
+        // 크기는 흔들림(회전)에 변하지 않는 값으로 — 보이는 상자로 재면 흔들리는 동안 매 장면 그림판을 다시 잡는다
+        const cw = w.clientWidth;
+        const ch = w.clientHeight;
+        if (cw < 2 || ch < 2) return false;
+        if (cw !== A.W || ch !== A.H) {
+          A.W = cw;
+          A.H = ch;
           renderer.setSize(A.W, A.H, false);
           cam.aspect = A.W / A.H;
           cam.updateProjectionMatrix();
@@ -377,7 +384,7 @@ export default function Gourd3D(props: Props) {
         last = t;
         // 느린 기기: 해상도를 한 단계씩 낮춤
         if (ready && !lite && raw < 0.3) {
-          slow = slow * 0.97 + (raw > 0.026 ? 1 : 0) * 0.03;
+          slow = slow * 0.97 + (raw > 0.04 ? 1 : 0) * 0.03; // 저전력 모드(초당 30장면)는 느린 것으로 보지 않음
           if (slow > 0.6 && dpr > 1) {
             dpr = Math.max(1, dpr - 0.5);
             slow = 0;
@@ -590,7 +597,7 @@ export default function Gourd3D(props: Props) {
         const px = dpr;
         const asp = A.W / A.H;
         const ks = t - stageT;
-        const aiming = stage === "aim";
+        const aiming = stage === "aim" && !live.current.photo; // 동작 줄이기: 사진을 찍고 기다리는 동안도 단계는 aim
         const busy = !aiming && stage !== "fail";
         press += ((mode === "drag" ? 1 : 0) - press) * (1 - Math.exp(-dt * 9));
         // 병 입 화면 위치
@@ -768,9 +775,26 @@ export default function Gourd3D(props: Props) {
       live.current.ctl.current = ctl;
       api.current = onStage;
       onStage(live.current.stage, live.current.wob);
-      raf = requestAnimationFrame(frame);
+      // 안 보이는 효과까지 미리 컴파일해 두고 시작(날아가는 도중 처음 그리며 멈칫하지 않게)
+      const start = () => {
+        if (!dead) raf = requestAnimationFrame(frame);
+      };
+      measure();
+      renderer.compileAsync(scene, cam).then(start, start);
+      const lost = () => {
+        ready = false;
+        live.current.onGone();
+      };
+      const restored = () => {
+        scene.environment = keep(makeEnv(T, renderer)).texture; // 비치는 빛은 저절로 되살아나지 않음
+      };
+      el.addEventListener("webglcontextlost", lost);
+      el.addEventListener("webglcontextrestored", restored);
       cleanup = () => {
         cancelAnimationFrame(raf);
+        el.removeEventListener("webglcontextlost", lost);
+        el.removeEventListener("webglcontextrestored", restored);
+        live.current.onGone();
         api.current = null;
         setPhoto.current = null;
         if (live.current.ctl.current === ctl) live.current.ctl.current = null;

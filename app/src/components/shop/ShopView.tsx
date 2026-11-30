@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowLeft, Check, LogOut, X } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { adminCall as call } from "@/lib/admin-call";
-import { SHOPS, SHOP_BY_ID, shopPhoto, won, type ShopStats } from "@/lib/shops";
+import { SHOPS, SHOP_BY_ID, shopThumb, won, type ShopStats } from "@/lib/shops";
 
 const KEY = "jupamin-admin";
 const POLL_MS = 5000;
@@ -145,7 +145,7 @@ export default function ShopView() {
               data-testid={`shop-pick-${s.id}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
-              <img src={shopPhoto(s.id)} alt="" className="h-8 w-8 rounded-[8px] object-cover" />
+              <img src={shopThumb(s.id)} alt="" className="h-8 w-8 rounded-[8px] object-cover" />
               {s.name}
             </button>
           ))}
@@ -155,7 +155,7 @@ export default function ShopView() {
           <div className="flex items-center gap-3">
             {/* 손님 휴대폰 쿠폰과 같은 사진 — 어느 가게 쿠폰인지 바로 알아보게 */}
             {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
-            <img src={shopPhoto(shop.id)} alt="" className="h-[60px] w-[60px] flex-none rounded-[13px] object-cover" data-testid="shop-photo" />
+            <img src={shopThumb(shop.id)} alt="" className="h-[60px] w-[60px] flex-none rounded-[13px] object-cover" data-testid="shop-photo" />
             <div className="min-w-0">
               <b className="block truncate text-[19px] leading-tight text-white" data-testid="shop-name">
                 {shop.name}

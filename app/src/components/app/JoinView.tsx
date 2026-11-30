@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { preconnect } from "react-dom";
 import { Check, Link2, RotateCcw } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { joinOrCreate, type Me } from "@/lib/me";
@@ -28,6 +29,13 @@ export default function JoinView() {
     };
   }, [invite, tries]);
 
+  // 다음 화면(지도)을 빨리 — 바탕 지도 서버에 미리 연결하고 칸 데이터를 받아 둔다
+  preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
+  const ready = !!me;
+  useEffect(() => {
+    if (ready) fetch("/data/risk.geojson").catch(() => {});
+  }, [ready]);
+
   async function share() {
     if (!me?.crew) return;
     const url = `${location.origin}/join?crew=${me.crew.id}`;
@@ -41,8 +49,9 @@ export default function JoinView() {
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-ink px-5 py-8" data-testid="join-page" data-ready={me ? "1" : "0"}>
+    <main className="relative min-h-dvh overflow-hidden bg-ink" data-testid="join-page" data-ready={me ? "1" : "0"}>
       <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-lime/20 blur-3xl" />
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-between px-5 py-8">
       <div className="relative">
         <h1 className="font-head mt-5 text-[34px] leading-[1.12] text-white">
           QR 한 번이면
@@ -105,6 +114,7 @@ export default function JoinView() {
             위치는 40m 칸 단위로만 남아요. 사진은 쓰레기 인식에만 쓰고 다른 사람에게 보이지 않아요. 찍힌 얼굴과 번호판은 가려서 저장해요. 로그인 없이 이 기기에만 기억해요.
           </InfoTip>
         </p>
+      </div>
       </div>
     </main>
   );
