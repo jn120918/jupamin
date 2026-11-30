@@ -508,7 +508,7 @@ export default function CaptureView() {
                         {kb ? (had >= EVOLVE_AT ? kb.evo : kb.name) : res.item.name}
                       </span>
                       <span className="cap-line mt-3 block h-[3px] w-[180px]" style={{ background: `linear-gradient(90deg, transparent, ${tint}, transparent)` }} />
-                      <span className="cap-pts font-num mt-3 text-[26px] whitespace-nowrap text-white">
+                      <span className="cap-pts font-num mt-3 text-[26px] font-extrabold whitespace-nowrap text-white">
                         {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P`}
                         {res.item.newItem && rewards?.open !== false && <span className="ml-2 text-[19px] text-lime">새 도감 +{res.item.newBonus}P</span>}
                       </span>

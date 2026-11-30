@@ -296,7 +296,7 @@ async function main() {
     const lf = path.join(TMP, `${k}.txt`);
     writeFileSync(lf, `${lines.join("\n")}\nfile '${use[use.length - 1].file.replace(/\\/g, "/")}'\n`);
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lf,
-      "-vf", "fps=24,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p", "-color_range", "pc", "-colorspace", "smpte170m", "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-t", String(dur), "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-g", "72",
+      "-vf", "fps=24,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p", "-bsf:v", "h264_metadata=video_full_range_flag=1:colour_primaries=1:transfer_characteristics=13:matrix_coefficients=5", "-t", String(dur), "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-g", "72",
       "-movflags", "+faststart", path.join(OUT, `${k}.mp4`)], { stdio: "inherit" });
     console.log(k, use.length, "프레임");
   }

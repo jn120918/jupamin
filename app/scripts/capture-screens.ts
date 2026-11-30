@@ -18,7 +18,8 @@ const shot = (p: Page, name: string, full = false) => p.screenshot({ path: path.
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  const br = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  // 촬영 화면의 3D 가 제대로 나오게 실제 그래픽 장치로(소프트웨어 렌더러면 가벼운 효과만 나온다)
+  const br = await chromium.launch({ channel: "chromium", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
   const ph = await br.newContext({ ...devices["iPhone 14"], defaultBrowserType: undefined, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 } as never);
   const desk = await br.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await ph.request.post(`${BASE}/api/admin/rules`, { headers: { "x-admin-key": ADMIN }, data: { minutes: 60 } });
@@ -31,8 +32,14 @@ async function main() {
   // 줍기 3개
   for (const [i, f] of ["abuse/demo_can.jpg", "abuse/demo_cup.jpg", "abuse/demo_box.jpg"].entries()) {
     await p.goto(`${BASE}/capture`);
-    await p.waitForTimeout(800);
+    await p.waitForTimeout(i ? 1500 : 5000);
+    if (i === 0) await shot(p, "capture_aim");
     await p.getByTestId("capture-input").setInputFiles(FIX(f));
+    if (i === 0) {
+      await p.waitForSelector('[data-testid="capture-page"][data-stage="caught"]', { timeout: 45_000 });
+      await p.waitForTimeout(1250); // 부적이 감기고 이름이 뜬 순간
+      await shot(p, "capture_seal");
+    }
     await p.waitForSelector('[data-testid="result-card"], [data-testid="capture-fail"]', { timeout: 45_000 });
     await p.waitForTimeout(1200);
     console.log(f, await p.getByTestId("result-card").innerText().catch(() => "실패"));
@@ -83,6 +90,7 @@ async function main() {
   await d.waitForSelector('[data-testid="gu-page"][data-ready="1"]', { timeout: 30_000 });
   await d.waitForTimeout(3500);
   await shot(d, "gu");
+  await d.getByTestId("gu-tile-coupons").screenshot({ path: path.join(OUT, "gu_tile.png") });
   await shot(d, "gu_full", true);
   await d.goto(`${BASE}/report/brand`);
   await d.waitForTimeout(6000);
