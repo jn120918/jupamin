@@ -110,7 +110,7 @@ test.describe("촬영 · 수거함", () => {
   });
 
   test("같은 사진·생활 쓰레기는 막고, 얼굴은 가리고, 분당 6번까지", async ({ page, request, browser, baseURL }, info) => {
-    test.setTimeout(240_000);
+    test.setTimeout(320_000);
     await openRewards(request);
     await page.addInitScript(
       (sb) => {
@@ -167,6 +167,13 @@ test.describe("촬영 · 수거함", () => {
     await page.getByTestId("bin-cell-info").click();
     await expect(page.getByTestId("bin-cell-info-pop")).toContainText(`하룻밤 ${NIGHT_CAP}개`);
     await page.screenshot({ path: info.outputPath("2-bin.png"), fullPage: true });
+
+    // 수거함에 넣은 뒤 같은 사진을 또 올리면 기록에 남는다(넣기 전 2분 안의 재전송은 망 끊김으로 보고 남기지 않음) — 분당 6번 제한이 풀리길 기다림
+    await page.waitForTimeout(62_000);
+    for (let i = 0; i < 2; i++) {
+      const again = await recognize(page, "recognize/can_soda_1.jpg");
+      expect([again.status, again.data.code]).toEqual([409, "dup_photo"]);
+    }
 
     // 6) 운영 콘솔: 같은 사진 2번 올린 사람이 '살펴볼 기록'에 오른다
     const desk = await (await browser.newContext({ baseURL, viewport: { width: 1200, height: 1000 } })).newPage();
