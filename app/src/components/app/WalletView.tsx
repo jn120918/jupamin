@@ -78,12 +78,13 @@ export default function WalletView() {
     const key = `${shop}:${offer}`;
     if (ask.current?.key !== key) ask.current = { key, id: uuid() };
     const id = ask.current.id;
-    unlock("coin");
     setBusy(true);
-    const r = await api<{ coupon: { id: string; code: string }; wallet: Wallet | null; message?: string }>("/api/wallet", {
+    const sent = api<{ coupon: { id: string; code: string }; wallet: Wallet | null; message?: string }>("/api/wallet", {
       method: "POST",
       body: JSON.stringify({ shop, offer, request: id }),
     });
+    unlock("coin"); // 요청을 먼저 보내고
+    const r = await sent;
     rev.current++;
     // 응답이 끊겼어도 서버는 만들었을 수 있다 — 지갑을 다시 읽어 확인
     const now = r.ok && r.data.wallet ? r.data.wallet : r.ok || r.status === 0 ? await fetchWallet() : null;

@@ -5,6 +5,14 @@ import { expect, test } from "@playwright/test";
 const HOOK = () => {
   const w = window as unknown as { __snd: string[] };
   w.__snd = [];
+  (window as unknown as { __ac: number }).__ac = 0;
+  const O = window.AudioContext;
+  window.AudioContext = class extends O {
+    constructor() {
+      super();
+      (window as unknown as { __ac: number }).__ac++;
+    }
+  };
   for (const C of [AudioBufferSourceNode, OscillatorNode]) {
     const s = C.prototype.start as (this: AudioScheduledSourceNode, ...a: number[]) => void;
     (C.prototype as { start: typeof s }).start = function (...a) {
@@ -63,6 +71,7 @@ for (const tap of [true, false])
     await page.goto("/bin/B02?t=test");
     const guide = page.getByTestId("bin-guide");
     await expect(guide).toHaveAttribute("data-bonk", "0", { timeout: 30_000 });
+    expect(await page.evaluate(() => (window as unknown as { __ac: number }).__ac)).toBe(0); // 장치는 누를 때만(화면을 늦추지 않게)
     if (tap) {
       await expect(guide).toContainText("톡 눌러");
       await guide.click();

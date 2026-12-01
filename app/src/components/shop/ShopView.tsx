@@ -57,9 +57,10 @@ export default function ShopView() {
 
   async function redeem() {
     if (!code) return;
-    unlock("coin");
     setBusy(true);
-    const r = await call<{ offer: string; value_won: number }>(code, "/api/shop", { method: "POST", body: JSON.stringify({ shop: sid, code: num }) });
+    const sent = call<{ offer: string; value_won: number }>(code, "/api/shop", { method: "POST", body: JSON.stringify({ shop: sid, code: num }) });
+    unlock("coin"); // 요청을 먼저 보내고
+    const r = await sent;
     setBusy(false);
     // 가게 이름은 위에 있으니 혜택만(정산 금액이 혜택 글과 다를 때만 덧붙임 — 예: '콘치즈 한 접시 · 정산 3,000원')
     const label = r.ok ? r.data.offer.split(" · ").slice(1).join(" · ") || r.data.offer : "";

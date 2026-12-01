@@ -15,7 +15,7 @@ import InfoTip from "@/components/InfoTip";
 import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
-import { audioOn, sfx, unlock, vib } from "@/lib/sfx";
+import { audioOn, prefetchSfx, sfx, unlock, vib } from "@/lib/sfx";
 import { api } from "@/lib/supabase/browser";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
@@ -78,7 +78,7 @@ export default function BinView() {
   const hasKk = !!ok?.items.some((it) => it.kkaebi);
   useEffect(() => {
     if (!ok) return;
-    unlock("bin");
+    const p = setTimeout(() => prefetchSfx("bin"), 300);
     const t = setTimeout(
       () => {
         if (hit.current) return;
@@ -88,7 +88,10 @@ export default function BinView() {
       },
       hasKk ? 2200 : 400,
     );
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(p);
+      clearTimeout(t);
+    };
   }, [ok, hasKk]);
   function hitBonk() {
     if (hit.current) return;

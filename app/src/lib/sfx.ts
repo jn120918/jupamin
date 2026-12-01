@@ -32,6 +32,7 @@ const SETS = {
 } as const;
 type Name = (typeof SETS)[keyof typeof SETS][number];
 
+// 오디오 장치를 여는 일은 화면을 0.05~0.4초(느리면 몇 초) 멈춘다 — 화면이 뜰 때 미리 열지 말고 누른 순간에만 부른다
 export function unlock(set: keyof typeof SETS = "capture") {
   try {
     if (!ac) {
@@ -86,6 +87,21 @@ function play(n: Name, vol = 0.5, at = 0, rate = 1): boolean {
   return true;
 }
 
+/** 막 누른 첫 소리 — 파일이 아직이면 잠깐(0.4초) 기다렸다가, 그래도 없으면 합성음 */
+function playSoon(n: Name, vol: number, fallback: () => void) {
+  const t0 = performance.now();
+  const go = () => {
+    if (play(n, vol)) return;
+    if (performance.now() - t0 > 400) fallback();
+    else setTimeout(go, 25);
+  };
+  go();
+}
+/** 파일만 미리 받아 둠(장치는 열지 않음) — 누르는 순간 바로 나게 */
+export function prefetchSfx(set: keyof typeof SETS) {
+  for (const n of SETS[set]) if (!asked.has(n)) void fetch(`/sfx/${n}.mp3`).catch(() => {});
+}
+
 function tone(f0: number, f1: number, dur: number, type: OscillatorType = "square", vol = 0.06, at = 0) {
   if (!ac || sfxOff()) return;
   const t = ac.currentTime + at;
@@ -133,7 +149,7 @@ export const sfx = {
   /** 펑(탈출) */
   escape: () => play("escape", 0.6) || tone(760, 150, 0.36, "sawtooth", 0.05),
   /** 뚝딱(도깨비 대장) */
-  bonk: () => play("bonk", 0.7) || [0, 0.14].forEach((at) => tone(820, 560, 0.07, "triangle", 0.09, at)),
+  bonk: () => playSoon("bonk", 0.7, () => [0, 0.14].forEach((at) => tone(820, 560, 0.07, "triangle", 0.09, at))),
   /** 흑백 줍깨비가 제 색으로 — 여러 마리면 조금씩 높게 */
   purify: (i = 0) => play("purify", 0.4, 0, 1 + Math.min(i, 4) * 0.09) || [659, 988].forEach((f, k) => tone(f, f, 0.16, "sine", 0.06, k * 0.09)),
   /** 진화 */
@@ -145,7 +161,7 @@ export const sfx = {
   /** 시상대 */
   finale: () => play("finale", 0.8) || [392, 523, 659, 784].forEach((f, k) => tone(f, f, 0.3, "triangle", 0.09, k * 0.18)),
   /** 쿠폰을 받음 · 썼음 */
-  coin: () => play("coin", 0.55) || [988, 1319].forEach((f, k) => tone(f, f, 0.12, "sine", 0.07, k * 0.09)),
+  coin: () => playSoon("coin", 0.55, () => [988, 1319].forEach((f, k) => tone(f, f, 0.12, "sine", 0.07, k * 0.09))),
   /** 실패 */
   fail: () => play("fail", 0.5) || [392, 311].forEach((f, i) => tone(f, f * 0.95, 0.16, "square", 0.05, i * 0.18)),
 };

@@ -63,7 +63,6 @@ export default function StageView() {
   // 소리: 새 소식(톡) · '정화 완료!'(북·징) · 시상대 — 브라우저 정책상 한 번 눌러야 나므로 머리에 '소리 켜기'
   const audio = useAudioOn();
   useEffect(() => {
-    unlock("stage");
     const on = (e: Event) => {
       if (!(e.target as Element | null)?.closest?.('[data-testid="stage-sound"]')) unlock("stage");
     };
