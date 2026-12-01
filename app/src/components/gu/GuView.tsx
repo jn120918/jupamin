@@ -1,13 +1,15 @@
 "use client";
 // 구청 대시보드 — 기획안 4장 시나리오 C · 5-4 '구청용 휴지통·청결기동대 배치 추천'. 광진구 청소행정과·청결기동대가 보는 화면.
-// 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 위 어두운 띠 = 운영자 보기(기간·구역, 인쇄 땐 숨김), 아래 밝은 종이 = 구청이 받는 대시보드(월간 효과 리포트로 인쇄).
+// 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 주소에 ?demo=gu 가 있으면 구청 시연 계정(암호 없이, lib/accounts.ts). 위 어두운 띠 = 운영자 보기(기간·구역, 인쇄 땐 숨김), 아래 밝은 종이 = 구청이 받는 대시보드(월간 효과 리포트로 인쇄).
 // 수거량은 운영 DB 실기록(/api/admin/gu, 10초마다), 위험·화장실·휴지통·민원은 공공데이터 파일, 해산 시각은 서울시 실시간 도시데이터(/api/live).
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck } from "lucide-react";
+import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck, UserRound } from "lucide-react";
 import GuMap, { GuLegend } from "@/components/gu/GuMap";
 import InfoTip from "@/components/InfoTip";
+import DemoWait from "@/components/report/DemoWait";
+import { GU_ACCOUNT, accountName, demoHref, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
 import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
 import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
@@ -25,6 +27,11 @@ type Meta = { hourly_factor: Record<AreaKey, number[]> };
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 
 export default function GuView() {
+  const demo = useSearchParams().get("demo") || "";
+  return <View key={demo} demo={demo} />;
+}
+
+function View({ demo }: { demo: string }) {
   const router = useRouter();
   const sp = useSearchParams();
   const p = sp.get("p") || "weekend";
@@ -59,22 +66,22 @@ export default function GuView() {
   const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchGu>>) => {
     if (locked.current) return;
     if (r.status === 401) {
-      sessionStorage.removeItem(KEY);
+      if (!demo) sessionStorage.removeItem(KEY);
       setCode(null);
       setError(r.data.message || "운영 암호가 맞지 않아요");
       return;
     }
     if (w !== wantRef.current) return;
     if (!r.ok) return setError(r.data.message || "불러오지 못했어요");
-    sessionStorage.setItem(KEY, k);
+    if (!demo) sessionStorage.setItem(KEY, k); // 시연 계정은 주소에만(이 탭의 운영 암호를 건드리지 않음)
     setCode(k);
     setError(null);
     setData(r.data);
-  }, []);
+  }, [demo]);
   useEffect(() => {
-    const saved = sessionStorage.getItem(KEY);
+    const saved = demo ? demoKey(demo) : sessionStorage.getItem(KEY);
     if (saved) fetchGu(saved).then(apply);
-  }, [fetchGu, apply]);
+  }, [demo, fetchGu, apply]);
   useEffect(() => {
     if (!code) return;
     const t = setInterval(() => {
@@ -87,6 +94,7 @@ export default function GuView() {
     const q = new URLSearchParams();
     const np = next.p ?? p;
     const na = next.a ?? area;
+    if (demo) q.set("demo", demo);
     if (np !== "weekend") q.set("p", np);
     if (na !== "kondae") q.set("a", na);
     router.replace(`/report/gu${q.size ? `?${q}` : ""}`, { scroll: false });
@@ -97,6 +105,7 @@ export default function GuView() {
   const tAll = useMemo(() => toilets?.features.filter((t) => t.properties.area === area) ?? [], [toilets, area]);
   const plan = useMemo(() => (cells.length ? guPlan(cells, counts, tAll, area === "kondae" ? (ctx?.bins ?? []) : []) : null), [cells, counts, tAll, ctx, area]);
 
+  if (!code && demo) return <DemoWait test="gu-page" error={error} />;
   if (!code) {
     return (
       <main className="grid min-h-dvh place-items-center bg-ink2 px-5" data-testid="gu-page" data-auth="0">
@@ -129,6 +138,9 @@ export default function GuView() {
           <button disabled={busy || !input} className="mt-4 h-12 w-full rounded-[11px] bg-lime text-[16px] font-extrabold text-ink disabled:opacity-50" data-testid="gu-login">
             열기
           </button>
+          <Link href={demoHref(GU_ACCOUNT.id)} className="mt-2 flex h-11 items-center justify-center text-[14px] font-bold text-on-dark2 underline" data-testid="gu-demo">
+            시연 계정으로 보기
+          </Link>
         </form>
       </main>
     );
@@ -145,14 +157,18 @@ export default function GuView() {
       data-collected={data?.totals.collected ?? 0}
       data-ready={data && plan ? "1" : "0"}
     >
-      {/* 운영자 띠 */}
+      {/* 운영자 띠(시연 계정이면 계정 띠) */}
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-2">
-          <Link href="/admin" className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
-            <ArrowLeft className="h-4 w-4" /> 운영 콘솔
+          <Link
+            href={demo ? "/partner" : "/admin"}
+            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            data-testid="gu-back"
+          >
+            <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
           </Link>
-          <span className="chip chip-od h-7 text-[12px]">
-            <Lock className="h-3.5 w-3.5" /> 운영자 보기
+          <span className="chip chip-od h-7 text-[12px]" data-testid="gu-who">
+            {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>
           <Seg label="기간" items={GU_PERIODS.map((x) => [x.k, x.label])} on={p} onPick={(k) => go({ p: k })} test="gu-period" />
           <Seg label="구역" items={(Object.keys(AREAS) as AreaKey[]).map((a) => [a, AREAS[a].label])} on={area} onPick={(k) => go({ a: k as AreaKey })} test="gu-area" />
@@ -167,17 +183,19 @@ export default function GuView() {
           <button onClick={() => print()} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <Printer className="h-4 w-4" /> 인쇄
           </button>
-          <button
-            onClick={() => {
-              locked.current = true;
-              sessionStorage.removeItem(KEY);
-              setCode(null);
-              setData(null);
-            }}
-            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-          >
-            <LogOut className="h-4 w-4" /> 잠그기
-          </button>
+          {!demo && (
+            <button
+              onClick={() => {
+                locked.current = true;
+                sessionStorage.removeItem(KEY);
+                setCode(null);
+                setData(null);
+              }}
+              className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            >
+              <LogOut className="h-4 w-4" /> 잠그기
+            </button>
+          )}
         </div>
       </div>
 

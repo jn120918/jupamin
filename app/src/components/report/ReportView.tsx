@@ -2,17 +2,19 @@
 // 클린 파트너 리포트(기업이 받는 것) — 기획안 8-3-4 · 덱 21장 시안을 운영 DB 실기록으로. 본선 큐시트 4:15 '방금 결과가 들어간 리포트 한 장'.
 // 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 위 어두운 띠 = 운영자 보기(기업·기간 고르기, 인쇄 땐 숨김), 아래 밝은 종이 = 기업이 받는 리포트.
 // 브랜드는 국내 제조·유통사로 묶어 기업 하나에 한 장(partners.ts) — 로고 · 회수된 자사 브랜드 · 공개된 그 기업 활동과 이어지는 점.
-// 기업에게는 자기 수치만 보인다(다른 기업 목록은 운영자 띠에만). 5초마다 다시 읽고, 새 회수가 들어오면 '방금 +1'.
+// 주소에 ?demo=기업 이 있으면 그 기업의 시연 계정(암호 없이, lib/accounts.ts). 기업에게는 자기 수치만 보인다(다른 기업 목록은 운영자 띠에만). 5초마다 다시 읽고, 새 회수가 들어오면 '방금 +1'.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, BadgeCheck, Download, ExternalLink, Eye, EyeOff, FileCheck, Handshake, Image as ImageIcon, ImageOff, Lock, LogOut, MapPinned, Printer, Scale, Sparkles,
-  UsersRound,
+  UserRound, UsersRound,
 } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
+import DemoWait from "@/components/report/DemoWait";
 import HexMap from "@/components/report/HexMap";
-import type { Logo } from "@/lib/partners";
+import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
+import { accountName, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { AREAS, type AreaKey } from "@/lib/risk";
@@ -25,25 +27,6 @@ const TAG_GROUPS: { k: "poc" | "wish" | null; label: string }[] = [
   { k: "wish", label: "추가 제안" },
   { k: null, label: "그 밖" },
 ];
-
-// 로고 보이기(기본 켬, 이 기기에 저장) — 글자만 보고 싶을 때 운영자 띠에서 끄면 글자 머리로 바뀐다
-const LOGO_KEY = "jupamin-report-logos-off";
-const logoSubs = new Set<() => void>();
-function useLogosOn() {
-  return useSyncExternalStore(
-    (cb) => {
-      logoSubs.add(cb);
-      return () => logoSubs.delete(cb);
-    },
-    () => localStorage.getItem(LOGO_KEY) !== "1",
-    () => true,
-  );
-}
-function setLogosOn(on: boolean) {
-  localStorage.setItem(LOGO_KEY, on ? "0" : "1");
-  logoSubs.forEach((f) => f());
-}
-
 
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { ...o, hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 function ago(iso: string, now: number) {
@@ -92,6 +75,11 @@ function csv(d: ReportData, r: Report) {
 }
 
 export default function ReportView() {
+  const demo = useSearchParams().get("demo") || "";
+  return <View key={demo} demo={demo} />; // 계정이 바뀌면 처음부터(앞 계정 숫자가 남지 않게)
+}
+
+function View({ demo }: { demo: string }) {
   const router = useRouter();
   const sp = useSearchParams();
   const p = sp.get("p") || "month";
@@ -123,14 +111,14 @@ export default function ReportView() {
   const apply = useCallback(({ r, k, w }: Awaited<ReturnType<typeof fetchReport>>) => {
     if (locked.current) return;
     if (r.status === 401) {
-      sessionStorage.removeItem(KEY);
+      if (!demo) sessionStorage.removeItem(KEY);
       setCode(null);
       setError(r.data.message || "운영 암호가 맞지 않아요");
       return;
     }
     if (w !== wantRef.current) return;
     if (!r.ok) return setError(r.data.message || "불러오지 못했어요");
-    sessionStorage.setItem(KEY, k);
+    if (!demo) sessionStorage.setItem(KEY, k); // 시연 계정은 주소에만(이 탭의 운영 암호를 건드리지 않음)
     setCode(k);
     setError(null);
     setData(r.data);
@@ -142,13 +130,13 @@ export default function ReportView() {
       setFlash({ key: Date.now(), item: rep.recent[0].item, road: rep.recent[0].road });
     }
     seen.current = { view, last: rep?.last ?? null };
-  }, []);
+  }, [demo]);
 
-  // 이 탭에서 운영 콘솔을 열었으면 바로(기간·기업을 바꿔도 다시)
+  // 시연 계정이거나 이 탭에서 운영 콘솔을 열었으면 바로(기간·기업을 바꿔도 다시)
   useEffect(() => {
-    const saved = sessionStorage.getItem(KEY);
+    const saved = demo ? demoKey(demo) : sessionStorage.getItem(KEY);
     if (saved) fetchReport(saved).then(apply);
-  }, [fetchReport, apply]);
+  }, [demo, fetchReport, apply]);
 
   // 5초마다 다시 읽기(화면이 보일 때만)
   useEffect(() => {
@@ -169,7 +157,8 @@ export default function ReportView() {
   function go(next: { p?: string; c?: string }) {
     const q = new URLSearchParams();
     const np = next.p ?? p;
-    const nc = next.c ?? (data?.report?.company.id || c);
+    const nc = demo ? "" : (next.c ?? (data?.report?.company.id || c)); // 시연 계정은 자기 기업만
+    if (demo) q.set("demo", demo);
     if (np !== "month") q.set("p", np);
     if (nc) q.set("c", nc);
     else if (b) q.set("b", b);
@@ -177,6 +166,7 @@ export default function ReportView() {
     router.replace(`/report/brand${q.size ? `?${q}` : ""}`, { scroll: false });
   }
 
+  if (!code && demo) return <DemoWait test="report-page" error={error} />;
   if (!code) {
     return (
       <main className="grid min-h-dvh place-items-center bg-ink2 px-5" data-testid="report-page" data-auth="0">
@@ -213,6 +203,9 @@ export default function ReportView() {
           >
             열기
           </button>
+          <Link href="/partner" className="mt-2 flex h-11 items-center justify-center text-[14px] font-bold text-on-dark2 underline" data-testid="report-demo">
+            시연 계정으로 보기
+          </Link>
         </form>
       </main>
     );
@@ -233,14 +226,18 @@ export default function ReportView() {
       data-count={r?.count ?? 0}
       data-logos={logos ? "1" : "0"}
     >
-      {/* 운영자 띠 — 인쇄·발표 땐 접기 */}
+      {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기 */}
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-2">
-          <Link href="/admin" className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
-            <ArrowLeft className="h-4 w-4" /> 운영 콘솔
+          <Link
+            href={demo ? "/partner" : "/admin"}
+            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            data-testid="report-back"
+          >
+            <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
           </Link>
-          <span className="chip chip-od h-7 text-[12px]">
-            <Lock className="h-3.5 w-3.5" /> 운영자 보기
+          <span className="chip chip-od h-7 text-[12px]" data-testid="report-who">
+            {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>
           <div className="flex gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label="기간">
             {[
@@ -259,50 +256,56 @@ export default function ReportView() {
                 {label}
               </button>
             ))}
-            <select
-              value={p.startsWith("raid:") ? p : ""}
-              onChange={(e) => e.target.value && go({ p: e.target.value })}
-              className={`h-8 max-w-[180px] rounded-[8px] px-2 text-[13px] font-extrabold outline-none ${p.startsWith("raid:") ? "bg-white text-ink" : "bg-transparent text-on-dark2"}`}
-              aria-label="레이드 고르기"
-              data-testid="report-period-raid"
-            >
-              <option value="">레이드…</option>
-              {(data?.raids ?? []).map((x) => (
-                <option key={x.id} value={`raid:${x.id}`}>
-                  {x.name} {x.starts_at ? `(${kst(x.starts_at, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : "(대기)"}
-                </option>
-              ))}
-            </select>
+            {!demo && (
+              <select
+                value={p.startsWith("raid:") ? p : ""}
+                onChange={(e) => e.target.value && go({ p: e.target.value })}
+                className={`h-8 max-w-[180px] rounded-[8px] px-2 text-[13px] font-extrabold outline-none ${p.startsWith("raid:") ? "bg-white text-ink" : "bg-transparent text-on-dark2"}`}
+                aria-label="레이드 고르기"
+                data-testid="report-period-raid"
+              >
+                <option value="">레이드…</option>
+                {(data?.raids ?? []).map((x) => (
+                  <option key={x.id} value={`raid:${x.id}`}>
+                    {x.name} {x.starts_at ? `(${kst(x.starts_at, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : "(대기)"}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
-          <button
-            onClick={() => setShowOps((v) => !v)}
-            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-            aria-pressed={!showOps}
-          >
-            {showOps ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showOps ? "기업 목록 접기" : "기업 목록"}
-          </button>
-          <button
-            onClick={() => setLogosOn(!logos)}
-            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-            aria-pressed={logos}
-            title="기업 로고 보이기 — 끄면 글자 머리"
-            data-testid="report-logo-toggle"
-          >
-            {logos ? <ImageIcon className="h-4 w-4" /> : <ImageOff className="h-4 w-4" />} 로고 {logos ? "켬" : "끔"}
-          </button>
-          <button
-            onClick={() => {
-              locked.current = true;
-              sessionStorage.removeItem(KEY);
-              setCode(null);
-              setData(null);
-            }}
-            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-          >
-            <LogOut className="h-4 w-4" /> 잠그기
-          </button>
+          {!demo && (
+            <>
+              <button
+                onClick={() => setShowOps((v) => !v)}
+                className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+                aria-pressed={!showOps}
+              >
+                {showOps ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showOps ? "기업 목록 접기" : "기업 목록"}
+              </button>
+              <button
+                onClick={() => setLogosOn(!logos)}
+                className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+                aria-pressed={logos}
+                title="기업 로고 보이기 — 끄면 글자 머리"
+                data-testid="report-logo-toggle"
+              >
+                {logos ? <ImageIcon className="h-4 w-4" /> : <ImageOff className="h-4 w-4" />} 로고 {logos ? "켬" : "끔"}
+              </button>
+              <button
+                onClick={() => {
+                  locked.current = true;
+                  sessionStorage.removeItem(KEY);
+                  setCode(null);
+                  setData(null);
+                }}
+                className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+              >
+                <LogOut className="h-4 w-4" /> 잠그기
+              </button>
+            </>
+          )}
         </div>
-        {showOps && (
+        {showOps && !demo && (
           <div className="mx-auto mt-2 flex max-w-[1180px] items-center gap-2 overflow-x-auto pb-0.5" data-testid="report-companies">
             <span className="flex-none text-[12px] font-bold text-on-dark3">
               회수 {data?.totals.collected ?? 0}개 중 브랜드 확인 {data?.totals.branded ?? 0}개
@@ -721,34 +724,6 @@ function subjectJosa(name: string) {
   const code = ch.charCodeAt(0);
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? "이" : "가";
   return /[lmnr013678]/i.test(ch) ? "이" : "가";
-}
-
-/** 기업 로고(흰 판 · 흰 글자 로고는 어두운 판) 또는 첫 글자 머리 */
-function LogoMark({ name, logo, size }: { name: string; logo: Logo | null; size: "lg" | "sm" }) {
-  const lg = size === "lg";
-  if (!logo) {
-    return (
-      <span
-        className={`font-head grid flex-none place-items-center bg-ink text-white ${lg ? "h-12 w-12 rounded-[12px] text-[22px]" : "h-5 w-5 rounded-[5px] text-[11px]"}`}
-        aria-hidden
-      >
-        {[...name][0]}
-      </span>
-    );
-  }
-  // 넓은 로고(가로가 세로의 4배 넘음)는 높이를 줄여 크기를 맞춘다
-  const wide = logo.w / logo.h > 4;
-  const h = lg ? (wide ? 22 : 30) : wide ? 13 : 17;
-  return (
-    <span
-      className={`grid flex-none place-items-center ${logo.dark ? "bg-[#1b2a6b]" : "bg-white"} ${
-        lg ? "h-12 min-w-12 rounded-[12px] border border-line px-3" : "h-[22px] rounded-[6px] px-1.5"
-      }`}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- 작은 로고 파일 그대로(public/partners) */}
-      <img src={logo.src} alt={`${name} 로고`} style={{ height: h, width: Math.round((h * logo.w) / logo.h) }} data-testid={lg ? "report-logo" : undefined} />
-    </span>
-  );
 }
 
 function CompanyChip({ x, on, logos, onClick }: { x: ReportCompanyChip; on: boolean; logos: boolean; onClick: () => void }) {

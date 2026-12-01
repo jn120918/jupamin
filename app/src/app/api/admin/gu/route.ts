@@ -1,6 +1,6 @@
-// 운영자·구청: 구청 대시보드 집계(GET ?p=weekend|night|month|all). 머리글 x-admin-key 필요(구청 구독 화면 — 운영 콘솔과 같은 암호).
+// 운영자·구청: 구청 대시보드 집계(GET ?p=weekend|night|month|all). 머리글 x-admin-key 필요(운영 암호 또는 구청 시연 계정).
 // 칸별 수거량 · 주운 시각 · 품목 · 참여 인원 수만 낸다(사진·사용자·크루 이름은 내보내지 않음). 추천 계산은 화면(lib/gu.ts guPlan)이 공공데이터 파일과 합쳐서 한다.
-import { isAdmin } from "@/lib/admin";
+import { denyMessage, viewerOf } from "@/lib/admin";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { guPeriod, type GuData } from "@/lib/gu";
 import { readAll } from "@/lib/read-all";
@@ -11,7 +11,8 @@ type Row = { id: string; item: string | null; user_id: string | null; crew_id: s
 type Cell = { id: string; road: string | null; area: string };
 
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
+  const who = viewerOf(req);
+  if (who?.role !== "admin" && who?.role !== "gu") return json({ code: "forbidden", message: denyMessage(req) }, 401);
   const now = new Date();
   const period = guPeriod(new URL(req.url).searchParams.get("p") || "weekend", now);
   if (!period) return json({ code: "bad_period", message: "기간을 알 수 없어요" }, 400);

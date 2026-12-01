@@ -61,7 +61,12 @@ export default function Home() {
             <Link href="/risk" className="flex h-12 items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
               위험 지도 보기
             </Link>
-            <p className="text-center text-[13px] text-on-dark3 lg:text-left">팀 으라차차</p>
+            <p className="-mt-2 -mb-4 flex items-center justify-center gap-4 text-[13px] text-on-dark3 lg:justify-start">
+              <Link href="/partner" className="flex h-11 items-center font-bold text-on-dark2 underline underline-offset-4" data-testid="home-partner">
+                기업·구청 화면
+              </Link>
+              팀 으라차차
+            </p>
           </div>
         </div>
       </div>

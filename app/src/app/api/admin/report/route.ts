@@ -1,7 +1,7 @@
-// 운영자: 클린 파트너 리포트 집계(GET ?p=기간&c=기업 | b=브랜드). 머리글 x-admin-key 필요.
-// 기업별 수치는 참여 기업에게만 주는 값이라(기획안 8-3-4 공개 범위) 운영 암호 뒤에 둔다. 사진·사용자는 내보내지 않는다.
+// 운영자: 클린 파트너 리포트 집계(GET ?p=기간&c=기업 | b=브랜드). 머리글 x-admin-key 필요(운영 암호 또는 기업 시연 계정).
+// 기업별 수치는 참여 기업에게만 주는 값이라(기획안 8-3-4 공개 범위) 운영 암호 뒤에 둔다 — 기업 시연 계정은 자기 리포트만(다른 기업 목록·레이드 목록은 내보내지 않음). 사진·사용자는 내보내지 않는다.
 // 브랜드는 국내 제조·수입·유통사로 묶는다(partners.ts) — 서울형 생산자 참여제(P1) 분담도 기업 단위라서.
-import { isAdmin } from "@/lib/admin";
+import { denyMessage, viewerOf } from "@/lib/admin";
 import { canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID, GROUP_BY_ID } from "@/lib/catalog";
 import { PARTNERS, PARTNER_BY_ID, groupIdOf, type Partner } from "@/lib/partners";
@@ -46,7 +46,9 @@ function companyOf(id: string, p: Partner | null, name: string): ReportCompany {
 }
 
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
+  const who = viewerOf(req);
+  if (who?.role !== "admin" && who?.role !== "co") return json({ code: "forbidden", message: denyMessage(req) }, 401);
+  const own = who.role === "co" ? who.company : null; // 기업 시연 계정은 자기 것만
   const url = new URL(req.url);
   const db = supabaseAdmin();
   const now = new Date();
@@ -118,7 +120,8 @@ export async function GET(req: Request) {
   const askC = url.searchParams.get("c");
   const askB = canonBrand(url.searchParams.get("b"));
   let key: string | null = null;
-  if (askC && (PARTNER_BY_ID[askC] || groups.has(askC))) key = askC;
+  if (own) key = own;
+  else if (askC && (PARTNER_BY_ID[askC] || groups.has(askC))) key = askC;
   else if (askB) key = groupIdOf(askB);
   else {
     const r = done.find((x) => PARTNER_BY_ID[gid(x) ?? ""]) ?? done.find((x) => gid(x));
@@ -186,8 +189,8 @@ export async function GET(req: Request) {
   const body: ReportData = {
     now: now.getTime(),
     period,
-    raids: (raids ?? []).map((r) => ({ id: r.id, name: r.name, status: r.status, starts_at: r.starts_at })),
-    companies: chips,
+    raids: (raids ?? []).filter((r) => !own || r.id === period.raid).map((r) => ({ id: r.id, name: r.name, status: r.status, starts_at: r.starts_at })),
+    companies: own ? chips.filter((x) => x.id === own) : chips,
     totals: { collected: done.length, branded },
     report,
   };
