@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 왜 도깨비예요? — 왼쪽 옛 밤길의 헌 빗자루(먹그림) · 오른쪽 오늘 밤 골목의 캔과 컵(같은 구도). 아래: 닮은 점 셋(옛이야기 → 줍파민), 띠 = 넷째(꾼 돈을 갚는 도깨비 → 골목 가게).
+     근거: docs/16_줍깨비_컨셉_근거.md */
+  .im { position: absolute; top: 0; width: 632px; height: 270px; border-radius: 18px; object-fit: cover; }
+  .sh { position: absolute; top: 0; width: 632px; height: 270px; border-radius: 18px; }
+  .wh { position: absolute; top: 24px; height: 30px; padding: 0 14px; border-radius: 99px; font-size: 15px; font-weight: 800; display: flex; align-items: center; white-space: nowrap; }
+  .tt { position: absolute; top: 72px; font-size: 31px; line-height: 1.28; color: #fff; white-space: nowrap; }
+  .tt em { font-style: normal; color: var(--lime); }
+  .k { position: absolute; object-fit: contain; }
+  .go { position: absolute; left: 610px; top: 105px; }
+  .cd { position: absolute; top: 286px; width: 416px; height: 158px; border-radius: 16px; background: var(--ink2); border: 1px solid rgba(255,255,255,.09); }
+  .cd .ic { position: absolute; left: 20px; top: 20px; width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,.1); display: grid; place-items: center; color: var(--on-dark); }
+  .cd .ic svg { width: 22px; height: 22px; }
+  .cd .o { position: absolute; left: 76px; top: 27px; font-size: 17px; font-weight: 600; color: var(--on-dark2); white-space: nowrap; }
+  .cd .ln { position: absolute; left: 20px; right: 20px; top: 79px; height: 1px; background: rgba(255,255,255,.14); }
+  .cd .dn { position: absolute; left: 20px; top: 99px; width: 40px; height: 40px; border-radius: 11px; background: var(--lime); display: grid; place-items: center; color: var(--ink); }
+  .cd .dn svg { width: 22px; height: 22px; stroke-width: 2.6; }
+  .cd .n { position: absolute; left: 76px; top: 104px; font-size: 21px; color: #fff; white-space: nowrap; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="im" style="left:0" src="../assets/art/tale_old_c.jpg">
+  <div class="sh" style="left:0; background:linear-gradient(90deg, rgba(15,21,34,.78) 0%, rgba(15,21,34,.45) 48%, rgba(15,21,34,0) 70%)"></div>
+  <div class="wh" style="left:26px; background:rgba(255,255,255,.16); color:#EEF2F6">옛날 밤길</div>
+  <div class="tt" data-head style="left:26px">쓰다 버린 빗자루가<br>도깨비가 됐어요</div>
+
+  <img data-photo class="im" style="left:648px" src="../assets/art/tale_now_c.jpg">
+  <div class="sh" style="left:648px; background:linear-gradient(90deg, rgba(15,21,34,.78) 0%, rgba(15,21,34,.45) 48%, rgba(15,21,34,0) 70%)"></div>
+  <div class="wh" style="left:690px; background:#D2F54A; color:#0F1522">오늘 밤 건대</div>
+  <div class="tt" data-head style="left:690px">버려진 캔과 컵이<br><em>줍깨비</em>가 돼요</div>
+  <img data-photo class="k" style="left:984px; top:22px; width:124px; height:124px" src="../assets/art/tale_can.png">
+  <img data-photo class="k" style="left:1096px; top:20px; width:128px; height:128px" src="../assets/art/tale_cup.png">
+
+  <svg class="go" width="60" height="60" viewBox="0 0 60 60" data-over><polygon points="58,30 44,54.2 16,54.2 2,30 16,5.8 44,5.8" fill="#D2F54A" stroke="#0F1522" stroke-width="4"/><polyline points="20,30 40,30" fill="none" stroke="#0F1522" stroke-width="4" stroke-linecap="round"/><polyline points="32,21 41,30 32,39" fill="none" stroke="#0F1522" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+  <div class="cd" style="left:0"><span class="ic"><i data-lucide="moon-star"></i></span><span class="o">도깨비는 밤이 되면 나타나요</span><span class="ln"></span><span class="dn"><i data-lucide="arrow-down"></i></span><span class="n" data-head>밤 골목에 쓰레기가 쌓여요</span></div>
+  <div class="cd" style="left:432px"><span class="ic"><i data-lucide="wand-sparkles"></i></span><span class="o">빗자루·부지깽이 같은 살림 도구가 변해요</span><span class="ln"></span><span class="dn"><i data-lucide="arrow-down"></i></span><span class="n" data-head>쓰레기 32종이 줍깨비예요</span></div>
+  <div class="cd" style="left:864px"><span class="ic"><i data-lucide="scan-search"></i></span><span class="o">묶어 두고 보니 헌 빗자루였대요</span><span class="ln"></span><span class="dn"><i data-lucide="arrow-down"></i></span><span class="n" data-head>잡으면 AI가 무엇인지 알아봐요</span></div>
+
+  <div class="k-basis on">옛이야기: 한국민속대백과사전(국립민속박물관)·한국민족문화대백과사전 ‘도깨비’. 배경 그림과 사진은 생성형 AI 연출</div>
+  <div class="k-lower">
+    <div class="tab" data-head>돌아온다</div>
+    <div class="bar"><span class="tail">옛 도깨비는 꾼 돈을 갚으러 왔어요. 줍깨비는 <span style="color:#D2F54A">골목 가게로</span> 갚아요</span>
+      <span class="basis">포인트로 골목 쿠폰</span></div>
+  </div>
+<script>window.lucide && lucide.createIcons();</script>
+</div></body></html>

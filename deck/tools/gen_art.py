@@ -52,6 +52,21 @@ ART = {
               "one or two places still open. Around the foot of a utility pole in the CENTER-LEFT a messy heap of litter has piled up and "
               "spilled onto the street: plain plastic cups, cans, takeout containers, flyers and cigarette butts; a few young people walk away "
               "toward the bright main road in the background. No trash bins. Melancholic but realistic, not gross.", "cover"),
+    # 줍깨비 이야기 장(본선 덱 8장): 왼쪽 옛 밤길 먹그림, 오른쪽 오늘 밤 골목 — 같은 구도(물건이 오른쪽 기둥 밑)
+    "tale_old": ("21:9",
+              "Traditional Korean ink-wash painting (sumuk-damchae) on aged hanji paper, monochrome black and grey ink with soft bleeding edges and visible paper "
+              "fibre, quiet and eerie, painted at night. Wide panoramic composition. In the RIGHT THIRD, large and clearly readable, one old worn-out Korean "
+              "straw broom (a short hand broom of bound dried sorghum stalks, frayed tips, hemp-tied handle) stands upright, bound with a coil of kudzu vine to the foot of a wooden "
+              "post by a village path. A small pale blue-green dokkaebi fire (will-o'-the-wisp) floats just above the broom, the only color in the picture, softly lighting it. "
+              "Far behind, faint mist, the silhouette of a thatched-roof Joseon village and a thin crescent moon. The LEFT HALF is calm, dark ink mist with almost "
+              "no detail (reserved for a title). Overall dark: deep charcoal night, not bright paper. No people, no goblin figure, no face on the broom, no horns. "
+              "Absolutely no text, letters, calligraphy, seals, stamps or signature."),
+    "tale_now": ("21:9", SAME_GRADE + PHOTO + GRADE +
+              "Setting: a narrow pub alley near Konkuk University in Seoul on a late November night, wet asphalt, blank out-of-focus warm signs. "
+              "Wide panoramic composition, low camera close to the ground. In the RIGHT THIRD at the foot of a concrete utility pole, sharp and large in the foreground, one "
+              "plain unbranded crushed aluminium drink can and one plain empty clear plastic cup with a straw have been left standing on the ground. Tiny lime-green (#D2F54A) firefly lights float just "
+              "above them and softly light them. The LEFT HALF is a calm, dark, out-of-focus alley with soft bokeh (reserved for a title). No people. "
+              "No readable text, letters, numbers, Hangul, logos, brand names or watermarks anywhere.", "alley"),
     "kit": ("16:9", SAME + BASE +
               "Scene at 9:55 pm next to a subway station exit on a busy street corner near the alley (station signs blank): a small pop-up "
               "table with neat rows of litter-picker tongs, black gloves and rolled grey bags; a friendly young staff member hands a picker to "

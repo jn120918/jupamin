@@ -3,6 +3,7 @@
 //   pnpm kkaebi <id…>          골라서 새로(기본 id 는 bottle_soju, 진화는 bottle_soju_2)
 //   pnpm kkaebi evo            진화 모습만 전부 새로 · pnpm kkaebi guide_kkaebi  도깨비 대장 새로
 //   pnpm kkaebi webp           원본 PNG 로 webp 만 다시
+// 도깨비 대장(2026-12-01): 뿔·징 박힌 방망이는 일본 오니에서 온 모습이라는 지적(뉴시스 2026.7.4., 국립민속박물관 전시)이 있어 패랭이 · 민 나무 방망이로. 옛 그림은 ../video/kkaebi_raw/old/
 // 그림체: 1990년대 후반 포켓몬 TV 애니메이션 화풍(셀화). 화풍만 따르고 캐릭터는 모두 새로 만든다 — 실제 포켓몬·등장인물을 닮게 하지 않고, 공식 그림을 참고 그림으로 넣지 않는다.
 // 기준 그림 = 사용자가 고른 시안(쏘깨비 · 꽁깨비 · 캔깨비, ../video/kkaebi_raw/anchor/). 기본 모습은 기준 그림 3장을 참고로, 진화 모습은 그 캐릭터의 기본 그림을 참고로 그린다.
 // 출력: public/kkaebi/{id}.webp · {id}_2.webp · guide_kkaebi.webp (512px, 흰 배경을 지운 투명 webp — scripts/kkaebi-cutout.py) — 원본 PNG 는 ../video/kkaebi_raw/ (git 제외)
@@ -176,8 +177,11 @@ const LOOK: Record<string, { base: string; evo: string }> = {
 
 const GUIDE_PROMPT =
   "Draw the guide character as a human character of the same anime, with the bright, determined energy of a classic 90s kids' anime boy hero, but with his own original look: " +
-  "the dokkaebi chief who has taken almost human form and looks after the Jupkkaebi. A cheerful young man with two small horns peeking through messy dark hair (no cap, no hat), " +
-  "a lime-green volunteer vest over a traditional hanbok jacket, holding a studded wooden dokkaebi club (bangmangi) over his shoulder, big confident grin, one fist pumped, heroic pose. ";
+  "the dokkaebi chief who has taken human form and looks after the Jupkkaebi. A cheerful young man with messy dark bangs under a traditional Korean paeraengi hat (bobusang peddler's hat: tall rounded crown and short brim of split bamboo, " +
+  "a big white cotton ball on each side, cord under the chin), a lime-green volunteer vest over a traditional hanbok jacket, a short chunky knotted wooden club carved from a tree branch over his shoulder (plain wood, hemp-wrapped handle; not a baseball bat), " +
+  "big confident grin, one fist pumped, heroic pose. No horns, no fangs, no tiger skin, no spikes or studs on the club (it must not look like a Japanese oni). ";
+/** 대장 그림에서 선에 둘러싸인 바탕 자리(512px) — 다리 사이 · 오른팔과 몸 사이 */
+const GUIDE_HOLES = "#263,430;338,175";
 
 type Part = {
   text?: string;
@@ -256,7 +260,7 @@ function webp(files: string[]) {
   mkdirSync(OUT, { recursive: true });
   const have = files.filter((f) => existsSync(raw(f)));
   if (!have.length) return;
-  execFileSync("python", ["-I", path.join(APP, "scripts", "kkaebi-cutout.py"), ...have.flatMap((f) => [raw(f), path.join(OUT, `${f}.webp`)])], { stdio: "inherit" });
+  execFileSync("python", ["-I", path.join(APP, "scripts", "kkaebi-cutout.py"), ...have.flatMap((f) => [raw(f), path.join(OUT, `${f}.webp`) + (f === GUIDE ? GUIDE_HOLES : "")])], { stdio: "inherit" });
   if (have.length > 1) console.log(`webp ${have.length}장`);
 }
 

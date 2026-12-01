@@ -1,6 +1,7 @@
 # 줍깨비 그림 배경 지우기 — 흰 배경(가장자리에서 이어진 밝은 무채색)을 투명하게, 발밑 회색 그림자는 반투명 검정으로, 외곽선 가장자리의 흰 번짐을 걷어 낸다.
 # 캐릭터 안쪽의 흰색(눈·거품·종이 몸)은 검은 외곽선에 막혀 남는다 — 외곽선을 2칸 두껍게 본 '벽'으로 막아 가는 틈으로 새지 않게.
 #   python -I scripts/kkaebi-cutout.py <원본.png> <출력.webp> [<원본.png> <출력.webp> …]
+#   출력 뒤 '#x,y;x,y'(512px 자리) = 선으로 둘러싸여 가장자리에서 닿지 않는 바탕(다리 사이·팔 사이)도 지운다
 import sys
 
 import numpy as np
@@ -43,10 +44,17 @@ def cutout(src, dst):
     edge = np.zeros_like(light)
     edge[0, :] = edge[-1, :] = edge[:, 0] = edge[:, -1] = True
     # 외곽선(어두운 선)을 2칸 두껍게 본 벽으로 틈을 막는다. 회색 선이라 새면(배경이 5%p 넘게 커지면) 더 밝은 선까지 벽으로
+    dst, _, holes = dst.partition("#")
     bg = flood(edge, light & ~grow(2, lum < 110))
     strict = flood(edge, light & ~grow(2, lum < 170))
     if bg.mean() - strict.mean() > 0.05:
         bg = strict
+    if holes:
+        seed = np.zeros_like(light)
+        for x, y in (h.split(",") for h in holes.split(";")):
+            seed[int(y), int(x)] = True
+        assert (light & seed).sum() == seed.sum(), "구멍 자리가 흰 바탕이 아님"
+        bg = bg | flood(seed, light & (lum >= 236))
 
     alpha = np.ones(lum.shape, np.float32)
     rgb = a.copy()
