@@ -158,11 +158,11 @@ export default function GuView() {
           <Seg label="구역" items={(Object.keys(AREAS) as AreaKey[]).map((a) => [a, AREAS[a].label])} on={area} onPick={(k) => go({ a: k as AreaKey })} test="gu-area" />
           <button
             disabled={!data || !plan}
-            onClick={() => data && plan && download(csv(data, area, plan, liveA?.dispersal ?? null), `줍파민_구청_${AREAS[area].short}_${data.period.key}.csv`)}
+            onClick={() => data && plan && download(csv(data, area, plan, liveA?.dispersal ?? null), `줍파민_구청_${AREAS[area].short}_${data.period.label.replace(/[\s·]+/g, "_")}.csv`)}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2 disabled:opacity-50"
             data-testid="gu-csv"
           >
-            <Download className="h-4 w-4" /> 월간 효과 리포트(CSV)
+            <Download className="h-4 w-4" /> 효과 리포트(CSV)
           </button>
           <button onClick={() => print()} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <Printer className="h-4 w-4" /> 인쇄
@@ -262,7 +262,7 @@ function Body({
       </header>
 
       {/* 핵심 숫자 */}
-      <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6" data-testid="gu-tiles">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6 print:grid-cols-6" data-testid="gu-tiles">
         <Tile k="수거" v={t.collected.toLocaleString()} u="개" sub={`${AREAS[area].short} ${areaPickups}개 · 인증 대기 ${t.pending}개`} test="gu-tile-collected" />
         <Tile k="추정 무게" v={w.v} u={w.unit} sub={`재활용으로 ${t.grams ? pct(t.recycledGrams / t.grams) : "0%"}`} />
         <Tile k="참여 청년" v={String(t.users)} u="명" sub={`크루 ${t.crews}팀 · 레이드 ${t.raids}회`} />
@@ -271,7 +271,7 @@ function Body({
         <Tile k="골목 쿠폰 사용" v={String(area === "kondae" ? t.coupons : 0)} u="장" sub={area === "kondae" ? `가게로 ${t.couponWon.toLocaleString("ko-KR")}원` : "건대 골목 가게만"} test="gu-tile-coupons" />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] print:grid-cols-[1.2fr_1fr]">
         {/* 지도 */}
         <section className="rounded-[16px] bg-white p-3.5">
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
@@ -381,7 +381,7 @@ function Body({
         </section>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3 print:grid-cols-3">
         <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-hours">
           <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold">
             밤 시각별 예측과 실제

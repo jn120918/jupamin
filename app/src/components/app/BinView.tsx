@@ -1,7 +1,7 @@
 "use client";
 // 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
 // 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
-// 도깨비 대장이 '뚝딱!' 하면 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
+// 도깨비 대장을 톡 누르면(안 눌러도 2.2초 뒤 저절로) '뚝딱!' — 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
 // 어뷰징 대책: 보상 시간 밖 · 하룻밤 상한 · 다 치운 칸이면 점수만 0(기록·도감·정화는 그대로) — 이유를 바로 보여 준다(rules.ts)
 // 지금 붐비면 인파 보너스(계열 점수 ×1.5·×2, 서울시 실시간 도시데이터) · 마지막은 손 씻기: 밤에 연 가장 가까운 공중화장실(OA-22586)
 import Link from "next/link";
@@ -15,6 +15,7 @@ import InfoTip from "@/components/InfoTip";
 import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
+import { audioOn, sfx, unlock, vib } from "@/lib/sfx";
 import { api } from "@/lib/supabase/browser";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
@@ -71,6 +72,32 @@ export default function BinView() {
     sent.current = key;
     void verify(false);
   }, [id, t, verify]);
+  // '뚝딱!' — 누르면 바로(소리·진동), 안 누르면 저절로. QR 로 막 열린 화면은 브라우저가 소리를 막아 두어 누른 순간부터 난다
+  const [bonk, setBonk] = useState(false);
+  const hit = useRef(false);
+  const hasKk = !!ok?.items.some((it) => it.kkaebi);
+  useEffect(() => {
+    if (!ok) return;
+    unlock("bin");
+    const t = setTimeout(
+      () => {
+        if (hit.current) return;
+        hit.current = true;
+        if (hasKk && audioOn()) sfx.bonk();
+        setBonk(true);
+      },
+      hasKk ? 2200 : 400,
+    );
+    return () => clearTimeout(t);
+  }, [ok, hasKk]);
+  function hitBonk() {
+    if (hit.current) return;
+    hit.current = true;
+    unlock("bin");
+    sfx.bonk();
+    vib([18, 50, 30]);
+    setBonk(true);
+  }
   const canRetry = !!fail && !["no_pending", "bad_qr", "unauthorized"].includes(fail.code);
 
   return (
@@ -94,13 +121,24 @@ export default function BinView() {
             </p>
           )}
           {ok.items.some((it) => it.kkaebi) && (
-            <div className="mx-auto mt-4 flex w-full max-w-sm items-end justify-center gap-2" data-testid="bin-guide">
-              <Guide className="bonk h-[92px] w-[70px] flex-none" />
-              <p className="feed-in rounded-[14px] rounded-bl-[4px] bg-white px-3.5 py-2.5 text-left text-[15px] leading-snug font-extrabold text-ink">
-                깨끗해져라, 뚝딱!
-                <span className="block text-[12.5px] font-bold text-ink/60">줍깨비 {ok.items.filter((it) => it.kkaebi).length}마리 정화</span>
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={hitBonk}
+              className="mx-auto mt-4 flex w-full max-w-sm items-end justify-center gap-2"
+              data-testid="bin-guide"
+              data-bonk={bonk ? "1" : "0"}
+            >
+              <Guide key={bonk ? "hit" : "wait"} className={`${bonk ? "bonk" : "motion-safe:animate-bounce"} h-[92px] w-[70px] flex-none`} />
+              <span
+                key={bonk ? "say" : "ask"}
+                className={`feed-in rounded-[14px] rounded-bl-[4px] px-3.5 py-2.5 text-left text-[15px] leading-snug font-extrabold text-ink ${bonk ? "bg-white" : "bg-lime"}`}
+              >
+                {bonk ? "깨끗해져라, 뚝딱!" : "나를 톡 눌러 봐!"}
+                <span className="block text-[12.5px] font-bold text-ink/60">
+                  줍깨비 {ok.items.filter((it) => it.kkaebi).length}마리 {bonk ? "정화" : "정화해 줄게"}
+                </span>
+              </span>
+            </button>
           )}
           {ok.alleys && <Alleys ok={ok} />}
           <p className="mt-4 text-[17px] font-bold text-white" data-testid="bin-road">
@@ -140,7 +178,7 @@ export default function BinView() {
           <div className="glass mx-auto mt-5 w-full max-w-sm rounded-[18px] p-4 text-left" data-testid="bin-items" data-count={ok.items.length}>
             <ul className="flex flex-col gap-3">
               {ok.items.map((it, i) => (
-                <BinItem key={i} it={it} i={i} single={ok.items.length === 1} />
+                <BinItem key={i} it={it} i={i} single={ok.items.length === 1} go={bonk} />
               ))}
             </ul>
             {ok.items.length > 1 && (
@@ -204,16 +242,27 @@ export default function BinView() {
 }
 
 /** 수거한 한 건: 흑백 줍깨비 → 컬러(정화) → (진화면) 번쩍이며 진화 모습 */
-function BinItem({ it, i, single }: { it: Got; i: number; single: boolean }) {
+function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; go: boolean }) {
   const [phase, setPhase] = useState(0); // 0 흑백 · 1 정화 · 2 진화
+  const rang = useRef(0); // 소리는 단계마다 한 번(다른 화면에 갔다 와도 다시 안 남)
+  const kk = !!it.kkaebi;
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase(1), 1000 + i * 350);
-    const t2 = it.evolved ? setTimeout(() => setPhase(2), 2400 + i * 350) : undefined;
+    if (!go) return;
+    const ring = (n: number) => {
+      setPhase((p) => Math.max(p, n));
+      if (rang.current >= n) return;
+      rang.current = n;
+      if (!kk || !audioOn()) return;
+      if (n === 2) sfx.evolve();
+      else sfx.purify(i);
+    };
+    const t1 = setTimeout(() => ring(1), 450 + i * 350);
+    const t2 = it.evolved ? setTimeout(() => ring(2), 1850 + i * 350) : undefined;
     return () => {
       clearTimeout(t1);
       if (t2) clearTimeout(t2);
     };
-  }, [it.evolved, i]);
+  }, [go, it.evolved, kk, i]);
   const kb = it.kkaebi;
   return (
     <li

@@ -224,7 +224,7 @@ export default function CaptureView() {
     if (!padLive || drag.current) return;
     unlock();
     eatClick.current = false;
-    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }], moved: false };
+    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, pts: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }], moved: false };
     try {
       e.currentTarget.setPointerCapture(e.pointerId); // 패드 밖으로 끌어도 계속 따라감
     } catch {
@@ -239,7 +239,7 @@ export default function CaptureView() {
   function padMove(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
-    const t = performance.now();
+    const t = e.timeStamp; // 처리한 시각이 아니라 손가락이 움직인 시각 — 느린 휴대폰이 잠깐 멈춰도 던진 속도가 그대로
     d.pts.push({ x: e.clientX, y: e.clientY, t });
     while (d.pts.length > 2 && t - d.pts[0].t > 110) d.pts.shift();
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 10) d.moved = true;
@@ -253,7 +253,7 @@ export default function CaptureView() {
     if (!d.moved) return void ctl.current?.drop(); // 그냥 누름 → click 에서 던짐
     eatClick.current = true;
     const a = d.pts[0];
-    const ms = Math.max(16, performance.now() - a.t);
+    const ms = Math.max(16, e.timeStamp - a.t);
     const vx = ((e.clientX - a.x) / ms) * 1000;
     const vy = ((e.clientY - a.y) / ms) * 1000;
     if (-vy > 450 && d.y0 - e.clientY > 30) throwIt({ power: clamp(-vy / 1500, 0.7, 1.3), side: clamp(vx / 1100, -1, 1) });

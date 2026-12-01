@@ -161,7 +161,7 @@ input[type="range"].hour-range::-moz-range-thumb {
     print-color-adjust: exact;
   }
   @page {
-    size: A4 landscape;
+    size: A3 portrait; /* 구청·기업 리포트가 카드 중간에서 잘리지 않고 한 쪽에(A4 로 뽑으면 프린터가 줄여 줌) */
     margin: 8mm;
   }
 }

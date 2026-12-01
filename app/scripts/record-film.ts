@@ -169,8 +169,8 @@ async function main() {
   try {
     await Promise.all([
       fr.stage.goto(`${BASE}/stage/${raid}`),
-      fr.gu.goto(`${BASE}/report/gu?p=month`),
-      fr.brand.goto(`${BASE}/report/brand?p=month&b=${encodeURIComponent("코카콜라")}`),
+      fr.gu.goto(`${BASE}/report/gu?p=all`),
+      fr.brand.goto(`${BASE}/report/brand?p=all&b=${encodeURIComponent("코카콜라")}`),
       fr.shop.goto(`${BASE}/shop?s=${SHOP}`),
       fr.ph.goto(`${BASE}/join`),
     ]);
@@ -214,7 +214,7 @@ async function main() {
       await finger(x, y, 0);
     };
     /** 호리병을 들었다가 위로 튕김 → 결과 카드 */
-    const flick = async () => {
+    const flick = async (again = false): Promise<{ item: string; brand: string }> => {
       const before = await fr.ph.locator('[data-testid="result-card"]').getAttribute("data-pickup", { timeout: 300 }).catch(() => null);
       const r = await box(fr.ph, '[data-testid="capture-button"]');
       const x = r.x + r.width / 2;
@@ -229,14 +229,19 @@ async function main() {
         await finger(px, py, 1);
         await sleep(52);
       }
-      for (let i = 1; i <= 9; i++) {
-        const py = y - 35 - i * 30;
+      // 튕기는 동안은 손가락 그림을 기다리지 않는다(컴퓨터가 바쁘면 느린 던지기로 읽혀 '더 세게 위로!'가 뜬다)
+      for (let i = 1; i <= 6; i++) {
+        const py = y - 35 - i * 46;
+        void finger(x, py, 1);
         await page.mouse.move(x, py);
-        await finger(x, py, 1);
-        await sleep(11);
       }
       await page.mouse.up();
       await finger(x, y - 300, 0);
+      await sleep(1600);
+      if (!again && (await fr.ph.locator('[data-testid="capture-page"]').getAttribute("data-stage")) === "aim") {
+        console.log("       던지기가 약해 한 번 더");
+        return flick(true);
+      }
       const until = Date.now() + 60_000;
       for (;;) {
         if (Date.now() > until) throw new Error("인식 실패");

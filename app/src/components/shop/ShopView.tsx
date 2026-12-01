@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowLeft, Check, LogOut, X } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { adminCall as call } from "@/lib/admin-call";
+import { audioOn, sfx, unlock } from "@/lib/sfx";
 import { SHOPS, SHOP_BY_ID, shopThumb, won, type ShopStats } from "@/lib/shops";
 
 const KEY = "jupamin-admin";
@@ -56,6 +57,7 @@ export default function ShopView() {
 
   async function redeem() {
     if (!code) return;
+    unlock("coin");
     setBusy(true);
     const r = await call<{ offer: string; value_won: number }>(code, "/api/shop", { method: "POST", body: JSON.stringify({ shop: sid, code: num }) });
     setBusy(false);
@@ -64,6 +66,7 @@ export default function ShopView() {
     const extra = r.ok && !label.includes(won(r.data.value_won)) ? ` · 정산 ${won(r.data.value_won)}` : "";
     setResult(r.ok ? { ok: true, text: label + extra } : { ok: false, text: r.data.message || "사용 처리를 못 했어요" });
     if (r.ok) {
+      if (audioOn()) sfx.coin();
       setNum("");
       fetchStats(code).then((x) => apply(code, x));
     }

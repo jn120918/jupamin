@@ -9,6 +9,7 @@ import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
 import { useMe } from "@/lib/me";
 import { COST, SHOPS, SHOP_BY_ID, SHOP_ROADS, shopPhoto, shopThumb, shopWalkUrl, walkMin, type Coupon, type Shop, type Wallet } from "@/lib/shops";
+import { audioOn, sfx, unlock } from "@/lib/sfx";
 import { api } from "@/lib/supabase/browser";
 
 const POLL_MS = 4000;
@@ -37,7 +38,10 @@ export default function WalletView() {
     setW(d);
     // 가게가 방금 사용 처리한 쿠폰이 있으면 축하
     const used = new Set(d.coupons.filter((c) => c.status === "used").map((c) => c.id));
-    if (prevUsed.current && [...used].some((id) => !prevUsed.current!.has(id))) setToast({ key: ++seq.current, text: "사용 완료! 맛있게 드세요" });
+    if (prevUsed.current && [...used].some((id) => !prevUsed.current!.has(id))) {
+      setToast({ key: ++seq.current, text: "사용 완료! 맛있게 드세요" });
+      if (audioOn()) sfx.coin();
+    }
     prevUsed.current = used;
   }, []);
 
@@ -74,6 +78,7 @@ export default function WalletView() {
     const key = `${shop}:${offer}`;
     if (ask.current?.key !== key) ask.current = { key, id: uuid() };
     const id = ask.current.id;
+    unlock("coin");
     setBusy(true);
     const r = await api<{ coupon: { id: string; code: string }; wallet: Wallet | null; message?: string }>("/api/wallet", {
       method: "POST",
@@ -90,6 +95,7 @@ export default function WalletView() {
     setOpen(null);
     setFresh(got);
     setToast({ key: ++seq.current, text: "쿠폰 받았다! 가게에 번호를 보여 줘요" });
+    if (audioOn()) sfx.coin();
     page.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
 

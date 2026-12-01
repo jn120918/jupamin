@@ -440,7 +440,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
       )}
 
       {/* 핵심 숫자 */}
-      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4 print:grid-cols-4">
         <Kpi v={r.count.toLocaleString()} unit="개" label="회수한 자사 포장재" test="report-count" pulse={flash?.key} />
         <Kpi v={w.v} unit={w.unit} label="재활용으로 보낸 양(추정)" test="report-weight" />
         <Kpi v={String(r.crews)} unit="팀" label="퀘스트 참여 크루" test="report-crews" />
@@ -465,7 +465,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
       </div>
 
       {/* 어디서 · 언제 · 무엇이 */}
-      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr]">
+      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr] print:grid-cols-[1.25fr_1fr_1fr]">
         <Panel title="어디서 회수됐나" sub="건대 실제 칸 위 회수량">
           <HexMap cells={r.cells} area={area} />
           <ol className="mt-2 grid gap-1 text-[13px]">
@@ -545,7 +545,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
       </div>
 
       {/* 다음 달 추천 · 최근 회수 · 공개 범위 */}
-      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr]">
+      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr] print:grid-cols-[1.25fr_1fr_1fr]">
         <section className="rounded-[12px] bg-ink p-4 text-white" data-testid="report-quest">
           <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-lime">
             <Sparkles className="h-4 w-4" /> 다음 달 추천 퀘스트
@@ -595,7 +595,7 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
 
       {/* 그 기업이 이미 하는 일과 이어지는 점 — 공개 자료로 확인한 것만, 날짜·출처와 함께 */}
       {co.facts.length > 0 && (
-        <section className="mt-2.5 grid gap-3 rounded-[12px] bg-white p-4 lg:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
+        <section className="mt-2.5 grid gap-3 rounded-[12px] bg-white p-4 lg:grid-cols-[1.5fr_1fr] print:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
           <div>
             <p className="mb-2.5 flex flex-wrap items-baseline gap-x-1.5 text-[14.5px] font-extrabold">
               {co.name}

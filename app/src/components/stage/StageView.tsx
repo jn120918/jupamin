@@ -2,9 +2,9 @@
 // 무대 전광판 — 덱 14장 '클린 레이드' 시안. 1920×1080 기준으로 그리고 화면 크기에 맞춰 통째로 줄이고 늘린다.
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
-import { Check, Flag, QrCode, Trophy } from "lucide-react";
+import { Check, Flag, QrCode, Trophy, Volume2, VolumeX } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi from "@/components/app/Kkaebi";
@@ -13,6 +13,7 @@ import { CATALOG_BY_ID } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
 import { CONGEST_COLOR, CROWD_MULT } from "@/lib/live";
 import { useLive } from "@/lib/use-live";
+import { audioOn, setSfxOff, sfx, unlock, useAudioOn } from "@/lib/sfx";
 import { fmtClock, loadActiveRaid, loadBins, phaseOf, remainingMs, useRaidLive, useServerNow, type BinInfo, type BoardRow } from "@/lib/raid";
 import type { RiskCollection } from "@/lib/risk";
 
@@ -58,6 +59,35 @@ export default function StageView() {
   const { raid, board, cells, events, last } = live;
   const phase = phaseOf(raid, now);
   const left = remainingMs(raid, now);
+
+  // 소리: 새 소식(톡) · '정화 완료!'(북·징) · 시상대 — 브라우저 정책상 한 번 눌러야 나므로 머리에 '소리 켜기'
+  const audio = useAudioOn();
+  useEffect(() => {
+    unlock("stage");
+    const on = (e: Event) => {
+      if (!(e.target as Element | null)?.closest?.('[data-testid="stage-sound"]')) unlock("stage");
+    };
+    window.addEventListener("pointerdown", on);
+    window.addEventListener("keydown", on);
+    return () => {
+      window.removeEventListener("pointerdown", on);
+      window.removeEventListener("keydown", on);
+    };
+  }, []);
+  const heard = useRef<string | number>("");
+  useEffect(() => {
+    if (!last || heard.current === last.id) return;
+    heard.current = last.id;
+    if (!audioOn() || phase === "ended") return;
+    if (last.first_clear) sfx.clear();
+    else if (last.evolved) sfx.evolve();
+    else sfx.feed();
+  }, [last, phase]);
+  const before = useRef(phase);
+  useEffect(() => {
+    if (before.current === "live" && phase === "ended" && audioOn()) sfx.finale();
+    before.current = phase;
+  }, [phase]);
   // 끝난 레이드 화면에 머물러 있을 때 새 레이드가 시작되면 그 전광판으로(무대에서 주소를 다시 치지 않게)
   useEffect(() => {
     if (phase !== "ended") return;
@@ -142,7 +172,20 @@ export default function StageView() {
               )}
             </span>
           )}
-          <span className="ml-auto flex items-center gap-2 text-[18px] font-bold text-on-dark2" data-testid="stage-live">
+          <button
+            type="button"
+            onClick={() => {
+              if (audio) return setSfxOff(true);
+              setSfxOff(false);
+              unlock("stage");
+            }}
+            className={`relative z-30 ml-auto flex h-11 items-center gap-2 rounded-full px-4 text-[18px] font-bold ${audio ? "text-on-dark3" : "bg-lime text-ink"}`}
+            data-testid="stage-sound"
+            data-on={audio ? "1" : "0"}
+          >
+            {audio ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />} {audio ? "소리" : "소리 켜기"}
+          </button>
+          <span className="flex items-center gap-2 text-[18px] font-bold text-on-dark2" data-testid="stage-live">
             <span className={`h-2.5 w-2.5 rounded-full ${live.connected ? "bg-lime" : "bg-coral"}`} />
             {live.connected ? "실시간" : "다시 연결 중"}
           </span>
