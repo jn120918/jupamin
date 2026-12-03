@@ -1,0 +1,1375 @@
+{
+ "S01": {
+  "url": "https://www.newdaily.co.kr/site/data/html/2026/09/07/2026090700195.html",
+  "archived": "2026-12-02 18:16",
+  "kind": "web",
+  "final_url": "https://www.newdaily.co.kr/site/data/html/2026/09/07/2026090700195.html",
+  "title": "100만명 떠난 여의도에 쓰레기 49톤 … \"시민의식 아직 멀었다\" | 뉴데일리",
+  "status": 200,
+  "quotes": {
+   "약 49톤에 육박": true,
+   "1200여명": true
+  },
+  "files": [
+   "S01.jpg",
+   "S01_quote.jpg",
+   "S01.txt"
+  ]
+ },
+ "S25": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019784",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019784",
+  "title": "6개 야장 상권에서 10% 할인! '달빛상품권' 발행 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "100억 원": true,
+   "10% 할인": true
+  },
+  "files": [
+   "S25.jpg",
+   "S25_quote.jpg",
+   "S25.txt"
+  ]
+ },
+ "S02": {
+  "url": "https://view.asiae.co.kr/article/2026090714162006276",
+  "archived": "2026-12-02 18:17",
+  "kind": "web",
+  "final_url": "https://view.asiae.co.kr/article/2026090714162006276",
+  "title": "\"자리는 알박기, 쓰레기는 나몰라라\" 불꽃축제의 불편한 뒷모습",
+  "status": 200,
+  "quotes": {
+   "약 100명": true
+  },
+  "files": [
+   "S02.jpg",
+   "S02_quote.jpg",
+   "S02.txt"
+  ]
+ },
+ "S03": {
+  "url": "https://www.fnnews.com/news/202609052226106866",
+  "archived": "2026-12-02 18:17",
+  "kind": "web",
+  "final_url": "https://www.fnnews.com/news/202609052226106866",
+  "title": "[르포] 명당 잡으려 펜스까지…100만 불꽃 끝나자 '귀가 전쟁' - 파이낸셜뉴스",
+  "status": 200,
+  "quotes": {
+   "100만명 넘는 시민이 축제를 관람한 것으로 추산": true
+  },
+  "files": [
+   "S03.jpg",
+   "S03_quote.jpg",
+   "S03.txt"
+  ]
+ },
+ "S04": {
+  "url": "https://www.segye.com/newsView/20260905506838",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://www.segye.com/newsView/20260905506838",
+  "title": "밤하늘 수놓은 형형색색 불꽃비…53만 인파 시선 고정 | 세계일보",
+  "status": 200,
+  "quotes": {
+   "53만명": true
+  },
+  "files": [
+   "S04.jpg",
+   "S04_quote.jpg",
+   "S04.txt"
+  ]
+ },
+ "S05": {
+  "url": "https://www.newsis.com/view/NISX20260416_0003594874",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://www.newsis.com/view/NISX20260416_0003594874",
+  "title": "먹다 남은 치킨·라면 그대로…배달 용기에 멍드는 한강공원[출동! 인턴] :: 공감언론 뉴시스 ::",
+  "status": 200,
+  "quotes": {
+   "60~70%": true,
+   "4톤 이상": true
+  },
+  "files": [
+   "S05.jpg",
+   "S05_quote.jpg",
+   "S05.txt"
+  ]
+ },
+ "S06": {
+  "url": "https://news.seoul.go.kr/env/archives/562912",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://news.seoul.go.kr/env/archives/562912",
+  "title": "10년 동안 6만 2천 건의 화재를 일으킨 희대의 방화범 정체 < 환경 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "1200만 개": true
+  },
+  "files": [
+   "S06.jpg",
+   "S06_quote.jpg",
+   "S06.txt"
+  ]
+ },
+ "S07": {
+  "url": "https://news.seoul.go.kr/env/archives/507323",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://news.seoul.go.kr/env/archives/507323",
+  "title": "서울시, 가로 쓰레기통 체계적 관리에 나선다 < 환경 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "7,607": true,
+   "3,707": true
+  },
+  "files": [
+   "S07.jpg",
+   "S07_quote.jpg",
+   "S07.txt"
+  ]
+ },
+ "S08": {
+  "url": "https://m.go.seoul.co.kr/news/2022/08/23/20220823014016",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://m.go.seoul.co.kr/news/2022/08/23/20220823014016",
+  "title": "15개동 골목 쓸며 민원 줍는 ‘광진 상머슴’[현장 행정]",
+  "status": 200,
+  "quotes": {
+   "600m": true,
+   "40여": true
+  },
+  "files": [
+   "S08.jpg",
+   "S08_quote.jpg",
+   "S08.txt"
+  ]
+ },
+ "S09": {
+  "url": "https://mediahub.seoul.go.kr/archives/2013217",
+  "archived": "2026-12-02 18:18",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2013217",
+  "title": "'건대맛의거리' 걷는 맛도 생겼다! 보행환경 개선으로 안전하게 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "거울": true
+  },
+  "files": [
+   "S09.jpg",
+   "S09_quote.jpg",
+   "S09.txt"
+  ]
+ },
+ "S10": {
+  "url": "https://geumcheon.go.kr/portal/contents.do?key=816",
+  "archived": "2026-12-02 18:19",
+  "kind": "web",
+  "final_url": "https://geumcheon.go.kr/portal/contents.do?key=816",
+  "title": "쓰레기 배출방법 위반 과태료 부과기준 - 금천구청",
+  "status": 200,
+  "quotes": {
+   "담배꽁초": true
+  },
+  "files": [
+   "S10.jpg",
+   "S10_quote.jpg",
+   "S10.txt"
+  ]
+ },
+ "S11": {
+  "url": "https://www.law.go.kr/자치법규/서울특별시금천구폐기물관리조례",
+  "archived": "2026-12-02 18:16",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EC%9E%90%EC%B9%98%EB%B2%95%EA%B7%9C/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%EA%B8%88%EC%B2%9C%EA%B5%AC%ED%8F%90%EA%B8%B0%EB%AC%BC%EA%B4%80%EB%A6%AC%EC%A1%B0%EB%A1%80",
+  "title": "서울특별시 금천구 폐기물 관리 조례 > 자치법규 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "40퍼센트": true,
+   "20퍼센트": true
+  },
+  "files": [
+   "S11.jpg",
+   "S11_quote.jpg",
+   "S11.txt"
+  ]
+ },
+ "S12": {
+  "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=454796",
+  "archived": "2026-12-02 18:16",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=454796",
+  "title": "“BTS 공연도 함께한 친환경 바람…서울시 ‘행사폐기물 제로화’ 추진” > 보도자료 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "감량계획 수립을 의무화": true,
+   "표준 조례안": true
+  },
+  "files": [
+   "S12.jpg",
+   "S12_quote.jpg",
+   "S12.txt"
+  ]
+ },
+ "S13": {
+  "url": "https://www.dailian.co.kr/news/view/1624671/",
+  "archived": "2026-12-02 18:16",
+  "kind": "web",
+  "final_url": "https://www.dailian.co.kr/news/view/1624671/3%EC%9B%94-24%EC%9D%BC%ED%99%94-%EC%98%A4%EB%8A%98-%EC%84%9C%EC%9A%B8%EC%8B%9C-%ED%96%89%EC%82%AC%ED%8F%90%EA%B8%B0%EB%AC%BC-2026",
+  "title": "[3월 24일(화) 오늘, 서울시] '행사폐기물 제로화' 추진",
+  "status": 200,
+  "quotes": {
+   "25개 자치구에 배포": true
+  },
+  "files": [
+   "S13.jpg",
+   "S13_quote.jpg",
+   "S13.txt"
+  ]
+ },
+ "S14": {
+  "url": "https://news.seoul.go.kr/env/archives/566522",
+  "archived": "2026-12-03 10:16",
+  "kind": "web",
+  "final_url": "https://news.seoul.go.kr/env/archives/566522",
+  "title": "내년 수도권 생활폐기물 직매립 금지 앞두고 시민불편 최소화 대책 가동 < 환경 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "직매립이 원칙적으로 금지": true,
+   "생활폐기물 감축을 위한 노력을 지속": true
+  },
+  "files": [
+   "S14.jpg",
+   "S14_quote.jpg",
+   "S14.txt"
+  ]
+ },
+ "S15": {
+  "url": "https://www.newsis.com/view/NISX20260102_0003463344",
+  "archived": "2026-12-02 18:19",
+  "kind": "web",
+  "final_url": "https://www.newsis.com/view/NISX20260102_0003463344",
+  "title": "공공소각장 확충 없이 수도권 직매립 금지 시행…결국 예외 허용 '땜질' :: 공감언론 뉴시스 ::",
+  "status": 200,
+  "quotes": {
+   "직매립": true
+  },
+  "files": [
+   "S15.jpg",
+   "S15_quote.jpg",
+   "S15.txt"
+  ]
+ },
+ "S16": {
+  "url": "https://mobile.newsis.com/view/NISX20251217_0003445397",
+  "archived": "2026-12-02 18:17",
+  "kind": "web",
+  "final_url": "https://mobile.newsis.com/view/NISX20251217_0003445397",
+  "title": "혼란 낳았던 일회용컵 보증금제 사라진다…가격 반영 원칙",
+  "status": 200,
+  "quotes": {
+   "컵가격지불제로 전환": true
+  },
+  "files": [
+   "S16.jpg",
+   "S16_quote.jpg",
+   "S16.txt"
+  ]
+ },
+ "S17": {
+  "url": "https://v.daum.net/v/7PmwaJSrF5",
+  "archived": "2026-12-02 18:19",
+  "kind": "web",
+  "final_url": "https://v.daum.net/v/7PmwaJSrF5",
+  "title": "‘컵 따로 계산제’ 최종 로드맵에서 빠져…설익은 환경규제, 혼란만 남겼다",
+  "status": 200,
+  "quotes": {
+   "최종 로드맵에서는 빠졌다": true
+  },
+  "files": [
+   "S17.jpg",
+   "S17_quote.jpg",
+   "S17.txt"
+  ]
+ },
+ "S18": {
+  "url": "https://www.ajunews.com/view/20260428145721566",
+  "archived": "2026-12-02 18:19",
+  "kind": "web",
+  "final_url": "https://www.ajunews.com/view/20260428145721566",
+  "title": "'컵 가격 표시제' 빠진 탈플라스틱 대책…정부 \"자율 감축 우선\" | 아주경제",
+  "status": 200,
+  "quotes": {
+   "컵 가격 표시제": true
+  },
+  "files": [
+   "S18.jpg",
+   "S18_quote.jpg",
+   "S18.txt"
+  ]
+ },
+ "S19": {
+  "url": "https://www.newsis.com/view/NISX20260428_0003609183",
+  "archived": "2026-12-02 18:19",
+  "kind": "web",
+  "final_url": "https://www.newsis.com/view/NISX20260428_0003609183",
+  "title": "2030년까지 '탈플라스틱' 속도…나프타 기반 신재 30% 감축 :: 공감언론 뉴시스 ::",
+  "status": 200,
+  "quotes": {
+   "생산자책임재활용 제도에 편입": true
+  },
+  "files": [
+   "S19.jpg",
+   "S19_quote.jpg",
+   "S19.txt"
+  ]
+ },
+ "S20": {
+  "url": "https://m.go.seoul.co.kr/news/publicnews/local_govern/smc_movement/2026/09/10/20260910500186",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://m.go.seoul.co.kr/news/publicnews/local_govern/smc_movement/2026/09/10/20260910500186",
+  "title": "민경희 서울시의원, 서울 야간경제 ‘달빛야장’ 지속 추진 주문 “사업 중단 아닌 완성도 높이는 계기로 삼아야”",
+  "status": 200,
+  "quotes": {
+   "10억 5700만원": true,
+   "실효성": true
+  },
+  "files": [
+   "S20.jpg",
+   "S20_quote.jpg",
+   "S20.txt"
+  ]
+ },
+ "S21": {
+  "url": "https://www.newspim.com/news/view/20260910000791",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://www.newspim.com/news/view/20260910000791",
+  "title": "'달빛야장' 상품권 발행예산 전액 삭감…민경희 시의원 \"사업 완성도 높여야\"",
+  "status": 200,
+  "quotes": {
+   "10억 5700만": true
+  },
+  "files": [
+   "S21.jpg",
+   "S21_quote.jpg",
+   "S21.txt"
+  ]
+ },
+ "S22": {
+  "url": "https://m.go.seoul.co.kr/news/publicnews/2026/09/11/20260911500254",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://m.go.seoul.co.kr/news/publicnews/2026/09/11/20260911500254",
+  "title": "서울시의회, 서울시 추경안 통과…청년AI예산 56억 ‘전액 삭감’(종합)",
+  "status": 200,
+  "quotes": {
+   "16억 9200만원": true
+  },
+  "files": [
+   "S22.jpg",
+   "S22_quote.jpg",
+   "S22.txt"
+  ]
+ },
+ "S23": {
+  "url": "https://go.seoul.co.kr/news/newsView.php?id=20260911500217",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://go.seoul.co.kr/news/newsView.php?id=20260911500217",
+  "title": "최종부 서울시의원 “벼랑 끝 골목상권 살릴 야간경제 예산 대거 복원, 소상공인 매출 확대 기대” | 서울Pn",
+  "status": 200,
+  "quotes": {
+   "10억 5700만원": true
+  },
+  "files": [
+   "S23.jpg",
+   "S23_quote.jpg",
+   "S23.txt"
+  ]
+ },
+ "S24": {
+  "url": "https://www.mediapen.com/news/view/1122976",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://www.mediapen.com/news/view/1122976",
+  "title": "최종부 서울시의원 \"골목상권 살릴 야간경제 예산 17억 복원…소상공인 숨통\"",
+  "status": 200,
+  "quotes": {
+   "10억5700만": true
+  },
+  "files": [
+   "S24.jpg",
+   "S24_quote.jpg",
+   "S24.txt"
+  ]
+ },
+ "S26": {
+  "url": "https://www.ajunews.com/view/20261019103717094",
+  "archived": "2026-12-02 18:20",
+  "kind": "web",
+  "final_url": "https://www.ajunews.com/view/20261019103717094",
+  "title": "밤의 골목경제 깨운다…서울 '달빛상품권' 100억 발행 | 아주경제",
+  "status": 200,
+  "quotes": {
+   "100억": true
+  },
+  "files": [
+   "S26.jpg",
+   "S26_quote.jpg",
+   "S26.txt"
+  ]
+ },
+ "S27": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019158",
+  "archived": "2026-12-02 18:21",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019158",
+  "title": "[(카드뉴스) 서울시 팩트브리핑] 서울시 야간경제 활성화 계획, '24시간 활력경제도시서울을 만듭니다!' | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "청결기동대": true,
+   "25곳": true
+  },
+  "files": [
+   "S27.jpg",
+   "S27_quote.jpg",
+   "S27.txt"
+  ]
+ },
+ "S28": {
+  "url": "https://www.fnnews.com/news/202610070703585332",
+  "archived": "2026-12-02 18:21",
+  "kind": "web",
+  "final_url": "https://www.fnnews.com/news/202610070703585332",
+  "title": "주민이 영업시간·소음 기준 정한다..서울 '상생형 야장' 만든다 - 파이낸셜뉴스",
+  "status": 200,
+  "quotes": {
+   "건대맛의거리": true,
+   "상생협약": true
+  },
+  "files": [
+   "S28.jpg",
+   "S28_quote.jpg",
+   "S28.txt"
+  ]
+ },
+ "S29": {
+  "url": "https://www.newdaily.co.kr/site/data/html/2026/09/14/2026091400348.html",
+  "archived": "2026-12-02 18:21",
+  "kind": "web",
+  "final_url": "https://www.newdaily.co.kr/site/data/html/2026/09/14/2026091400348.html",
+  "title": "서울시가 키우는 '야장' 상권 … 6곳 선정해 최대 20억씩 지원 | 뉴데일리",
+  "status": 200,
+  "quotes": {
+   "건대맛의거리": true
+  },
+  "files": [
+   "S29.jpg",
+   "S29_quote.jpg",
+   "S29.txt"
+  ]
+ },
+ "S30": {
+  "url": "https://www.coca-cola.com/kr/ko/sustainability/ONETHEPL/onethepl-campaign6",
+  "archived": "2026-12-03 10:16",
+  "kind": "web",
+  "final_url": "https://www.coca-cola.com/kr/ko/sustainability/ONETHEPL/onethepl-campaign6",
+  "title": "원더플 캠페인 시즌6 모집 시작 | Sustainability | 한국 코카-콜라",
+  "status": 200,
+  "quotes": {
+   "15만 5천 명": true,
+   "91톤": true,
+   "30개 대학": true
+  },
+  "files": [
+   "S30.jpg",
+   "S30_quote.jpg",
+   "S30.txt"
+  ]
+ },
+ "S31": {
+  "url": "https://thinkyou.co.kr/contest/60884/",
+  "archived": "2026-12-02 18:21",
+  "kind": "web",
+  "final_url": "https://thinkyou.co.kr/contest/60884/",
+  "title": "2026 서울시 줍깅 서포터즈, 청년 참가자 모집 | 씽유",
+  "status": 200,
+  "quotes": {
+   "1365": true
+  },
+  "files": [
+   "S31.jpg",
+   "S31_quote.jpg",
+   "S31.txt"
+  ]
+ },
+ "S32": {
+  "url": "https://www.insight.co.kr/news/580174",
+  "archived": "2026-12-03 10:17",
+  "kind": "web",
+  "final_url": "https://www.insight.co.kr/news/580174",
+  "title": "담배꽁초 줍고 버릴 물건은 다시 쓰고... 한국필립모리스가 성수동에 마련한 환경 체험",
+  "status": 200,
+  "quotes": {
+   "563명": true,
+   "340kg": true,
+   "2021년부터": true
+  },
+  "files": [
+   "S32.jpg",
+   "S32_quote.jpg",
+   "S32.txt"
+  ]
+ },
+ "S33": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019689",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019689",
+  "title": "야경 즐기면 포인트를 준다고? 손목닥터9988 밤 산책 미션 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "밤 산책": true
+  },
+  "files": [
+   "S33.jpg",
+   "S33_quote.jpg",
+   "S33.txt"
+  ]
+ },
+ "S34": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019529",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019529",
+  "title": "밤 산책하고 최대 1만P! 손목닥터9988 3종 챌린지 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "소진": true
+  },
+  "files": [
+   "S34.jpg",
+   "S34_quote.jpg",
+   "S34.txt"
+  ]
+ },
+ "S35": {
+  "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261101010000097",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://www.asiatoday.co.kr/kn/view.php?key=20261101010000097",
+  "title": "‘손목닥터9988’ 가입자 300만명 돌파…체중관리 기능 강화 - 아시아투데이",
+  "status": 200,
+  "quotes": {
+   "303만": true
+  },
+  "files": [
+   "S35.jpg",
+   "S35_quote.jpg",
+   "S35.txt"
+  ]
+ },
+ "S36": {
+  "url": "https://dealsite.co.kr/articles/172347",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://dealsite.co.kr/articles/172347",
+  "title": "수퍼빈, '테슬라 요건'으로 코스닥 노크…임팩트 투자 회수 첫 시험대 - 딜사이트",
+  "status": 200,
+  "quotes": {
+   "1900대": true,
+   "610억": true
+  },
+  "files": [
+   "S36.jpg",
+   "S36_quote.jpg",
+   "S36.txt"
+  ]
+ },
+ "S37": {
+  "url": "https://www.fnnews.com/news/202109280827055493",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://www.fnnews.com/news/202109280827055493",
+  "title": "KT&G, 담배꽁초 수거 적극 나서...해양생태계 보호까지 '박차' - 파이낸셜뉴스",
+  "status": 200,
+  "quotes": {
+   "수거함": true
+  },
+  "files": [
+   "S37.jpg",
+   "S37_quote.jpg",
+   "S37.txt"
+  ]
+ },
+ "S38": {
+  "url": "https://corp.pirika.org/en/",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://corp.pirika.org/en/",
+  "title": "Pirika | The world should be clean",
+  "status": 200,
+  "quotes": {
+   "470 million": true
+  },
+  "files": [
+   "S38.jpg",
+   "S38_quote.jpg",
+   "S38.txt"
+  ]
+ },
+ "S39": {
+  "url": "https://prtimes.jp/main/html/rd/p/000000129.000015952.html",
+  "archived": "2026-12-02 18:22",
+  "kind": "web",
+  "final_url": "https://prtimes.jp/main/html/rd/p/000000129.000015952.html",
+  "title": "市民協働・データ活用でごみ課題解決を支援　〜ピリカ、4自治体でサービスの提供を拡大〜 | 株式会社ピリカのプレスリリース",
+  "status": 200,
+  "quotes": {
+   "渋谷区": true
+  },
+  "files": [
+   "S39.jpg",
+   "S39_quote.jpg",
+   "S39.txt"
+  ]
+ },
+ "S40": {
+  "url": "https://www.anthropology-news.org/articles/making-sense-of-litter-data/",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.anthropology-news.org/articles/making-sense-of-litter-data/",
+  "title": "Making Sense of Litter Data - Anthropology News",
+  "status": 200,
+  "quotes": {
+   "16 million": true
+  },
+  "files": [
+   "S40.jpg",
+   "S40_quote.jpg",
+   "S40.txt"
+  ]
+ },
+ "S41": {
+  "url": "https://www.khan.co.kr/article/202611100600051/",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.khan.co.kr/article/202611100600051/",
+  "title": "올 가을 ‘국화꽃’ 축제만 11곳···거기서 거기 지역축제 - 경향신문",
+  "status": 200,
+  "quotes": {
+   "1266개": true
+  },
+  "files": [
+   "S41.jpg",
+   "S41_quote.jpg",
+   "S41.txt"
+  ]
+ },
+ "S42": {
+  "url": "https://www.thepublic.kr/news/articleView.html?idxno=322850",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.thepublic.kr/news/articleView.html?idxno=322850",
+  "title": "연 1000억원 걷는 담배 폐기물부담금…사용처는 ‘깜깜이’ < 사회일반 < SOCIETY < 기사본문 - 더퍼블릭",
+  "status": 200,
+  "quotes": {
+   "1017억": true
+  },
+  "files": [
+   "S42.jpg",
+   "S42_quote.jpg",
+   "S42.txt"
+  ]
+ },
+ "S43": {
+  "url": "https://www.umweltbundesamt.de/en/press/pressinformation/online-platform-divid-of-the-single-use-plastics",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.umweltbundesamt.de/en/press/pressinformation/online-platform-divid-of-the-single-use-plastics",
+  "title": "Online platform DIVID of the Single-Use Plastics Fund launched | Umweltbundesamt",
+  "status": 200,
+  "quotes": {
+   "430 million": true
+  },
+  "files": [
+   "S43.jpg",
+   "S43_quote.jpg",
+   "S43.txt"
+  ]
+ },
+ "S44": {
+  "url": "https://www.legislation.gov.uk/eudr/2019/904/article/8",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.legislation.gov.uk/eudr/2019/904/article/8",
+  "title": "Directive (EU) 2019/904 of the European Parliament and of the Council of 5 June 2019 on the reduction of the impact of certain plastic products on the environment (Text with EEA relevance)",
+  "status": 200,
+  "quotes": {
+   "costs of cleaning up litter": true
+  },
+  "files": [
+   "S44.jpg",
+   "S44_quote.jpg",
+   "S44.txt"
+  ]
+ },
+ "S45": {
+  "url": "https://www.minimumwage.go.kr/minWage/policy/decisionMain.do",
+  "archived": "2026-12-02 18:23",
+  "kind": "web",
+  "final_url": "https://www.minimumwage.go.kr/minWage/policy/decisionMain.do",
+  "title": "최저임금위원회> 최저임금제도 > 최저임금 현황> 연도별 최저임금 결정 현황",
+  "status": 200,
+  "quotes": {
+   "10,320": true
+  },
+  "files": [
+   "S45.jpg",
+   "S45_quote.jpg",
+   "S45.txt"
+  ]
+ },
+ "S46": {
+  "url": "https://casenote.kr/법령/근로기준법/제56조",
+  "archived": "2026-12-02 18:24",
+  "kind": "web",
+  "final_url": "https://casenote.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C56%EC%A1%B0",
+  "title": "근로기준법 제56조(연장·야간 및 휴일 근로) - CaseNote",
+  "status": 200,
+  "quotes": {
+   "100분의 50": true
+  },
+  "files": [
+   "S46.jpg",
+   "S46_quote.jpg",
+   "S46.txt"
+  ]
+ },
+ "S47": {
+  "url": "https://encykorea.aks.ac.kr/Article/E0015527",
+  "archived": "2026-12-02 18:24",
+  "kind": "web",
+  "final_url": "https://encykorea.aks.ac.kr/Article/E0015527",
+  "title": "도깨비 - 한국민족문화대백과사전",
+  "status": 200,
+  "quotes": {
+   "빗자루": true
+  },
+  "files": [
+   "S47.jpg",
+   "S47_quote.jpg",
+   "S47.txt"
+  ]
+ },
+ "S48": {
+  "url": "https://www.newsis.com/view/NISX20260704_0003695674",
+  "archived": "2026-12-02 18:24",
+  "kind": "web",
+  "final_url": "https://www.newsis.com/view/NISX20260704_0003695674",
+  "title": "\"뿔 달린 도깨비는 일본의 문화 침략\"…100년간 굳어진 '오니'의 기억 :: 공감언론 뉴시스 ::",
+  "status": 200,
+  "quotes": {
+   "오니": true
+  },
+  "files": [
+   "S48.jpg",
+   "S48_quote.jpg",
+   "S48.txt"
+  ]
+ },
+ "S49": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019567",
+  "archived": "2026-12-02 18:24",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019567",
+  "title": "한강공원에서 배달음식 주문할 때 꼭 챙기세요! 할인에 환급까지 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "배달존": true
+  },
+  "files": [
+   "S49.jpg",
+   "S49_quote.jpg",
+   "S49.txt"
+  ]
+ },
+ "S50": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019785",
+  "archived": "2026-12-02 18:24",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019785",
+  "title": "서울의 밤을 채울 새로운 즐거움 '서울 달빛야장'(ft. 달빛상품권) | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "달빛상품권": true
+  },
+  "files": [
+   "S50.jpg",
+   "S50_quote.jpg",
+   "S50.txt"
+  ]
+ },
+ "S51": {
+  "url": "https://folkency.nfm.go.kr/topic/detail/1968",
+  "archived": "2026-12-02 18:17",
+  "kind": "web",
+  "final_url": "https://folkency.nfm.go.kr/topic/detail/1968",
+  "title": "도깨비 - 한국민속대백과사전",
+  "status": 200,
+  "quotes": {
+   "빗자루": true
+  },
+  "files": [
+   "S51.jpg",
+   "S51_quote.jpg",
+   "S51.txt"
+  ]
+ },
+ "S53": {
+  "url": "https://mediahub.seoul.go.kr/archives/2020094",
+  "archived": "2026-12-03 10:23",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2020094",
+  "title": "총상금 1,500만원! 무박 2일 '야간경제 활성화 해커톤' 청년 모집 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "상상플래닛": true,
+   "2026. 12. 18 ~ 12. 19 (무박 2일)": true
+  },
+  "files": [
+   "S53.jpg",
+   "S53_quote.jpg",
+   "S53.txt"
+  ]
+ },
+ "S54": {
+  "url": "https://www.pref.mie.lg.jp/TOPICS/m0012700109.htm",
+  "archived": "2026-12-03 10:23",
+  "kind": "web",
+  "final_url": "https://www.pref.mie.lg.jp/TOPICS/m0012700109.htm",
+  "title": "三重県｜楽しくひろって三重をきれいに！三重の環境美化プロジェクト",
+  "status": 200,
+  "quotes": {
+   "タカノメ": true,
+   "自動車版": true
+  },
+  "files": [
+   "S54.jpg",
+   "S54_quote.jpg",
+   "S54.txt"
+  ]
+ },
+ "S55": {
+  "url": "https://m.etnews.com/20260803000291",
+  "archived": "2026-12-03 10:17",
+  "kind": "web",
+  "final_url": "https://m.etnews.com/20260803000291",
+  "title": "포카리스웨트 4년 새 판매량 56% 증가…동아오츠카, 전용 생산라인 증설 - 전자신문",
+  "status": 200,
+  "quotes": {
+   "재생원료": true
+  },
+  "files": [
+   "S55.jpg",
+   "S55_quote.jpg",
+   "S55.txt"
+  ]
+ },
+ "S56": {
+  "url": "https://news.seoul.go.kr/env/archives/569486",
+  "archived": "2026-12-03 10:23",
+  "kind": "web",
+  "final_url": "https://news.seoul.go.kr/env/archives/569486",
+  "title": "한강 배달음식, 쓰레기 걱정 끝! 이제는 다회용기로 < 환경 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "다회용기": true,
+   "탄소중립포인트 500원": true
+  },
+  "files": [
+   "S56.jpg",
+   "S56_quote.jpg",
+   "S56.txt"
+  ]
+ },
+ "S57": {
+  "url": "https://www.ktng.com/media/news/press-release/detail/301472",
+  "archived": "2026-12-03 10:23",
+  "kind": "web",
+  "final_url": "https://www.ktng.com/media/news/press-release/detail/301472",
+  "title": "KT&G Signs MOU with Seongdong-gu Office to Create Zero-Waste, Clean Streets | KT&G",
+  "status": 200,
+  "quotes": {
+   "Yeonmujang-gil": true,
+   "grating filters": true
+  },
+  "files": [
+   "S57.jpg",
+   "S57_quote.jpg",
+   "S57.txt"
+  ]
+ },
+ "S58": {
+  "url": "https://en.ktng.com/media/news/press-release/detail/309405",
+  "archived": "2026-12-03 10:23",
+  "kind": "web",
+  "final_url": "https://en.ktng.com/media/news/press-release/detail/309405",
+  "title": "KT&G, KOEM, and Good Wave Sign an MOU to Protect the Marine Environment | KT&G",
+  "status": 200,
+  "quotes": {
+   "KOEM": true,
+   "nine beaches": true
+  },
+  "files": [
+   "S58.jpg",
+   "S58_quote.jpg",
+   "S58.txt"
+  ]
+ },
+ "S59": {
+  "url": "https://futurechosun.com/archives/120946",
+  "archived": "2026-12-03 10:26",
+  "via": "https://web.archive.org/web/20260711000017/https://futurechosun.com/archives/120946",
+  "kind": "web",
+  "final_url": "https://web.archive.org/web/20260711000017/https://futurechosun.com/archives/120946",
+  "title": "오비맥주 “캔, 그냥 버리지 마세요”…‘밟고 분리배출’ 챌린지 - 더나은미래",
+  "status": null,
+  "quotes": {
+   "캔크러시": true,
+   "80%": true
+  },
+  "files": [
+   "S59.jpg",
+   "S59_quote.jpg",
+   "S59.txt"
+  ]
+ },
+ "S60": {
+  "url": "https://sateconomy.co.kr/news/view/1065593473481729",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://sateconomy.co.kr/news/view/1065593473481729",
+  "title": "하이트진로, 국제 연안 정화의 날 맞아 ‘연대형 ESG’ 실천",
+  "status": 200,
+  "quotes": {
+   "닭머르해안에서 분기별로": true
+  },
+  "files": [
+   "S60.jpg",
+   "S60_quote.jpg",
+   "S60.txt"
+  ]
+ },
+ "S61": {
+  "url": "https://www.taxtimes.co.kr/news/article.html?no=275944",
+  "archived": "2026-12-03 10:18",
+  "kind": "web",
+  "final_url": "https://www.taxtimes.co.kr/news/article.html?no=275944",
+  "title": "하이트진로, '2026 지속가능경영보고서' 발표",
+  "status": 200,
+  "quotes": {
+   "25.9%": true
+  },
+  "files": [
+   "S61.jpg",
+   "S61_quote.jpg",
+   "S61.txt"
+  ]
+ },
+ "S62": {
+  "url": "https://www.etoday.co.kr/news/view/2556068",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://www.etoday.co.kr/news/view/2556068",
+  "title": "칠성사이다, ‘100% 재생 PET’ 도입…연 2200t 플라스틱 감축 - 이투데이",
+  "status": 200,
+  "quotes": {
+   "연 2200t 플라스틱 감축": true
+  },
+  "files": [
+   "S62.jpg",
+   "S62_quote.jpg",
+   "S62.txt"
+  ]
+ },
+ "S63": {
+  "url": "https://mobile.newsis.com/view/NISX20260723_0003720146",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://mobile.newsis.com/view/NISX20260723_0003720146",
+  "title": "'ESG에 진심' 롯데칠성음료, 작년 플라스틱 3000t·온실가스 6400t↓",
+  "status": 200,
+  "quotes": {
+   "3000t": true,
+   "6000t": true,
+   "15%": true
+  },
+  "files": [
+   "S63.jpg",
+   "S63_quote.jpg",
+   "S63.txt"
+  ]
+ },
+ "S64": {
+  "url": "https://mbiz.heraldcorp.com/article/10854905",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://mbiz.heraldcorp.com/article/10854905",
+  "title": "GS Retail launches marine conservation and recycling campaigns - The Herald Business",
+  "status": 200,
+  "quotes": {
+   "Bada Sum Project": true,
+   "18,000 stores": true
+  },
+  "files": [
+   "S64.jpg",
+   "S64_quote.jpg",
+   "S64.txt"
+  ]
+ },
+ "S65": {
+  "url": "https://m.ddaily.co.kr/page/view/2026052109522083532",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://m.ddaily.co.kr/page/view/2026052109522083532",
+  "title": "CU, 산림청과 `라면 국물 제로` 캠페인…등산로 환경오염 막는다 - 디지털데일리",
+  "status": 200,
+  "quotes": {
+   "라면 국물": true,
+   "10개 등산로 인근 CU 점포에 매직밤 4000여 개": true
+  },
+  "files": [
+   "S65.jpg",
+   "S65_quote.jpg",
+   "S65.txt"
+  ]
+ },
+ "S66": {
+  "url": "https://news.mtn.co.kr/news-detail/2026063013361917065",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://news.mtn.co.kr/news-detail/2026063013361917065",
+  "title": "“담배꽁초 골목이 꽃밭으로”… BAT로스만스, 주민들과 도심 사각지대 정화 | MTN 머니투데이방송",
+  "status": 200,
+  "quotes": {
+   "8개 자치구": true,
+   "50여 곳": true,
+   "700여 명": true
+  },
+  "files": [
+   "S66.jpg",
+   "S66_quote.jpg",
+   "S66.txt"
+  ]
+ },
+ "S67": {
+  "url": "https://www.hankyung.com/article/202512303509i",
+  "archived": "2026-12-03 10:19",
+  "kind": "web",
+  "final_url": "https://www.hankyung.com/article/202512303509i",
+  "title": "동아오츠카, 사회공헌 성과로 정부 포상 잇따라 | 한국경제",
+  "status": 200,
+  "quotes": {
+   "15톤": true
+  },
+  "files": [
+   "S67.jpg",
+   "S67_quote.jpg",
+   "S67.txt"
+  ]
+ },
+ "S68": {
+  "url": "https://www.smarttoday.co.kr/ko-kr/articles/101487",
+  "archived": "2026-12-03 10:24",
+  "kind": "web",
+  "final_url": "https://www.smarttoday.co.kr/ko-kr/articles/101487",
+  "title": "동아오츠카, KBL 올스타전서 페트 수거 캠페인 전개",
+  "status": 200,
+  "quotes": {
+   "올스타전": true,
+   "페트·캔 전량 수거": true
+  },
+  "files": [
+   "S68.jpg",
+   "S68_quote.jpg",
+   "S68.txt"
+  ]
+ },
+ "S69": {
+  "url": "https://mediahub.seoul.go.kr/archives/2019094",
+  "archived": "2026-12-03 10:25",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2019094",
+  "title": "[서울시 팩트브리핑] 서울시는 비가정(상가, 오피스) 생활폐기물 감량 정책을 다각적으로 추진중입니다 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "비가정(상가, 오피스) 생활폐기물 감량 정책": true
+  },
+  "files": [
+   "S69.jpg",
+   "S69_quote.jpg",
+   "S69.txt"
+  ]
+ },
+ "S70": {
+  "url": "https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang",
+  "archived": "2026-12-03 11:26",
+  "kind": "web",
+  "final_url": "https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang",
+  "title": "Einwegkunststofffonds: Auszahlung erfolgt Anfang 2027 | Umweltbundesamt",
+  "status": 200,
+  "quotes": {
+   "205 Millionen Euro": true,
+   "Jahresanfang 2027": true
+  },
+  "files": [
+   "S70.jpg",
+   "S70_quote.jpg",
+   "S70.txt"
+  ]
+ },
+ "S71": {
+  "url": "https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do",
+  "archived": "2026-12-03 11:26",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do",
+  "title": "[내국인] 행정동별 서울 생활인구(250m)> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 통신데이터": true,
+   "공동 보유": true
+  },
+  "files": [
+   "S71.jpg",
+   "S71_quote.jpg",
+   "S71.txt"
+  ]
+ },
+ "S72": {
+  "url": "https://casenote.kr/법령/자원의_절약과_재활용촉진에_관한_법률/제16조",
+  "archived": "2026-12-03 11:26",
+  "kind": "web",
+  "final_url": "https://casenote.kr/%EB%B2%95%EB%A0%B9/%EC%9E%90%EC%9B%90%EC%9D%98_%EC%A0%88%EC%95%BD%EA%B3%BC_%EC%9E%AC%ED%99%9C%EC%9A%A9%EC%B4%89%EC%A7%84%EC%97%90_%EA%B4%80%ED%95%9C_%EB%B2%95%EB%A5%A0/%EC%A0%9C16%EC%A1%B0",
+  "title": "자원의 절약과 재활용촉진에 관한 법률 제16조 (제조업자 등의 재활용의무) - CaseNote",
+  "status": 200,
+  "quotes": {
+   "재활용의무": true
+  },
+  "files": [
+   "S72.jpg",
+   "S72_quote.jpg",
+   "S72.txt"
+  ]
+ },
+ "D01": {
+  "url": "https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do",
+  "archived": "2026-12-03 11:33",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do",
+  "title": "[내국인] 행정동별 서울 생활인구(250m)> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "[내국인] 행정동별 서울 생활인구(250m)": true,
+   "서울시 통신데이터": true,
+   "분석 결과물의 비상업적·상업적 이용(출처 표시 필수)": true
+  },
+  "files": [
+   "D01.jpg",
+   "D01_quote.jpg",
+   "D01.txt"
+  ]
+ },
+ "D02": {
+  "url": "https://data.seoul.go.kr/dataList/OA-15964/S/1/datasetView.do",
+  "archived": "2026-12-03 11:33",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-15964/S/1/datasetView.do",
+  "title": "스마트서울 도시데이터 센서(S-DoT) 유동인구 측정 정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "스마트서울 도시데이터 센서(S-DoT) 유동인구 측정 정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D02.jpg",
+   "D02_quote.jpg",
+   "D02.txt"
+  ]
+ },
+ "D03": {
+  "url": "https://data.seoul.go.kr/dataList/OA-23056/S/1/datasetView.do",
+  "archived": "2026-12-03 11:33",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-23056/S/1/datasetView.do",
+  "title": "서울시 일반음식점 인허가 정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 일반음식점 인허가 정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D03.jpg",
+   "D03_quote.jpg",
+   "D03.txt"
+  ]
+ },
+ "D04": {
+  "url": "https://data.seoul.go.kr/dataList/OA-23059/S/1/datasetView.do",
+  "archived": "2026-12-03 11:33",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-23059/S/1/datasetView.do",
+  "title": "서울시 휴게음식점 인허가 정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 휴게음식점 인허가 정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D04.jpg",
+   "D04_quote.jpg",
+   "D04.txt"
+  ]
+ },
+ "D05": {
+  "url": "https://data.seoul.go.kr/dataList/OA-15069/S/1/datasetView.do",
+  "archived": "2026-12-03 11:33",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-15069/S/1/datasetView.do",
+  "title": "서울시 가로휴지통 설치정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 가로휴지통 설치정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D05.jpg",
+   "D05_quote.jpg",
+   "D05.txt"
+  ]
+ },
+ "D06": {
+  "url": "https://data.seoul.go.kr/dataList/OA-22371/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-22371/F/1/datasetView.do",
+  "title": "서울시 한강공원 총 11개센터 쓰레기 처리량> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 한강공원 총 11개센터 쓰레기 처리량": true,
+   "2022년~2023년 월별 쓰레기 처리량": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D06.jpg",
+   "D06_quote.jpg",
+   "D06.txt"
+  ]
+ },
+ "D07": {
+  "url": "https://data.seoul.go.kr/dataList/OA-12051/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-12051/S/1/datasetView.do",
+  "title": "서울시 스마트 불편신고 분야별 신고 현황> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 스마트 불편신고 분야별 신고 현황": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D07.jpg",
+   "D07_quote.jpg",
+   "D07.txt"
+  ]
+ },
+ "D08": {
+  "url": "https://data.seoul.go.kr/dataList/OA-12053/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-12053/S/1/datasetView.do",
+  "title": "서울시 위치별 불편신고건수 정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 위치별 불편신고건수 정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D08.jpg",
+   "D08_quote.jpg",
+   "D08.txt"
+  ]
+ },
+ "D09": {
+  "url": "https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do",
+  "title": "서울시 상권분석서비스(점포-행정동)> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 상권분석서비스(점포-행정동)": true,
+   "서울신용보증재단": true
+  },
+  "files": [
+   "D09.jpg",
+   "D09_quote.jpg",
+   "D09.txt"
+  ]
+ },
+ "D10": {
+  "url": "https://data.seoul.go.kr/dataList/OA-22586/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-22586/S/1/datasetView.do",
+  "title": "서울시 공중화장실 위치정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 공중화장실 위치정보": true,
+   "이용허락범위 제한 없음": true
+  },
+  "files": [
+   "D10.jpg",
+   "D10_quote.jpg",
+   "D10.txt"
+  ]
+ },
+ "D11": {
+  "url": "https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do",
+  "title": "서울시 실시간 도시데이터> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "출처를 표시해야 합니다": true
+  },
+  "files": [
+   "D11.jpg",
+   "D11_quote.jpg",
+   "D11.txt"
+  ]
+ },
+ "D12": {
+  "url": "https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do",
+  "archived": "2026-12-03 11:34",
+  "kind": "web",
+  "final_url": "https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do",
+  "title": "서울시 문화행사 정보> 데이터셋> 공공데이터 | 서울열린데이터광장",
+  "status": 200,
+  "quotes": {
+   "서울시 문화행사 정보": true,
+   "공공누리 1유형": true
+  },
+  "files": [
+   "D12.jpg",
+   "D12_quote.jpg",
+   "D12.txt"
+  ]
+ }
+}

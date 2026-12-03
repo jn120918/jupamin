@@ -3,7 +3,7 @@
 <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 <script src="kit.js"></script>
 <style>
-  /* 돈 흐름 — 가운데 먹 칸 '줍파민(운영사)', 왼쪽 무료 둘(청년 크루 · 상인), 오른쪽 지불 셋(브랜드 · 행사 주최사 · 서울시·자치구).
+  /* 돈 흐름 — 가운데 먹 칸 '줍파민(운영사)', 왼쪽 돈을 안 내는 둘(청년 크루는 품을 내고 보상 받음 · 상인 무료), 오른쪽 지불 셋(브랜드 · 행사 주최사 · 서울시·자치구).
      돈 = 코랄 실선(→ 운영사), 데이터·보상 = 진한 연두 점선. 오른쪽 종이 영수증 '첫해 매출 시나리오' + 코랄 '가정' 도장(그림). */
   svg.fl { position: absolute; left: 0; top: 0; }
   .nd { padding: 13px 15px 0 15px; }
@@ -70,10 +70,11 @@
 </style></head><body><div class="a2">
   <svg class="fl" id="fl" width="840" height="446"></svg>
 
-  <!-- 무료 -->
-  <div class="card nd" style="left:0; top:8px; width:214px; height:132px">
-    <div class="h"><span class="ic"><i data-lucide="users-round"></i></span><b data-head>청년 크루</b><span class="chip g">무료</span></div>
-    <div class="ln" style="margin-top:12px"><span class="k">얻는 것</span><span>골목 쿠폰, 굿즈</span></div>
+  <!-- 청년(돈 대신 품을 냄) · 상인(무료) -->
+  <div class="card nd" style="left:0; top:0; width:214px; height:154px">
+    <div class="h"><span class="ic"><i data-lucide="users-round"></i></span><b data-head>청년 크루</b><span class="chip g">보상 받음</span></div>
+    <div class="ln" style="margin-top:12px"><span class="k c">내는 것</span><span>줍는 시간과 품</span></div>
+    <div class="ln"><span class="k">얻는 것</span><span>골목 쿠폰, 굿즈</span></div>
     <div class="ln" style="padding-left:51px"><span>1365 봉사시간</span></div>
     <div class="ln" style="padding-left:51px"><span>시즌 배지</span></div>
   </div>
@@ -121,7 +122,7 @@
   <div class="lb m" style="left:458px; top:110px">후원·구독</div>
   <div class="lb m" style="left:476px; top:194px">운영비</div>
   <div class="lb m" style="left:470px; top:300px">구독료</div>
-  <div class="lb d" style="left:198px; top:150px">보상</div>
+  <div class="lb d" style="left:224px; top:146px">보상</div>
   <div class="lb d" style="left:206px; top:228px">줍기 기록</div>
   <div class="lb d" style="left:212px; top:276px">손님</div>
   <div class="lb d" style="left:40px; top:212px">쿠폰으로 2차</div>
@@ -168,7 +169,7 @@
   g += line(262, 186, 214, 120, L, 1, 'ml');
   g += line(206, 132, 262, 214, L, 1, 'ml');
   g += line(262, 262, 214, 322, L, 1, 'ml');
-  g += line(107, 140, 107, 300, L, 1, 'ml');
+  g += line(107, 154, 107, 300, L, 1, 'ml');
   document.getElementById('fl').innerHTML = g;
 
   // 영수증 톱니
