@@ -159,7 +159,7 @@ export default function RiskMap({
       interactive,
     });
     m.addControl(
-      new AttributionControl({ compact: true, customAttribution: "위험 지수: 서울 열린데이터광장 · 줍파민" }),
+      new AttributionControl({ compact: true, customAttribution: "위험 지수: 서울 열린데이터광장(생활인구 출처: 서울특별시·KT, 서울시 통신데이터) · 줍파민" }),
       "bottom-right",
     );
     if (interactive) m.touchZoomRotate.disableRotation();

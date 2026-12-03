@@ -474,7 +474,7 @@ function Body({
         출처: 서울 열린데이터광장, 줍파민 수거 기록
         <InfoTip label="데이터 출처와 계산" title="데이터 출처와 계산" className="text-muted" test="gu-src">
           <span className="block">수거: 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함)</span>
-          <span className="block">위험: 음식점 인허가(OA-23056·23059) · 생활인구(OA-23016, 서울시·KT) · S-DoT(OA-15964)</span>
+          <span className="block">위험: 음식점 인허가(OA-23056·23059) · 생활인구(OA-23016, 출처: 서울특별시·KT, 서울시 통신데이터) · S-DoT(OA-15964)</span>
           <span className="block">{ctx?.binsSource ?? "가로휴지통(OA-15069)"}</span>
           <span className="block">{TOILET_SOURCE}</span>
           <span className="block">해산: {LIVE_SOURCE}</span>
@@ -484,7 +484,7 @@ function Body({
         </InfoTip>
       </p>
       <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
-        수거는 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함), 위험은 음식점 인허가·생활인구(서울시·KT)·S-DoT, 휴지통은 OA-15069(주소 근사), 화장실은 OA-22586, 해산은
+        수거는 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함), 위험은 음식점 인허가·생활인구(출처: 서울특별시·KT, 서울시 통신데이터)·S-DoT, 휴지통은 OA-15069(주소 근사), 화장실은 OA-22586, 해산은
         서울시 실시간 도시데이터예요. 동선은 남은 위험 칸을 가장 위험한 칸부터 가까운 칸으로 이었어요.
       </p>
     </div>

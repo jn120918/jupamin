@@ -243,7 +243,7 @@ export default function RiskView() {
           출처: 서울 열린데이터광장
           <InfoTip label="데이터 출처" title="데이터 출처" test="risk-src">
             <span className="block">음식점 인허가(OA-23056·23059)</span>
-            <span className="block">생활인구(OA-23016, 서울시·KT)</span>
+            <span className="block">생활인구(OA-23016) 출처: 서울특별시·KT, 서울시 통신데이터</span>
             <span className="block">S-DoT 유동인구(OA-15964)</span>
             <span className="block">가로휴지통(OA-15069)</span>
             {liveArea && <span className="block">실시간 도시데이터(OA-21285) · 문화행사(OA-15486)</span>}
