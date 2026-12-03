@@ -108,7 +108,7 @@ export const PARTNERS: Partner[] = [
       "처음처럼", "새로", "청하", "순하리", "클라우드", "크러시",
     ],
     facts: [
-      { kind: "활동", t: "칠성사이다 500ml에 재생 PET 100% — 한 해 플라스틱 약 2,200톤 감축 예상", when: "2025.10", src: "이투데이", url: "https://www.etoday.co.kr/news/view/2556068" },
+      { kind: "활동", t: "칠성사이다 500ml에 재생 PET 100% — 한 해 플라스틱 약 2,200톤 감축 예상", when: "2026.2", src: "이투데이", url: "https://www.etoday.co.kr/news/view/2556068" },
       { kind: "활동", t: "2025년 플라스틱 약 3,000톤 감축, 2026년 재생원료 6,000톤 이상 · 도입률 15% 목표", when: "2026.7", src: "뉴시스", url: "https://mobile.newsis.com/view/NISX20260723_0003720146" },
       PET_RULE,
     ],
@@ -176,7 +176,7 @@ export const PARTNERS: Partner[] = [
     logo: { src: "/partners/cu.svg", w: 368, h: 249 },
     brands: ["CU", "헤이루"],
     facts: [
-      { kind: "활동", t: "산림청·블랙야크 알파인 클럽과 '라면 국물 제로' — 등산로 근처 10곳 점포에 흡수제 4,000여 개", when: "2026.5", src: "디지털데일리", url: "https://m.ddaily.co.kr/page/view/2026052109522083532" },
+      { kind: "활동", t: "산림청·블랙야크 알파인 클럽과 '라면 국물 제로' — 전국 10개 등산로 근처 점포에 응고제 4,000여 개", when: "2026.5", src: "디지털데일리", url: "https://m.ddaily.co.kr/page/view/2026052109522083532" },
     ],
     link: "산 다음은 밤거리 — 편의점 앞 칸의 컵얼음·봉투·캔이 언제 쌓이는지",
     quest: "편의점 앞 클린 퀘스트, 포인트를 CU 쿠폰으로",
