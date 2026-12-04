@@ -1,4 +1,4 @@
-// 구청 대시보드(/report/gu) — 기획안 4장 시나리오 C: 광진구 청소행정과가 월요일 아침 주말 칸별 수거량·잔존 쓰레기·민원을 보고
+// 구청 대시보드(/report/gu) — 기획안 4장 시나리오 C: 광진구 청소과가 월요일 아침 주말 칸별 수거량·잔존 쓰레기·민원을 보고
 // 다음 주 청결기동대 동선과 임시 휴지통 위치를 정한다. 서버 집계(/api/admin/gu)와 화면이 함께 쓰는 정의·계산.
 // 수거량 = 수거함 QR 인증까지 끝난 줍기(운영 DB 실기록). 위험·화장실·휴지통은 공공데이터 파일(risk.geojson · toilets.geojson · gu_context.json).
 import { riskAt, type RiskFeature } from "@/lib/risk";

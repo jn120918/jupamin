@@ -4,7 +4,7 @@ import { loadEnvConfig } from "@next/env";
 import { expect, test } from "@playwright/test";
 import { guPeriod } from "../src/lib/gu";
 
-// 구청 대시보드(/report/gu) — 광진구 청소행정과·청결기동대 화면. 읽기만 한다(DB 에 쓰지 않음). 운영 암호는 루트 .env.local.
+// 구청 대시보드(/report/gu) — 광진구 청소과·청결기동대 화면. 읽기만 한다(DB 에 쓰지 않음). 운영 암호는 루트 .env.local.
 loadEnvConfig(path.resolve(process.cwd(), ".."), false, { info: () => {}, error: console.error });
 
 test.describe("구청 대시보드 · 규칙", () => {

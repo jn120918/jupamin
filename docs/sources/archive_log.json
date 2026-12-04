@@ -1371,5 +1371,23 @@
    "D12_quote.jpg",
    "D12.txt"
   ]
+ },
+ "S73": {
+  "url": "https://www.gwangjin.go.kr/portal/bbs/B0000113/deptGdc.do?deptId=100106&menuNo=201000",
+  "archived": "2026-12-04 09:43",
+  "kind": "web",
+  "final_url": "https://www.gwangjin.go.kr/portal/bbs/B0000113/deptGdc.do?deptId=100106&menuNo=201000",
+  "title": "부서안내 < 청소과 < 부서 안내 < 행정조직/청사안내 < 광진소개 < 포털사이트",
+  "status": 200,
+  "quotes": {
+   "청소과 업무 총괄": true,
+   "도시청결팀": true,
+   "청소행정팀": true
+  },
+  "files": [
+   "S73.jpg",
+   "S73_quote.jpg",
+   "S73.txt"
+  ]
  }
 }

@@ -15,7 +15,7 @@
   .rl { position: absolute; right: 20px; top: 17px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .rl .l { font-size: 12.5px; color: var(--on-dark2); margin-right: 2px; }
 
-  /* 역할 칩: 심사위원(연두) · 관람객(흰 반투명) · 운영(테두리) */
+  /* 역할 칩: 체험자(연두) · 관람객(흰 반투명) · 운영(테두리) */
   .ro { display: inline-flex; align-items: center; height: 23px; padding: 0 9px; border-radius: 99px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
   .ro.j { background: var(--lime); color: var(--ink); }
   .ro.a { background: rgba(255,255,255,.2); color: #fff; }
@@ -78,8 +78,8 @@
   <img data-photo class="bg" src="../assets/art/s18_mvp_bg.jpg">
 
   <div class="glass cue" data-blur="12">
-    <div class="hd"><span class="lv"></span><b data-head>심사위원이 도는 한 바퀴</b><span class="chip l">심사위원 체험 5분</span></div>
-    <div class="rl"><span class="l">역할</span><span class="ro j">심사위원</span><span class="ro a">관람객</span><span class="ro o">운영</span></div>
+    <div class="hd"><span class="lv"></span><b data-head>직접 도는 한 바퀴</b><span class="chip l">누구나 체험</span></div>
+    <div class="rl"><span class="l">역할</span><span class="ro j">체험자</span><span class="ro a">관람객</span><span class="ro o">운영</span></div>
 
     <div class="tot" data-num>5<small>분</small></div>
     <div class="seg j" style="left:132px; width:58px">QR</div>
@@ -99,23 +99,23 @@
 
     <div class="row" style="top:124px">
       <span class="t" data-num>0:00~0:30</span><span class="s" data-head>QR 접속</span>
-      <span class="w"><span class="ro j">심사위원</span></span>
-      <span class="c"><span>설치 없이 웹앱 실행, 심사위원별 크루 자동 생성</span></span>
+      <span class="w"><span class="ro j">체험자</span></span>
+      <span class="c"><span>설치 없이 웹앱 실행, 사람마다 크루 자동 생성</span></span>
     </div>
     <div class="row" style="top:164px">
       <span class="t" data-num>0:30~2:00</span><span class="s" data-head>줍는다</span>
-      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="w"><span class="ro j">체험자</span></span>
       <span class="c"><span>빈 캔·컵·꽁초 모형을 찍고 호리병 던지기</span><span class="ar">→</span><span class="chip l">AI 인식, 줍깨비 포획</span></span>
     </div>
     <div class="row" style="top:204px">
       <span class="t" data-num>2:00~2:40</span><span class="s" data-head>쌓인다</span>
-      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="w"><span class="ro j">체험자</span></span>
       <span class="c"><span>수거함 QR 한 번</span><span class="ar">→</span>
         <svg class="hx1" width="22" height="19" viewBox="0 0 22 19"><polygon points="5.5,0 16.5,0 22,9.5 16.5,19 5.5,19 0,9.5" fill="#D2F54A"/></svg><span>칸이 켜지고 줍깨비가 색을 찾음</span></span>
     </div>
     <div class="row" style="top:244px">
       <span class="t" data-num>2:40~3:20</span><span class="s" data-head>실시간 순위</span>
-      <span class="w"><span class="ro j">심사위원</span><span class="ro a">관람객</span></span>
+      <span class="w"><span class="ro j">체험자</span><span class="ro a">관람객</span></span>
       <span class="c"><span>무대 전광판에 1초 안에 크루 순위</span></span>
     </div>
     <div class="row" style="top:284px">
@@ -125,7 +125,7 @@
     </div>
     <div class="row" style="top:324px">
       <span class="t" data-num>4:10~5:00</span><span class="s" data-head>돌아온다</span>
-      <span class="w"><span class="ro j">심사위원</span></span>
+      <span class="w"><span class="ro j">체험자</span></span>
       <span class="c"><span>포인트로 골목 쿠폰</span><span class="ar">→</span><span>상인 화면에서 사용 처리</span></span>
     </div>
     <div class="foot"><b>구현</b>

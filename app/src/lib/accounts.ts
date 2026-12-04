@@ -4,7 +4,7 @@ import { PARTNERS, type Partner } from "./partners";
 
 export const DEMO_UNTIL = Date.parse("2027-01-01T00:00:00+09:00"); // 2026-12-31 밤까지
 export const DEMO_UNTIL_LABEL = "12월 31일";
-export const GU_ACCOUNT = { id: "gu", name: "광진구청 청소행정과" };
+export const GU_ACCOUNT = { id: "gu", name: "광진구청 청소과" };
 
 // 시연 기록이 있는 기업부터
 const ORDER = ["coca-cola", "hitejinro", "ob", "ktng", "lotte-chilsung", "donga-otsuka", "pmk", "bat", "gs25", "cu", "baemin", "coupang-eats"];

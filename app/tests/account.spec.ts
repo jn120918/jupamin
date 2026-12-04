@@ -92,7 +92,7 @@ test("화면: 구청을 누르면 바로 대시보드 · 잠금 화면에서도 
   await expect(gu).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(gu).toHaveAttribute("data-period", "all");
   expect(Number(await gu.getAttribute("data-collected"))).toBeGreaterThan(0);
-  await expect(gu.getByTestId("gu-who")).toContainText("광진구청 청소행정과 시연 계정");
+  await expect(gu.getByTestId("gu-who")).toContainText("광진구청 청소과 시연 계정");
   await gu.getByTestId("gu-period-month").click();
   await expect(gu).toHaveAttribute("data-period", "month");
   await expect(page).toHaveURL(/demo=gu/);

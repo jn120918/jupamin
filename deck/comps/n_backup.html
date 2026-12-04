@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="canvas" content="1280x540"><meta name="pagebg" content="#0F1522">
+<link rel="stylesheet" href="kit.css">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="kit.js"></script>
+<style>
+  /* 시연 예비(32장) — 시연이 막히면 19장 체험과 같은 순서를 실제 화면 다섯 컷으로. 19장 노트에서 '32 Enter'로 들어오고 '20 Enter'로 돌아감 */
+  .bg { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; object-fit: cover; }
+  .sh { position: absolute; left: 0; top: 0; width: 1280px; height: 446px; border-radius: 16px; background: rgba(15,21,34,.62); }
+  .pf { position: absolute; top: 20px; width: 168px; height: 340px; border-radius: 24px; background: #0F1522; border: 3px solid #4A5875; }
+  .pi { position: absolute; top: 23px; width: 162px; height: 334px; border-radius: 21px; object-fit: cover; object-position: 50% 0; }
+  .tf { position: absolute; left: 608px; top: 59px; width: 456px; height: 256px; border-radius: 14px; background: #0F1522; border: 3px solid #4A5875; }
+  .ti { position: absolute; left: 611px; top: 62px; width: 450px; height: 250px; border-radius: 11px; object-fit: cover; object-position: 50% 50%; }
+  .ar { position: absolute; top: 178px; width: 24px; height: 24px; color: var(--lime); }
+  .ar svg { width: 24px; height: 24px; stroke-width: 2.8; }
+  .cp { position: absolute; top: 372px; white-space: nowrap; }
+  .cp .l1 { display: flex; align-items: center; gap: 8px; }
+  .cp b { font-size: 16px; color: #fff; }
+  .cp .d { margin: 4px 0 0 32px; font-size: 12.5px; color: var(--on-dark2); }
+  .num-c { background: var(--lime); color: var(--ink); }
+  .also { position: absolute; left: 608px; top: 326px; width: 456px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13.5px; color: var(--on-dark); }
+  .also svg { width: 16px; height: 16px; color: var(--lime); flex: none; }
+  .k-basis { left: 0; top: 456px; }
+</style></head><body><div class="a2">
+  <img data-photo class="bg" src="../assets/art/s18_mvp_bg.jpg">
+  <div class="sh"></div>
+
+  <div class="pf" style="left:20px"></div><img data-photo class="pi" style="left:23px" src="../assets/art/live_map_raid.jpg">
+  <div class="ar" style="left:190px"><i data-lucide="arrow-right"></i></div>
+  <div class="pf" style="left:216px"></div><img data-photo class="pi" style="left:219px" src="../assets/art/live_capture.jpg">
+  <div class="ar" style="left:386px"><i data-lucide="arrow-right"></i></div>
+  <div class="pf" style="left:412px"></div><img data-photo class="pi" style="left:415px" src="../assets/art/live_bin_top.jpg">
+  <div class="ar" style="left:582px"><i data-lucide="arrow-right"></i></div>
+  <div class="tf"></div><img data-photo class="ti" src="../assets/art/live_stage.jpg">
+  <div class="also"><i data-lucide="file-bar-chart"></i>같은 순간 기업 리포트·구청 대시보드에 +1</div>
+  <div class="ar" style="left:1066px"><i data-lucide="arrow-right"></i></div>
+  <div class="pf" style="left:1092px"></div><img data-photo class="pi" style="left:1095px" src="../assets/art/live_wallet_used.jpg">
+
+  <div class="cp" style="left:20px"><div class="l1"><span class="num-c">1</span><b data-head>반딧불 맵</b></div><div class="d">어두운 칸으로</div></div>
+  <div class="cp" style="left:216px"><div class="l1"><span class="num-c">2</span><b data-head>찍으면 인식</b></div><div class="d">AI가 품목·브랜드</div></div>
+  <div class="cp" style="left:412px"><div class="l1"><span class="num-c">3</span><b data-head>수거함 QR</b></div><div class="d">칸이 켜짐</div></div>
+  <div class="cp" style="left:608px"><div class="l1"><span class="num-c">4</span><b data-head>전광판 순위</b></div><div class="d">1초 안에 크루 순위</div></div>
+  <div class="cp" style="left:1092px"><div class="l1"><span class="num-c">5</span><b data-head>골목 쿠폰</b></div><div class="d">가게에서 사용 처리</div></div>
+
+  <div class="k-basis on">화면: 2026.11.30~12.1 운영 주소에서 찍은 실제 앱 화면(시험 기록). 순서는 19장 체험과 같음</div>
+  <div class="k-lower">
+    <div class="tab" data-head>예비</div>
+    <div class="bar"><span class="num" data-num>5<small>컷</small></span><span class="tail">시연이 막혀도 같은 한 바퀴를 실제 화면으로</span>
+      <span class="basis">19장 체험과 같은 순서</span></div>
+  </div>
+<script>window.lucide && lucide.createIcons();</script>
+</div></body></html>

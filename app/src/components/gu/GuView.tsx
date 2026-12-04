@@ -1,5 +1,5 @@
 "use client";
-// 구청 대시보드 — 기획안 4장 시나리오 C · 5-4 '구청용 휴지통·청결기동대 배치 추천'. 광진구 청소행정과·청결기동대가 보는 화면.
+// 구청 대시보드 — 기획안 4장 시나리오 C · 5-4 '구청용 휴지통·청결기동대 배치 추천'. 광진구 청소과·청결기동대가 보는 화면.
 // 운영 암호 뒤(운영 콘솔과 같은 탭 기억). 주소에 ?demo=gu 가 있으면 구청 시연 계정(암호 없이, lib/accounts.ts). 위 어두운 띠 = 운영자 보기(기간·구역, 인쇄 땐 숨김), 아래 밝은 종이 = 구청이 받는 대시보드(월간 효과 리포트로 인쇄).
 // 수거량은 운영 DB 실기록(/api/admin/gu, 10초마다), 위험·화장실·휴지통·민원은 공공데이터 파일, 해산 시각은 서울시 실시간 도시데이터(/api/live).
 import Link from "next/link";
@@ -120,7 +120,7 @@ function View({ demo }: { demo: string }) {
           }}
         >
           <h1 className="font-head text-[26px] text-white">구청 대시보드</h1>
-          <p className="mt-1 text-[14px] text-on-dark2">광진구 청소행정과·청결기동대 화면이에요. 운영 암호를 넣어 주세요.</p>
+          <p className="mt-1 text-[14px] text-on-dark2">광진구 청소과·청결기동대 화면이에요. 운영 암호를 넣어 주세요.</p>
           <input
             type="password"
             autoComplete="current-password"
@@ -256,7 +256,7 @@ function Body({
       {/* 머리 */}
       <header className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-line pb-3">
         <div>
-          <p className="text-[13px] font-bold text-muted">광진구 청소행정과 · 청결기동대</p>
+          <p className="text-[13px] font-bold text-muted">광진구 청소과 · 청결기동대</p>
           <h1 className="font-head text-[28px] leading-tight">클린 대시보드 · {AREAS[area].label}</h1>
           <p className="text-[13.5px] text-muted" data-testid="gu-period-label">
             {d.period.label}
