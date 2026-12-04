@@ -11,6 +11,8 @@ node_modules/
 __pycache__/
 deck/out/
 ~$*
+# PowerPoint 가 꺼질 때 남기는 임시 파일
+deck/mso*.tmp
 
 # 원본 공공데이터(용량 큼) — 가공 결과만 저장소에 둠
 data/*
