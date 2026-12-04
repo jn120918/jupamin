@@ -34,7 +34,7 @@
 - 비밀값은 루트 `.env.local`에 있다(운영 암호 `ADMIN_PASSCODE`, Supabase 키 등). 값을 화면이나 기록에 찍지 않는다.
 - **운영 DB 조심**: 운영 주소에 흐름 시험(flow 등)이나 `app/scripts/capture-screens.ts`를 돌리면 시험 기록이 운영 DB에 쌓인다. 배포 뒤 확인은 `cd app && E2E_BASE_URL=https://jupamin.vercel.app pnpm exec playwright test tests/css.spec.ts tests/gu.spec.ts tests/account.spec.ts`로 한다. 구청 화면 캡처만 바꿀 때는 `python -I -X utf8 app/scripts/capture-gu.py .`(기록을 남기지 않음).
 - PowerPoint에 사용자의 다른 파일이 열려 있을 수 있다. 억지로 닫지 않는다. RPC 오류(0x800706BE)가 나면 잠시 뒤 다시 한다.
-- 커밋은 이번에 바꾼 파일만 골라서 한다. 세션을 시작할 때 이미 바뀌어 있던 파일(지금은 `docs/00`, `docs/06`)은 사용자가 고치는 중일 수 있으니 묻고 올린다.
+- 커밋은 이번에 바꾼 파일만 골라서 한다. 세션을 시작할 때 이미 바뀌어 있던 파일은 사용자가 고치는 중일 수 있으니 묻고 올린다(`docs/00`, `docs/06`은 사용자도 직접 고침).
 - 기획안 제출은 aifactory 9320 '제출' 탭에 PDF 1개를 올린다. 카카오 QR 로그인이 필요해 사용자와 같이 한다. 파일을 고치면 마감 전에 다시 내야 평가에 들어간다.
 
 ## 사실·숫자·출처: 세션이 바뀌어도 같은 기준
