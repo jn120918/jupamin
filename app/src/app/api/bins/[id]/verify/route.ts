@@ -8,7 +8,7 @@ import { CATALOG_BY_ID, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, scoreRule
 import { KKAEBI } from "@/lib/kkaebi";
 import { crowdNow } from "@/lib/live-server";
 import type { AreaKey } from "@/lib/risk";
-import { rewardRules, type Gate } from "@/lib/rules";
+import { isEventDay, rewardRules, type Gate } from "@/lib/rules";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verify">) {
@@ -18,6 +18,16 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   const body = (await req.json().catch(() => null)) as { t?: string; retry?: boolean } | null;
   const db = supabaseAdmin();
   const crowdK = crowdNow("kondae"); // 시연 수거함은 모두 건대 칸 — 서울 API 를 미리 출발(최대 2.5초)
+  // 하루 내내 연 행사(24시간 단추) 중이면 칸 몫을 넉넉히(rules.ts EVENT_CELL). 못 읽으면 평소 몫
+  const eventDay = db
+    .from("play_rules")
+    .select("open_from, open_until")
+    .eq("id", 1)
+    .maybeSingle()
+    .then(
+      ({ data }) => isEventDay(data?.open_from, data?.open_until, Date.now()),
+      () => false,
+    );
 
   const { data: bin } = await db.from("bins").select("id, label, cell_id, secret").eq("id", id).maybeSingle();
   if (!bin || !verifyBinToken(bin.secret, bin.id, body?.t)) {
@@ -26,7 +36,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
 
   const area = areaOfCell(bin.cell_id);
   const crowd = area === "kondae" ? await crowdK : await crowdNow(area);
-  const p_rules = { ...scoreRules(), ...rewardRules(), crowdMult: crowd.mult, crowdLevel: crowd.level ?? "" };
+  const p_rules = { ...scoreRules(), ...rewardRules(await eventDay), crowdMult: crowd.mult, crowdLevel: crowd.level ?? "" };
   const { data, error } = await db.rpc("collect_pickups", { p_user: user.id, p_bin: bin.id, p_rules });
   if (error) {
     console.error("collect_pickups", error);
@@ -36,7 +46,19 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
   // 처리는 됐는데 응답을 못 받아 다시 보낸 경우: 방금(3분 안) 이 수거함에 넣은 것을 다시 보여 준다(점수는 그대로)
   if (!rows.length && body?.retry === true) rows = await lastBatch(db, user.id, bin.id, bin.cell_id);
   if (!rows.length) {
-    return json({ code: "no_pending", message: "인증할 줍기가 없어요. 먼저 쓰레기를 찍어 주세요", bin: { id: bin.id, label: bin.label } }, 409);
+    // 왜 없는지 화면에서 알려 주려고: 이 사람(이 브라우저) 줍기가 하나도 없음 · 2시간 지난 대기 줍기가 있음
+    const old = new Date(Date.now() - 2 * 3600_000).toISOString();
+    const [all, stale] = await Promise.all([
+      db.from("pickups").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      db.from("pickups").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "pending").lte("created_at", old),
+    ]);
+    return json(
+      {
+        code: "no_pending", message: "인증할 줍기가 없어요. 먼저 쓰레기를 찍어 주세요", bin: { id: bin.id, label: bin.label },
+        fresh: all.count === 0, stale: (stale.count ?? 0) > 0,
+      },
+      409,
+    );
   }
   const items = rows.map((r) => {
     const it = CATALOG_BY_ID[r.item] ?? CATALOG_BY_ID.other;

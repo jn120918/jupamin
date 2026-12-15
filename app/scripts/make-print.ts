@@ -84,7 +84,7 @@ body{font-family:pretendard,sans-serif;letter-spacing:-0.015em;word-break:keep-a
     <span class="chip">설치 없는 QR 웹앱 · 줍파민</span>
     <h1 class="head">QR 한 번이면<br><em>바로 퀘스트</em></h1>
     <p class="sub">밤 골목 쓰레기를 줍고 찍으면 AI가 알아보고,<br>수거함 QR로 인증하면 건대 골목 칸이 반딧불처럼 켜져요.</p>
-    <div class="qrcard"><div class="q">${joinQr}</div><p>휴대폰 카메라로 찍으세요</p><small>앱 설치·로그인 없이 · 크루 자동 생성</small></div>
+    <div class="qrcard"><div class="q">${joinQr}</div><p>휴대폰 기본 카메라로 찍으세요</p><small>앱 설치·로그인 없이 · 크루 자동 생성</small></div>
     <div class="steps">
       <div class="step">${hex("#D2F54A", "1")}<h3>줍고 찍기</h3><p>AI가 품목·재질·브랜드를 알아봐요</p></div>
       <div class="step">${hex("#D2F54A", "2")}<h3>수거함 QR</h3><p>버리고 수거함 QR을 찍어 인증</p></div>
@@ -106,7 +106,7 @@ ${bins
     <ol>
       <li><i>1</i>앱에서 주운 쓰레기를 찍고</li>
       <li><i>2</i>이 수거함에 버린 뒤</li>
-      <li><i>3</i>이 QR을 휴대폰 카메라로 찍으세요</li>
+      <li><i>3</i>이 QR을 휴대폰 기본 카메라로 찍으세요</li>
     </ol>
     <p class="cell">건대맛의거리 실제 골목 칸 <b>${esc(b.cell_id)}</b> 이 반딧불처럼 켜져요</p>
   </div>`,

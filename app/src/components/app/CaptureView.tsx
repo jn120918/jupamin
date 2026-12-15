@@ -83,6 +83,7 @@ export default function CaptureView() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("aim");
   const [wob, setWob] = useState(0);
+  const [slow, setSlow] = useState(false); // 들썩임이 끝났는데도 인식 답이 아직 안 옴
   const [tier, setTier] = useState<Tier | null>(null);
   const [near, setNear] = useState("");
   const [rethrow, setRethrow] = useState(false); // 탈출 뒤 다시 던지는 중
@@ -346,8 +347,10 @@ export default function CaptureView() {
         await wait(520);
         setStage("wobble");
         while (!done && w < 6) await shake();
+        if (!done) setSlow(true);
       }
       const r = await req;
+      setSlow(false);
       if (!(r.ok && r.data.pickupId)) {
         setFail({ code: r.data.code || String(r.status), message: r.data.message || "인식하지 못했어요" });
         setStage("fail");
@@ -530,7 +533,7 @@ export default function CaptureView() {
                       Array.from({ length: 12 }, (_, i) => (
                         <span key={i} className="spark absolute top-[56%] left-1/2 block h-4 w-1.5 rounded-full bg-lime" style={{ ["--a" as string]: `${i * 30}deg`, transformOrigin: "50% 100%" }} />
                       ))}
-                    <div className="absolute inset-x-0 top-[10%] flex flex-col items-center bg-[radial-gradient(ellipse_at_center,rgba(9,13,22,0.82)_20%,transparent_72%)] pt-[2%] pb-6" style={{ ["--tint" as string]: tint }}>
+                    <div className="absolute inset-x-0 top-[10%] flex flex-col items-center bg-[radial-gradient(ellipse_at_center,rgba(9,13,22,0.92)_38%,transparent_78%)] pt-[2%] pb-6" style={{ ["--tint" as string]: tint }}>
                       <span className="cap-sub text-[14px] font-extrabold" style={{ color: tint }}>
                         {stars(res.item.rarity)} {kb ? "봉인 성공" : "잡았다"}
                       </span>
@@ -585,7 +588,7 @@ export default function CaptureView() {
             <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
               {padLive && stage === "aim" && (
                 <p className="absolute top-[58px] left-1/2 -translate-x-1/2 max-[359px]:left-4 max-[359px]:translate-x-0 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
-                  육각이 작을 때 던지면 <b className="text-[#FFDB75]">완벽해!</b>
+                  쓰레기를 비추고, 육각이 작을 때 던지면 <b className="text-[#FFDB75]">완벽해!</b>
                 </p>
               )}
               <div className="absolute inset-x-0 bottom-3 text-center leading-tight [text-shadow:0_1px_6px_#0f1522]">
@@ -593,11 +596,11 @@ export default function CaptureView() {
                   <>
                     <ChevronsUp className={`chev-up mx-auto mb-0.5 h-5 w-5 text-lime ${holding ? "invisible" : ""}`} />
                     <b className={`block text-[17px] font-extrabold ${nudge ? "text-coral" : "text-white"}`}>{nudge || (stage === "escaped" ? "호리병을 다시 던져요!" : "호리병을 위로 휙!")}</b>
-                    <span className="text-[12.5px] font-bold text-on-dark2">{live || stage === "escaped" ? "누르기만 해도 돼요" : "던지면 카메라가 열려요"}</span>
+                    <span className="text-[12.5px] font-bold text-on-dark2">{live || stage === "escaped" ? "누르기만 해도 돼요" : "던지면 카메라가 열려요. 주운 쓰레기를 찍어요"}</span>
                   </>
                 ) : (
-                  <b key={stage} className="feed-in block pb-3 text-[18px] font-extrabold text-white" role="status">
-                    {stage === "aim" ? "알아보는 중…" : (PAD_TEXT[stage] ?? "")}
+                  <b key={slow ? "slow" : stage} className={`feed-in block pb-3 text-[18px] font-extrabold text-white ${slow ? "motion-safe:animate-pulse" : ""}`} role="status">
+                    {stage === "aim" ? "알아보는 중…" : slow && stage === "wobble" ? "조금 느려요, 거의 다 됐어요…" : (PAD_TEXT[stage] ?? "")}
                   </b>
                 )}
               </div>
@@ -752,17 +755,17 @@ export default function CaptureView() {
                   </div>
                 )}
 
-                <div className="mt-4 flex items-center gap-3 rounded-[14px] bg-coral/15 px-3.5 py-3" data-testid="pending-bar">
+                <div className="mt-4 flex items-center gap-3 rounded-[14px] border-[1.5px] border-coral bg-coral/20 px-3.5 py-3.5" data-testid="pending-bar">
                   <QrCode className="h-6 w-6 flex-none text-coral" />
                   <div className="text-[14px] leading-snug text-white">
-                    <b data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
+                    <b className="text-[16px]" data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
                     <br />
                     <span className="text-[13px] text-on-dark2">
                       {rewards && !rewards.open
                         ? `점수는 ${hhOf(rewards.next!)}부터 찍은 것만 줘요`
                         : pending > 1
-                          ? "다 모아서 수거함 QR 한 번만 찍으면 끝"
-                          : "가까운 수거함 QR을 폰 카메라로 찍어요"}
+                          ? "다 모아서 수거함 QR을 폰 기본 카메라로 한 번만"
+                          : "수거함에 넣고, 그 QR을 폰 기본 카메라로 찍어요"}
                     </span>
                   </div>
                   <b className="font-num ml-auto text-[26px] text-coral" data-testid="pending-count">

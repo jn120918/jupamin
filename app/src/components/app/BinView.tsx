@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Droplets, MapPinned, MoonStar, Navigation, RotateCcw, Sparkles, Users } from "lucide-react";
+import { Camera, Droplets, MapPinned, MoonStar, Navigation, RotateCcw, Sparkles, Ticket, Users } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
@@ -19,7 +19,7 @@ import { audioOn, prefetchSfx, sfx, unlock, vib } from "@/lib/sfx";
 import { api } from "@/lib/supabase/browser";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
-import { GATE_SHORT, GATE_TEXT, GATE_TITLE, NIGHT_CAP, type Gate } from "@/lib/rules";
+import { EVENT_CELL, GATE_SHORT, GATE_TEXT, GATE_TITLE, NIGHT_CAP, type Gate } from "@/lib/rules";
 import { OPEN_LABEL, TOILET_SOURCE, cellCenter, nearestToilet, walkUrl, type ToiletCollection, type ToiletFeature } from "@/lib/toilets";
 
 type Got = {
@@ -46,7 +46,7 @@ type Ok = {
   crowd?: Crowd;
   cell?: { n: number; target: number };
 };
-type Fail = { code: string; message: string; bin?: { label: string } };
+type Fail = { code: string; message: string; bin?: { label: string }; fresh?: boolean; stale?: boolean };
 
 export default function BinView() {
   const { id } = useParams<{ id: string }>();
@@ -62,7 +62,7 @@ export default function BinView() {
         if (r.ok) {
           setOk(r.data);
           setFail(null);
-        } else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인증하지 못했어요", bin: r.data.bin });
+        } else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인증하지 못했어요", bin: r.data.bin, fresh: r.data.fresh, stale: r.data.stale });
       }),
     [id, t],
   );
@@ -203,11 +203,11 @@ export default function BinView() {
           >
             <MapPinned className="h-5 w-5" /> 반딧불 맵에서 보기
           </Link>
+          <Link href="/wallet" className="mx-auto mt-3 flex h-12 w-full max-w-sm items-center justify-center gap-2 rounded-[12px] border-[1.5px] border-lime text-[15.5px] font-extrabold text-lime" data-testid="bin-to-wallet">
+            <Ticket className="h-5 w-5" /> 모은 포인트로 골목 쿠폰 받기
+          </Link>
           <Link href="/capture" className="mx-auto mt-3 flex h-12 w-full max-w-sm items-center justify-center rounded-[12px] border border-white/25 text-[15px] font-bold text-on-dark">
             또 줍기
-          </Link>
-          <Link href="/wallet" className="mx-auto mt-3 block w-full max-w-sm text-center text-[14px] font-bold text-lime underline underline-offset-4" data-testid="bin-to-wallet">
-            모은 포인트로 골목 쿠폰 받기
           </Link>
         </section>
       )}
@@ -218,6 +218,21 @@ export default function BinView() {
             <p className="font-head text-[22px] text-white">{fail.code === "no_pending" ? "인증할 줍기가 없어요" : "인증하지 못했어요"}</p>
             <p className="mt-2 text-[15px] leading-relaxed text-on-dark">{fail.message}</p>
             {fail.bin && <p className="mt-2 text-[13px] text-on-dark2">수거함: {fail.bin.label}</p>}
+            {fail.code === "no_pending" && (fail.fresh || fail.stale) && (
+              <p className="mt-3 border-t border-white/15 pt-3 text-[13.5px] leading-relaxed text-on-dark2" data-testid="bin-help" data-why={fail.fresh ? "fresh" : "stale"}>
+                {fail.fresh ? (
+                  <>
+                    <b className="block text-[14.5px] text-white">방금 찍었는데 이 화면이 나왔나요?</b>
+                    줍파민을 처음 연 앱(카카오톡, 네이버 등)과 지금 이 브라우저가 달라서 그래요. 아래 단추로 여기서 시작해 한 번만 다시 찍고, 이 QR을 다시 찍으면 돼요.
+                  </>
+                ) : (
+                  <>
+                    <b className="block text-[14.5px] text-white">찍은 지 2시간이 지난 줍기예요</b>
+                    오래된 줍기는 인증되지 않아요. 한 번 더 찍고 바로 넣어 주세요.
+                  </>
+                )}
+              </p>
+            )}
           </div>
           {canRetry ? (
             <button
@@ -232,10 +247,11 @@ export default function BinView() {
             </button>
           ) : (
             <Link
-              href="/capture"
+              href={fail.fresh ? "/join?next=/capture" : "/capture"}
               className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink"
+              data-testid="bin-to-capture"
             >
-              <Camera className="h-5 w-5" /> 줍기 촬영 →
+              <Camera className="h-5 w-5" /> {fail.fresh ? "여기서 시작하기 →" : "줍기 촬영 →"}
             </Link>
           )}
         </section>
@@ -328,7 +344,7 @@ function Gates({ ok }: { ok: Ok }) {
           </p>
         </div>
       ))}
-      {cell && !kinds.includes("off_hours") && (
+      {cell && cell.target < EVENT_CELL && !kinds.includes("off_hours") && (
         <div className="rounded-[14px] bg-white/[0.05] px-4 py-2.5" data-testid="bin-cell" data-n={cell.n} data-target={cell.target}>
           <p className="flex items-center gap-1 text-[12.5px] font-bold text-on-dark2">
             이 칸 오늘 밤

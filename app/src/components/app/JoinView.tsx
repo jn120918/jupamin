@@ -2,15 +2,28 @@
 // QR 진입: 익명 로그인 → (초대 링크면 그 크루에 합류) 아니면 새 크루 자동 생성 → 반딧불 맵으로
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { preconnect } from "react-dom";
-import { Check, Link2, RotateCcw } from "lucide-react";
+import { Check, ExternalLink, Link2, RotateCcw } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { joinOrCreate, type Me } from "@/lib/me";
 import { CROWDED } from "@/lib/supabase/browser";
 
+// 카카오톡·네이버·인스타그램 같은 앱 안 브라우저로 들어오면, 나중에 폰 카메라로 찍은 수거함 QR 은 기본 브라우저에서 열려 다른 사람이 된다.
+// 그래서 입장 때 기본 브라우저로 옮겨 가게 안내한다(카카오톡과 안드로이드는 단추, 아이폰의 다른 앱은 글로).
+const INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i;
+const noSub = () => () => {};
+function outLink(ua: string, url: string) {
+  if (/KAKAOTALK/i.test(ua)) return `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+  if (/Android/i.test(ua)) return `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+  return null;
+}
+
 export default function JoinView() {
   const sp = useSearchParams();
+  const ua = useSyncExternalStore(noSub, () => navigator.userAgent, () => "");
+  const inapp = INAPP.test(ua);
+  const out = inapp ? outLink(ua, typeof location === "undefined" ? "" : location.href) : null;
   const invite = sp.get("crew");
   const n = sp.get("next");
   const next = n && /^\/(?![/\\])/.test(n) ? n : "/map"; // 바깥 주소로는 보내지 않음
@@ -100,6 +113,20 @@ export default function JoinView() {
       </section>
 
       <div className="relative mt-8 flex flex-col gap-3">
+        {inapp && (
+          <div className="rounded-[14px] border-[1.5px] border-coral bg-coral/15 px-4 py-3" data-testid="join-inapp">
+            <p className="text-[14px] leading-snug text-on-dark">
+              <b className="block text-[15px] text-white">기본 브라우저에서 열어 주세요</b>
+              지금은 다른 앱 안에서 열렸어요. 이대로 하면 수거함 QR을 찍을 때 줍기가 이어지지 않아요.
+              {!out && " 화면 메뉴에서 'Safari로 열기'나 '다른 브라우저로 열기'를 눌러 주세요."}
+            </p>
+            {out && (
+              <a href={out} className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-[11px] bg-white text-[14.5px] font-extrabold text-ink" data-testid="join-out">
+                <ExternalLink className="h-4 w-4" /> 기본 브라우저로 열기
+              </a>
+            )}
+          </div>
+        )}
         <Link
           href={next}
           aria-disabled={!me}

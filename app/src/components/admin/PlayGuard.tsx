@@ -61,14 +61,14 @@ export default function PlayGuard({ code }: { code: string }) {
           <b className="text-[17px] text-white">보상 시간</b>
           <InfoTip label="보상 시간 안내" title="보상 시간" test="admin-rules-info">
             점수는 밤 {REWARD_FROM - 12}시부터 새벽 {REWARD_TO}시까지 찍은 줍기에만 줘요. 레이드 중이거나 행사로 열어 두면 시간과 상관없이 줘요. 밖에서 주운 것도 기록과 도감에는
-            남아요. 한 사람은 하룻밤 {NIGHT_CAP}개까지예요.
+            남아요. 한 사람은 하룻밤 {NIGHT_CAP}개까지예요. 24시간 열기는 본선처럼 하루 내내 하는 행사용이라, 열어 둔 동안은 칸 몫도 넉넉히 풀어요(한 곳에 사람이 몰려도 0점이 되지 않게).
           </InfoTip>
           {rules && <span className={`chip ml-auto ${rules.open ? "chip-lime" : "chip-od"}`}>{rules.open ? "점수 주는 중" : "기록만"}</span>}
         </div>
         <p className="mt-3 text-[15px] text-on-dark2" data-testid="admin-rules-state">
           {!rules ? "불러오는 중…" : rules.open ? `${WHY[rules.why!]}, ${hhOf(rules.until!)}까지` : `다음 보상 시간은 ${hhOf(rules.next!)}부터예요`}
         </p>
-        <div className="mt-3 grid grid-cols-4 gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-2">
           {EVENT_MINUTES.map((m) => (
             <button
               key={m}

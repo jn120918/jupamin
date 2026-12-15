@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CELL_MAX, CELL_MIN, NIGHT_CAP, hhOf, inNight, nextKst, rewardsAt } from "../src/lib/rules";
+import { CELL_MAX, CELL_MIN, EVENT_CELL, NIGHT_CAP, hhOf, inNight, isEventDay, nextKst, rewardRules, rewardsAt } from "../src/lib/rules";
 import { maxInWindow, watchList, type WatchPickup } from "../src/lib/watch";
 import { ADMIN, FIX, HAS_BINS, binPath, openRewards } from "./helpers";
 
@@ -27,6 +27,17 @@ test.describe("규칙 계산", () => {
     const night = kst("2026-12-18T23:30:00");
     expect(rewardsAt(night, null, null)).toMatchObject({ open: true, why: "night", until: kst("2026-12-19T03:00:00") });
     expect(rewardsAt(night, null, kst("2026-12-19T04:00:00"))).toMatchObject({ why: "night", until: kst("2026-12-19T04:00:00") });
+  });
+  test("하루 내내 연 행사만 칸 몫을 넉넉히", () => {
+    const now = kst("2026-12-18T15:00:00");
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const H = 3600_000;
+    expect(isEventDay(iso(now - 60_000), iso(now + 24 * H - 60_000), now)).toBe(true); // 24시간 열기
+    expect(isEventDay(iso(now - 60_000), iso(now + 4 * H), now)).toBe(false); // 4시간 열기(시연·테스트)는 평소 몫
+    expect(isEventDay(iso(now - 20 * H), iso(now - 1), now)).toBe(false); // 이미 끝남
+    expect(isEventDay(null, iso(now + 24 * H), now)).toBe(false);
+    expect(rewardRules()).toMatchObject({ cellMin: CELL_MIN, cellMax: CELL_MAX });
+    expect(rewardRules(true)).toMatchObject({ cellMin: EVENT_CELL, cellMax: EVENT_CELL, nightCap: NIGHT_CAP });
   });
   test("시각 표시", () => {
     for (const [t, want] of [["21:00", "밤 9시"], ["03:00", "새벽 3시"], ["00:00", "새벽 12시"], ["12:00", "낮 12시"], ["14:00", "낮 2시"], ["09:00", "아침 9시"], ["14:07", "14:07"]] as const) {
@@ -58,7 +69,7 @@ test("운영 API 는 암호가 있어야 하고 값 검사를 한다", async ({ 
   expect(Object.keys(pub).sort()).toEqual(["next", "now", "open", "until", "why"]);
   test.skip(!ADMIN, "ADMIN_PASSCODE 없음");
   const headers = { "x-admin-key": ADMIN };
-  for (const minutes of [5, -60, "60", 99999, null]) {
+  for (const minutes of [5, -60, "60", 99999, 2880, null]) {
     expect((await request.post("/api/admin/rules", { headers, data: { minutes } })).status(), String(minutes)).toBe(400);
   }
   const w = await (await request.get("/api/admin/watch", { headers })).json();

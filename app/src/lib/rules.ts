@@ -2,6 +2,7 @@
 //   ① 보상 시간: 사진을 찍은 시각이 밤 21시~새벽 3시일 때만 점수. 레이드 중이거나 운영자가 '행사 보상 시간'을 열면 언제나.
 //   ② 1인 하룻밤 상한: 점수를 받는 줍기는 하룻밤(한국 시각 06시 기준) NIGHT_CAP 개까지.
 //   ③ 칸 몫(칸 청결도 비례): 칸마다 하룻밤 점수를 주는 쓰레기 몫 = 위험 기본값 × CELL_PER_RISK(최소·최대). 다 치운 칸에 더 넣어도 점수 없음.
+//      운영자가 행사 보상 시간을 하루 내내(EVENT_DAY_MS 이상) 열어 둔 동안은 EVENT_CELL(본선 부스처럼 한 곳에 수십 명이 몰려도 바닥나지 않게).
 //   ④ 생활 쓰레기(종량제 봉투 등)와 ⑤ 같은 사진 다시 올리기는 인식 API 가 막는다(photo-server.ts). 계산은 서버(collect_pickups)가 한다.
 
 export const REWARD_FROM = 21;
@@ -10,14 +11,28 @@ export const NIGHT_CAP = 30;
 export const CELL_PER_RISK = 3;
 export const CELL_MIN = 20;
 export const CELL_MAX = 120;
-/** 한 번에 열 수 있는 행사 보상 시간(분) */
-export const EVENT_MINUTES = [60, 120, 240] as const;
+/** 한 번에 열 수 있는 행사 보상 시간(분) — 1440 = 본선처럼 하루 내내 여는 행사용 */
+export const EVENT_MINUTES = [60, 120, 240, 1440] as const;
+/** 하루 내내 연 행사의 칸 몫 — 한 곳에 사람이 몰리는 행사(본선 부스)에서 몫이 바닥나 모두 0점이 되지 않게 넉넉히 */
+export const EVENT_CELL = 1000;
+/** 이만큼 길게 연 행사 보상 시간만 '하루 내내 연 행사'로 본다(24시간 단추). 1·2·4시간은 평소 칸 몫 */
+export const EVENT_DAY_MS = 12 * 3600_000;
+
+/** 지금 하루 내내 연 행사 중인가 — play_rules 의 open_from · open_until */
+export function isEventDay(from: string | null | undefined, until: string | null | undefined, now: number) {
+  if (!from || !until) return false;
+  const f = Date.parse(from);
+  const u = Date.parse(until);
+  return u > now && u - f >= EVENT_DAY_MS;
+}
 
 export type Gate = "off_hours" | "night_cap" | "cell_full";
 
-/** 서버 점수 함수에 넘기는 규칙 숫자(scoreRules 와 합쳐서) */
-export function rewardRules() {
-  return { rewardFrom: REWARD_FROM, rewardTo: REWARD_TO, nightCap: NIGHT_CAP, cellPerRisk: CELL_PER_RISK, cellMin: CELL_MIN, cellMax: CELL_MAX };
+/** 서버 점수 함수에 넘기는 규칙 숫자(scoreRules 와 합쳐서) — eventDay: 하루 내내 연 행사 중(isEventDay) */
+export function rewardRules(eventDay = false) {
+  const cellMin = eventDay ? EVENT_CELL : CELL_MIN;
+  const cellMax = eventDay ? EVENT_CELL : CELL_MAX;
+  return { rewardFrom: REWARD_FROM, rewardTo: REWARD_TO, nightCap: NIGHT_CAP, cellPerRisk: CELL_PER_RISK, cellMin, cellMax };
 }
 
 const KST = 9 * 3600_000;

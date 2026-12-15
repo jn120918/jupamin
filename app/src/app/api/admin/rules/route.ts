@@ -1,4 +1,4 @@
-// 운영자: 행사 보상 시간 보기(GET) · 열기/닫기(POST { minutes: 60·120·240 또는 0 }). 머리글 x-admin-key 필요.
+// 운영자: 행사 보상 시간 보기(GET) · 열기/닫기(POST { minutes: 60·120·240·1440 또는 0 }). 머리글 x-admin-key 필요.
 // 열어 두면 밤이 아니어도 점수를 준다(본선 시연·낮 행사용). 시간이 지나면 저절로 닫힌다.
 import { isAdmin } from "@/lib/admin";
 import { getRewards } from "@/lib/rewards-server";
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { minutes?: unknown } | null;
   const minutes = body?.minutes;
   if (minutes !== 0 && !(EVENT_MINUTES as readonly unknown[]).includes(minutes)) {
-    return json({ code: "bad_minutes", message: "여는 시간은 1·2·4시간 중 하나예요" }, 400);
+    return json({ code: "bad_minutes", message: "여는 시간은 1·2·4·24시간 중 하나예요" }, 400);
   }
   const db = supabaseAdmin();
   const now = new Date();

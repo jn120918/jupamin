@@ -186,7 +186,7 @@ export default function WalletView() {
                           <span className={`font-num flex-none ${bal >= COST.treat ? "text-lime" : "text-on-dark3"}`}>{s.offers[1].cost}P</span>
                         </span>
                       </span>
-                      <span className={`grid h-10 min-w-[64px] place-items-center rounded-[11px] px-2.5 text-[13.5px] font-extrabold whitespace-nowrap ${ok ? "bg-lime/15 text-lime" : "border border-white/20 text-on-dark2"}`}>
+                      <span className={`grid h-10 min-w-[64px] place-items-center rounded-[11px] px-2.5 text-[13.5px] font-extrabold whitespace-nowrap ${ok ? "bg-lime text-ink" : "border border-white/20 text-on-dark2"}`}>
                         {!w ? "…" : ok ? "받기" : `${COST.discount - bal}P 더`}
                       </span>
                     </button>
