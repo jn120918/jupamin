@@ -307,14 +307,18 @@ export default function StageView() {
                       <ItemIcon name={it.icon} className="h-6 w-6 text-lime" />
                     )}
                   </span>
-                  <div className="min-w-0 leading-tight">
+                  <div className="min-w-0 flex-1 leading-tight">
                     <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "크루"}</p>
                     <p className="truncate text-[15px] text-on-dark2">
-                      {kb ? (e.evolved ? <b className="text-lime">{kb.evo} 진화!</b> : `${kb.name} 정화`) : it.name} · {e.road ?? "골목"} ·{" "}
-                      {ago(now - Date.parse(e.created_at))}
+                      {kb ? (e.evolved ? <b className="text-lime">{kb.evo} 진화!</b> : `${kb.name} 정화`) : it.name} · {e.road ?? "골목"}
                     </p>
                   </div>
-                  <b className={`ml-auto flex-none ${e.points ? "font-num text-[24px] text-lime" : "text-[15px] text-on-dark3"}`}>{e.points ? `+${e.points}` : "기록"}</b>
+                  <div className="flex flex-none flex-col items-end leading-tight">
+                    <b className={e.points ? "font-num text-[24px] text-lime" : "text-[15px] text-on-dark3"}>{e.points ? `+${e.points}` : "기록"}</b>
+                    <span className="text-[13px] font-bold text-on-dark3" data-testid="stage-feed-ago">
+                      {ago(now - Date.parse(e.created_at))}
+                    </span>
+                  </div>
                 </li>
               );
             })}

@@ -12,6 +12,9 @@ setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
 // 바탕 지도: OpenFreeMap 어두운 스타일(키 불필요, OpenStreetMap 데이터)
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 
+// 차지 이름표와 칸 가운데 사이 틈(px) — 이름표는 칸 위(겹치면 아래·옆)에 놓는다
+const LABEL_GAP = 14;
+
 // lucide 'flag' 아이콘(차지 이름표)
 const FLAG_SVG =
   '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg>';
@@ -43,6 +46,10 @@ type Props = {
   fitIds?: string[];
   /** 공중화장실 점(흰 점 = 밤에 염, 회색 = 밤엔 닫음) — 누르면 이름·개방 시간 */
   toilets?: ToiletCollection | null;
+  /** padding 이 바뀌면 다시 맞춤(참여자 맵: 위 카드·아래 순위의 실제 높이를 재서 넘김). 손으로 움직였거나 켜진 칸으로 옮겨 갔으면 그대로 둠 */
+  refitOnPadding?: boolean;
+  /** 오른쪽 아래 출처(ⓘ) 단추를 바닥에서 이만큼 올림(아래 카드에 가리지 않게) */
+  ctrlBottom?: number;
 };
 
 const EMPTY = { type: "FeatureCollection", features: [] } as never;
@@ -74,11 +81,14 @@ export default function RiskMap({
   interactive = true,
   fitIds = [],
   toilets = null,
+  refitOnPadding = false,
+  ctrlBottom,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const loaded = useRef(false);
   const markers = useRef(new Map<string, Marker>());
+  const moved = useRef(false); // 손으로 움직였거나 켜진 칸으로 옮겨 감 → padding 이 바뀌어도 다시 맞추지 않음
   const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds });
   // 지도 이벤트 안에서 쓸 최신 값(렌더가 끝난 뒤 맞춤)
   useEffect(() => {
@@ -98,7 +108,10 @@ export default function RiskMap({
     if (!m || !loaded.current) return;
     m.setFilter("pulse", ["==", ["get", "id"], id]);
     const f = data.features.find((x) => x.properties.id === id);
-    if (f && latest.current.pulseMove) m.easeTo({ center: centroidOf(f), zoom: Math.max(m.getZoom(), 16.2), duration: 900 });
+    if (f && latest.current.pulseMove) {
+      moved.current = true;
+      m.easeTo({ center: centroidOf(f), zoom: Math.max(m.getZoom(), 16.2), duration: 900 });
+    }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t0 = performance.now();
     const tick = (t: number) => {
@@ -133,7 +146,7 @@ export default function RiskMap({
         const el = document.createElement("div");
         el.className = "map-label";
         el.dataset.cell = id;
-        mk = new Marker({ element: el, anchor: "bottom", offset: [0, -14] }).setLngLat(centroidOf(f)).addTo(m);
+        mk = new Marker({ element: el, anchor: "center", offset: [0, -(LABEL_GAP + 17)] }).setLngLat(centroidOf(f)).addTo(m);
         markers.current.set(id, mk);
       }
       const el = mk.getElement();
@@ -141,6 +154,31 @@ export default function RiskMap({
       label.textContent = text;
       el.innerHTML = FLAG_SVG;
       el.appendChild(label);
+    }
+    placeLabels();
+  }
+
+  // 이름표끼리 겹치지 않게: 위쪽부터(같은 높이면 왼쪽부터) 차례로, 먼저 놓인 이름표와 부딪히지 않는 첫 자리 — 칸 위 → 칸 아래 → 옆으로 비켜 위·아래
+  function placeLabels() {
+    const m = map.current;
+    if (!m || !loaded.current || !markers.current.size) return;
+    type Box = { x0: number; y0: number; x1: number; y1: number };
+    type Spot = [number, number, string];
+    const placed: Box[] = [];
+    const hits = (a: Box) => placed.some((b) => a.x0 < b.x1 + 6 && b.x0 < a.x1 + 6 && a.y0 < b.y1 + 4 && b.y0 < a.y1 + 4);
+    const items = [...markers.current.values()]
+      .map((mk) => ({ mk, p: m.project(mk.getLngLat()), w: mk.getElement().offsetWidth, h: mk.getElement().offsetHeight }))
+      .sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);
+    for (const { mk, p, w, h } of items) {
+      const up = -(LABEL_GAP + h / 2);
+      const down = LABEL_GAP + h / 2;
+      const side = w / 2 + 8;
+      const spots: Spot[] = [[0, up, "up"], [0, down, "down"], [-side, up, "up-left"], [side, up, "up-right"], [-side, down, "down-left"], [side, down, "down-right"]];
+      const boxAt = ([dx, dy]: Spot): Box => ({ x0: p.x + dx - w / 2, x1: p.x + dx + w / 2, y0: p.y + dy - h / 2, y1: p.y + dy + h / 2 });
+      const pick = spots.find((s) => !hits(boxAt(s))) ?? spots[0];
+      placed.push(boxAt(pick));
+      mk.setOffset([pick[0], pick[1]]);
+      mk.getElement().dataset.place = pick[2];
     }
   }
 
@@ -272,10 +310,18 @@ export default function RiskMap({
         const id = e.features?.[0]?.properties?.id;
         if (typeof id === "string") latest.current.onSelect(id);
       });
+      // 손으로 움직이면 기억(이후 padding 이 바뀌어도 다시 맞추지 않음) · 지도 크기·확대가 바뀌면 이름표 자리 다시
+      m.on("dragstart", () => (moved.current = true));
+      m.on("zoomstart", (e) => {
+        if (e.originalEvent) moved.current = true;
+      });
+      m.on("moveend", () => placeLabels());
+      m.on("resize", () => placeLabels());
+      void document.fonts?.ready.then(() => placeLabels()); // 글꼴이 늦게 오면 이름표 폭이 바뀜
       // 출처 상자는 접힌 (i) 버튼으로 시작(아래 패널에 출처 문구가 늘 보임)
       box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       loaded.current = true;
-      if (latest.current.fitIds.length) m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 0 });
+      if (latest.current.fitIds.length || refitOnPadding) m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 0 });
       syncLabels();
       latest.current.onReady();
       if (latest.current.pulseId) pulse(latest.current.pulseId);
@@ -330,6 +376,21 @@ export default function RiskMap({
     m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
+
+  // 아래 카드 높이가 바뀌면(참여자 맵) 칸이 카드 사이에 다 보이게 다시 맞춤
+  const padKey = `${padding.top},${padding.bottom},${padding.left},${padding.right}`;
+  useEffect(() => {
+    const m = map.current;
+    if (!refitOnPadding || !m || !loaded.current || moved.current) return;
+    m.fitBounds(boundsNow(), { padding: latest.current.padding, duration: 300 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [padKey]);
+
+  // 출처(ⓘ) 단추를 아래 카드 위로
+  useEffect(() => {
+    const el = box.current?.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+    if (el && ctrlBottom != null) el.style.bottom = `${Math.max(0, Math.round(ctrlBottom))}px`;
+  }, [ctrlBottom]);
 
   // 이름표
   const labelKey = JSON.stringify(labels ?? {});

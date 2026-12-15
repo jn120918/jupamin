@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Flag, Timer } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
@@ -17,7 +17,9 @@ import { fmtClock, loadActiveRaid, loadBoard, loadCells, phaseOf, remainingMs, u
 import { riskAt, type RiskCollection } from "@/lib/risk";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false });
-const PAD = { top: 320, bottom: 160, left: 24, right: 24 }; // 퀘스트 카드(+레이드 띠) 아래 · 순위 위에 칸이 다 보이게
+// 지도 여백: 처음 값. 화면이 뜨면 위 카드(+레이드 띠)와 아래 순위 카드의 실제 높이를 재서 칸이 그 사이에 다 보이게 바꾼다
+const DEFAULT_PAD = { top: 320, bottom: 160, left: 24, right: 24 };
+const MIN_MAP = 140; // 카드 사이에 지도가 적어도 이만큼은 보이게(모자라면 아래 순위 카드 쪽 여백부터 줄임)
 
 /** 19~23시는 밤, 0~5시는 새벽 */
 const nightHourLabel = (h: number) => (h >= 18 ? `밤 ${h - 12}시` : `새벽 ${h || 12}시`);
@@ -45,6 +47,35 @@ export default function MapView() {
   const live = useLive();
   const liveK = live?.areas.kondae;
   const rewards = useRewards(); // 지금 점수를 주는 때인가
+  // 위 카드 · 아래 순위 카드의 실제 높이 → 지도 여백
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const questRef = useRef<HTMLElement>(null);
+  const leagueRef = useRef<HTMLElement>(null);
+  const [pad, setPad] = useState(DEFAULT_PAD);
+  const [ctrl, setCtrl] = useState(DEFAULT_PAD.bottom - 16); // 출처(ⓘ) 단추 높이: 순위 카드 바로 위(좁은 화면에서 여백을 줄여도 카드에 겹치지 않게)
+  useEffect(() => {
+    const w = wrapRef.current;
+    const q = questRef.current;
+    const l = leagueRef.current;
+    if (!w || !q) return;
+    const measure = () => {
+      const H = w.clientHeight;
+      if (!H) return;
+      let top = q.offsetTop + q.offsetHeight + 12;
+      let bottom = l && l.offsetParent ? H - l.offsetTop + 12 : 20; // 낮은 화면에선 순위 카드가 숨음
+      if (H - top - bottom < MIN_MAP) bottom = Math.max(20, H - top - MIN_MAP);
+      if (H - top - bottom < MIN_MAP) top = Math.max(60, H - bottom - MIN_MAP);
+      setPad((p) => (Math.abs(p.top - top) < 4 && Math.abs(p.bottom - bottom) < 4 ? p : { top, bottom, left: 24, right: 24 }));
+      const c = l && l.offsetParent ? H - l.offsetTop - 4 : 0;
+      setCtrl((v) => (Math.abs(v - c) < 2 ? v : c));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(w);
+    ro.observe(q);
+    if (l) ro.observe(l);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     fetch("/data/risk.geojson").then((r) => r.json()).then(setData).catch(() => setData(null));
@@ -106,14 +137,16 @@ export default function MapView() {
 
   return (
     <AppShell me={me} points={mine?.points ?? 0} overlay>
-      <div className="absolute inset-0" data-testid="map-page" data-ready={ready ? "1" : "0"} data-lit={lit.length}>
+      <div ref={wrapRef} className="absolute inset-0" data-testid="map-page" data-ready={ready ? "1" : "0"} data-lit={lit.length} data-pad-top={pad.top} data-pad-bottom={pad.bottom}>
         {data && (
           <RiskMap
             data={data}
             area="kondae"
             hour={hour}
             focusId={top?.properties.id ?? null}
-            padding={PAD}
+            padding={pad}
+            refitOnPadding
+            ctrlBottom={ctrl}
             onSelect={() => {}}
             onReady={() => {
               setReady(true);
@@ -126,7 +159,7 @@ export default function MapView() {
       </div>
 
       {/* 오늘의 퀘스트 */}
-      <section className="pointer-events-none absolute inset-x-0 top-12 z-10 px-3">
+      <section ref={questRef} className="pointer-events-none absolute inset-x-0 top-12 z-10 px-3">
         {raid && phase === "live" && (
           <div
             className="pointer-events-auto mb-2 flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-coral bg-ink/90 px-3"
@@ -144,20 +177,16 @@ export default function MapView() {
             </span>
           </div>
         )}
-        {raid && phase === "ended" && (
+        {raid && phase === "ended" && raidBoard.length > 0 && (
           <div
-            className="pointer-events-auto mb-2 flex h-12 items-center gap-2 rounded-[14px] bg-lime px-3 text-ink"
+            className="pointer-events-auto mb-2 flex h-11 items-center gap-2 rounded-[14px] border-[1.5px] border-lime/60 bg-ink/90 px-3 text-white"
             data-testid="map-raid-bar"
             data-phase="ended"
           >
-            <Flag className="h-4 w-4 flex-none" />
-            <b className="truncate text-[14.5px]">레이드 종료</b>
-            <span className="ml-auto truncate text-[14px] font-extrabold" data-testid="map-raid-result">
-              {myRaidRank > 0
-                ? `우리 크루 ${myRaidRank}위 · ${raidBoard[myRaidRank - 1].points}점`
-                : raidBoard[0]
-                  ? `1위 ${raidBoard[0].name}`
-                  : "참여 크루 없음"}
+            <Flag className="h-4 w-4 flex-none text-lime" />
+            <b className="truncate text-[14px]">레이드 종료</b>
+            <span className="ml-auto truncate text-[14px] font-extrabold text-lime" data-testid="map-raid-result">
+              {myRaidRank > 0 ? `우리 크루 ${myRaidRank}위 · ${raidBoard[myRaidRank - 1].points}점` : `1위 ${raidBoard[0].name}`}
             </span>
           </div>
         )}
@@ -179,27 +208,30 @@ export default function MapView() {
             <div className="mt-2.5 border-t border-white/10 pt-2" data-testid="live-hint">
               <p className="flex items-center gap-1.5 text-[13px] text-on-dark2" data-testid="live-now" data-level={liveK.now.level}>
                 <span className="h-2 w-2 flex-none rounded-full" style={{ background: CONGEST_COLOR[liveK.now.level], boxShadow: `0 0 8px ${CONGEST_COLOR[liveK.now.level]}` }} />
-                <span className="truncate">
-                  {liveK.place} 지금 <b className="text-white">{liveK.now.level}</b>
+                <span className="min-w-0 truncate">{liveK.place}</span>
+                <span className="flex-none">
+                  지금 <b className="text-white">{liveK.now.level}</b>
                 </span>
                 {CROWD_MULT[liveK.now.level] > 1 && (
                   <span className="chip chip-coral h-6 flex-none px-2 text-[12px]" data-testid="live-mult" data-mult={CROWD_MULT[liveK.now.level]}>
                     점수 ×{CROWD_MULT[liveK.now.level]}
                   </span>
                 )}
-                <span className="ml-auto flex-none">
+                {liveK.dispersal && (
+                  <span className="ml-auto flex-none text-[12.5px] font-bold text-lime" data-testid="live-chance">
+                    {nightHourLabel(hourOf(liveK.dispersal.to))} 줍기 찬스
+                  </span>
+                )}
+                <span className={`${liveK.dispersal ? "" : "ml-auto "}flex-none`}>
                   <InfoTip label="실시간 인파 안내" title="실시간 인파" test="live-info">
                     {hhmm(liveK.now.at)} 기준 {liveK.place}에 {fmtPop(liveK.now.min, liveK.now.max)}이 있어요. 붐빌 때 수거함에 넣으면 기본 점수가 1.5배, 아주 붐비면 2배예요.
-                    {liveK.dispersal ? ` 해산 시각은 앞으로 12시간 인구 예측에서 사람이 가장 많이 빠지는 때예요.` : ""}
+                    {liveK.dispersal
+                      ? ` ${nightHourLabel(hourOf(liveK.dispersal.to))}쯤 사람들이 빠져요. 그때가 줍기 찬스! 이 시각은 앞으로 12시간 인구 예측에서 사람이 가장 많이 빠지는 때예요.`
+                      : ""}
                     <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {LIVE_SOURCE}</span>
                   </InfoTip>
                 </span>
               </p>
-              {liveK.dispersal && (
-                <p className="mt-0.5 text-[12.5px] text-on-dark3">
-                  {nightHourLabel(hourOf(liveK.dispersal.to))}쯤 사람들이 빠져요. 그때가 줍기 찬스!
-                </p>
-              )}
             </div>
           )}
           <Link
@@ -218,7 +250,7 @@ export default function MapView() {
       </section>
 
       {/* 크루 리그 */}
-      <section className="absolute inset-x-0 bottom-2 z-10 px-3 [@media(max-height:600px)]:hidden">
+      <section ref={leagueRef} className="absolute inset-x-0 bottom-2 z-10 px-3 [@media(max-height:600px)]:hidden">
         <div className="glass rounded-[18px] px-3 py-2.5" data-testid="league" data-mode={inRaid ? "raid" : "all"}>
           <div className="mb-1 flex items-center px-1 text-[12.5px] font-bold text-on-dark2">
             {inRaid ? "레이드 순위" : "크루 리그"} <span className="ml-auto">칸 · 점수</span>
