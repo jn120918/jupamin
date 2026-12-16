@@ -367,6 +367,21 @@ input[type="range"].hour-range::-moz-range-thumb {
   50% { transform: translate(-50%, -50%) scale(0.35); }
 }
 .ring-pulse { animation: ring-pulse 1.4s linear infinite; }
+/* 수거함 QR 찍기: 육각 조준창이 숨 쉬고 안에서 빛줄기가 위아래로 훑음 · 기다리는 줍깨비가 통통 */
+@keyframes scan-beam {
+  from { top: -30%; }
+  to { top: 100%; }
+}
+.scan-beam { animation: scan-beam 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes scan-breathe {
+  50% { opacity: 0.55; }
+}
+.scan-breathe { animation: scan-breathe 1.7s ease-in-out infinite; }
+@keyframes scan-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+.scan-hop { animation: scan-hop 1.2s ease-in-out infinite; }
 /* 던지기 패드: 위로 튕기라는 화살표 */
 @keyframes chev-up {
   0% { opacity: 0; transform: translateY(8px); }

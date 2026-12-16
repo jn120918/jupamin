@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readBinQr } from "../src/lib/bin-qr";
 import { CELL_MAX, CELL_MIN, EVENT_CELL, NIGHT_CAP, hhOf, inNight, isEventDay, nextKst, rewardRules, rewardsAt } from "../src/lib/rules";
 import { maxInWindow, watchList, type WatchPickup } from "../src/lib/watch";
 import { ADMIN, FIX, HAS_BINS, binPath, openRewards } from "./helpers";
@@ -8,6 +9,15 @@ import { ADMIN, FIX, HAS_BINS, binPath, openRewards } from "./helpers";
 const kst = (s: string) => Date.parse(`${s}+09:00`);
 
 test.describe("규칙 계산", () => {
+  test("앱 안 QR 찍기: 수거함 QR 만 /bin 으로", () => {
+    expect(readBinQr("https://jupamin.vercel.app/bin/B02?t=0123456789abcdef01234567")).toEqual({ kind: "bin", id: "B02", t: "0123456789abcdef01234567" });
+    expect(readBinQr(" http://localhost:3000/bin/B01/?t=abc ")).toEqual({ kind: "bin", id: "B01", t: "abc" }); // 미리보기·로컬 주소도
+    expect(readBinQr("https://jupamin.vercel.app/join")).toEqual({ kind: "join" });
+    expect(readBinQr("https://jupamin.vercel.app/join?crew=c1")).toEqual({ kind: "join" });
+    for (const bad of ["https://jupamin.vercel.app/bin/B02", "https://jupamin.vercel.app/bin/B02?t=", "https://jupamin.vercel.app/bin/../admin?t=x", "javascript:alert(1)//bin/B01?t=x", "그냥 글", "https://example.com/menu"]) {
+      expect(readBinQr(bad), bad).toEqual({ kind: "other" });
+    }
+  });
   test("보상 시간 21~03시 경계", () => {
     for (const [t, want] of [["20:59:59", false], ["21:00:00", true], ["23:59:59", true], ["00:00:00", true], ["02:59:59", true], ["03:00:00", false], ["12:00:00", false]] as const) {
       expect(inNight(kst(`2026-12-18T${t}`)), t).toBe(want);

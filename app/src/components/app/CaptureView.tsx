@@ -4,7 +4,7 @@
 // 사진이 찍히며 포착(찰칵 + 초점 줌) → 호리병이 포물선으로 날아가 쿵 → 사진이 소용돌이치며 빨려 들고 → 들썩이는 동안 서버 인식(Gemini, 2초 안팎)
 // → 부적 '철썩' 봉인, 또는 탈출(★★ 15% · ★★★ 40%, 한 번만 · 두 번째는 반드시 성공 · '완벽해!'면 탈출 없음).
 // 점수·기록은 사진을 올리는 순간 서버에 저장된다 — 포획은 재미 연출일 뿐 못 잡는 일은 없다. 카메라를 못 쓰면 휴대폰 기본 카메라(파일 입력)로 찍고 같은 연출.
-// 잡은 줍깨비는 흑백(아직 정화 전) — 수거함에 넣으면 컬러, 같은 품목 EVOLVE_AT 번째면 진화. 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만.
+// 잡은 줍깨비는 흑백(아직 정화 전) — 수거함에 넣으면 컬러, 같은 품목 EVOLVE_AT 번째면 진화. 여러 개 주웠으면 다 찍고 수거함 QR 은 한 번만(결과 창 'QR 찍기' → 앱 안에서 읽음, ScanView).
 // 소리(public/sfx · 못 불러오면 합성음)·진동은 오른쪽 위 스피커 버튼으로 끄고 켠다. 동작 줄이기 설정이면 연출 없이 바로 결과.
 // WebGL 을 못 쓰는 기기(또는 3D 를 불러오기 전)는 2D 호리병 연출.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
@@ -18,6 +18,7 @@ import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
+import { pendingChanged } from "@/lib/pending";
 import { hhOf } from "@/lib/rules";
 import { useRewards } from "@/lib/use-rewards";
 import { setSfxOff, sfx, unlock, useSfxOff, vib } from "@/lib/sfx";
@@ -167,7 +168,11 @@ export default function CaptureView() {
       .eq("user_id", me.userId)
       .eq("status", "pending")
       .gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString())
-      .then(({ count }) => ok && setPending(count ?? 1));
+      .then(({ count }) => {
+        if (!ok) return;
+        setPending(count ?? 1);
+        pendingChanged(); // 아래 탭 '수거함 QR' 숫자도 바로
+      });
     return () => {
       ok = false;
     };
@@ -755,23 +760,31 @@ export default function CaptureView() {
                   </div>
                 )}
 
-                <div className="mt-4 flex items-center gap-3 rounded-[14px] border-[1.5px] border-coral bg-coral/20 px-3.5 py-3.5" data-testid="pending-bar">
+                {/* 수거함에 넣고 앱 안에서 QR 찍기(ScanView) — 기본 카메라로 찍으면 다른 브라우저로 열려 줍기 기록이 안 보일 수 있다 */}
+                <Link
+                  href="/scan"
+                  className="mt-4 flex items-center gap-3 rounded-[14px] border-[1.5px] border-coral bg-coral/20 px-3.5 py-3 active:scale-[0.99]"
+                  data-testid="pending-bar"
+                >
                   <QrCode className="h-6 w-6 flex-none text-coral" />
-                  <div className="text-[14px] leading-snug text-white">
+                  <div className="min-w-0 text-[14px] leading-snug text-white">
                     <b className="text-[16px]" data-testid="pending-title">{rewards && !rewards.open ? "지금 넣으면 기록만 남아요" : "수거함에 넣어야 점수!"}</b>
                     <br />
                     <span className="text-[13px] text-on-dark2">
                       {rewards && !rewards.open
                         ? `점수는 ${hhOf(rewards.next!)}부터 찍은 것만 줘요`
                         : pending > 1
-                          ? "다 모아서 수거함 QR을 폰 기본 카메라로 한 번만"
-                          : "수거함에 넣고, 그 QR을 폰 기본 카메라로 찍어요"}
+                          ? "다 모아서 넣고, QR은 한 번만"
+                          : "수거함에 넣고 그 QR을 찍어요"}
                     </span>
                   </div>
-                  <b className="font-num ml-auto text-[26px] text-coral" data-testid="pending-count">
-                    {Math.max(1, pending)}
-                  </b>
-                </div>
+                  <span className="ml-auto flex flex-none items-center gap-1.5 rounded-full bg-coral py-2 pr-2 pl-3.5 text-[14px] font-extrabold whitespace-nowrap text-white" data-testid="scan-cta">
+                    QR 찍기
+                    <b className="font-num grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-[14px] text-coral" data-testid="pending-count">
+                      {Math.max(1, pending)}
+                    </b>
+                  </span>
+                </Link>
               </section>
               <div className="mt-3 grid grid-cols-[1.5fr_1fr] gap-2">
                 <button onClick={again} className="flex h-[52px] items-center justify-center gap-2 rounded-[13px] bg-lime text-[16px] font-extrabold text-ink">

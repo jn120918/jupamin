@@ -1,5 +1,5 @@
 "use client";
-// 수거함 QR(휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
+// 수거함 QR(앱 안 'QR 찍기' ScanView, 또는 휴대폰 기본 카메라) → /bin/[id]?t=서명 → 서버 인증 → 수집 완료 · 칸 밝힘
 // 최근 2시간 대기 줍기를 한꺼번에 인증 — 품목마다 점수, 도감 새 칸이면 '새 도감!', 계열을 다 모으면 세트 완성 띠
 // 도깨비 대장을 톡 누르면(안 눌러도 2.2초 뒤 저절로) '뚝딱!' — 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
 // 어뷰징 대책: 보상 시간 밖 · 하룻밤 상한 · 다 치운 칸이면 점수만 0(기록·도감·정화는 그대로) — 이유를 바로 보여 준다(rules.ts)
@@ -16,6 +16,7 @@ import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
 import { audioOn, prefetchSfx, sfx, unlock, vib } from "@/lib/sfx";
+import { pendingChanged } from "@/lib/pending";
 import { api } from "@/lib/supabase/browser";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
@@ -62,6 +63,7 @@ export default function BinView() {
         if (r.ok) {
           setOk(r.data);
           setFail(null);
+          pendingChanged(); // 다 넣었으니 탭 '수거함 QR' 숫자를 비움
         } else setFail({ code: r.data.code || String(r.status), message: r.data.message || "인증하지 못했어요", bin: r.data.bin, fresh: r.data.fresh, stale: r.data.stale });
       }),
     [id, t],
@@ -223,7 +225,7 @@ export default function BinView() {
                 {fail.fresh ? (
                   <>
                     <b className="block text-[14.5px] text-white">방금 찍었는데 이 화면이 나왔나요?</b>
-                    줍파민을 처음 연 앱(카카오톡, 네이버 등)과 지금 이 브라우저가 달라서 그래요. 아래 단추로 여기서 시작해 한 번만 다시 찍고, 이 QR을 다시 찍으면 돼요.
+                    줍파민을 처음 연 앱(카카오톡, 네이버 등)과 지금 이 브라우저가 달라서 그래요. 줍기를 찍은 그 화면으로 돌아가 <b className="text-white">&apos;QR 찍기&apos;</b>를 누르면 바로 돼요. 여기서 새로 하려면 아래 단추를 누르세요.
                   </>
                 ) : (
                   <>

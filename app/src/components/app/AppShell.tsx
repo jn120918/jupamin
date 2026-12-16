@@ -1,20 +1,35 @@
 "use client";
-// 참여자 화면 틀: 위 크루 띠 + 아래 탭(반딧불 맵 · 줍기 · 도감 · 쿠폰). 덱 12장 휴대폰 시안의 어두운 톤.
+// 참여자 화면 틀: 위 크루 띠 + 아래 탭(반딧불 맵 · 줍기 · 수거함 QR · 도감 · 쿠폰). 덱 12장 휴대폰 시안의 어두운 톤.
+// 수거함 QR 탭은 늘 있고, 수거함을 기다리는 줍기가 있으면 빨간 숫자가 붙는다(줍기 → 수거함 순서가 탭에서 보이게).
+// 촬영·QR 찍기 화면(카메라 화면)에서는 위 띠 오른쪽이 크루 이름 대신 모드 전환(줍기 | 수거함 QR) — 휴대폰 카메라 앱의 사진·동영상 전환처럼.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Camera, Map, Ticket } from "lucide-react";
+import { BookOpen, Camera, Map, QrCode, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Me } from "@/lib/me";
+import { usePending } from "@/lib/pending";
 
 const TABS = [
   { href: "/map", label: "반딧불 맵", Icon: Map },
   { href: "/capture", label: "줍기 촬영", Icon: Camera },
+  { href: "/scan", label: "수거함 QR", Icon: QrCode },
   { href: "/dex", label: "도감", Icon: BookOpen },
   { href: "/wallet", label: "쿠폰", Icon: Ticket },
 ];
 
+function Badge({ n, className = "", id }: { n: number; className?: string; id: string }) {
+  return (
+    <b className={`font-num grid h-[18px] min-w-[18px] place-items-center rounded-full bg-coral px-1 text-[11px] leading-none text-white ${className}`} data-testid={id}>
+      {n > 99 ? "99+" : n}
+    </b>
+  );
+}
+
 export default function AppShell({ me, points, children, overlay = false }: { me: Me | null; points?: number | null; children: ReactNode; overlay?: boolean }) {
-  const path = usePathname();
+  const path = usePathname() ?? "";
+  const cam = path.startsWith("/capture") || path.startsWith("/scan");
+  const { pending } = usePending(me?.userId);
+  const n = pending?.count ?? 0;
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-ink">
       <header
@@ -23,26 +38,54 @@ export default function AppShell({ me, points, children, overlay = false }: { me
       >
         <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
         <span className="font-head text-[18px] text-white">줍파민</span>
-        {me?.crew && (
-          <span className="chip chip-od pointer-events-auto ml-auto max-w-[60%] truncate" data-testid="crew-name">
-            {me.crew.name}
-            {typeof points === "number" && <b className="font-num ml-1 text-lime">{points.toLocaleString()}P</b>}
-          </span>
+        {cam ? (
+          <nav className="pointer-events-auto ml-auto flex rounded-full border border-white/15 bg-ink/75 p-[3px] backdrop-blur" aria-label="카메라 모드" data-testid="mode-switch">
+            {[
+              { href: "/capture", label: "줍기", Icon: Camera },
+              { href: "/scan", label: "수거함 QR", Icon: QrCode },
+            ].map(({ href, label, Icon }) => {
+              const on = path.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  replace
+                  aria-current={on ? "page" : undefined}
+                  className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-extrabold whitespace-nowrap transition-colors ${on ? "bg-lime text-ink" : "text-on-dark2"}`}
+                  data-testid={`mode-${href.slice(1)}`}
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />
+                  {label}
+                  {href === "/scan" && n > 0 && <Badge n={n} id="mode-badge" className="ml-0.5" />}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : (
+          me?.crew && (
+            <span className="chip chip-od pointer-events-auto ml-auto max-w-[60%] truncate" data-testid="crew-name">
+              {me.crew.name}
+              {typeof points === "number" && <b className="font-num ml-1 text-lime">{points.toLocaleString()}P</b>}
+            </span>
+          )
         )}
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>
-      <nav className="z-20 grid grid-cols-4 border-t border-white/10 bg-ink2/95 pb-[env(safe-area-inset-bottom)]" aria-label="메뉴">
+      <nav className="z-20 grid grid-cols-5 border-t border-white/10 bg-ink2/95 pb-[env(safe-area-inset-bottom)]" aria-label="메뉴">
         {TABS.map(({ href, label, Icon }) => {
-          const on = path?.startsWith(href);
+          const on = path.startsWith(href);
+          const count = href === "/scan" ? n : 0;
           return (
             <Link
               key={href}
               href={href}
               data-testid={`tab-${href.slice(1)}`}
-              className={`flex h-[60px] flex-col items-center justify-center gap-1 text-[12.5px] font-bold ${on ? "text-lime" : "text-on-dark3"}`}
+              aria-label={count > 0 ? `${label} — 수거함을 기다리는 줍기 ${count}개` : undefined}
+              className={`relative flex h-[60px] flex-col items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap ${on ? "text-lime" : count > 0 ? "text-white" : "text-on-dark3"}`}
             >
               <Icon className="h-[22px] w-[22px]" strokeWidth={on ? 2.6 : 2} aria-hidden />
               {label}
+              {count > 0 && <Badge n={count} id="tab-badge" className="absolute top-[5px] left-[calc(50%_+_5px)] shadow-[0_0_0_2px_#1a2333,0_0_12px_rgba(255,107,69,0.7)]" />}
             </Link>
           );
         })}
