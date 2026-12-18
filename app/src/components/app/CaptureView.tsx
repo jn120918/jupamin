@@ -442,7 +442,7 @@ export default function CaptureView() {
   const throwing = !!photo && stage !== "fail" && !(stage === "caught" && shown);
   const pageState = stage === "fail" ? "fail" : shown ? "result" : photo ? "busy" : "idle";
   const tint = RARE_COLOR[res?.item.rarity ?? 1];
-  const bounty = res?.bounty && !(rewards && !rewards.open) ? res.bounty : null; // 본가 방 사례금(보상 시간에만)
+  const bounty = res?.bounty && !(rewards && !rewards.open) && !res.bounty.blurry && !res.bounty.copy ? res.bounty : null; // 받을 본가 사례금(보상 시간, 호패가 또렷하고 실제 물건일 때만)
   const flat = gl !== "on"; // 2D 연출(3D 를 못 쓰거나 불러오기 전)
 
   return (
@@ -554,7 +554,7 @@ export default function CaptureView() {
                         {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P`}
                         {res.item.newItem && rewards?.open !== false && <span className="ml-2 text-[19px] text-lime">새 도감 +{res.item.newBonus}P</span>}
                       </span>
-                      {bounty && !bounty.blurry && (
+                      {bounty && (
                         <span className="cap-pts mt-1.5 text-[15px] font-extrabold whitespace-nowrap text-[#f2c14e]">
                           {bounty.house} 본가 사례금 +{bounty.points}P
                         </span>
@@ -695,7 +695,7 @@ export default function CaptureView() {
                 {kb ? (
                   <>
                     <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[148px] w-[148px] drop-shadow-[0_12px_18px_rgba(4,7,14,0.65)]" testId="result-kkaebi" />
-                    {res.bounty && <Hopae label={res.bounty.hopae} size="lg" glow={!res.bounty.blurry} blur={res.bounty.blurry} swing className="right-[4px] bottom-[2px]" />}
+                    {res.bounty && <Hopae label={res.bounty.hopae} size="lg" glow={!res.bounty.blurry && !res.bounty.copy} blur={res.bounty.blurry || res.bounty.copy} swing className="right-[4px] bottom-[2px]" />}
                   </>
                 ) : (
                   <span className="grid h-[92px] w-[92px] place-items-center bg-ink3" style={{ clipPath: HEX }}>
@@ -721,7 +721,7 @@ export default function CaptureView() {
                     </span>
                     <span className="chip chip-od h-7 text-[12.5px]">{res.result.material}</span>
                     {rewards && !rewards.open ? <span className="chip chip-od h-7 text-[12.5px]">기록만</span> : <span className="chip chip-lime h-7 text-[13px]">+{res.item.points}P</span>}
-                    {bounty && !bounty.blurry && (
+                    {bounty && (
                       <span className="chip h-7 border-[1.5px] border-[#f2c14e] text-[12.5px] font-extrabold text-[#f2c14e]" data-testid="bounty-chip">
                         사례금 +{bounty.points}P
                       </span>
@@ -823,7 +823,7 @@ export default function CaptureView() {
   );
 }
 
-/** 본가 방 안내: 이 깨비가 찬 호패 — 수거함에 넣어 본가로 돌려보내면 사례금. 호패가 흐리면(브랜드 확신 낮음) 사례금 없음 */
+/** 본가 방 안내: 이 깨비가 찬 호패 — 수거함에 넣어 본가로 돌려보내면 사례금. 호패가 흐리거나(브랜드 확신 낮음) 화면·인쇄물 사진이면 사례금 없음 */
 function BountyNote({ b, closed }: { b: Bounty; closed: boolean }) {
   return (
     <div
@@ -831,8 +831,14 @@ function BountyNote({ b, closed }: { b: Bounty; closed: boolean }) {
       data-testid="bounty-note"
       data-partner={b.partnerId}
       data-blurry={b.blurry ? "1" : "0"}
+      data-copy={b.copy ? "1" : "0"}
     >
-      {b.blurry ? (
+      {b.copy ? (
+        <>
+          <p className="text-[14.5px] font-extrabold text-[#f2c14e]">그림 속 깨비는 본가로 못 가요</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">AI 눈에는 화면이나 인쇄물 속 그림으로 보였어요. 사례금은 실제로 주운 깨비만 받아요. 잘못 봤다면 미안해요!</p>
+        </>
+      ) : b.blurry ? (
         <>
           <p className="text-[14.5px] font-extrabold text-[#f2c14e]">호패 글씨가 흐려서 어느 집인지 못 읽었어요</p>
           <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">기본 점수는 그대로예요. 다음 깨비는 상표가 보이게 찍어 주세요</p>

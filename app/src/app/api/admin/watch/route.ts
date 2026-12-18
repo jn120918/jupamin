@@ -1,4 +1,4 @@
-// 운영자: 오늘 밤(06시부터) 살펴볼 기록 — 같은 사진 · 생활 쓰레기 · 몰아 찍기 · 상한 넘김(lib/watch.ts). 머리글 x-admin-key 필요.
+// 운영자: 오늘 밤(06시부터) 살펴볼 기록 — 같은 사진 · 생활 쓰레기 · 화면·인쇄물 사진 · 몰아 찍기 · 상한 넘김(lib/watch.ts). 머리글 x-admin-key 필요.
 import { isAdmin } from "@/lib/admin";
 import { nightStart } from "@/lib/alleys";
 import { readAll } from "@/lib/read-all";
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
         db.from("pickups").select("user_id, crew_id, item, status, gate, created_at, collected_at").gte("created_at", from).order("created_at").order("id").range(a, b),
       ),
       readAll<WatchCall>((a, b) =>
-        db.from("api_calls").select("user_id, kind").in("kind", ["dup_photo", "household"]).gte("created_at", from).order("id").range(a, b),
+        db.from("api_calls").select("user_id, kind").in("kind", ["dup_photo", "dup_brand", "household", "copy_brand"]).gte("created_at", from).order("id").range(a, b),
       ),
       readAll<{ id: string; name: string }>((a, b) => db.from("crews").select("id, name").order("id").range(a, b)),
     ]);

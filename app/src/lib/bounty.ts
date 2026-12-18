@@ -4,7 +4,7 @@
 import { PARTNERS, type Partner } from "./partners";
 
 /** 한 줍기에 붙은(붙을) 사례금. hopae = 호패에 쓸 이름(읽은 브랜드, 담배는 회사 이름), house = 본가 이름 */
-export type Bounty = { campaignId: string; partnerId: string; house: string; hopae: string; points: number; blurry?: boolean };
+export type Bounty = { campaignId: string; partnerId: string; house: string; hopae: string; points: number; blurry?: boolean; copy?: boolean }; // copy: 화면·인쇄물 사진(사례금 없음)
 
 /** 지금 열린 본가 방 하나. left = 남은 궤짝(0~1), items = 대상 품목 = 본가 족보 칸 */
 export type BountyCampaign = {

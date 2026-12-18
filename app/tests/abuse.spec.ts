@@ -68,6 +68,9 @@ test.describe("규칙 계산", () => {
     );
     const flags = Object.fromEntries(rows.map((r) => [r.user, r.flags.map((f) => `${f.kind}${f.n}`).join()]));
     expect(flags).toEqual({ bbbb: "burst20", cccc: "same10", dddd: "cap1", eeee: "dup2", ffff: "household2" });
+    // 본가 사례금: 화면·인쇄물 사진은 1번이면 올리고, 다른 사람과 같은 브랜드 사진은 같은 사진으로 센다
+    const brand = watchList([], [{ user_id: "hhhh1", kind: "copy_brand" }, { user_id: "iiii1", kind: "dup_brand" }, { user_id: "iiii1", kind: "dup_photo" }]);
+    expect(Object.fromEntries(brand.map((r) => [r.user, r.flags.map((f) => `${f.kind}${f.n}`).join()]))).toEqual({ hhhh: "copy1", iiii: "dup2" });
     expect(rows.find((r) => r.user === "dddd")).toMatchObject({ collected: 1, scored: 0, crew: "dddd1크루" });
   });
 });

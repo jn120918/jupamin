@@ -1,16 +1,23 @@
 // 줍기 사진 인식 → 대기 줍기 저장. 로그인(익명 포함) 사용자만, 1인 분당 RATE_PER_MIN 회.
 // 어뷰징 대책: 같은 사진 다시 올리기(본인·같은 크루, 48시간)와 생활 쓰레기(종량제 봉투 등)는 저장하지 않고, 얼굴·번호판은 흐려서 저장한다.
 import { after } from "next/server";
-import { bountyPreview } from "@/lib/bounty-server";
+import { bountyPreview, liveCampaigns } from "@/lib/bounty-server";
 import { brandKey } from "@/lib/brands";
 import { CATALOG_BY_ID, NEW_BONUS } from "@/lib/catalog";
-import { LOW_CONFIDENCE, findPrivacy, recognizeImage } from "@/lib/gemini";
+import { LOW_CONFIDENCE, checkCopy, findPrivacy, isCopy, recognizeImage } from "@/lib/gemini";
 import { SAME_FILE, SAME_PHOTO, hashDistance, photoHash, safePhoto } from "@/lib/photo-server";
 import { json, supabaseAdmin, userFromRequest } from "@/lib/supabase/server";
 
 const RATE_PER_MIN = 6;
 const MAX_BYTES = 3 * 1024 * 1024;
 const DUP_WINDOW_MS = 48 * 3600_000;
+const COPY_BUDGET_MS = 6000; // 화면·인쇄물 묻기 전체 시간 한도(다시 묻기 포함). 넘기면 못 물은 것으로 보고 막지 않는다(copy_unchecked)
+
+/** p 가 ms 안에 끝나지 않으면 null. p 에는 catch 가 붙어 있어야 한다 */
+function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([p, new Promise<null>((ok) => (t = setTimeout(() => ok(null), ms)))]).finally(() => clearTimeout(t));
+}
 
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
@@ -80,17 +87,34 @@ export async function POST(req: Request) {
 
   const item = CATALOG_BY_ID[r.item];
   let bKey = r.brand ? brandKey(r.brand) || null : null; // 본가 방을 찾는 열쇠(brands.ts 와 같은 규칙)
+  let copied: string | null = null; // 화면·인쇄물 속 상품이라 사례금을 뺀 본가 열쇠(안내만 하고 저장하지 않음)
+  let dropBrand = false; // 사례금을 뺀 사진은 상표 글자도 비워 저장한다(기업 리포트가 글자로 다시 세지 않게)
   if (bKey) {
+    // 본가 방이 걸린 브랜드면 화면·인쇄물 속 상품을 찍은 사진인지도 따로 묻는다(사례금은 실제 물건만). 아래 견주기와 함께 돌린다.
+    // 묻기에 실패하면 막지 않는다(수거함 QR·하룻밤 상한이 남아 있음)
+    const key = bKey;
+    const housed = (await liveCampaigns(db).catch(() => [])).some((c) => c.brand_keys.includes(key));
+    const copyP = housed ? within(checkCopy(bytes, m[1], { timeoutMs: 5000 }).catch((e) => (console.error("checkCopy", e), null)), COPY_BUDGET_MS) : null;
     // 본가 사례금은 기업 돈이라 다른 사람 사진과도 견준다: 거의 같은 파일이면 호패를 달지 않는다(기본 점수는 그대로)
     const { data: others } = await db.from("pickups").select("photo_hash").eq("brand_key", bKey).neq("user_id", user.id).not("photo_hash", "is", null)
       .gte("created_at", new Date(Date.now() - DUP_WINDOW_MS).toISOString()).order("created_at", { ascending: false }).limit(500);
     if ((others ?? []).some((o) => hashDistance(o.photo_hash as string, hash) <= SAME_FILE)) {
       await db.from("api_calls").insert({ user_id: user.id, kind: "dup_brand" }); // 운영 콘솔 살펴볼 기록
       bKey = null;
+      dropBrand = true;
+    }
+    const copy = await copyP;
+    if (bKey && isCopy(copy)) {
+      await db.from("api_calls").insert({ user_id: user.id, kind: "copy_brand" }); // 운영 콘솔 살펴볼 기록
+      copied = bKey;
+      bKey = null;
+      dropBrand = true;
+    } else if (bKey && housed && !copy) {
+      await db.from("api_calls").insert({ user_id: user.id, kind: "copy_unchecked" });
     }
   }
   const { data: pickup, error } = await db.from("pickups").insert({
-    user_id: user.id, crew_id: crewId, item: item.id, material: r.material, brand: r.brand, brand_key: bKey, brand_conf: r.brand_confidence,
+    user_id: user.id, crew_id: crewId, item: item.id, material: r.material, brand: dropBrand ? null : r.brand, brand_key: bKey, brand_conf: r.brand_confidence,
     confidence: r.confidence, rarity: item.rarity, status: "pending", photo_hash: hash,
     candidates: r.confidence < LOW_CONFIDENCE ? r.candidates.map((c) => c.item) : null,
   }).select("id").single();
@@ -124,10 +148,13 @@ export async function POST(req: Request) {
   const { count: waiting } = await db.from("pickups").select("id", { count: "exact", head: true })
     .eq("user_id", user.id).eq("status", "pending").eq("item", item.id).gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString());
   // 본가 방: 이 깨비의 본가가 사례금을 걸었나(호패) — 못 읽어도 줍기는 그대로
-  const bounty = await bountyPreview(db, item.id, r.brand, bKey, r.brand_confidence).catch((e) => {
-    console.error("bountyPreview", e);
-    return null;
-  });
+  // 화면·인쇄물 사진이면 어느 본가인지는 알려 주되 사례금은 없다고 안내한다(copy)
+  const bounty = await bountyPreview(db, item.id, r.brand, bKey ?? copied, r.brand_confidence)
+    .then((b) => (b && copied ? { ...b, copy: true } : b))
+    .catch((e) => {
+      console.error("bountyPreview", e);
+      return null;
+    });
 
   return json({
     pickupId,

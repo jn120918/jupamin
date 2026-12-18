@@ -103,7 +103,7 @@ export default function PlayGuard({ code }: { code: string }) {
           <ShieldAlert className="h-5 w-5 text-coral" />
           <b className="text-[17px] text-white">살펴볼 기록</b>
           <InfoTip label="살펴볼 기록 기준" title="목록에 오르는 기준" test="admin-watch-info">
-            오늘 아침 6시부터 본 기록이에요. 같은 사진 {WATCH_AT.dup}번, 생활 쓰레기 {WATCH_AT.household}번, 10분에 {WATCH_AT.burst}개, 한 번에 같은 품목 {WATCH_AT.same}개, 하룻밤 상한
+            오늘 아침 6시부터 본 기록이에요. 같은 사진 {WATCH_AT.dup}번, 생활 쓰레기 {WATCH_AT.household}번, 화면이나 인쇄물로 보인 사진 {WATCH_AT.copy}번, 10분에 {WATCH_AT.burst}개, 한 번에 같은 품목 {WATCH_AT.same}개, 하룻밤 상한
             넘김, 다 치운 칸에 {WATCH_AT.cell}개를 넘으면 올라와요. 벌점은 없고 운영자가 살펴보는 목록이에요.
           </InfoTip>
           {watch && <span className="ml-auto text-[13px] text-on-dark2">오늘 {watch.people}명 중</span>}

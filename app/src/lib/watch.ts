@@ -4,13 +4,14 @@ import type { Gate } from "@/lib/rules";
 
 export type WatchPickup = { user_id: string; crew: string | null; item: string | null; status: string; gate: Gate | null; created_at: string; collected_at: string | null };
 export type WatchCall = { user_id: string; kind: string };
-export type WatchFlag = "dup" | "household" | "burst" | "same" | "cap" | "cell";
+export type WatchFlag = "dup" | "household" | "copy" | "burst" | "same" | "cap" | "cell";
 export type WatchRow = { user: string; crew: string | null; collected: number; scored: number; flags: { kind: WatchFlag; n: number }[] };
 
 /** 이 수를 넘으면 목록에 올린다 */
 export const WATCH_AT: Record<WatchFlag, number> = {
   dup: 2, // 같은 사진 다시 올림
   household: 2, // 생활 쓰레기
+  copy: 1, // 본가 방 브랜드 사진이 화면·인쇄물로 보임(AI 판단, 잘못 볼 수 있음)
   burst: 20, // 10분 안 찍은 개수
   same: 10, // 한 번 인증에 같은 품목
   cap: 1, // 하룻밤 상한을 넘긴 개수
@@ -19,6 +20,7 @@ export const WATCH_AT: Record<WatchFlag, number> = {
 export const FLAG_LABEL: Record<WatchFlag, (n: number) => string> = {
   dup: (n) => `같은 사진 ${n}번`,
   household: (n) => `생활 쓰레기 ${n}번`,
+  copy: (n) => `화면·인쇄물 사진 ${n}번`,
   burst: (n) => `10분에 ${n}개`,
   same: (n) => `한 번에 같은 품목 ${n}개`,
   cap: (n) => `상한 넘겨 ${n}개`,
@@ -26,10 +28,10 @@ export const FLAG_LABEL: Record<WatchFlag, (n: number) => string> = {
 };
 
 export function watchList(pickups: WatchPickup[], calls: WatchCall[]): WatchRow[] {
-  const by = new Map<string, { crew: string | null; list: WatchPickup[]; dup: number; household: number }>();
+  const by = new Map<string, { crew: string | null; list: WatchPickup[]; dup: number; household: number; copy: number }>();
   const of = (id: string) => {
     let u = by.get(id);
-    if (!u) by.set(id, (u = { crew: null, list: [], dup: 0, household: 0 }));
+    if (!u) by.set(id, (u = { crew: null, list: [], dup: 0, household: 0, copy: 0 }));
     return u;
   };
   for (const p of pickups) {
@@ -38,8 +40,9 @@ export function watchList(pickups: WatchPickup[], calls: WatchCall[]): WatchRow[
     u.list.push(p);
   }
   for (const c of calls) {
-    if (c.kind === "dup_photo") of(c.user_id).dup++;
+    if (c.kind === "dup_photo" || c.kind === "dup_brand") of(c.user_id).dup++; // dup_brand: 다른 사람과 같은 브랜드 사진
     if (c.kind === "household") of(c.user_id).household++;
+    if (c.kind === "copy_brand") of(c.user_id).copy++;
   }
   const rows: WatchRow[] = [];
   for (const [id, u] of by) {
@@ -52,6 +55,7 @@ export function watchList(pickups: WatchPickup[], calls: WatchCall[]): WatchRow[
     const n: Record<WatchFlag, number> = {
       dup: u.dup,
       household: u.household,
+      copy: u.copy,
       burst: maxInWindow(u.list.map((p) => Date.parse(p.created_at)), 10 * 60_000),
       same: Math.max(0, ...batch.values()),
       cap: done.filter((p) => p.gate === "night_cap").length,
