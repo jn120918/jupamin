@@ -329,7 +329,7 @@ function Body({
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 print:grid-cols-6" data-testid="gu-tiles">
         <Tile k="수거한 쓰레기" v={t.collected.toLocaleString()} u="개" sub={t.pending ? `${AREAS[area].short} ${areaPickups}개 · 수거함에 넣기 전 ${t.pending}개` : `그중 ${AREAS[area].short} ${areaPickups}개`} test="gu-tile-collected" delta={pv && <Delta now={t.collected} before={pv.collected} short={pv.short} fmt={(n) => `${n.toLocaleString()}개`} test="gu-delta-collected" />} />
         <Tile k="무게(추정)" v={w.v} u={w.unit} sub={`재활용 가능 ${t.grams ? pct(t.recycledGrams / t.grams) : "0%"}`} delta={pv && <Delta now={t.grams} before={pv.grams} short={pv.short} fmt={wt} />} />
-        <Tile k="주운 청년" v={String(t.users)} u="명" sub={[t.teams ? `2명 이상 크루 ${t.teams}팀` : "", t.raids ? `행사 정리 ${t.raids}회` : ""].filter(Boolean).join(" · ") || "모두 혼자 참여"} delta={pv && <Delta now={t.users} before={pv.users} short={pv.short} fmt={(n) => `${n}명`} />} />
+        <Tile k="주운 청년" v={String(t.users)} u="명" sub={t.raids ? `행사 정리 ${t.raids}회` : "개인 참여"} delta={pv && <Delta now={t.users} before={pv.users} short={pv.short} fmt={(n) => `${n}명`} />} />
         <Tile k="치운 위험 구역" v={`${cleanedWatch}/${plan.watch.length}`} u="곳" sub={`고위험 구역 ${cleanedHigh}/${plan.high.length}곳`} test="gu-tile-cleaned" delta={pv && <Delta now={cleanedWatch} before={prevCleaned} short={pv.short} fmt={(n) => `${n}곳`} />} />
         <Tile k="아직 안 치운 곳" v={String(plan.remain.length)} u="곳" sub={`위험 구역 ${plan.watch.length}곳 중`} coral test="gu-tile-remain" delta={pv && <Delta now={plan.remain.length} before={plan.watch.length - prevCleaned} short={pv.short} fmt={(n) => `${n}곳`} lowerIsBetter />} />
         <Tile k="골목 가게 쿠폰" v={String(area === "kondae" ? t.coupons : 0)} u="장" sub={area === "kondae" ? `가게 매출 ${t.couponWon.toLocaleString("ko-KR")}원` : "건대 골목 가게만 해당"} test="gu-tile-coupons" delta={pv && area === "kondae" && <Delta now={t.coupons} before={pv.coupons} short={pv.short} fmt={(n) => `${n}장`} />} />
@@ -666,7 +666,7 @@ function csv(d: GuData, area: AreaKey, plan: Plan, disp: { from: string; to: str
     ["수거한 쓰레기(개, 수거함 확인까지)", d.totals.collected],
     [`추정 무게(${w.unit})`, w.v],
     ["재활용으로 보낸 비율(무게)", d.totals.grams ? pct(d.totals.recycledGrams / d.totals.grams) : "0%"],
-    ["참여 청년(명) · 2명 이상 크루(팀)", `${d.totals.users} · ${d.totals.teams}`],
+    ["참여 청년(명)", d.totals.users],
     ["치운 위험 구역(위험도 30 이상, 곳)", `${plan.watch.filter((c) => d.cells.some((x) => x.id === c.properties.id)).length}/${plan.watch.length}`],
     ["아직 안 치운 위험 구역(곳)", plan.remain.length],
     ["인파 보너스 받은 수거(개)", d.totals.boosted],
@@ -677,7 +677,7 @@ function csv(d: GuData, area: AreaKey, plan: Plan, disp: { from: string; to: str
           [],
           [`비교: ${d.prev.label}`, `${kst(d.prev.from, { dateStyle: "medium", timeStyle: "short" })} ~ ${kst(d.prev.to, { dateStyle: "medium", timeStyle: "short" })}`],
           ["수거(개)", d.prev.collected],
-          ["참여 청년(명) · 2명 이상 크루(팀)", `${d.prev.users} · ${d.prev.teams}`],
+          ["참여 청년(명)", d.prev.users],
           ["골목 가게에서 쓴 쿠폰(장)", d.prev.coupons],
         ]
       : []),

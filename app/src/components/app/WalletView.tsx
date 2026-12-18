@@ -232,7 +232,7 @@ function Balance({ w }: { w: Wallet | null }) {
       <p className="flex items-center gap-1 text-[13px] font-bold text-on-dark2">
         쓸 수 있는 포인트
         <InfoTip label="포인트 안내" title="포인트" test="wallet-info">
-          수거함까지 넣은 줍기 점수를 모아 쓰는 거예요. 지금까지 {w?.earned ?? 0}P를 모아 {w?.spent ?? 0}P를 썼어요. 쿠폰으로 바꿔도 크루 순위 점수는 그대로예요.
+          수거함까지 넣은 줍기 점수를 모아 쓰는 거예요. 지금까지 {w?.earned ?? 0}P를 모아 {w?.spent ?? 0}P를 썼어요. 쿠폰으로 바꿔도 리그 점수는 그대로예요.
           쿠폰 값은 후원 기업이 가게에 대신 내요.
         </InfoTip>
       </p>
@@ -410,7 +410,7 @@ function OfferSheet({ shop, min, bal, busy, onTake, onClose }: { shop: Shop; min
             {busy ? "받는 중…" : sel ? `${sel.cost}P로 쿠폰 받기` : `${shop.offers[0].cost - bal}P 더 모으면 받을 수 있어요`}
           </button>
           <p className="mt-2 text-center text-[13px] text-on-dark2">
-            {sel ? `받고 나면 ${(bal - sel.cost).toLocaleString()}P가 남아요. 크루 순위는 그대로!` : "쿠폰 값은 후원 기업이 가게에 대신 내요"}
+            {sel ? `받고 나면 ${(bal - sel.cost).toLocaleString()}P가 남아요. 리그 순위는 그대로!` : "쿠폰 값은 후원 기업이 가게에 대신 내요"}
           </p>
         </div>
       </div>

@@ -38,7 +38,7 @@ export async function joinOrCreate(inviteCrewId: string | null): Promise<Me> {
   }
   if (me.crew) return me;
   const { data: crew, error } = await sb.from("crews").insert({ name: randomCrewName() }).select("id, name, color").single();
-  if (error || !crew) throw new Error(error?.message || "크루를 만들지 못했어요");
+  if (error || !crew) throw new Error(error?.message || "입장하지 못했어요");
   const nickname = me.nickname ?? randomNickname();
   const { error: e2 } = await sb.from("members").upsert({ user_id: me.userId, crew_id: crew.id, nickname });
   if (e2) throw new Error(e2.message);

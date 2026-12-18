@@ -103,7 +103,7 @@ export default function StageView() {
   const cleared = cells.filter((c) => targets.includes(c.cell_id));
   const remaining = Math.max(0, targets.length - cleared.length);
   const litIds = useMemo(() => cells.map((c) => c.cell_id), [cells]);
-  const labels = useMemo(() => Object.fromEntries(cells.map((c) => [c.cell_id, `${c.crew_name ?? "크루"} 차지`])), [cells]);
+  const labels = useMemo(() => Object.fromEntries(cells.map((c) => [c.cell_id, `${c.crew_name ?? "참여자"} 차지`])), [cells]);
   const totalPickups = board.reduce((s, b) => s + b.pickups, 0);
   // 새 칸이 처음 정화되면 '정화 완료!'(2.6초 CSS 연출 뒤 투명하게 남음 — 소식 id 가 바뀌면 다시)
   const showClear = !!last?.first_clear && phase !== "ended";
@@ -268,11 +268,11 @@ export default function StageView() {
           </div>
         </section>
 
-        {/* ② 실시간 크루 순위 */}
+        {/* ② 실시간 순위 */}
         <section className="glass absolute top-[124px] left-[1228px] h-[478px] w-[636px] rounded-[28px] px-7 py-6" data-testid="stage-board">
           <div className="flex items-center gap-3">
             <span className="h-3 w-3 rounded-full bg-coral" />
-            <b className="font-head text-[30px] text-white">실시간 크루 순위</b>
+            <b className="font-head text-[30px] text-white">실시간 순위</b>
             <span className="ml-auto flex gap-8 pr-2 text-[18px] font-bold text-on-dark2">
               <span>정화 칸</span>
               <span>점수</span>
@@ -308,7 +308,7 @@ export default function StageView() {
                     )}
                   </span>
                   <div className="min-w-0 flex-1 leading-tight">
-                    <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "크루"}</p>
+                    <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "참여자"}</p>
                     <p className="truncate text-[15px] text-on-dark2">
                       {kb ? (e.evolved ? <b className="text-lime">{kb.evo} 진화!</b> : `${kb.name} 정화`) : it.name} · {e.road ?? "골목"}
                     </p>
@@ -345,7 +345,7 @@ export default function StageView() {
               <small className="font-sans ml-1 text-[24px] font-extrabold">개</small>
             </span>
             <span className="text-[26px] font-extrabold text-white">줍고, 찍고, 수거함에 쏙! 치운 칸이 반딧불처럼 켜져요</span>
-            <span className="ml-auto text-[18px] text-on-dark3">크루 {board.length}팀 · 정화 칸 {cleared.length}/{targets.length}</span>
+            <span className="ml-auto text-[18px] text-on-dark3">참여 {board.length}명 · 정화 칸 {cleared.length}/{targets.length}</span>
           </div>
         </footer>
 
@@ -381,7 +381,7 @@ export default function StageView() {
             </p>
             <p className="mt-4 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3 text-[32px] font-extrabold whitespace-nowrap text-white shadow-[0_10px_30px_rgba(4,7,14,0.6)]">
               {KKAEBI[last.item] ? <Kkaebi id={last.item} evolved={!!last.evolved} className="-my-3 h-14 w-14" /> : <Flag className="h-8 w-8 text-lime" />}{" "}
-              {last.crew_name ?? "크루"} · {last.road ?? "골목"} 차지
+              {last.crew_name ?? "참여자"} · {last.road ?? "골목"} 차지
             </p>
           </div>
         )}
@@ -392,7 +392,7 @@ export default function StageView() {
             <div className="text-center">
               <p className="font-head text-[96px] leading-none text-white">곧 시작해요</p>
               <p className="mt-5 text-[34px] font-bold text-on-dark2">
-                {raid.minutes ?? 5}분 안에 골목 {targets.length}칸을 먼저 치우는 크루가 이겨요!
+                {raid.minutes ?? 5}분 안에 골목 {targets.length}칸을 먼저 치우는 사람이 이겨요!
               </p>
             </div>
           </div>
@@ -470,8 +470,8 @@ function Final({ board, cleared, target, pickups, alleys, level }: FinalProps) {
         )}
       </div>
       <p className={`${alleys.length ? "mt-8" : "mt-10"} text-[28px] font-bold text-white`}>
-        정화 칸 <b className="font-num text-lime">{cleared}</b>/{target} · 줍기 <b className="font-num text-lime">{pickups}</b>개 · 크루{" "}
-        <b className="font-num text-lime">{board.length}</b>팀
+        정화 칸 <b className="font-num text-lime">{cleared}</b>/{target} · 줍기 <b className="font-num text-lime">{pickups}</b>개 · 참여{" "}
+        <b className="font-num text-lime">{board.length}</b>명
       </p>
       {alleys.length > 0 && (
         // 흑백·쓰레기 가득(0)에서 이번 레이드가 되살린 단계까지 한 단계씩

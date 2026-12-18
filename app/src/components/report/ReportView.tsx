@@ -58,7 +58,6 @@ function csv(d: ReportData, r: Report) {
     ["회수한 자사 포장재(개)", r.count],
     [`재활용으로 보낸 양(${w.unit}, 추정)`, w.v],
     ["참여 청년(명)", r.users],
-    ["2명 이상 크루(팀)", r.teams],
     ["회수한 골목 구역(곳)", r.cells.length],
     ["상표를 알아본 쓰레기 중 우리 제품 비율", pct(r.share)],
     ["수거함에 넣기 전(개)", r.pending],

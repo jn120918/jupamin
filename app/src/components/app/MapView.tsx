@@ -2,7 +2,7 @@
 // 참여자 반딧불 맵 — 위험 칸(코랄) 위에 치운 칸(연두)이 켜진다. 덱 12장 ① 반딧불 맵 · ④ 크루 리그 시안.
 // 칸을 누르면 아래에 골목 한 줄(도깨비불 · 소굴 서열)이 뜨고, '수배서 펼치기'를 누르면 골목 수배서(WantedSheet)가 아래에서 올라온다.
 // 퀘스트의 '제일 지저분한 골목'과 소굴 서열은 같은 줄(densOf: 아직 안 치운 소굴)을 쓴다 — 퀘스트 골목을 누르면 '제일 큰 소굴'.
-// 왼쪽 아래 알약(우리 순위)을 누르면 크루 리그(10등까지)가 아래에서 올라온다.
+// 왼쪽 아래 알약(내 순위)을 누르면 리그(10등까지)가 아래에서 올라온다.
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -56,23 +56,23 @@ function LeagueRow({ s, r, me1 }: { s: Row; r: number; me1: boolean }) {
   );
 }
 
-/** 크루 리그(레이드 중·직후엔 레이드 순위): 우리 크루 카드(바로 위 순위까지 남은 점수) + 10등까지 */
+/** 리그(레이드 중·직후엔 레이드 순위): 내 순위 카드(바로 위 순위까지 남은 점수) + 10등까지 */
 function LeagueSheet({ board, myRank, me, inRaid, gap, onClose }: { board: Row[]; myRank: number; me: Me | null; inRaid: boolean; gap: string | null; onClose: () => void }) {
   const top = board.filter(isOn).slice(0, 10); // 점수 순서라 줍은 크루가 앞에 모여 있음 → i+1 이 순위
   const mine = myRank ? board[myRank - 1] : undefined;
   const mineOn = !!mine && isOn(mine);
   const unit = inRaid ? "위" : "등";
   return (
-    <Sheet label={inRaid ? "레이드 순위" : "크루 리그"} onClose={onClose} test="league-sheet">
+    <Sheet label={inRaid ? "레이드 순위" : "리그"} onClose={onClose} test="league-sheet">
       <div className="px-4 pb-2">
         <h2 className="font-head flex items-center gap-2 text-[22px] text-white">
           {inRaid ? <Swords className="h-5 w-5 text-coral" aria-hidden /> : <Trophy className="h-5 w-5 text-lime" aria-hidden />}
-          {inRaid ? "레이드 순위" : "크루 리그"}
+          {inRaid ? "레이드 순위" : "리그"}
         </h2>
         <p className="mt-0.5 text-[13px] text-on-dark2">{inRaid ? "이번 레이드에서 수거함에 넣은 점수예요" : "수거함에 넣은 점수와 밝힌 칸이에요"}</p>
         {mine && (
           <div className="mt-3 rounded-[16px] border-[1.5px] border-lime bg-lime/10 p-4" data-testid="league-mine">
-            <p className="text-[12.5px] font-bold text-on-dark2">우리 크루</p>
+            <p className="text-[12.5px] font-bold text-on-dark2">내 순위</p>
             <div className="mt-0.5 flex items-end gap-3">
               <b className="font-head min-w-0 truncate text-[22px] text-white">{mine.name}</b>
               <span className="font-num ml-auto flex-none text-[30px] leading-none text-lime">{mineOn ? `${myRank}${unit}` : "–"}</span>
@@ -251,8 +251,8 @@ export default function MapView() {
       ? `레이드 ${myRank}위 · ${myRow.name}`
       : "레이드 순위"
     : myRow && isOn(myRow)
-      ? `우리 ${myRank}등 · ${Number(myRow.points).toLocaleString()}점`
-      : "크루 리그";
+      ? `내 순위 ${myRank}등 · ${Number(myRow.points).toLocaleString()}점`
+      : "리그";
 
   return (
     <AppShell me={me} points={mine?.points ?? 0} overlay>
@@ -307,7 +307,7 @@ export default function MapView() {
             <Flag className="h-4 w-4 flex-none text-lime" />
             <b className="truncate text-[14px]">레이드 종료</b>
             <span className="ml-auto truncate text-[14px] font-extrabold text-lime" data-testid="map-raid-result">
-              {myRaidRank > 0 ? `우리 크루 ${myRaidRank}위 · ${raidBoard[myRaidRank - 1].points}점` : `1위 ${raidBoard[0].name}`}
+              {myRaidRank > 0 ? `내 순위 ${myRaidRank}위 · ${raidBoard[myRaidRank - 1].points}점` : `1위 ${raidBoard[0].name}`}
             </span>
           </div>
         )}

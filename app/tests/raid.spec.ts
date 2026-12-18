@@ -208,7 +208,7 @@ test("미니 레이드 한 판: 휴대폰 3대 + 전광판", async ({ browser, b
   await stage.screenshot({ path: info.outputPath("stage-final.png") });
   await p0.reload();
   await expect(p0.getByTestId("map-raid-bar")).toHaveAttribute("data-phase", "ended", { timeout: 20_000 });
-  await expect(p0.getByTestId("map-raid-result")).toContainText(/우리 크루 \d+위/);
+  await expect(p0.getByTestId("map-raid-result")).toContainText(/내 순위 \d+위/);
   await admin.screenshot({ path: info.outputPath("admin.png"), fullPage: true });
   await api.dispose();
   await stageBrowser.close();

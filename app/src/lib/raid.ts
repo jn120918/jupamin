@@ -154,7 +154,7 @@ function applyEvent(s: LiveState, ev: RaidEvent): Pick<LiveState, "board" | "cel
     const row: BoardRow =
       i >= 0
         ? { ...board[i], points: board[i].points + ev.points, pickups: board[i].pickups + 1, cells: board[i].cells + (ev.first_clear ? 1 : 0), last_at: ev.created_at }
-        : { crew_id: ev.crew_id, name: ev.crew_name ?? "크루", color: ev.crew_color ?? "", cells: 1, pickups: 1, points: ev.points, last_at: ev.created_at };
+        : { crew_id: ev.crew_id, name: ev.crew_name ?? "참여자", color: ev.crew_color ?? "", cells: 1, pickups: 1, points: ev.points, last_at: ev.created_at };
     board = [...board.filter((b) => b.crew_id !== ev.crew_id), row].sort(
       (a, b) => b.points - a.points || b.cells - a.cells || Date.parse(a.last_at) - Date.parse(b.last_at),
     );

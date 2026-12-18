@@ -13,6 +13,8 @@ import { CROWDED } from "@/lib/supabase/browser";
 // 그래서 입장 때 기본 브라우저로 옮겨 가게 안내한다(카카오톡과 안드로이드는 단추, 아이폰의 다른 앱은 글로).
 const INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i;
 const noSub = () => () => {};
+// 친구 부르기(크루 초대 링크)는 숨김: MVP는 개인 참여, 크루는 실증부터(docs/0_기준_개발기획안.md 3-6). /join?crew= 주소는 그대로 됨
+const INVITE = false;
 function outLink(ua: string, url: string) {
   if (/KAKAOTALK/i.test(ua)) return `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
   if (/Android/i.test(ua)) return `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
@@ -75,7 +77,7 @@ export default function JoinView() {
       </div>
 
       <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">
-        {!me && !error && <p className="text-[15px] text-on-dark2">크루 만드는 중…</p>}
+        {!me && !error && <p className="text-[15px] text-on-dark2">입장 중…</p>}
         {error && (
           <div role="alert">
             <p className="text-[15px] text-coral" title={error} data-testid="join-error">
@@ -95,19 +97,20 @@ export default function JoinView() {
         )}
         {me?.crew && (
           <>
-            <p className="text-[13px] font-bold text-on-dark2">{invite ? "합류한 크루" : "내 크루"}</p>
+            <p className="text-[13px] font-bold text-on-dark2">내 별명</p>
             <p className="font-head mt-1 text-[30px] leading-tight text-lime" data-testid="join-crew">
               {me.crew.name}
             </p>
-            <p className="mt-1 text-[14px] text-on-dark2">{me.nickname}</p>
             <p className="mt-2 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-bold text-on-dark">밤엔 둘 이상 같이 다녀요</p>
-            <button
-              onClick={share}
-              className="mt-4 flex h-11 items-center gap-2 rounded-[11px] border border-white/25 px-4 text-[14px] font-bold text-on-dark"
-            >
-              {copied ? <Check className="h-4 w-4 text-lime" /> : <Link2 className="h-4 w-4" />}
-              {copied ? "링크 보냈어요!" : "친구 부르기"}
-            </button>
+            {INVITE && (
+              <button
+                onClick={share}
+                className="mt-4 flex h-11 items-center gap-2 rounded-[11px] border border-white/25 px-4 text-[14px] font-bold text-on-dark"
+              >
+                {copied ? <Check className="h-4 w-4 text-lime" /> : <Link2 className="h-4 w-4" />}
+                {copied ? "링크 보냈어요!" : "친구 부르기"}
+              </button>
+            )}
           </>
         )}
       </section>
