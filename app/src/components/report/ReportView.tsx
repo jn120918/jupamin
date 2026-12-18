@@ -485,14 +485,19 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 분담 비중 근거 */}
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[16px] bg-white px-5 py-4 text-[15.5px]" data-testid="report-share">
-        <span className="flex items-center gap-1.5 font-extrabold">
-          <Scale className="h-5 w-5 text-lime-d" /> 상표를 알아본 쓰레기 중 {co.mapped ? "우리 제품" : "이 브랜드"} <b className="font-num text-[26px] leading-none text-lime-d">{pct(r.share)}</b>
-          {r.rank > 0 && <span className="text-muted">(기업 중 {r.rank}위)</span>}
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-extrabold">
+          <span className="flex items-center gap-1.5">
+            <Scale className="h-5 w-5 flex-none text-lime-d" /> 상표를 알아본 쓰레기 중 {co.mapped ? "우리 제품" : "이 브랜드"}
+          </span>
+          <span className="flex items-center gap-1.5 whitespace-nowrap">
+            <b className="font-num text-[26px] leading-none text-lime-d">{pct(r.share)}</b>
+            {r.rank > 0 && <span className="text-muted">(기업 중 {r.rank}위)</span>}
+            <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
+              서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 상표를 알아보지 못한 것이{" "}
+              {pct(unbranded)}예요.
+            </InfoTip>
+          </span>
         </span>
-        <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
-          서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 상표를 알아보지 못한 것이{" "}
-          {pct(unbranded)}예요.
-        </InfoTip>
         {r.pending > 0 && (
           <span className="ml-auto rounded-full bg-coral-50 px-3 py-1 text-[13.5px] font-bold text-[#a8331a]" data-testid="report-pending">
             수거함에 넣기 전 {r.pending}개

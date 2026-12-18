@@ -33,7 +33,7 @@ export default function PartnerView() {
           </span>
           <span className="min-w-0">
             <b className="font-head block text-[20px] leading-tight">{GU_ACCOUNT.name}</b>
-            <span className="mt-0.5 block text-[13.5px] leading-snug">어느 골목에 몇 시에 나갈지, 휴지통을 어디에 둘지</span>
+            <span className="mt-0.5 block text-[13.5px] leading-snug text-balance">어느 골목에 몇 시에 나갈지, 휴지통을 어디에 둘지</span>
           </span>
           <ChevronRight className="ml-auto h-5 w-5 flex-none" />
         </Link>

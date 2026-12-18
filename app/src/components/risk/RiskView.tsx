@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import InfoTip from "@/components/InfoTip";
 import { LiveBars, LiveSummary } from "@/components/live/Live";
 import { useLive } from "@/lib/use-live";
@@ -24,6 +24,14 @@ const RiskMap = dynamic(() => import("./RiskMap"), { ssr: false });
 
 const MAP_PADDING = { top: 196, bottom: 268, left: 24, right: 24 };
 const MAP_PADDING_LIVE = { top: 196, bottom: 338, left: 24, right: 24 }; // 예측 막대·실시간 두 줄이 붙으면 아래 시트가 커짐
+// 넓은 화면(컴퓨터·발표 화면)은 카드와 시간대 판이 왼쪽 460px 한 줄에 모이므로 지도는 그 오른쪽에 맞춘다
+const MAP_PADDING_WIDE = { top: 48, bottom: 48, left: 500, right: 48 };
+const WIDE = "(min-width: 1024px)";
+const onWide = (cb: () => void) => {
+  const m = window.matchMedia(WIDE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 const HIGH = 0.6; // 이 값 이상이면 '위험 칸'
 
 export default function RiskView() {
@@ -38,6 +46,7 @@ export default function RiskView() {
   // 서울시 실시간 도시데이터·문화행사: 고른 구역의 지금 인파 · 오늘 12시간 예측 · 근처 행사
   const live = useLive();
   const liveArea = live?.areas[area];
+  const wide = useSyncExternalStore(onWide, () => window.matchMedia(WIDE).matches, () => false);
   // 공중화장실(OA-22586): 지도 위 흰 점 + 강조 칸에서 밤에 연 가장 가까운 화장실
   const [toilets, setToilets] = useState<ToiletCollection | null>(null);
   useEffect(() => {
@@ -114,7 +123,7 @@ export default function RiskView() {
           area={area}
           hour={hour}
           focusId={focus?.properties.id ?? null}
-          padding={liveArea ? MAP_PADDING_LIVE : MAP_PADDING}
+          padding={wide ? MAP_PADDING_WIDE : liveArea ? MAP_PADDING_LIVE : MAP_PADDING}
           onSelect={(id) => setSelected(id)}
           onReady={() => setReady(true)}
           toilets={toilets}
@@ -122,7 +131,7 @@ export default function RiskView() {
       )}
 
       {/* 위: 머리 카드 + 퀘스트 카드 */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 lg:right-auto lg:w-[460px] lg:p-4">
         <div className="glass pointer-events-auto rounded-[20px] p-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
@@ -184,7 +193,7 @@ export default function RiskView() {
 
       {/* 아래: 시간대 */}
       <section
-        className="absolute inset-x-0 bottom-0 z-10 rounded-t-[26px] border-t border-white/10 bg-ink2/95 px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(4,7,14,0.45)]"
+        className="absolute inset-x-0 bottom-0 z-10 rounded-t-[26px] border-t border-white/10 bg-ink2/95 px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(4,7,14,0.45)] lg:inset-x-auto lg:bottom-4 lg:left-4 lg:w-[428px] lg:rounded-[22px] lg:border lg:pb-4 lg:shadow-[0_14px_34px_rgba(4,7,14,0.45)]"
         aria-label="시간대"
       >
         <div className="flex items-end gap-3">

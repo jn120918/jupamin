@@ -117,9 +117,9 @@ export default function DexView() {
         </div>
         {/* 점수 규칙 */}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-testid="dex-rules">
-          <span className="chip chip-lime h-6 text-[12px]">새 칸 +{NEW_BONUS}P</span>
-          <span className="chip chip-lime h-6 text-[12px]">세트 완성 +{SET_BONUS}P</span>
-          <span className="chip chip-lime h-6 text-[12px]">진화 +{EVO_BONUS}P</span>
+          <span className="chip h-6 border border-lime/50 text-[12px] text-lime">새 칸 +{NEW_BONUS}P</span>
+          <span className="chip h-6 border border-lime/50 text-[12px] text-lime">세트 완성 +{SET_BONUS}P</span>
+          <span className="chip h-6 border border-lime/50 text-[12px] text-lime">진화 +{EVO_BONUS}P</span>
           <InfoTip label="점수 규칙 전체" title="점수 규칙" test="dex-rules-info">
             <span className="block">한 번 주우면 10P, 유리·담배·음식은 20P.</span>
             <span className="block">처음 보는 칸 +{NEW_BONUS}P, 세트를 다 모으면 +{SET_BONUS}P.</span>

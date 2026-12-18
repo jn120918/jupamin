@@ -5,6 +5,18 @@ import Link from "next/link";
 import { BOUNTY_HOUSES } from "@/lib/accounts";
 import { GOLD } from "@/lib/gold";
 
+// 휴대폰에서 메뉴 줄이 넘치면 처음 그릴 때 지금 보는 탭이 보이게 가로로만 밀어 둔다(세로 스크롤은 건드리지 않음)
+function revealOn(box: HTMLElement | null) {
+  if (!box) return;
+  const id = requestAnimationFrame(() => {
+    const el = box.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || box.scrollWidth <= box.clientWidth + 1) return;
+    const over = el.getBoundingClientRect().right - box.getBoundingClientRect().right;
+    if (over > 0) box.scrollLeft += over + 16;
+  });
+  return () => cancelAnimationFrame(id);
+}
+
 export type CompanyTab = "report" | "bounty" | "gold";
 
 export function companyTabs(id: string, demo: boolean) {
@@ -20,7 +32,7 @@ export default function CompanyNav({ id, demo, on, width = "max-w-[1360px]" }: {
   if (tabs.length < 2) return null;
   const nth = (i: number) => tabs.slice(0, i + 1).filter((t) => t.tag).length; // 미션 번호
   return (
-    <nav className={`mx-auto mt-2 flex ${width} gap-1.5 overflow-x-auto pb-0.5`} aria-label="기업 화면 메뉴" data-testid="company-nav" data-on={on}>
+    <nav ref={revealOn} className={`mx-auto mt-2 flex ${width} gap-1.5 overflow-x-auto pb-0.5`} aria-label="기업 화면 메뉴" data-testid="company-nav" data-on={on}>
       {tabs.map((t, i) => {
         const tag = t.tag ? `${t.tag} ${nth(i)}` : "";
         return (

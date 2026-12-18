@@ -59,7 +59,7 @@ export default function GoldReportView() {
   return (
     <main className="min-h-dvh bg-ink2 pb-10 text-on-dark print:bg-white print:pb-0 print:text-ink" data-testid="gold-report" data-state={g?.state ?? ""} data-n={g?.n ?? 0}>
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-2">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2">
           <Link href={demo ? "/partner" : "/admin"} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
           </Link>
@@ -72,10 +72,10 @@ export default function GoldReportView() {
             <Printer className="h-4 w-4" /> 인쇄
           </button>
         </div>
-        <CompanyNav id={demo || g?.sponsorId || "coca-cola"} demo={!!demo} on="gold" width="max-w-[1100px]" />
+        <CompanyNav id={demo || g?.sponsorId || "coca-cola"} demo={!!demo} on="gold" />
       </div>
 
-      <div className="mx-auto max-w-[1100px] px-4 pt-5">
+      <div className="mx-auto max-w-[1360px] px-4 pt-5">
         {error && <p className="mb-3 rounded-[10px] bg-coral/15 px-3 py-2 text-[14px] text-coral">{error}</p>}
         {!g ? (
           <p className="text-on-dark2">불러오는 중…</p>
