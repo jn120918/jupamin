@@ -241,7 +241,7 @@ function View({ demo }: { demo: string }) {
     >
       {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기 */}
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1180px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
+        <div className="mx-auto flex max-w-[1360px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
           <Link
             href={demo ? "/partner" : "/admin"}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
@@ -319,7 +319,7 @@ function View({ demo }: { demo: string }) {
           )}
         </div>
         {showOps && !demo && (
-          <div className="mx-auto mt-2 flex max-w-[1180px] items-center gap-2 overflow-x-auto pb-0.5" data-testid="report-companies">
+          <div className="mx-auto mt-2 flex max-w-[1360px] items-center gap-2 overflow-x-auto pb-0.5" data-testid="report-companies">
             <span className="flex-none text-[12px] font-bold text-on-dark3">
               회수 {data?.totals.collected ?? 0}개 중 브랜드 확인 {data?.totals.branded ?? 0}개
             </span>
@@ -338,13 +338,13 @@ function View({ demo }: { demo: string }) {
       </div>
 
       {error && (
-        <p className="no-print mx-auto mt-3 max-w-[1180px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
+        <p className="no-print mx-auto mt-3 max-w-[1360px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
           {error}
         </p>
       )}
 
       {/* 기업이 받는 리포트 */}
-      <article className="mx-auto mt-4 max-w-[1180px] rounded-[20px] bg-paper p-4 text-text sm:p-5 print:mt-0 print:max-w-none print:rounded-none print:p-0">
+      <article className="mx-auto mt-5 max-w-[1360px] rounded-[24px] bg-paper p-4 text-text sm:p-8 print:mt-0 print:max-w-none print:rounded-none print:p-0">
         {!data ? (
           <div className="h-[520px] animate-pulse rounded-[14px] bg-white/60" />
         ) : !r ? (
@@ -393,44 +393,44 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
   return (
     <>
       {/* 머리 — 로고(끄면 글자 머리) · 기업 · 묶음 설명 */}
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <LogoMark name={co.name} logo={logos ? co.logo : null} size="lg" />
         <div className="min-w-0">
-          <h1 className="font-head text-[26px] leading-none sm:text-[30px]" data-testid="report-company-name">
+          <h1 className="font-head text-[30px] leading-none sm:text-[40px]" data-testid="report-company-name">
             {co.name}
           </h1>
-          <p className="mt-1 text-[12.5px] text-muted" data-testid="report-company-sub">
+          <p className="mt-2 text-[14px] text-muted" data-testid="report-company-sub">
             {co.mapped ? [co.sector, co.sub].filter(Boolean).join(" · ") : "기업 확인 전 브랜드"}
           </p>
         </div>
         {co.mapped && (
-          <span className="flex h-7 items-center gap-1 rounded-full bg-lime px-2.5 text-[13px] font-extrabold text-ink">
+          <span className="flex h-8 items-center gap-1.5 rounded-full bg-lime px-3 text-[14px] font-extrabold text-ink">
             <BadgeCheck className="h-4 w-4" /> 클린 파트너
           </span>
         )}
         {live && (
-          <span className="no-print flex items-center gap-1.5 text-[12.5px] font-bold text-lime-d" data-testid="report-live">
+          <span className="no-print flex items-center gap-1.5 text-[13.5px] font-bold text-lime-d" data-testid="report-live">
             <span className="h-2 w-2 animate-pulse rounded-full bg-lime-d" /> 실시간
           </span>
         )}
-        <span className="ml-auto text-[13.5px] text-muted" data-testid="report-period">
+        <span className="ml-auto text-[15px] text-muted" data-testid="report-period">
           {d.period.label}, {areas.length ? areas.map((a) => AREAS[a].label).join("·") : AREAS.kondae.label}
           {pv && (
-            <span className="block text-[12px]" data-testid="report-compare">
+            <span className="block text-[13px]" data-testid="report-compare">
               비교: {pv.label} ({kst(pv.from, { month: "numeric", day: "numeric" })} ~ {kst(pv.to, { month: "numeric", day: "numeric" })})
             </span>
           )}
         </span>
         <button
           onClick={download}
-          className="flex h-9 items-center gap-1.5 rounded-[9px] bg-ink px-3 text-[13.5px] font-extrabold text-white print:hidden"
+          className="flex h-11 items-center gap-1.5 rounded-[12px] bg-ink px-4 text-[15px] font-extrabold text-white print:hidden"
           data-testid="report-download"
         >
           <Download className="h-4 w-4 text-lime" /> ESG 요약 받기(CSV)
         </button>
         <button
           onClick={() => window.print()}
-          className="hidden h-9 items-center gap-1.5 rounded-[9px] border border-line bg-white px-3 text-[13.5px] font-bold text-text sm:flex print:hidden"
+          className="hidden h-11 items-center gap-1.5 rounded-[12px] border border-line bg-white px-4 text-[15px] font-bold text-text sm:flex print:hidden"
           aria-label="인쇄·PDF 저장"
         >
           <Printer className="h-4 w-4" /> PDF
@@ -438,20 +438,20 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       </header>
 
       {/* 회수된 자사 브랜드 — 없으면 이 기업 브랜드(대상) */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="report-portfolio">
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-[14.5px]" data-testid="report-portfolio">
         <span className="mr-1 font-extrabold">{!r.brands.length ? "대상 브랜드" : co.mapped ? "회수된 자사 브랜드" : "회수된 브랜드"}</span>
         {r.brands.length
           ? r.brands.map((x) => (
-              <span key={x.name} className="flex h-7 items-center gap-1.5 rounded-full bg-white px-2.5 font-bold" data-name={x.name}>
+              <span key={x.name} className="flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 font-bold" data-name={x.name}>
                 {x.name} <b className="font-num text-lime-d">{x.count}</b>
               </span>
             ))
           : co.lineup.slice(0, 8).map((x) => (
-              <span key={x} className="flex h-7 items-center rounded-full border border-line px-2.5 text-muted">
+              <span key={x} className="flex h-9 items-center rounded-full border border-line px-3.5 text-muted">
                 {x}
               </span>
             ))}
-        {co.mapped && r.brands.length > 0 && <span className="ml-1 text-[12px] text-muted">자사 브랜드 {co.lineup.length}종 중 {r.brands.length}종</span>}
+        {co.mapped && r.brands.length > 0 && <span className="ml-1 text-[13.5px] text-muted">자사 브랜드 {co.lineup.length}종 중 {r.brands.length}종</span>}
       </div>
 
       {/* 방금 들어온 회수 */}
@@ -467,7 +467,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       )}
 
       {/* 핵심 숫자 */}
-      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4 print:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
         <Kpi
           v={r.count.toLocaleString()}
           unit="개"
@@ -482,9 +482,9 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       </div>
 
       {/* 분담 비중 근거 */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-[12px] bg-white px-4 py-2.5 text-[13.5px]" data-testid="report-share">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[16px] bg-white px-5 py-4 text-[15.5px]" data-testid="report-share">
         <span className="flex items-center gap-1.5 font-extrabold">
-          <Scale className="h-4 w-4 text-lime-d" /> 상표를 알아본 쓰레기 중 {co.mapped ? "우리 제품" : "이 브랜드"} <b className="font-num text-[18px] text-lime-d">{pct(r.share)}</b>
+          <Scale className="h-5 w-5 text-lime-d" /> 상표를 알아본 쓰레기 중 {co.mapped ? "우리 제품" : "이 브랜드"} <b className="font-num text-[26px] leading-none text-lime-d">{pct(r.share)}</b>
           {r.rank > 0 && <span className="text-muted">(기업 중 {r.rank}위)</span>}
         </span>
         <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
@@ -492,7 +492,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
           {pct(unbranded)}예요.
         </InfoTip>
         {r.pending > 0 && (
-          <span className="ml-auto rounded-full bg-coral-50 px-2.5 py-0.5 text-[12.5px] font-bold text-[#a8331a]" data-testid="report-pending">
+          <span className="ml-auto rounded-full bg-coral-50 px-3 py-1 text-[13.5px] font-bold text-[#a8331a]" data-testid="report-pending">
             수거함에 넣기 전 {r.pending}개
           </span>
         )}
@@ -512,15 +512,15 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 회수 현황: 어디서 | 언제 · 무엇이 · 최근 회수 */}
       <TabPanel show={tab === "now"} test="report-panel-now">
-        <div className="mt-3 grid gap-2.5 lg:grid-cols-[1fr_1fr] print:grid-cols-[1fr_1fr]">
-          <div className="grid content-start gap-2.5">
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1fr] print:grid-cols-[1fr_1fr]">
+          <div className="grid content-start gap-5">
             <Panel title="어디서 주웠나" sub="건대 골목 구역(40m)별 개수">
               <HexMap cells={r.cells} area={area} />
-              <ol className="mt-2 grid gap-1 text-[13px]">
+              <ol className="mt-4 divide-y divide-line text-[15px]">
                 {r.cells.slice(0, 4).map((c, i) => (
-                  <li key={c.id} className="flex items-center gap-2">
+                  <li key={c.id} className="flex items-center gap-3 py-2.5">
                     <span
-                      className={`font-num grid h-[20px] w-[20px] flex-none place-items-center rounded-full text-[11px] ${i < 3 ? "border-2 border-lime bg-ink text-lime" : "text-muted"}`}
+                      className={`font-num grid h-7 w-7 flex-none place-items-center rounded-full text-[13px] ${i < 3 ? "border-2 border-lime bg-ink text-lime" : "text-muted"}`}
                     >
                       {i + 1}
                     </span>
@@ -531,51 +531,51 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
               </ol>
             </Panel>
           </div>
-          <div className="grid content-start gap-2.5">
+          <div className="grid content-start gap-5">
             <Panel title="언제" sub="밤 18시~새벽 5시">
               {night.some((n) => n > 0) ? (
                 <>
                 <Bars
                   test="report-hours"
                   rows={NIGHT_BARS.map((h, i) => ({ k: h, label: String(h), n: night[i] }))}
-                  height={150}
+                  height={180}
                   title={(x) => `${hourLabel(x.k)} ${x.n}개`}
                 />
-                  {day > 0 && <p className="mt-1.5 text-[12px] text-muted">낮에 주운 {day}개는 빼고 셌어요</p>}
+                  {day > 0 && <p className="mt-2 text-[13px] text-muted">낮에 주운 {day}개는 빼고 셌어요</p>}
                 </>
               ) : (
-                <p className="rounded-[9px] bg-paper px-3 py-2.5 text-[13px] text-muted" data-testid="report-hours-empty">
+                <p className="rounded-[12px] bg-paper px-4 py-3.5 text-[15px] text-muted" data-testid="report-hours-empty">
                   이 기간 밤에 회수한 기록이 없어요{day > 0 ? `(낮에 ${day}개)` : ""}
                 </p>
               )}
-              <p className="mt-3 mb-1 text-[12.5px] font-bold">요일</p>
+              <p className="mt-6 mb-2 text-[14px] font-bold">요일</p>
               <Bars
                 test="report-weekdays"
                 rows={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ k: d, label: WEEKDAYS[d], n: r.weekdays[d] }))}
-                height={84}
+                height={110}
                 title={(x) => `${WEEKDAYS[x.k]}요일 ${x.n}개`}
               />
             </Panel>
             <Panel title="무엇이" sub="품목 구성">
-              <div className="flex h-[22px] overflow-hidden rounded-[6px]" data-testid="report-items">
+              <div className="flex h-[28px] overflow-hidden rounded-[8px]" data-testid="report-items">
                 {mix.map((g, i) => (
                   <i key={g.id} style={{ width: `${(g.count / r.count) * 100}%`, background: MIX[i] }} title={`${g.name} ${g.count}개`} />
                 ))}
               </div>
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-muted">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">
                 {mix.map((g, i) => (
                   <span key={g.id} className="flex items-center gap-1.5">
-                    <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: MIX[i] }} />
+                    <i className="h-3 w-3 rounded-[3px]" style={{ background: MIX[i] }} />
                     {g.name} <b className="text-text">{pct(g.count / r.count)}</b>
                   </span>
                 ))}
               </div>
-              <table className="mt-3 w-full text-[13px]">
-                <thead className="text-left text-[11.5px] text-muted">
+              <table className="mt-4 w-full text-[15px]">
+                <thead className="text-left text-[13px] text-muted">
                   <tr>
-                    <th className="pb-1 font-bold">품목</th>
-                    <th className="pb-1 text-right font-bold">개수</th>
-                    <th className="pb-1 text-right font-bold">무게(추정)</th>
+                    <th className="pb-1.5 font-bold">품목</th>
+                    <th className="pb-1.5 text-right font-bold">개수</th>
+                    <th className="pb-1.5 text-right font-bold">무게(추정)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -583,12 +583,12 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
                     const iw = fmtWeight(i.grams);
                     return (
                       <tr key={i.id} className="border-t border-line/70">
-                        <td className="py-1 font-bold">
+                        <td className="py-2 font-bold">
                           {i.name}
-                          {!i.recycled && <span className="ml-1 text-[11px] font-medium text-muted">일반쓰레기</span>}
+                          {!i.recycled && <span className="ml-1.5 text-[12.5px] font-medium text-muted">일반쓰레기</span>}
                         </td>
-                        <td className="py-1 text-right">{i.count}</td>
-                        <td className="py-1 text-right text-muted">
+                        <td className="py-2 text-right">{i.count}</td>
+                        <td className="py-2 text-right text-muted">
                           {iw.v}
                           {iw.unit}
                         </td>
@@ -599,13 +599,13 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
               </table>
             </Panel>
             <Panel title="최근 회수" sub="수거함에 넣은 시각">
-              <ul className="grid gap-1.5 text-[13.5px]" data-testid="report-recent">
+              <ul className="divide-y divide-line text-[15px]" data-testid="report-recent">
                 {r.recent.map((x) => (
-                  <li key={x.id} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 flex-none rounded-full bg-lime-d" />
+                  <li key={x.id} className="flex items-center gap-2.5 py-2">
+                    <span className="h-2 w-2 flex-none rounded-full bg-lime-d" />
                     <b className="truncate">{x.item}</b>
                     <span className="truncate text-muted">{x.road ?? ""}</span>
-                    <span className="ml-auto flex-none text-[12px] text-muted">{ago(x.at, now)}</span>
+                    <span className="ml-auto flex-none text-[13.5px] text-muted">{ago(x.at, now)}</span>
                   </li>
                 ))}
                 {r.recent.length === 0 && <li className="text-muted">아직 수거함에 들어온 것이 없어요</li>}
@@ -617,48 +617,48 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 다음 캠페인: 추천 퀘스트 · 그 기업이 이미 하는 일 · 줍파민이 더하는 것 */}
       <TabPanel show={tab === "next"} test="report-panel-next">
-        <section className="mt-3 rounded-[12px] bg-ink p-4 text-white" data-testid="report-quest">
-            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-lime">
-              <Sparkles className="h-4 w-4" /> 다음 달 추천 퀘스트 <span className="font-medium text-on-dark2">우리 제품 줍기 이벤트</span>
+        <section className="mt-6 rounded-[20px] bg-ink p-6 text-white sm:p-8" data-testid="report-quest">
+            <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-extrabold text-lime">
+              <Sparkles className="h-5 w-5" /> 다음 달 추천 퀘스트 <span className="font-medium text-on-dark2">우리 제품 줍기 이벤트</span>
             </p>
             {r.quest ? (
               <>
-                <p className="font-head mt-2 text-[21px] leading-snug">
+                <p className="font-head mt-3 text-[26px] leading-[1.25] sm:text-[36px]">
                   {r.quest.roads.length ? r.quest.roads.join("·") : AREAS[area].label}
                   <br />
                   {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 주우면 점수 2배
                 </p>
-                <p className="mt-2 text-[12.5px] text-on-dark2">회수가 가장 많았던 골목과 시각이에요{r.count < 10 ? `(기록 ${r.count}개라 참고용)` : ""}</p>
+                <p className="mt-4 text-[14.5px] text-on-dark2">회수가 가장 많았던 골목과 시각이에요{r.count < 10 ? `(기록 ${r.count}개라 참고용)` : ""}</p>
               </>
             ) : (
-              <p className="mt-2 text-[14px] text-on-dark2">회수 기록이 쌓이면 추천해요</p>
+              <p className="mt-3 text-[16px] text-on-dark2">회수 기록이 쌓이면 추천해요</p>
             )}
         </section>
 
         {/* 그 기업이 이미 하는 일과 이어지는 점 — 공개 자료로 확인한 것만, 날짜·출처와 함께 */}
         {co.facts.length > 0 && (
-          <section className="mt-2.5 grid gap-3 rounded-[12px] bg-white p-4 lg:grid-cols-[1.5fr_1fr] print:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
+          <section className="mt-5 grid gap-6 rounded-[20px] bg-white p-6 sm:p-7 lg:grid-cols-[1.5fr_1fr] print:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
             <div>
-              <p className="mb-2.5 flex flex-wrap items-baseline gap-x-1.5 text-[14.5px] font-extrabold">
+              <p className="mb-4 flex flex-wrap items-baseline gap-x-2 text-[18px] font-extrabold">
                 {co.name}
                 {subjectJosa(co.name)} 이미 하고 있는 일
-                <span className="text-[12px] font-medium text-muted">공개 보도 기준, 협업 의사 확인 전</span>
+                <span className="text-[13px] font-medium text-muted">공개 보도 기준, 협업 의사 확인 전</span>
               </p>
-              <ul className="grid gap-2">
+              <ul className="grid gap-3.5">
                 {co.facts.map((f) => (
                   <li key={f.t} className="flex items-start gap-2.5" data-testid="report-fact">
                     <span
-                      className={`font-num mt-0.5 flex h-6 w-[62px] flex-none items-center justify-center rounded-[6px] text-[11.5px] font-extrabold ${
+                      className={`font-num mt-px flex h-7 w-[68px] flex-none items-center justify-center rounded-[8px] text-[12.5px] font-extrabold ${
                         f.kind === "제도" ? "bg-coral-50 text-[#a8331a]" : f.kind === "본선" ? "bg-lime text-ink" : "bg-lime-50 text-lime-d"
                       }`}
                       title={f.kind}
                     >
                       {f.when}
                     </span>
-                    <div className="min-w-0 text-[13.5px] leading-snug">
-                      {f.kind !== "활동" && <b className="mr-1 text-[12px] text-muted">{f.kind}</b>}
+                    <div className="min-w-0 text-[15.5px] leading-snug">
+                      {f.kind !== "활동" && <b className="mr-1 text-[13px] text-muted">{f.kind}</b>}
                       <span className="font-bold">{f.t}</span>
-                      <a href={f.url} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-[11.5px] text-muted underline">
+                      <a href={f.url} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-[13px] text-muted underline">
                         {f.src} <ExternalLink className="h-3 w-3 print:hidden" />
                       </a>
                     </div>
@@ -666,15 +666,15 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
                 ))}
               </ul>
             </div>
-            <div className="rounded-[10px] bg-ink p-4 text-white">
-              <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lime">
+            <div className="rounded-[16px] bg-ink p-5 text-white sm:p-6">
+              <p className="flex items-center gap-1.5 text-[14px] font-extrabold text-lime">
                 <Handshake className="h-4 w-4" /> 줍파민이 더하는 것
               </p>
-              <p className="mt-1.5 text-[14.5px] leading-snug font-bold">{co.link}</p>
+              <p className="mt-2 text-[16.5px] leading-snug font-bold">{co.link}</p>
               {co.quest && (
                 <>
-                  <p className="mt-3 text-[12.5px] font-extrabold text-lime">함께 해 볼 실증</p>
-                  <p className="mt-1 text-[14px] leading-snug" data-testid="report-partner-quest">
+                  <p className="mt-4 text-[14px] font-extrabold text-lime">함께 해 볼 실증</p>
+                  <p className="mt-1.5 text-[15.5px] leading-snug" data-testid="report-partner-quest">
                     {co.quest}
                   </p>
                 </>
@@ -684,7 +684,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
         )}
       </TabPanel>
 
-      <p className="mt-3 flex flex-wrap items-center gap-1 text-[11.5px] text-muted">
+      <p className="mt-6 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
         시연용 리포트예요. 표시된 기업과 제휴 관계가 아니고, 로고·상표는 각 회사의 것이에요.
         <InfoTip label="숫자 기준" title="숫자 기준" className="text-muted" test="report-basis">
           <span className="block">회수: 청년이 줍고 수거함 QR로 확인까지 끝낸 것</span>
@@ -717,9 +717,9 @@ function Bars({ rows, height, title, test }: { rows: { k: number; label: string;
         const top = x.n > 0 && x.n === peak;
         return (
           <div key={x.k} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={title(x)}>
-            {x.n > 0 && <span className={`font-num text-[12px] ${top ? "text-lime-d" : "text-muted"}`}>{x.n}</span>}
+            {x.n > 0 && <span className={`font-num text-[13.5px] ${top ? "text-lime-d" : "text-muted"}`}>{x.n}</span>}
             <span className={`w-full rounded-t-[5px] ${top ? "bg-lime-d" : "bg-[#BFD88A]"}`} style={{ height: `${x.n ? Math.max(4, (x.n / max) * 72) : 0}%` }} />
-            <span className={`text-[11px] ${top ? "font-bold text-text" : "text-muted"}`}>{x.label}</span>
+            <span className={`text-[13px] ${top ? "font-bold text-text" : "text-muted"}`}>{x.label}</span>
           </div>
         );
       })}
@@ -731,15 +731,15 @@ function Kpi({ v, unit, label, test, pulse, delta }: { v: string; unit: string; 
   return (
     <div
       key={pulse}
-      className={`rounded-[12px] bg-white px-4 py-3 ${pulse ? "motion-safe:animate-[report-pop_0.9s_ease-out]" : ""}`}
+      className={`rounded-[16px] bg-white px-5 py-5 ${pulse ? "motion-safe:animate-[report-pop_0.9s_ease-out]" : ""}`}
       data-testid={test}
       data-value={v}
     >
-      <p className="font-num text-[30px] leading-none sm:text-[34px]">
+      <p className="font-num text-[34px] leading-none sm:text-[44px]">
         {v}
-        <small className="ml-0.5 font-sans text-[15px] font-extrabold">{unit}</small>
+        <small className="ml-0.5 font-sans text-[17px] font-extrabold">{unit}</small>
       </p>
-      <p className="mt-1.5 text-[13px] text-muted">{label}</p>
+      <p className="mt-2.5 text-[14.5px] text-muted">{label}</p>
       {delta}
     </div>
   );
@@ -747,10 +747,10 @@ function Kpi({ v, unit, label, test, pulse, delta }: { v: string; unit: string; 
 
 function Panel({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
-    <section className="rounded-[12px] bg-white p-4">
-      <p className="mb-2.5 flex items-baseline gap-1.5 text-[14.5px] font-extrabold">
+    <section className="rounded-[20px] bg-white p-5 sm:p-6">
+      <p className="mb-4 flex flex-wrap items-baseline gap-x-2 text-[18px] font-extrabold">
         {title}
-        <span className="text-[12px] font-medium text-muted">{sub}</span>
+        <span className="text-[13.5px] font-medium text-muted">{sub}</span>
       </p>
       {children}
     </section>

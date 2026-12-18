@@ -153,7 +153,7 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
 /** 지도 범례(색만으로 구분하지 않게 모양·무늬·글자를 같이) */
 export function GuLegend() {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted" data-testid="gu-legend">
+    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted" data-testid="gu-legend">
       <span className="flex items-center gap-1.5">
         위험 낮음
         <span className="h-2.5 w-16 rounded" style={{ background: `linear-gradient(90deg, ${riskFill(0.05)}, ${riskFill(0.3)}, ${riskFill(0.6)}, ${riskFill(1)})` }} />

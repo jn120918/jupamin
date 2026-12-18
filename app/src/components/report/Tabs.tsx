@@ -6,7 +6,7 @@ export type TabItem<K extends string> = { k: K; label: string; badge?: string };
 
 export default function Tabs<K extends string>({ items, on, onPick, test }: { items: TabItem<K>[]; on: K; onPick: (k: K) => void; test: string }) {
   return (
-    <div className="no-print mt-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist" data-testid={test}>
+    <div className="no-print mt-8 flex gap-2 overflow-x-auto border-b border-line" role="tablist" data-testid={test}>
       {items.map((x) => (
         <button
           key={x.k}
@@ -14,13 +14,13 @@ export default function Tabs<K extends string>({ items, on, onPick, test }: { it
           role="tab"
           aria-selected={on === x.k}
           onClick={() => onPick(x.k)}
-          className={`-mb-px flex h-11 flex-none items-center gap-1.5 border-b-[3px] px-3.5 text-[14.5px] font-extrabold whitespace-nowrap transition-colors ${
+          className={`-mb-px flex h-12 flex-none items-center gap-2 border-b-[3px] px-4 text-[16.5px] font-extrabold whitespace-nowrap transition-colors ${
             on === x.k ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
           data-testid={`${test}-${x.k}`}
         >
           {x.label}
-          {x.badge && <span className={`rounded-full px-1.5 text-[11.5px] ${on === x.k ? "bg-ink text-white" : "bg-line text-muted"}`}>{x.badge}</span>}
+          {x.badge && <span className={`rounded-full px-2 py-px text-[12.5px] ${on === x.k ? "bg-ink text-white" : "bg-line text-muted"}`}>{x.badge}</span>}
         </button>
       ))}
     </div>

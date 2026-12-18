@@ -164,7 +164,7 @@ function View({ demo }: { demo: string }) {
     >
       {/* 운영자 띠(시연 계정이면 계정 띠) */}
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1180px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
+        <div className="mx-auto flex max-w-[1360px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
           <Link
             href={demo ? "/partner" : "/admin"}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
@@ -205,12 +205,12 @@ function View({ demo }: { demo: string }) {
       </div>
 
       {error && (
-        <p className="no-print mx-auto mt-3 max-w-[1180px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
+        <p className="no-print mx-auto mt-3 max-w-[1360px] rounded-[10px] border border-coral/60 bg-coral/10 px-4 py-2 text-[14px] text-white" role="alert">
           {error}
         </p>
       )}
 
-      <article className="mx-auto mt-4 max-w-[1180px] rounded-[20px] bg-paper p-4 text-text sm:p-5 print:mt-0 print:max-w-none print:rounded-none print:p-0">
+      <article className="mx-auto mt-5 max-w-[1360px] rounded-[24px] bg-paper p-4 text-text sm:p-8 print:mt-0 print:max-w-none print:rounded-none print:p-0">
         {!data || !plan ? (
           <div className="h-[560px] animate-pulse rounded-[14px] bg-white/60" />
         ) : (
@@ -295,26 +295,26 @@ function Body({
   return (
     <div data-testid="gu-body">
       {/* 머리 */}
-      <header className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-line pb-3">
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pb-6">
         <div>
-          <p className="text-[13px] font-bold text-muted">광진구 청소과 · 청결기동대</p>
-          <h1 className="font-head text-[28px] leading-tight">{AREAS[area].label} 밤 청소 현황</h1>
-          <p className="text-[13.5px] text-muted" data-testid="gu-period-label">
+          <p className="text-[14px] font-bold text-muted">광진구 청소과 · 청결기동대</p>
+          <h1 className="font-head mt-1 text-[30px] leading-[1.15] sm:text-[40px]">{AREAS[area].label} 밤 청소 현황</h1>
+          <p className="mt-2 text-[15px] text-muted" data-testid="gu-period-label">
             {d.period.label}
             {d.period.from ? ` (${kst(d.period.from, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} ~ ${kst(d.period.to, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : ""}
           </p>
           {pv && (
-            <p className="text-[12.5px] text-muted" data-testid="gu-compare">
+            <p className="text-[13.5px] text-muted" data-testid="gu-compare">
               비교: {pv.label} ({kst(pv.from, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} ~ {kst(pv.to, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})
             </p>
           )}
         </div>
         {live && (
-          <div className="ml-auto rounded-[12px] bg-ink px-3 py-2 text-[13px] text-on-dark2" data-testid="gu-live">
+          <div className="ml-auto rounded-[14px] bg-ink px-4 py-3 text-[14px] text-on-dark2" data-testid="gu-live">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: CONGEST_COLOR[live.now.level] }} />
               {live.place} 지금 인파 <b className="text-white">{live.now.level}</b>
-              {live.dispersal ? <span className="chip chip-coral ml-1 h-6 px-2 text-[11.5px]">{hourOf(live.dispersal.to)}시쯤 인파 빠짐</span> : null}
+              {live.dispersal ? <span className="chip chip-coral ml-1 h-7 px-2.5 text-[12.5px]">{hourOf(live.dispersal.to)}시쯤 인파 빠짐</span> : null}
               <InfoTip label="실시간 인파 출처" test="gu-live-info">
                 {hhmm(live.now.at)} 기준 서울시 실시간 인구예요. &lsquo;인파 빠짐&rsquo;은 앞으로 12시간 예측에서 사람이 가장 많이 줄어드는 시각이에요.
                 <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {LIVE_SOURCE}</span>
@@ -326,7 +326,7 @@ function Body({
       </header>
 
       {/* 핵심 숫자 */}
-      <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6 print:grid-cols-6" data-testid="gu-tiles">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 print:grid-cols-6" data-testid="gu-tiles">
         <Tile k="수거한 쓰레기" v={t.collected.toLocaleString()} u="개" sub={t.pending ? `${AREAS[area].short} ${areaPickups}개 · 수거함에 넣기 전 ${t.pending}개` : `그중 ${AREAS[area].short} ${areaPickups}개`} test="gu-tile-collected" delta={pv && <Delta now={t.collected} before={pv.collected} short={pv.short} fmt={(n) => `${n.toLocaleString()}개`} test="gu-delta-collected" />} />
         <Tile k="무게(추정)" v={w.v} u={w.unit} sub={`재활용 가능 ${t.grams ? pct(t.recycledGrams / t.grams) : "0%"}`} delta={pv && <Delta now={t.grams} before={pv.grams} short={pv.short} fmt={wt} />} />
         <Tile k="주운 청년" v={String(t.users)} u="명" sub={[t.teams ? `2명 이상 크루 ${t.teams}팀` : "", t.raids ? `행사 정리 ${t.raids}회` : ""].filter(Boolean).join(" · ") || "모두 혼자 참여"} delta={pv && <Delta now={t.users} before={pv.users} short={pv.short} fmt={(n) => `${n}명`} />} />
@@ -348,122 +348,124 @@ function Body({
       />
 
       <TabPanel show={tab === "plan"} test="gu-panel-plan">
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] print:grid-cols-[1.2fr_1fr]">
-        {/* 지도 */}
-        <section className="rounded-[16px] bg-white p-3.5">
-          <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
-            쓰레기 위험 구역과 청결기동대 동선
-            <span className="ml-auto">
-              <InfoTip label="지도 보는 법" title="지도 보는 법" className="text-muted" test="gu-map-info">
-                구역 하나는 한 변 40m 육각형이에요(모두 {cells.length}곳). 색이 진할수록 금·토 {GU_HOUR}시에 쓰레기가 많이 나올 것으로 예측한 곳이고, 빗금 구역은 이 기간 청년이 치운
-                곳이에요. 구역에 마우스를 올리면 골목 이름과 수거량이 나와요.
-              </InfoTip>
-            </span>
-          </h2>
-          <div className="mt-2">
-            <GuMap cells={cells} counts={counts} route={plan.route} binCands={plan.binCands} toilets={toilets} bins={area === "kondae" ? (ctx?.bins ?? []) : []} />
-          </div>
-          <GuLegend />
-        </section>
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1.12fr_1fr] print:grid-cols-[1.12fr_1fr]" data-testid="gu-plan">
+          {/* 지도 */}
+          <section className="rounded-[20px] bg-white p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-[19px] font-extrabold">
+              쓰레기 위험 구역과 청결기동대 동선
+              <span className="ml-auto">
+                <InfoTip label="지도 보는 법" title="지도 보는 법" className="text-muted" test="gu-map-info">
+                  구역 하나는 한 변 40m 육각형이에요(모두 {cells.length}곳). 색이 진할수록 금·토 {GU_HOUR}시에 쓰레기가 많이 나올 것으로 예측한 곳이고, 빗금 구역은 이 기간 청년이 치운
+                  곳이에요. 구역에 마우스를 올리면 골목 이름과 수거량이 나와요.
+                </InfoTip>
+              </span>
+            </h2>
+            <div className="mt-4">
+              <GuMap cells={cells} counts={counts} route={plan.route} binCands={plan.binCands} toilets={toilets} bins={area === "kondae" ? (ctx?.bins ?? []) : []} />
+            </div>
+            <GuLegend />
+          </section>
 
-        {/* 배치 추천 */}
-        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-plan">
-          <h2 className="flex items-center gap-2 text-[16px] font-extrabold">
-            <Truck className="h-5 w-5 text-coral-d" /> 다음 출동 추천: 언제, 어디로
-          </h2>
-          <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-paper px-3 py-2.5" data-testid="gu-when">
-            <Clock className="mt-0.5 h-4 w-4 flex-none text-muted" />
-            <div className="text-[13.5px]">
-              {go ? (
-                <>
-                  <b className="font-head text-[18px]">{go.at} 출동</b>
-                  <span className="block text-muted">{go.why}</span>
-                </>
-              ) : (
-                <>
-                  <b className="font-head text-[18px]">{String(after).padStart(2, "0")}:00 출동</b>
-                  <span className="block text-muted">
-                    {d.hours[nightPeak] > 0 ? `이 기간엔 ${nightPeak}시에 가장 많이 주웠어요` : `금·토 ${GU_HOUR}시에 쓰레기가 가장 많을 것으로 예측돼요`}
+          {/* 다음 출동: 언제 · 어디로 */}
+          <section className="rounded-[20px] bg-white p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-[19px] font-extrabold">
+              <Truck className="h-5 w-5 text-coral-d" /> 다음 출동 추천: 언제, 어디로
+            </h2>
+            <div className="mt-4 rounded-[16px] bg-ink p-5 text-white" data-testid="gu-when">
+              <p className="flex flex-wrap items-baseline gap-x-2.5">
+                <b className="font-head text-[44px] leading-none text-lime sm:text-[52px]">{askIn.goAt}</b>
+                <span className="font-head text-[22px]">출동</span>
+              </p>
+              <p className="mt-3 flex items-start gap-1.5 text-[14.5px] leading-snug text-on-dark2">
+                <Clock className="mt-[3px] h-4 w-4 flex-none" />
+                {askIn.goWhy}
+              </p>
+              {plan.route.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-white/10 pt-4">
+                  <span className="flex items-center gap-1.5 text-[15px] font-bold">
+                    <Route className="h-4 w-4 text-lime" /> 동선 {plan.route.length}곳 · {plan.routeM.toLocaleString()}m · 걸어서 약 {walkMin}분
                   </span>
-                </>
+                  <SendRoute text={routeMsg} />
+                </div>
               )}
             </div>
-          </div>
+            {plan.route.length ? (
+              <ol className="mt-3 divide-y divide-line" data-testid="gu-route">
+                {plan.route.map((s) => (
+                  <li key={s.cell.properties.id} className="flex items-center gap-3 py-2.5 text-[15px]">
+                    <span className={`font-num grid h-7 w-7 flex-none place-items-center rounded-full text-[13px] text-white ${s.step === 1 ? "bg-coral-d" : "bg-ink"}`}>{s.step}</span>
+                    <b className="truncate">{s.cell.properties.road ?? s.cell.properties.id}</b>
+                    <span className="ml-auto flex-none text-[13.5px] text-muted">
+                      위험도 <b className="text-text">{Math.round(s.risk * 100)}점</b>
+                      {s.legM ? ` · ${s.legM}m 이동` : " · 출발"}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-3 rounded-[12px] bg-lime-50 px-4 py-3 text-[15px]" data-testid="gu-route-empty">
+                위험 구역을 모두 치웠어요. 아침 정리만 하면 돼요
+              </p>
+            )}
+          </section>
 
-          <h3 className="mt-3 flex flex-wrap items-center gap-1.5 text-[14px] font-extrabold">
-            <Route className="h-4 w-4" /> 동선 {plan.route.length}곳 · {plan.routeM.toLocaleString()}m · 걸어서 약 {walkMin}분
-            {plan.route.length > 0 && <SendRoute text={routeMsg} />}
-          </h3>
-          {plan.route.length ? (
-            <ol className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2" data-testid="gu-route">
-              {plan.route.map((s) => (
-                <li key={s.cell.properties.id} className="flex items-center gap-2 rounded-[9px] border border-line px-2 py-1.5 text-[13px]">
-                  <span className="font-num grid h-5 w-5 flex-none place-items-center rounded-full bg-ink text-[11px] text-white">{s.step}</span>
-                  <span className="truncate font-bold">{s.cell.properties.road ?? s.cell.properties.id}</span>
-                  <span className="ml-auto flex-none text-[12px] text-muted">
-                    위험도 {Math.round(s.risk * 100)}점{s.legM ? ` · ${s.legM}m 이동` : " · 출발"}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-1.5 rounded-[9px] bg-lime-50 px-3 py-2 text-[13px]" data-testid="gu-route-empty">
-              위험 구역을 모두 치웠어요. 아침 정리만 하면 돼요
+          {/* 임시 휴지통 */}
+          <section className="rounded-[20px] bg-white p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-[17px] font-extrabold">
+              <Trash2 className="h-5 w-5" /> 임시 휴지통 둘 곳
+              <InfoTip label="휴지통 후보 기준" title="고른 기준" className="text-muted" test="gu-bins-info">
+                가장 가까운 가로휴지통이 {BIN_FAR_M}m 넘게 떨어진 구역 중에서 위험도가 높고 실제로 많이 주운 곳을 골목마다 하나씩 골랐어요. 가로휴지통 위치는 주소를 근처 가게 좌표로
+                맞춘 근사값이에요.
+              </InfoTip>
+            </h2>
+            {area === "kondae" ? (
+              <ul className="mt-2 divide-y divide-line" data-testid="gu-bins">
+                {plan.binCands.map((b) => (
+                  <li key={b.cell.properties.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2.5 text-[15px]">
+                    <span className="h-3.5 w-3.5 flex-none rounded-full border-2 border-dashed border-lime-d" />
+                    <b className="flex-none">{b.cell.properties.road ?? b.cell.properties.id}</b>
+                    <span className="basis-full pl-[26px] text-[13.5px] text-muted sm:ml-auto sm:basis-auto sm:pl-0 sm:text-right">
+                      가까운 휴지통 {b.binM}m · 위험도 {Math.round(b.risk * 100)}점 · 수거 {b.count}개
+                    </span>
+                  </li>
+                ))}
+                {!plan.binCands.length && <li className="py-2.5 text-[15px] text-muted">휴지통이 {BIN_FAR_M}m 넘게 먼 위험 구역이 없어요</li>}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[15px] text-muted">한강공원은 한강사업본부가 쓰레기통을 따로 관리해요</p>
+            )}
+          </section>
+
+          {/* 화장실 안내 표지 */}
+          <section className="rounded-[20px] bg-white p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-[17px] font-extrabold">
+              <Droplets className="h-5 w-5" /> 화장실 안내 표지 붙일 곳
+            </h2>
+            <p className="mt-1.5 text-[14px] text-muted" data-testid="gu-wash-summary">
+              {plan.highNear === plan.high.length ? `고위험 구역 ${plan.high.length}곳 모두` : `고위험 구역 ${plan.high.length}곳 중 ${plan.highNear}곳은`} {WASH_NEAR_M}m 안에 밤에 여는
+              화장실이 있어요. 안내 표지부터 붙이면 돼요.
             </p>
-          )}
-
-          <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
-            <Trash2 className="h-4 w-4" /> 임시 휴지통 둘 곳
-            <InfoTip label="휴지통 후보 기준" title="고른 기준" className="text-muted" test="gu-bins-info">
-              가장 가까운 가로휴지통이 {BIN_FAR_M}m 넘게 떨어진 구역 중에서 위험도가 높고 실제로 많이 주운 곳을 골목마다 하나씩 골랐어요. 가로휴지통 위치는 주소를 근처 가게 좌표로
-              맞춘 근사값이에요.
-            </InfoTip>
-          </h3>
-          {area === "kondae" ? (
-            <ul className="mt-1.5 space-y-1" data-testid="gu-bins">
-              {plan.binCands.map((b) => (
-                <li key={b.cell.properties.id} className="flex items-center gap-2 text-[13px]">
-                  <span className="h-3 w-3 flex-none rounded-full border-2 border-dashed border-lime-d" />
-                  <b>{b.cell.properties.road ?? b.cell.properties.id}</b>
-                  <span className="ml-auto text-[12px] text-muted">
-                    가까운 휴지통 {b.binM}m · 위험도 {Math.round(b.risk * 100)}점 · 수거 {b.count}개
+            <ul className="mt-2 divide-y divide-line" data-testid="gu-wash">
+              {plan.wash.slice(0, 4).map((x) => (
+                <li key={x.toilet.properties.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2.5 text-[15px] sm:flex-nowrap">
+                  <span className="h-3.5 w-3.5 flex-none rounded-full border-2 border-ink bg-white" />
+                  <span className="min-w-0 flex-1 sm:truncate">
+                    <b>{x.cell.properties.road ?? x.cell.properties.id}</b> → {x.toilet.properties.name}
+                  </span>
+                  <span className="basis-full pl-[26px] text-[13.5px] text-muted sm:ml-auto sm:flex-none sm:basis-auto sm:pl-0">
+                    {x.dist}m · {x.toilet.properties.until ? `${x.toilet.properties.until}까지` : OPEN_LABEL[x.toilet.properties.open]} · {x.toilet.properties.kind}
                   </span>
                 </li>
               ))}
-              {!plan.binCands.length && <li className="text-[13px] text-muted">휴지통이 {BIN_FAR_M}m 넘게 먼 위험 구역이 없어요</li>}
             </ul>
-          ) : (
-            <p className="mt-1.5 text-[13px] text-muted">한강공원은 한강사업본부가 쓰레기통을 따로 관리해요</p>
-          )}
-
-          <h3 className="mt-3 flex items-center gap-1.5 text-[14px] font-extrabold">
-            <Droplets className="h-4 w-4" /> 화장실 안내 표지 붙일 곳
-          </h3>
-          <p className="mt-0.5 text-[12.5px] text-muted" data-testid="gu-wash-summary">
-            {plan.highNear === plan.high.length ? `고위험 구역 ${plan.high.length}곳 모두` : `고위험 구역 ${plan.high.length}곳 중 ${plan.highNear}곳은`} {WASH_NEAR_M}m 안에 밤에 여는
-            화장실이 있어요. 안내 표지부터 붙이면 돼요.
-          </p>
-          <ul className="mt-1.5 space-y-1" data-testid="gu-wash">
-            {plan.wash.slice(0, 4).map((x) => (
-              <li key={x.toilet.properties.id} className="flex items-center gap-2 text-[13px]">
-                <span className="h-3 w-3 flex-none rounded-full border-2 border-ink bg-white" />
-                <span className="truncate">
-                  <b>{x.cell.properties.road ?? x.cell.properties.id}</b> → {x.toilet.properties.name}
-                </span>
-                <span className="ml-auto flex-none text-[12px] text-muted">
-                  {x.dist}m · {x.toilet.properties.until ? `${x.toilet.properties.until}까지` : OPEN_LABEL[x.toilet.properties.open]} · {x.toilet.properties.kind}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+          </section>
+        </div>
       </TabPanel>
 
       <TabPanel show={tab === "stats"} test="gu-panel-stats">
-      <div className="mt-4 grid gap-4 lg:grid-cols-3 print:grid-cols-3">
-        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-hours">
-          <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold">
+      <div className="mt-6 grid gap-5 lg:grid-cols-3 print:grid-cols-3">
+        <section className="rounded-[20px] bg-white p-5 sm:p-6" data-testid="gu-hours">
+          <h2 className="flex items-center gap-1.5 text-[18px] font-extrabold">
             시간대별 쓰레기: 예측과 실제
             <InfoTip label="그래프 보는 법" className="text-muted" test="gu-hours-info">
               두 그래프 모두 가장 높은 시각을 꽉 차게 그려 모양만 비교해요. 예측은 생활인구와 S-DoT 유동인구로 계산한 금·토 시간대별 지수, 실제는 이 기간 청년이 주운 시각이에요.
@@ -471,7 +473,7 @@ function Body({
           </h2>
           <Bars label="실제로 주운 양" values={NIGHT_BARS.map((h) => d.hours[h])} fmt={(n) => `${n}개`} color="#5E8A12" test="gu-hours-actual" empty="이 기간 밤(18시~새벽 5시)에 주운 기록이 없어요" />
           <Bars label="예측(유동인구 기준)" values={NIGHT_BARS.map((h) => meta?.hourly_factor[area]?.[h] ?? 0)} fmt={(n) => `예측 지수 ${n.toFixed(2)}`} color="#E2754F" />
-          <div className="font-num mt-1 flex text-[11px] text-muted">
+          <div className="font-num mt-1.5 flex text-[12.5px] text-muted">
             {NIGHT_BARS.map((h) => (
               <span key={h} className="flex-1 text-center">
                 {h}
@@ -480,33 +482,33 @@ function Body({
           </div>
         </section>
 
-        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-items">
-          <h2 className="text-[15px] font-extrabold">많이 나온 쓰레기</h2>
+        <section className="rounded-[20px] bg-white p-5 sm:p-6" data-testid="gu-items">
+          <h2 className="text-[18px] font-extrabold">많이 나온 쓰레기</h2>
           {d.items.length ? (
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-4 space-y-3.5">
               {d.items.slice(0, 6).map((it) => (
-                <li key={it.id} className="text-[13px]">
+                <li key={it.id} className="text-[15px]">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-bold">{it.name}</span>
-                    <span className={`rounded-full px-1.5 text-[10.5px] font-extrabold ${it.recycled ? "bg-lime-50 text-lime-d" : "bg-line text-muted"}`}>{it.recycled ? "재활용" : "일반쓰레기"}</span>
+                    <span className={`rounded-full px-2 text-[12px] font-extrabold ${it.recycled ? "bg-lime-50 text-lime-d" : "bg-line text-muted"}`}>{it.recycled ? "재활용" : "일반쓰레기"}</span>
                     <span className="font-num ml-auto">{it.count}</span>
                   </div>
-                  <div className="mt-0.5 h-2 rounded-full bg-paper">
-                    <div className="h-2 rounded-full" style={{ width: `${(it.count / d.items[0].count) * 100}%`, background: it.recycled ? "#5E8A12" : "#8791A4" }} title={`${it.name} ${it.count}개`} />
+                  <div className="mt-1.5 h-2.5 rounded-full bg-paper">
+                    <div className="h-2.5 rounded-full" style={{ width: `${(it.count / d.items[0].count) * 100}%`, background: it.recycled ? "#5E8A12" : "#8791A4" }} title={`${it.name} ${it.count}개`} />
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-[13px] text-muted">이 기간 수거 기록이 없어요</p>
+            <p className="mt-4 text-[15px] text-muted">이 기간 수거 기록이 없어요</p>
           )}
         </section>
 
-        <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-baseline">
-          <h2 className="text-[15px] font-extrabold">효과를 재는 기준</h2>
+        <section className="rounded-[20px] bg-white p-5 sm:p-6" data-testid="gu-baseline">
+          <h2 className="text-[18px] font-extrabold">효과를 재는 기준</h2>
           {ctx?.cleanComplaints?.length ? (
             <>
-              <p className="flex items-center gap-1 text-[12px] text-muted">
+              <p className="mt-1 flex items-center gap-1 text-[13.5px] text-muted">
                 서울시 청소 민원(월별, 서울 전체)
                 <InfoTip label="민원 자료 안내" className="text-muted" test="gu-baseline-info">
                   서울 전체 &lsquo;청소&rsquo; 분야 불편신고예요. 공개 자료는 구·분야 단위까지만 있어서, 골목 단위 민원은 광진구 자료를 받아 실증 전후로 비교해요.
@@ -516,13 +518,13 @@ function Body({
                 </InfoTip>
               </p>
               <Bars label="" values={ctx.cleanComplaints.map((x) => x.n)} fmt={(n) => `${n.toLocaleString()}건`} color="#8791A4" titles={ctx.cleanComplaints.map((x) => x.ym)} />
-              <div className="font-num flex justify-between text-[11px] text-muted">
+              <div className="font-num mt-1.5 flex justify-between text-[12.5px] text-muted">
                 <span>{ctx.cleanComplaints[0].ym}</span>
                 <span>{ctx.cleanComplaints[ctx.cleanComplaints.length - 1].ym}</span>
               </div>
             </>
           ) : null}
-          <ul className="mt-2 space-y-1 text-[12.5px]">
+          <ul className="mt-5 space-y-2 text-[14.5px]">
             <li>
               목표 ① 아침 청소 시간 <b>20% 줄이기</b> <span className="text-muted">(실증 때 측정)</span>
             </li>
@@ -535,7 +537,7 @@ function Body({
       </div>
       </TabPanel>
 
-      <p className="mt-4 flex items-center gap-1 text-[11.5px] text-muted">
+      <p className="mt-6 flex items-center gap-1 text-[12.5px] text-muted">
         출처: 서울 열린데이터광장, 줍파민 수거 기록
         <InfoTip label="데이터 출처와 계산" title="데이터 출처와 계산" className="text-muted" test="gu-src">
           <span className="block">수거: 청년이 줍고 수거함 QR로 확인까지 끝낸 것(시연·시험 기록 포함)</span>
@@ -600,11 +602,11 @@ function SendRoute({ text }: { text: () => string }) {
   return (
     <button
       onClick={send}
-      className={`no-print ml-auto flex h-8 min-w-[132px] items-center justify-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-extrabold whitespace-nowrap text-white ${done === "fail" ? "bg-coral-d" : "bg-ink"}`}
+      className={`no-print ml-auto flex h-11 min-w-[164px] items-center justify-center gap-1.5 rounded-[12px] px-4 text-[15px] font-extrabold whitespace-nowrap ${done === "fail" ? "bg-coral text-white" : "bg-lime text-ink"}`}
       title="출동 시각과 동선을 카톡·문자에 붙일 글로 복사해요"
       data-testid="gu-send"
     >
-      {done === "ok" ? <Check className="h-3.5 w-3.5 text-lime" /> : <Send className="h-3.5 w-3.5 text-lime" />}
+      {done === "ok" ? <Check className="h-4 w-4" /> : <Send className="h-4 w-4" />}
       <span role="status" data-testid={done ? "gu-send-done" : undefined}>
         {done === "ok" ? "복사했어요" : done === "fail" ? "다시 눌러 주세요" : "기동대에 보내기"}
       </span>
@@ -614,13 +616,13 @@ function SendRoute({ text }: { text: () => string }) {
 
 function Tile({ k, v, u, sub, coral, test, delta }: { k: string; v: string; u: string; sub: ReactNode; coral?: boolean; test?: string; delta?: ReactNode }) {
   return (
-    <div className={`rounded-[14px] px-3 py-2.5 ${coral ? "bg-coral-50" : "bg-white"}`} data-testid={test}>
-      <p className="text-[12.5px] font-bold text-muted">{k}</p>
-      <p className={`font-num text-[28px] leading-tight ${coral ? "text-coral-d" : ""}`}>
+    <div className={`rounded-[16px] px-4 py-4 sm:px-5 ${coral ? "bg-coral-50" : "bg-white"}`} data-testid={test}>
+      <p className="text-[14px] font-bold text-muted">{k}</p>
+      <p className={`font-num mt-1 text-[32px] leading-tight sm:text-[38px] ${coral ? "text-coral-d" : ""}`}>
         {v}
-        <small className="ml-0.5 text-[14px]">{u}</small>
+        <small className="ml-0.5 text-[16px]">{u}</small>
       </p>
-      <p className="truncate text-[11.5px] text-muted">{sub}</p>
+      <p className="mt-0.5 text-[13px] leading-snug text-muted">{sub}</p>
       {delta}
     </div>
   );
@@ -630,10 +632,10 @@ function Tile({ k, v, u, sub, coral, test, delta }: { k: string; v: string; u: s
 function Bars({ label, values, fmt, color, titles, test, empty }: { label: string; values: number[]; fmt: (n: number) => string; color: string; titles?: string[]; test?: string; empty?: string }) {
   const max = Math.max(...values, 0);
   return (
-    <div className="mt-2" data-testid={test} data-sum={values.reduce((s, n) => s + n, 0)}>
-      {label && <p className="text-[11.5px] font-bold text-muted">{label}</p>}
-      <div className="mt-0.5 flex h-[54px] items-end gap-[3px] border-b border-line">
-        {!max && empty && <p className="self-center text-[12px] text-muted">{empty}</p>}
+    <div className="mt-4" data-testid={test} data-sum={values.reduce((s, n) => s + n, 0)}>
+      {label && <p className="text-[13px] font-bold text-muted">{label}</p>}
+      <div className="mt-1 flex h-[84px] items-end gap-[3px] border-b border-line">
+        {!max && empty && <p className="self-center text-[13.5px] text-muted">{empty}</p>}
         {values.map((n, i) => (
           <div key={i} className="flex h-full flex-1 items-end" title={`${titles?.[i] ?? `${NIGHT_BARS[i]}시`} · ${fmt(n)}`}>
             <span className="block w-full rounded-t-[3px]" style={{ height: max ? `${Math.max(n ? 4 : 0, (n / max) * 100)}%` : 0, background: color }} />
