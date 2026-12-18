@@ -62,6 +62,9 @@ export default function Home() {
               위험 지도 보기
             </Link>
             <p className="-mt-2 -mb-4 flex items-center justify-center gap-4 text-[13px] text-on-dark3 lg:justify-start">
+              <Link href="/tour" className="flex h-11 items-center font-bold text-on-dark2 underline underline-offset-4" data-testid="home-tour">
+                3분 둘러보기
+              </Link>
               <Link href="/partner" className="flex h-11 items-center font-bold text-on-dark2 underline underline-offset-4" data-testid="home-partner">
                 기업·구청 화면
               </Link>
