@@ -9,6 +9,8 @@ export const GU_ACCOUNT = { id: "gu", name: "광진구청 청소과" };
 // 시연 기록이 있는 기업부터
 const ORDER = ["coca-cola", "hitejinro", "ob", "ktng", "lotte-chilsung", "donga-otsuka", "pmk", "bat", "gs25", "cu", "baemin", "coupang-eats"];
 export const DEMO_COMPANIES: Partner[] = ORDER.map((id) => PARTNERS.find((p) => p.id === id)!);
+/** 자사 쓰레기 회수 후원(본가 방) 시연 기업 — DB bounty_campaigns 시드와 같은 순서(docs/22) */
+export const BOUNTY_HOUSES: string[] = ["coca-cola", "ob", "lotte-chilsung", "ktng"];
 
 /** 요청 머리글(x-admin-key)에 싣는 값 — 머리글에는 영문만 들어간다 */
 export const demoKey = (account: string) => `demo:${encodeURIComponent(account)}`;

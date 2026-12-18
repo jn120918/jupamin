@@ -18,6 +18,7 @@ import { EVO_BONUS, josa } from "@/lib/kkaebi";
 import { LEVELS, alleyLevel, hasAlley, type AlleyState } from "@/lib/alleys";
 import { SET_BONUS } from "@/lib/catalog";
 import { audioOn, prefetchSfx, sfx, unlock, vib } from "@/lib/sfx";
+import { GoldBurst, GoldSay, useGoldAfterBin } from "@/components/app/GoldPot";
 import { pendingChanged } from "@/lib/pending";
 import { api } from "@/lib/supabase/browser";
 import { partnerOf, type Bounty } from "@/lib/bounty";
@@ -117,6 +118,7 @@ function BinScreen() {
     setBonk(true);
   }
   const canRetry = !!fail && !["no_pending", "bad_qr", "unauthorized", "try_closed"].includes(fail.code);
+  const gold = useGoldAfterBin(!!ok); // 금 나와라 뚝딱(이웃 기부 미션) — 말풍선 셋째 줄, 내 정화가 단계를 넘겼으면 덮개
 
   return (
     <main className="relative flex min-h-dvh flex-col justify-center overflow-hidden bg-ink px-5" data-testid="bin-page" data-state={ok ? "ok" : fail ? fail.code : "busy"}>
@@ -160,9 +162,11 @@ function BinScreen() {
                 <span className="block text-[12.5px] font-bold text-ink/60">
                   줍깨비 {ok.items.filter((it) => it.kkaebi).length}마리 {bonk ? "정화" : "정화해 줄게"}
                 </span>
+                {bonk && gold.g && <GoldSay g={gold.g} />}
               </span>
             </button>
           )}
+          {bonk && gold.g && gold.burst !== null && <GoldBurst g={gold.g} stage={gold.burst} mine onDone={gold.clearBurst} />}
           {ok.alleys && <Alleys ok={ok} />}
           <p className="mt-4 text-[17px] font-bold text-white" data-testid="bin-road">
             {ok.road} 칸이 반딧불처럼 켜졌어요

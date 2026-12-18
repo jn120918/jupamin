@@ -138,7 +138,7 @@ export default function WantedSheet({ f, all, rank, of, lit, hour, rewards, mult
         className="flex h-[52px] min-w-0 flex-1 items-center justify-center rounded-[13px] bg-[#2b1d10] px-3 text-[15px] font-extrabold whitespace-nowrap text-[#f7d84a] shadow-[0_4px_0_#120b05]"
         data-testid="wanted-coupon"
       >
-        금 나와라 뚝딱! 쿠폰 받기
+        골목 쿠폰 받기
       </Link>
     </div>
   ) : (

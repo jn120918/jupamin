@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Landmark } from "lucide-react";
 import { useLogosOn } from "@/components/report/Logo";
-import { DEMO_COMPANIES, DEMO_UNTIL_LABEL, GU_ACCOUNT, demoHref } from "@/lib/accounts";
+import { BOUNTY_HOUSES, DEMO_COMPANIES, DEMO_UNTIL_LABEL, GU_ACCOUNT, demoHref } from "@/lib/accounts";
+import { GOLD } from "@/lib/gold";
 
-// 자사 쓰레기 회수 후원(본가 방) 시연 기업 — DB bounty_campaigns 시드와 같은 순서(docs/22)
-const BOUNTY_HOUSES = ["coca-cola", "ob", "lotte-chilsung", "ktng"];
+// 기업마다 진행 중인 미션(들어가면 위쪽 메뉴로 오간다, components/report/CompanyNav)
+const missionsOf = (id: string) => [...(BOUNTY_HOUSES.includes(id) ? ["자사 쓰레기 회수"] : []), ...(id === GOLD.sponsorId ? ["이웃 기부"] : [])];
+
 
 export default function PartnerView() {
   const logos = useLogosOn();
@@ -36,38 +38,10 @@ export default function PartnerView() {
           <ChevronRight className="ml-auto h-5 w-5 flex-none" />
         </Link>
 
-        <h2 className="mt-7 text-[15px] font-extrabold text-white">자사 쓰레기 회수 후원</h2>
-        <p className="mt-0.5 text-[13.5px] text-on-dark2">골목 참여비에 더해, 자사 제품이 1개 회수될 때마다 사례금을 내는 후원이에요. 확인된 회수, 후원 전후 비교, 청구 내역을 봐요.</p>
-        <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-testid="partner-bounty">
-          {BOUNTY_HOUSES.map((id) => {
-            const p = DEMO_COMPANIES.find((x) => x.id === id);
-            if (!p) return null;
-            return (
-              <li key={id}>
-                <Link
-                  href={`/report/bounty?demo=${id}`}
-                  className="flex h-full min-h-[60px] items-center gap-3 rounded-[14px] border border-[#f2c14e]/40 bg-ink p-3"
-                  data-testid="partner-bounty-account"
-                  data-id={id}
-                >
-                  <span className={`grid h-10 w-[84px] flex-none place-items-center rounded-[10px] ${logos && p.logo?.dark ? "bg-[#1b2a6b]" : "bg-white"}`}>
-                    {logos && p.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- 작은 로고 파일 그대로(public/partners)
-                      <img src={p.logo.src} alt="" className="max-h-[22px] max-w-[68px] object-contain" />
-                    ) : (
-                      <span className="font-head text-[18px] text-ink">{[...p.name][0]}</span>
-                    )}
-                  </span>
-                  <b className="min-w-0 truncate text-[14.5px] text-white">{p.name}</b>
-                  <ChevronRight className="ml-auto h-4 w-4 flex-none text-on-dark3" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
         <h2 className="mt-7 text-[15px] font-extrabold text-white">기업</h2>
-        <p className="mt-0.5 text-[13.5px] text-on-dark2">자사 포장재가 어느 골목에서, 언제, 얼마나 회수됐는지 봐요. 다른 기업 수치는 볼 수 없어요.</p>
+        <p className="mt-0.5 text-[13.5px] text-on-dark2">
+          자사 포장재가 어느 골목에서, 언제, 얼마나 회수됐는지 봐요. 진행 중인 미션(자사 쓰레기 회수 후원, 이웃 기부)은 들어가서 위쪽 메뉴로 오가요. 다른 기업 수치는 볼 수 없어요.
+        </p>
         <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {DEMO_COMPANIES.map((p) => (
             <li key={p.id}>
@@ -89,6 +63,15 @@ export default function PartnerView() {
                 <span className="min-w-0">
                   <b className="block truncate text-[15.5px] text-white">{p.name}</b>
                   <span className="block text-[13px] text-on-dark3">{p.sector}</span>
+                  {missionsOf(p.id).length > 0 && (
+                    <span className="mt-1 flex flex-wrap gap-1" data-testid="partner-missions" data-n={missionsOf(p.id).length}>
+                      {missionsOf(p.id).map((m, i) => (
+                        <span key={m} className="rounded-[6px] bg-[#f2c14e]/15 px-1.5 py-px text-[11.5px] font-extrabold whitespace-nowrap text-[#f2c14e]">
+                          미션 {i + 1} · {m}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </span>
                 <ChevronRight className="ml-auto h-4 w-4 flex-none text-on-dark3" />
               </Link>

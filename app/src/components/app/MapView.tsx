@@ -10,6 +10,7 @@ import { ChevronUp, Flag, Pointer, ScrollText, Swords, Timer, Trophy, X } from "
 import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
 import Sheet from "@/components/app/Sheet";
+import { GoldLine } from "@/components/app/GoldPot";
 import { HouseBanner } from "@/components/app/HouseBoard";
 import WantedSheet, { Flames, denText, densOf, flamesOf } from "@/components/app/WantedSheet";
 import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/lib/live";
@@ -354,6 +355,7 @@ export default function MapView() {
               </p>
             </div>
           )}
+          <GoldLine />
           <button
             type="button"
             onClick={() => top && pick(top.properties.id)}

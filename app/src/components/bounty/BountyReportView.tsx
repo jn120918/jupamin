@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Download, Lock, Printer, UserRound } from "lucide-react";
+import CompanyNav from "@/components/report/CompanyNav";
 import { LogoMark } from "@/components/report/Logo";
 import { accountName, demoKey } from "@/lib/accounts";
 import type { Logo } from "@/lib/partners";
@@ -158,13 +159,11 @@ export default function BountyReportView() {
               ))}
             </select>
           )}
-          <Link href={demo ? `/report/brand?demo=${demo}&p=all` : "/report/brand"} className="ml-auto flex h-9 items-center rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
-            클린 파트너 리포트
-          </Link>
-          <button onClick={() => window.print()} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+          <button onClick={() => window.print()} className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <Printer className="h-4 w-4" /> 인쇄
           </button>
         </div>
+        {(demo || data?.company.id) && <CompanyNav id={demo || data?.company.id || ""} demo={!!demo} on="bounty" width="max-w-[1100px]" />}
       </div>
 
       <div className="mx-auto max-w-[1100px] px-4 pt-5">

@@ -513,6 +513,19 @@ input[type="range"].hour-range::-moz-range-thumb {
   transform-origin: 50% 90%;
   animation: bonk 0.9s ease-in-out 0.4s 2 both;
 }
+/* 금 나와라 뚝딱: 방망이 금빛 막대 · 금이 나온 순간 덮개 */
+.gold-fill {
+  background: linear-gradient(90deg, #f7d774, #f2c14e, #e0a21a);
+  transition: width 0.8s ease-out;
+}
+@keyframes gold-pop {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.gold-pop {
+  animation: gold-pop 0.45s ease-out both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

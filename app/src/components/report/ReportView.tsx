@@ -15,6 +15,7 @@ import AskPanel from "@/components/report/AskPanel";
 import Delta from "@/components/report/Delta";
 import Tabs, { TabPanel } from "@/components/report/Tabs";
 import DemoWait from "@/components/report/DemoWait";
+import CompanyNav from "@/components/report/CompanyNav";
 import HexMap from "@/components/report/HexMap";
 import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
 import { accountName, demoKey } from "@/lib/accounts";
@@ -318,6 +319,7 @@ function View({ demo }: { demo: string }) {
             </>
           )}
         </div>
+        {(demo || r?.company.id) && <CompanyNav id={demo || r?.company.id || ""} demo={!!demo} on="report" />}
         {showOps && !demo && (
           <div className="mx-auto mt-2 flex max-w-[1360px] items-center gap-2 overflow-x-auto pb-0.5" data-testid="report-companies">
             <span className="flex-none text-[12px] font-bold text-on-dark3">
