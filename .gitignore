@@ -20,6 +20,9 @@ data/*
 
 # 개인 서명 이미지
 form/img/signature.png
+# 팀 소개서에 넣는 얼굴 사진과 그 결과 그림
+form/img/team_photo*.jpg
+form/으라차차_팀소개서.png
 
 # 생성 산출물(서명 포함 제출본 · 대용량 발표 파일) — 로컬에만 보관
 form/*.pdf
