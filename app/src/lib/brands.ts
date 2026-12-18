@@ -22,7 +22,7 @@ const NAMES: [string, string[]][] = [
   ["새로", ["saero"]],
   ["서울장수", ["장수", "장수막걸리", "서울장수막걸리", "jangsu", "seouljangsu"]],
   ["지평막걸리", ["지평", "jipyeong"]],
-  ["코카콜라", ["cocacola", "coca", "coke", "코크", "코카콜라제로", "cocacolazero"]],
+  ["코카콜라", ["cocacola", "coca", "coke", "코크", "코카콜라제로", "cocacolazero", "반짝콜라"]], // 반짝콜라 = 시연용 가상 상표(시연 캔 사진)
   ["펩시", ["pepsi", "펩시콜라", "pepsicola", "펩시제로"]],
   ["칠성사이다", ["chilsungcider", "칠성", "chilsung", "롯데칠성사이다"]],
   ["스프라이트", ["sprite"]],
