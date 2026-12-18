@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, Camera, Map, QrCode, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { HouseBell } from "@/components/app/HouseBoard";
+import TourBack from "@/components/TourBack";
 import type { Me } from "@/lib/me";
 import { usePending } from "@/lib/pending";
 
@@ -39,8 +40,11 @@ export default function AppShell({ me, points, children, overlay = false }: { me
         className={`z-20 flex items-center gap-2 px-4 pt-3 pb-2 ${overlay ? "pointer-events-none absolute inset-x-0 top-0" : ""}`}
         data-testid="crew-bar"
       >
-        <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
-        <span className="font-head text-[18px] text-white">줍파민</span>
+        {/* 둘러보기(/tour)에서 온 브라우저면 로고 자리에 '둘러보기' 단추(components/TourBack) */}
+        <TourBack>
+          <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
+          <span className="font-head text-[18px] text-white">줍파민</span>
+        </TourBack>
         {cam ? (
           <nav className="pointer-events-auto ml-auto flex rounded-full border border-white/15 bg-ink/75 p-[3px] backdrop-blur" aria-label="카메라 모드" data-testid="mode-switch">
             {[

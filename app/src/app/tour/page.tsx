@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Building2, Camera, ChevronRight, Clock, Landmark, MapPinned, MonitorPlay, type LucideIcon } from "lucide-react";
+import { TourMark } from "@/components/TourBack";
 import { GU_ACCOUNT, demoHref } from "@/lib/accounts";
 import { GOLD } from "@/lib/gold";
 
@@ -117,6 +118,7 @@ const day = (iso: string) => `${kst(iso).getUTCMonth() + 1}.${kst(iso).getUTCDat
 export default function TourPage() {
   return (
     <main className="relative min-h-dvh overflow-hidden bg-ink text-on-dark" data-testid="tour-page">
+      <TourMark />
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-lime/20 blur-3xl" />
       <div className="relative mx-auto w-full max-w-[520px] px-5 pt-3 pb-10 lg:max-w-[1120px] lg:px-8 lg:pt-6 lg:pb-14">
         <Link href="/" className="inline-flex h-11 items-center gap-1.5 text-[14px] font-bold text-on-dark2" data-testid="tour-home">

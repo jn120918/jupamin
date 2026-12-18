@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Download, Lock, Printer, UserRound } from "lucide-react";
 import CompanyNav from "@/components/report/CompanyNav";
+import TourBack from "@/components/TourBack";
 import { LogoMark } from "@/components/report/Logo";
 import NumUnit from "@/components/report/NumUnit";
 import { accountName, demoAccount, demoKey } from "@/lib/accounts";
@@ -139,9 +140,11 @@ export default function BountyReportView() {
     <main className="min-h-dvh bg-ink2 pb-10 text-on-dark print:bg-white print:pb-0 print:text-ink" data-testid="bounty-report" data-auth="1" data-company={data?.company.id ?? ""} data-count={data?.count ?? 0}>
       <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2">
-          <Link href={demo ? "/partner" : "/admin"} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
-            <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
-          </Link>
+          <TourBack keep={!demo}>
+            <Link href={demo ? "/partner" : "/admin"} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+              <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
+            </Link>
+          </TourBack>
           <span className="chip chip-od h-7 text-[12px]">
             {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>

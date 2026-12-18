@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { preconnect } from "react-dom";
 import { Check, ExternalLink, Link2, RotateCcw } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
+import TourBack from "@/components/TourBack";
 import { joinOrCreate, type Me } from "@/lib/me";
 import { CROWDED } from "@/lib/supabase/browser";
 
@@ -68,6 +69,7 @@ export default function JoinView() {
       <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-lime/20 blur-3xl" />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-between px-5 py-8">
       <div className="relative">
+        <TourBack />
         <h1 className="font-head mt-5 text-[34px] leading-[1.12] text-white">
           QR 한 번이면
           <br />

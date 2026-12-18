@@ -16,6 +16,7 @@ import Delta from "@/components/report/Delta";
 import Tabs, { TabPanel } from "@/components/report/Tabs";
 import DemoWait from "@/components/report/DemoWait";
 import CompanyNav from "@/components/report/CompanyNav";
+import TourBack from "@/components/TourBack";
 import HexMap from "@/components/report/HexMap";
 import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
 import { accountName, demoAccount, demoKey, demoParam } from "@/lib/accounts";
@@ -244,13 +245,15 @@ function View({ demo }: { demo: string }) {
       {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기. 휴대폰은 줄을 바꿔 모두 보이고(옆으로 밀지 않음), 띠가 높아져서 위에 붙이지 않는다 */}
       <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2 *:flex-none">
-          <Link
-            href={demo ? "/partner" : "/admin"}
-            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-            data-testid="report-back"
-          >
-            <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
-          </Link>
+          <TourBack keep={!demo}>
+            <Link
+              href={demo ? "/partner" : "/admin"}
+              className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+              data-testid="report-back"
+            >
+              <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
+            </Link>
+          </TourBack>
           <span className="chip chip-od h-7 text-[12px]" data-testid="report-who">
             {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>

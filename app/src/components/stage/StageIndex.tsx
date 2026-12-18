@@ -2,6 +2,7 @@
 // /stage — 진행 중(또는 가장 최근) 레이드 전광판으로 바로 이동
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import TourBack from "@/components/TourBack";
 import { loadActiveRaid, loadLatestRaid } from "@/lib/raid";
 
 export default function StageIndex() {
@@ -31,6 +32,7 @@ export default function StageIndex() {
   }, [router]);
   return (
     <main className="grid h-dvh place-items-center bg-ink text-center">
+      <TourBack fixed />
       {none ? (
         <div>
           <p className="font-head text-[64px] text-white">진행 중인 레이드가 없어요</p>

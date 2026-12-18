@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Landmark } from "lucide-react";
 import { useLogosOn } from "@/components/report/Logo";
+import TourBack from "@/components/TourBack";
 import { BOUNTY_HOUSES, DEMO_COMPANIES, DEMO_UNTIL_LABEL, GU_ACCOUNT, demoHref } from "@/lib/accounts";
 import { GOLD } from "@/lib/gold";
 import { FICTION_NOTE } from "@/lib/partners";
@@ -17,9 +18,13 @@ export default function PartnerView() {
     <main className="min-h-dvh bg-ink2 pt-4 pb-10 text-on-dark lg:pt-6" data-testid="partner-page">
       {/* 넓은 화면은 둘러보기(/tour)와 같은 폭·제목 크기(오갈 때 글 시작 자리가 그대로) */}
       <div className="mx-auto w-full max-w-[920px] px-5 lg:max-w-[1120px] lg:px-8">
-        <Link href="/" className="inline-flex h-11 items-center gap-1.5 text-[14px] font-bold text-on-dark2">
-          <ArrowLeft className="h-4 w-4" /> 첫 화면
-        </Link>
+        <div className="flex h-11 items-center">
+          <TourBack>
+            <Link href="/" className="inline-flex h-11 items-center gap-1.5 text-[14px] font-bold text-on-dark2">
+              <ArrowLeft className="h-4 w-4" /> 첫 화면
+            </Link>
+          </TourBack>
+        </div>
         <h1 className="font-head mt-2 text-[34px] leading-[1.12] text-white sm:text-[40px] lg:text-[54px]">기업·구청 화면</h1>
         <p className="mt-1.5 text-[15px] text-on-dark2 sm:text-[16px]">시연용 임시 계정이에요. 고르면 암호 없이 바로 열려요. 기업은 모두 가상이에요.</p>
 

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import InfoTip from "@/components/InfoTip";
+import TourBack from "@/components/TourBack";
 import { LiveBars, LiveSummary } from "@/components/live/Live";
 import { useLive } from "@/lib/use-live";
 import { cellCenter, nearestToilet, type ToiletCollection } from "@/lib/toilets";
@@ -134,9 +135,11 @@ export default function RiskView() {
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 lg:right-auto lg:w-[460px] lg:p-4">
         <div className="glass pointer-events-auto rounded-[20px] p-3">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
-            <h1 className="font-head text-[20px] leading-none text-white">반딧불 맵</h1>
-            <span className="ml-1 text-[13px] text-on-dark2">금·토 밤 쓰레기 위험</span>
+            <TourBack>
+              <span className="h-2.5 w-2.5 rounded-full bg-lime shadow-[0_0_10px_rgba(210,245,74,0.8)]" />
+            </TourBack>
+            <h1 className="font-head flex-none text-[20px] leading-none text-white">반딧불 맵</h1>
+            <span className="ml-1 min-w-0 truncate text-[13px] text-on-dark2">금·토 밤 쓰레기 위험</span>
             <span className="ml-auto">
               <InfoTip label="위험 지수란" title="위험 지수란" test="risk-about">
                 한 변 40m 육각 칸마다 밤 술집·편의점·음식점 수로 기본 점수를 내요. 가장 가까운 휴지통이 300m 넘게 멀면 1.2배예요. 시간대별 변화는 생활인구와

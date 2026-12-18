@@ -8,6 +8,7 @@ import { Check, Flag, QrCode, Trophy, Volume2, VolumeX } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi from "@/components/app/Kkaebi";
+import TourBack from "@/components/TourBack";
 import { alleyLevel, hasAlley } from "@/lib/alleys";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
@@ -28,6 +29,8 @@ function subscribeResize(cb: () => void) {
   return () => window.removeEventListener("resize", cb);
 }
 const getScale = () => Math.min(window.innerWidth / W, window.innerHeight / H);
+// 휴대폰처럼 위아래(또는 양옆)에 빈 띠가 넉넉하면 '둘러보기' 단추를 그 빈 곳(화면 왼쪽 위)에, 아니면 전광판 머리의 줍파민 자리에
+const getRoomy = () => window.innerHeight - H * getScale() >= 120 || window.innerWidth - W * getScale() >= 260;
 
 function ago(ms: number) {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -41,6 +44,7 @@ export default function StageView() {
   const live = useRaidLive(raidId);
   const now = useServerNow(250);
   const scale = useSyncExternalStore(subscribeResize, getScale, () => 0.5);
+  const roomy = useSyncExternalStore(subscribeResize, getRoomy, () => false);
   const [data, setData] = useState<RiskCollection | null>(null);
   const [qr, setQr] = useState("");
   const [mapReady, setMapReady] = useState(false);
@@ -188,7 +192,13 @@ export default function StageView() {
             <span className={`h-2.5 w-2.5 rounded-full ${live.connected ? "bg-lime" : "bg-coral"}`} />
             {live.connected ? "실시간" : "다시 연결 중"}
           </span>
-          <span className="font-head text-[30px] text-lime">줍파민</span>
+          {roomy ? (
+            <span className="font-head text-[30px] text-lime">줍파민</span>
+          ) : (
+            <TourBack size="stage" className="z-30">
+              <span className="font-head text-[30px] text-lime">줍파민</span>
+            </TourBack>
+          )}
         </header>
 
         {/* ① 레이드 맵 */}
@@ -396,6 +406,7 @@ export default function StageView() {
         {/* 종료 후 최종 순위 */}
         {phase === "ended" && raid && <Final board={board} cleared={cleared.length} target={targets.length} pickups={totalPickups} alleys={alleys} level={level} />}
       </div>
+      {roomy && <TourBack fixed />}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import AskPanel from "@/components/report/AskPanel";
 import Delta from "@/components/report/Delta";
 import Tabs, { TabPanel } from "@/components/report/Tabs";
 import DemoWait from "@/components/report/DemoWait";
+import TourBack from "@/components/TourBack";
 import { GU_ACCOUNT, accountName, demoHref, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
 import { guFacts, guFallback, type GuAskIn } from "@/lib/ask-facts";
@@ -166,13 +167,15 @@ function View({ demo }: { demo: string }) {
       {/* 운영자 띠(시연 계정이면 계정 띠) — 휴대폰은 줄을 바꿔 모두 보이고(구역·CSV는 짧은 이름), 띠가 높아져서 위에 붙이지 않는다 */}
       <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2 *:flex-none">
-          <Link
-            href={demo ? "/partner" : "/admin"}
-            className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
-            data-testid="gu-back"
-          >
-            <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
-          </Link>
+          <TourBack keep={!demo}>
+            <Link
+              href={demo ? "/partner" : "/admin"}
+              className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+              data-testid="gu-back"
+            >
+              <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
+            </Link>
+          </TourBack>
           <span className="chip chip-od h-7 text-[12px]" data-testid="gu-who">
             {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>
