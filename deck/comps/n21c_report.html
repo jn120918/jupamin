@@ -3,7 +3,7 @@
 <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
 <script src="kit.js"></script>
 <style>
-  /* 나눈다 — 기업이 받는 클린 파트너 리포트(실제 화면, 시험 기록). 오른쪽: 기업이 받는 것 · 공개 범위 */
+  /* 나눈다 — 기업이 받는 클린 파트너 리포트(실제 화면, 시험 기록). 오른쪽: 기업이 받는 것(+AI 브리핑) · 공개 범위, 아래: 다음 단계 */
   .fr { position: absolute; left: 0; top: 0; width: 838px; height: 446px; border-radius: 16px; background: #1A2333; border: 3px solid #4A5875; }
   .fi { position: absolute; left: 3px; top: 3px; width: 832px; height: 440px; border-radius: 13px; object-fit: cover; }
   .tg { position: absolute; left: 18px; top: 404px; height: 28px; padding: 0 12px; border-radius: 8px; background: rgba(15,21,34,.9); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
@@ -18,17 +18,25 @@
   .gv span.d { display: block; margin-top: 2px; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
   .sc { position: absolute; left: 20px; right: 16px; height: 38px; display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.1); white-space: nowrap; font-size: 14px; color: #fff; }
   .sc .lv { flex: none; width: 92px; height: 24px; border-radius: 6px; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .aib { position: absolute; left: 20px; right: 16px; height: 54px; border-radius: 12px; background: rgba(210,245,74,.10); border: 1px solid rgba(210,245,74,.45); display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .aib .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--lime); display: grid; place-items: center; }
+  .aib .ic svg { width: 19px; height: 19px; color: var(--ink); }
+  .aib b { display: block; font-size: 15.5px; color: #fff; white-space: nowrap; }
+  .aib span.d { display: block; margin-top: 2px; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .nx { position: absolute; left: 858px; top: 452px; height: 22px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--on-dark2); white-space: nowrap; }
+  .nx .chip { height: 21px; font-size: 11.5px; }
   .k-basis { left: 0; top: 456px; }
 </style></head><body><div class="a2">
   <div class="fr"></div><img data-photo class="fi" style="object-position:50% 24%" src="../assets/art/live_brand.jpg">
   <div class="tg"><i class="d"></i>실제 화면, 시험 기록이며 제휴 관계 아님</div>
-  <div class="side" style="top:0; height:236px"><div class="h" data-head>기업이 받는 것</div>
-    <div class="gv" style="top:54px"><span class="ic"><i data-lucide="file-check-2"></i></span><span><b>생산자책임 대응 자료</b><span class="d">우리 포장재 몇 개를 어느 골목에서 회수했나</span></span></div><div class="gv" style="top:104px"><span class="ic"><i data-lucide="clock"></i></span><span><b>언제 어디에 몰리나</b><span class="d">칸과 시간대로 다음 퀘스트 지역을 고름</span></span></div><div class="gv" style="top:154px"><span class="ic"><i data-lucide="users-round"></i></span><span><b>청년과 만나는 자리</b><span class="d">참여 크루 수와 도감 노출</span></span></div>
-    <div class="sc" style="top:204px; height:30px; border-top:none; font-size:12.5px; color:#B4BCCB">수거함 QR을 찍는 순간 실적에 바로 반영</div></div>
-  <div class="side" style="top:250px; height:196px"><div class="h" data-head>공개 범위<span class="chip l">부정 노출 걱정 덜기</span></div>
+  <div class="side" style="top:0; height:264px"><div class="h" data-head>기업이 받는 것</div>
+    <div class="gv" style="top:52px; height:48px"><span class="ic"><i data-lucide="file-check-2"></i></span><span><b>생산자책임 대응 자료</b><span class="d">우리 포장재 몇 개를 어느 골목에서 회수했나</span></span></div><div class="gv" style="top:100px; height:48px"><span class="ic"><i data-lucide="clock"></i></span><span><b>언제 어디에 몰리나</b><span class="d">칸과 시간대로 다음 퀘스트 지역을 고름</span></span></div><div class="gv" style="top:148px; height:48px"><span class="ic"><i data-lucide="users-round"></i></span><span><b>청년과 만나는 자리</b><span class="d">참여 크루 수와 도감 노출</span></span></div>
+    <div class="aib" style="top:200px"><span class="ic"><i data-lucide="sparkles"></i></span><span><b>AI 브리핑, 물으면 초안까지</b><span class="d">ESG 보고서 문단, 임원 보고 3줄을 화면 숫자로만</span></span></div></div>
+  <div class="side" style="top:278px; height:168px"><div class="h" data-head>공개 범위<span class="chip l">부정 노출 걱정 덜기</span></div>
     <div class="sc" style="top:52px"><span class="lv" style="background:rgba(210,245,74,.18); color:#D2F54A">모두에게</span>품목·재질 지도만</div>
     <div class="sc" style="top:90px"><span class="lv" style="background:rgba(255,255,255,.14); color:#EEF2F6">참여 기업만</span>자사 브랜드 수치</div>
     <div class="sc" style="top:128px"><span class="lv" style="background:rgba(255,107,69,.22); color:#FFB39E">저장 안 함</span>개인 위치, 얼굴, 번호판</div></div>
+  <div class="nx"><span class="chip od">다음 단계</span>캠페인 전후 비교, 업종 평균 비교, 포장재 정보</div>
   <div class="k-basis on">화면: 2026.11.30 실제 서비스의 시험 기록. 기업 이름과 로고는 예시이며 협업 의사를 확인하지 않음</div>
   <div class="k-lower">
     <div class="tab" data-head>나눈다</div>
