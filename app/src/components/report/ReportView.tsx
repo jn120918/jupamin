@@ -11,11 +11,13 @@ import {
   UserRound, UsersRound,
 } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
+import AskPanel from "@/components/report/AskPanel";
 import DemoWait from "@/components/report/DemoWait";
 import HexMap from "@/components/report/HexMap";
 import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
 import { accountName, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
+import { brandFacts, brandFallback } from "@/lib/ask-facts";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { AREAS, type AreaKey } from "@/lib/risk";
 import { FOOD_AT } from "@/lib/sources";
@@ -345,7 +347,7 @@ function View({ demo }: { demo: string }) {
             </div>
           </div>
         ) : (
-          <ReportBody d={data} r={r} live={live} now={now} flash={flash} logos={logos} />
+          <ReportBody d={data} r={r} live={live} now={now} flash={flash} logos={logos} code={code} />
         )}
       </article>
     </main>
@@ -353,7 +355,7 @@ function View({ demo }: { demo: string }) {
 }
 
 type Flash = { key: number; item: string; road: string | null } | null;
-function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Report; live: boolean; now: number; flash: Flash; logos: boolean }) {
+function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r: Report; live: boolean; now: number; flash: Flash; logos: boolean; code: string | null }) {
   const co = r.company;
   const w = fmtWeight(r.grams);
   const areas = [...new Set(r.cells.map((c) => c.area))].filter((a): a is AreaKey => a in AREAS);
@@ -467,6 +469,8 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
           </span>
         )}
       </div>
+
+      {code && <AskPanel kind="brand" code={code} facts={brandFacts(d, r)} fallback={(p) => brandFallback(p, d, r)} hint="예: 캔과 병 중 무엇이 더 많아요?" />}
 
       {/* 어디서 · 언제 · 무엇이 */}
       <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr] print:grid-cols-[1.25fr_1fr_1fr]">

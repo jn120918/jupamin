@@ -4,7 +4,7 @@ export async function adminCall<T>(code: string, path: string, init: RequestInit
     const res = await fetch(path, {
       ...init,
       cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
+      signal: init.signal ?? AbortSignal.timeout(20_000),
       headers: { "content-type": "application/json", "x-admin-key": code, ...(init.headers || {}) },
     });
     const data = (await res.json().catch(() => ({}))) as T & { message?: string };

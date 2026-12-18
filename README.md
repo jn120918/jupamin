@@ -25,8 +25,8 @@
 |---|---|---|
 | 청년(참여자) | `/join`, `/map`, `/capture`, `/scan`, `/bin`, `/dex`, `/wallet` | 입장, 반딧불 맵과 골목 수배서, 줍기 촬영, 수거함 인증, 도감, 골목 쿠폰 |
 | 행사 주최사(운영자) | `/admin`, `/stage` | 클린 레이드 시작과 끝, 보상 시간, 살펴볼 기록, 전광판 |
-| 기업 | `/report/brand` | 우리 브랜드 쓰레기를 얼마나 회수했는지(ESG 리포트, CSV, 인쇄) |
-| 구청 | `/report/gu` | 남은 위험 칸, 청결기동대 투입 시각과 동선, 임시 휴지통 후보, 쿠폰 사용 |
+| 기업 | `/report/brand` | 우리 브랜드 쓰레기를 얼마나 회수했는지(ESG 리포트, CSV, 인쇄). **AI 브리핑**: ESG 보고서 문단, 임원 보고 3줄, 다음 달 퀘스트 제안 |
+| 구청 | `/report/gu` | 남은 위험 칸, 청결기동대 투입 시각과 동선, 임시 휴지통 후보, 쿠폰 사용. **AI 브리핑**: 주간 보고서 초안(공문체), 오늘 밤 기동대 배치, 휴지통·표지 우선순위 |
 | 골목 가게 | `/shop` | 쿠폰 확인과 사용 처리 |
 | 발표 | `/risk` | 시간대별 쓰레기 위험 지수 지도 |
 
@@ -37,7 +37,7 @@
 - Next.js 16, React 19, TypeScript, Tailwind CSS 4
 - Supabase(Postgres, 익명 로그인, Realtime 전광판), 마이그레이션은 [`supabase/migrations/`](supabase/migrations)
 - MapLibre GL(지도), three.js(3D 호리병 연출)
-- Google Gemini(사진 인식)
+- Google Gemini(사진 인식, 기업·구청 화면 AI 브리핑. 브리핑에는 화면의 집계 숫자만 보내고 사진·개인 위치는 보내지 않음)
 - Vercel(배포), Playwright(모바일 화면 시험)
 
 ## 서울 열린데이터와 그 밖의 데이터

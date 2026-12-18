@@ -8,9 +8,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Trash2, Truck, UserRound } from "lucide-react";
 import GuMap, { GuLegend } from "@/components/gu/GuMap";
 import InfoTip from "@/components/InfoTip";
+import AskPanel from "@/components/report/AskPanel";
 import DemoWait from "@/components/report/DemoWait";
 import { GU_ACCOUNT, accountName, demoHref, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
+import { guFacts, guFallback, type GuAskIn } from "@/lib/ask-facts";
 import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
 import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
 import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
@@ -210,7 +212,7 @@ function View({ demo }: { demo: string }) {
         {!data || !plan ? (
           <div className="h-[560px] animate-pulse rounded-[14px] bg-white/60" />
         ) : (
-          <Body d={data} area={area} plan={plan} counts={counts} cells={cells} toilets={tAll} ctx={ctx} meta={meta} live={liveA ?? null} />
+          <Body d={data} area={area} plan={plan} counts={counts} cells={cells} toilets={tAll} ctx={ctx} meta={meta} live={liveA ?? null} code={code} />
         )}
       </article>
     </main>
@@ -230,6 +232,7 @@ function Body({
   ctx,
   meta,
   live,
+  code,
 }: {
   d: GuData;
   area: AreaKey;
@@ -240,6 +243,7 @@ function Body({
   ctx: GuContext | null;
   meta: Meta | null;
   live: LiveA | null;
+  code: string;
 }) {
   const t = d.totals;
   const w = fmtWeight(t.grams);
@@ -251,6 +255,20 @@ function Body({
   const nightPeak = NIGHT_BARS.reduce((b, h) => (d.hours[h] > d.hours[b] ? h : b), NIGHT_BARS[0]);
   const after = d.hours[nightPeak] > 0 ? (nightPeak + 1) % 24 : (GU_HOUR + 1) % 24;
   const go = live?.dispersal ? { at: hhmm(live.dispersal.to), why: `오늘 ${hourOf(live.dispersal.from)}시에서 ${hourOf(live.dispersal.to)}시 사이 약 ${fmtCount(live.dispersal.drop)} 명이 빠져요` } : null;
+  // AI 브리핑에 보낼 화면 숫자(이 화면이 보여 주는 것만)
+  const askIn: GuAskIn = {
+    d,
+    area,
+    plan,
+    range: d.period.from ? ` (${kst(d.period.from, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} ~ ${kst(d.period.to, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : "",
+    areaPickups,
+    cleanedWatch,
+    cleanedHigh,
+    goAt: go ? go.at : `${String(after).padStart(2, "0")}:00`,
+    goWhy: go ? go.why : d.hours[nightPeak] > 0 ? `이 기간엔 ${nightPeak}시에 가장 많이 주웠어요` : `금·토 ${GU_HOUR}시가 가장 지저분해요`,
+    walkMin,
+    ctx,
+  };
 
   return (
     <div data-testid="gu-body">
@@ -289,6 +307,8 @@ function Body({
         <Tile k="잔존 칸" v={String(plan.remain.length)} u="칸" sub="아직 안 치운 위험 칸" coral test="gu-tile-remain" />
         <Tile k="골목 쿠폰 사용" v={String(area === "kondae" ? t.coupons : 0)} u="장" sub={area === "kondae" ? `가게로 ${t.couponWon.toLocaleString("ko-KR")}원` : "건대 골목 가게만"} test="gu-tile-coupons" />
       </div>
+
+      <AskPanel kind="gu" code={code} facts={guFacts(askIn)} fallback={(p) => guFallback(p, askIn)} hint="예: 뚝섬은 몇 시에 나가면 돼요?" />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] print:grid-cols-[1.2fr_1fr]">
         {/* 지도 */}
