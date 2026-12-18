@@ -10,6 +10,7 @@ import { Guide } from "@/components/app/Kkaebi";
 import Sheet from "@/components/app/Sheet";
 import { api } from "@/lib/supabase/browser";
 import { bonusSoFar, goldTop, markGoldSeen, nextStage, seenGold, wonKo, type GoldState } from "@/lib/gold";
+import { PARTNER_BY_ID } from "@/lib/partners";
 import { prefetchSfx, sfx, vib } from "@/lib/sfx";
 
 const POLL_MS = 30_000;
@@ -46,14 +47,33 @@ function useGold() {
   return g;
 }
 
-/** 방망이 금빛 막대(단계 눈금) */
-export function GoldBar({ g, light = false, className = "" }: { g: GoldState; light?: boolean; className?: string }) {
+/** 방망이 금빛 막대(단계 눈금). big = 창 안 굵은 막대 — 단계마다 동전(채우면 금빛으로 켜짐), 동전이 끝에서 넘치지 않게 양옆 16px 띄움 */
+export function GoldBar({ g, big = false, className = "" }: { g: GoldState; big?: boolean; className?: string }) {
   const top = goldTop(g);
+  const fill = <i className="gold-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (g.n / top) * 100)}%` }} />;
+  if (big)
+    return (
+      <div className={`px-4 ${className}`} data-testid="gold-bar" data-n={g.n}>
+        <div className="relative h-4 rounded-full bg-black/40 shadow-[inset_0_1px_3px_rgba(0,0,0,.55)]">
+          {fill}
+          {g.stages.map((s) => (
+            <span
+              key={s.at}
+              className={`font-num absolute top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[12px] ${s.reachedAt ? "border-[#fff3c4] bg-[radial-gradient(circle_at_35%_30%,#fff6d6,#f2c14e_55%,#c98a10)] text-[#3a2a00] shadow-[0_0_14px_rgba(247,215,116,.75)]" : "border-[#f2c14e]/45 bg-[#2a2416] text-[#f7d774]/80"}`}
+              style={{ left: `${(s.at / top) * 100}%` }}
+              aria-hidden
+            >
+              {s.at}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
   return (
-    <div className={`relative h-2.5 overflow-hidden rounded-full ${light ? "bg-[#ecdcb4]" : "bg-white/12"} ${className}`} data-testid="gold-bar" data-n={g.n}>
-      <i className="gold-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (g.n / top) * 100)}%` }} />
+    <div className={`relative h-2.5 overflow-hidden rounded-full bg-white/12 ${className}`} data-testid="gold-bar" data-n={g.n}>
+      {fill}
       {g.stages.slice(0, -1).map((s) => (
-        <span key={s.at} className={`absolute -top-0.5 -bottom-0.5 w-0.5 ${light ? "bg-[#5a4300]/45" : "bg-white/70"}`} style={{ left: `${(s.at / top) * 100}%` }} />
+        <span key={s.at} className="absolute -top-0.5 -bottom-0.5 w-0.5 bg-white/70" style={{ left: `${(s.at / top) * 100}%` }} />
       ))}
     </div>
   );
@@ -98,66 +118,110 @@ export function GoldLine() {
   );
 }
 
-/** 금빛 창 — 약속(꼭 전달)·덤·후원·받는 곳·보탠 사람. 달성했으면 '다시 보기'로 연출만 다시 튼다(기록은 그대로) */
+/** 금빛 창 — 후원 로고, 방망이 금빛(큰 숫자·단계 동전), 약속(꼭 전달)·덤·받는 곳·보탠 사람. 달성했으면 '다시 보기'로 연출만 다시 튼다(기록은 그대로) */
 export function GoldSheet({ g, onClose }: { g: GoldState; onClose: () => void }) {
   const [replay, setReplay] = useState<number | null>(null);
   const reached = g.stages.map((s, i) => (s.reachedAt ? i : -1)).filter((i) => i >= 0);
   const top = goldTop(g);
+  const logo = PARTNER_BY_ID[g.sponsorId]?.logo;
+  const pledge = wonKo(g.pledgeWon);
+  const unit = pledge.search(/[^\d,]/); // "1,000만 원" → 숫자는 크게, 단위는 작게
   return (
     <Sheet label="금 나와라 뚝딱" onClose={onClose} test="gold" className="bg-[#fff8e6] text-ink" grip="bg-[#5a4300]/30">
       <div className="px-5 pb-6" data-testid="gold-sheet" data-state={g.state}>
         <p className="text-center text-[12.5px] font-extrabold tracking-[0.14em] text-[#8a6400]">이웃 기부 미션</p>
         <h2 className="font-head mt-0.5 text-center text-[30px] leading-tight">금 나와라, 뚝딱!</h2>
-        <div className="mt-3 flex items-center gap-3">
-          <Guide className={`h-[86px] w-[66px] flex-none ${replay !== null ? "bonk" : ""}`} key={replay ?? "still"} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[14.5px] font-extrabold">
+        <p className="mt-2 flex justify-center">
+          <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e4d7b8] bg-white px-3.5 shadow-[0_2px_8px_rgba(138,100,0,.12)]" data-testid="gold-sponsor">
+            <span className="text-[12px] font-extrabold text-[#8a6400]">후원</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 로고 */}
+            {logo ? <img src={logo.src} width={logo.w} height={logo.h} alt={g.sponsor} className="h-5 w-auto" /> : <b className="text-[14px]">{g.sponsor}</b>}
+            <span className="text-[12px] font-bold text-muted">(예시)</span>
+          </span>
+        </p>
+        <div className="mt-3.5 rounded-[20px] border border-[#f2c14e]/60 bg-[linear-gradient(160deg,#3a2f17,#231d12)] p-3.5 pb-3 text-white shadow-[0_10px_24px_rgba(58,42,0,.28)]">
+          <div className="flex items-center gap-3">
+            <span className="relative flex-none">
+              <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(247,215,116,.4),transparent_68%)]" aria-hidden />
+              <Guide className={`relative h-[92px] w-[70px] ${replay !== null ? "bonk" : ""}`} key={replay ?? "still"} />
+            </span>
+            <div className="min-w-0 flex-1">
               {g.state === "soon" ? (
-                <>{startLabel(g.startsAt)}부터 세요</>
+                <p className="font-head text-[21px] leading-snug text-balance text-[#f7d774]">{startLabel(g.startsAt)}부터 세요</p>
               ) : (
                 <>
-                  방망이 금빛 <span className="font-num text-[20px]">{g.n}</span>
-                  <span className="text-muted">/{top}</span>
+                  <p className="text-[12.5px] font-extrabold text-[#f7d774]/85">방망이 금빛</p>
+                  <p className="font-num leading-none whitespace-nowrap">
+                    <span className="text-[50px] text-[#f7d774] drop-shadow-[0_0_14px_rgba(247,215,116,.45)]">{g.n}</span>
+                    <span className="text-[21px] text-white/60">/{top}</span>
+                    <span className="ml-0.5 font-sans text-[14px] font-bold text-white/60">마리</span>
+                  </p>
+                  <p className="mt-1.5 text-[13.5px] leading-snug font-extrabold text-white/90">{lineText(g).tail}</p>
                 </>
               )}
-            </p>
-            <GoldBar g={g} light className="mt-1.5" />
-            <p className="mt-1 flex justify-between text-[12px] font-bold text-muted">
-              {g.stages.map((s, i) => (
-                <span key={s.at} className={s.reachedAt ? "text-[#8a6400]" : ""} data-testid="gold-stage" data-reached={s.reachedAt ? "1" : "0"}>
-                  {i === 0 ? "금 나와라 뚝딱" : "한 번 더 뚝딱"} {s.at}마리{s.reachedAt ? ` · ${hm(s.reachedAt)} 달성` : ""}
+            </div>
+          </div>
+          <GoldBar g={g} big className="mt-4" />
+          <div className="mt-2.5 flex px-4">
+            {g.stages.map((s, i) => (
+              <div
+                key={s.at}
+                className="translate-x-4 text-right"
+                style={{ width: `${((s.at - (g.stages[i - 1]?.at ?? 0)) / top) * 100}%` }}
+                data-testid="gold-stage"
+                data-reached={s.reachedAt ? "1" : "0"}
+              >
+                <b className={`block text-[12.5px] ${s.reachedAt ? "text-[#f7d774]" : "text-white/80"}`}>{i === 0 ? "금 나와라 뚝딱" : "한 번 더 뚝딱"}</b>
+                <span
+                  className={`mt-1 inline-flex h-6 items-center rounded-full px-2.5 text-[12.5px] font-extrabold ${s.reachedAt ? "bg-[#f2c14e] text-[#3a2a00]" : "border border-[#f2c14e]/50 text-[#f7d774]"}`}
+                >
+                  덤 +{wonKo(s.bonusWon)}
                 </span>
-              ))}
-            </p>
+                {s.reachedAt && <span className="mt-0.5 block text-[11.5px] font-bold text-white/65">{hm(s.reachedAt)} 달성</span>}
+              </div>
+            ))}
           </div>
         </div>
         <p className="mt-3 text-[14px] leading-snug text-ink/80">
           수거함에 넣어 정화한 줍깨비가 방망이에 금빛으로 쌓여요. 다 차면 대장이 방망이를 내리치고, 덤 금이 <b>광진 이웃</b>에게 가요.
         </p>
-        <dl className="mt-3 divide-y divide-dashed divide-[#e4d7b8] rounded-[14px] border border-[#e4d7b8] bg-white/70 px-3.5 text-[14px]">
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-muted">약속한 금</dt>
-            <dd className="text-right font-extrabold" data-testid="gold-pledge">
-              {wonKo(g.pledgeWon)}(예시) · 꼭 전달
+        <dl className="mt-3 divide-y divide-dashed divide-[#e4d7b8] overflow-hidden rounded-[16px] border border-[#e4d7b8] bg-white/75 text-[14px]">
+          <div className="bg-[linear-gradient(135deg,#fff3c4,#ffe7a0)] px-3.5 pt-2.5 pb-3">
+            <dt className="text-[13px] font-extrabold text-[#8a6400]">약속한 금</dt>
+            <dd className="mt-1 flex items-end justify-between gap-2" data-testid="gold-pledge">
+              <span className="whitespace-nowrap text-[#3a2a00]">
+                <b className="font-num text-[36px] leading-none">{pledge.slice(0, unit)}</b>
+                <b className="ml-0.5 text-[17px]">{pledge.slice(unit)}</b>
+                <span className="ml-1 text-[13px] font-bold text-[#8a6400]">(예시)</span>
+              </span>
+              <span className="mb-0.5 flex-none rounded-full bg-[#5a4300] px-2.5 py-1 text-[12.5px] font-extrabold text-[#fff3c4]">꼭 전달</span>
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-muted">덤</dt>
-            <dd className="text-right font-extrabold">
-              {g.stages.map((s) => `+${wonKo(s.bonusWon)}`).join(" · ")}
-              {bonusSoFar(g) > 0 && <span className="ml-1 text-[#8a6400]">(지금 {wonKo(bonusSoFar(g))} 나옴)</span>}
+          <div className="flex items-start justify-between gap-3 px-3.5 py-2.5">
+            <dt className="pt-1 text-muted">덤</dt>
+            <dd className="flex flex-col items-end gap-1">
+              <span className="flex flex-wrap justify-end gap-1.5">
+                {g.stages.map((s) => (
+                  <span
+                    key={s.at}
+                    className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-extrabold ${s.reachedAt ? "bg-[#f2c14e] text-[#3a2a00]" : "border border-dashed border-[#c9ab5e] text-[#8a6400]"}`}
+                  >
+                    <span className="font-bold opacity-75">{s.at}마리</span>+{wonKo(s.bonusWon)}
+                  </span>
+                ))}
+              </span>
+              {bonusSoFar(g) > 0 && <span className="text-[12.5px] font-extrabold text-[#8a6400]">지금 {wonKo(bonusSoFar(g))} 나옴</span>}
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-muted">후원</dt>
-            <dd className="text-right font-bold">{g.sponsor}(예시)</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
             <dt className="text-muted">받는 곳</dt>
-            <dd className="text-right font-bold">{g.cause}(예시, 협의 전)</dd>
+            <dd className="text-right">
+              <b className="font-extrabold">{g.cause}</b>
+              <span className="ml-1 text-[12.5px] font-bold text-muted">(예시, 협의 전)</span>
+            </dd>
           </div>
           {g.state !== "soon" && (
-            <div className="flex items-center justify-between gap-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
               <dt className="text-muted">보탠 사람</dt>
               <dd className="text-right font-bold" data-testid="gold-people">
                 {g.people}명이 보탰어 · {g.state === "ended" ? "끝났어요" : `${hm(g.endsAt)}까지`}
