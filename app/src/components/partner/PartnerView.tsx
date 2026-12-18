@@ -34,7 +34,7 @@ export default function PartnerView() {
         </Link>
 
         <h2 className="mt-7 text-[15px] font-extrabold text-white">기업</h2>
-        <p className="mt-0.5 text-[13.5px] text-on-dark2">자기 포장재가 어디서 얼마나 회수됐는지 봐요. 다른 기업 수치는 볼 수 없어요.</p>
+        <p className="mt-0.5 text-[13.5px] text-on-dark2">자사 포장재가 어느 골목에서, 언제, 얼마나 회수됐는지 봐요. 다른 기업 수치는 볼 수 없어요.</p>
         <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {DEMO_COMPANIES.map((p) => (
             <li key={p.id}>

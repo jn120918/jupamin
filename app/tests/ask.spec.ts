@@ -36,7 +36,7 @@ test.describe("AI 브리핑 · 화면", () => {
     await expect(page.getByTestId("ask-draft")).toContainText("□ 향후 조치");
     expect(body!.kind).toBe("gu");
     expect(body!.preset).toBe("report");
-    expect(body!.facts!["구역"]).toBe("건대맛의거리");
+    expect(body!.facts!["지역"]).toBe("건대맛의거리");
     // 화면 숫자만 — 사용자·사진·크루 id·좌표는 보내지 않음
     const sent = JSON.stringify(body!.facts);
     for (const bad of ["user_id", "crew_id", "photo", "lat", "lng", "coordinates"]) expect(sent).not.toContain(bad);

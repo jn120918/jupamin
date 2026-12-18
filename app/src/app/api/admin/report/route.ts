@@ -5,15 +5,15 @@ import { denyMessage, viewerOf } from "@/lib/admin";
 import { canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID, GROUP_BY_ID } from "@/lib/catalog";
 import { PARTNERS, PARTNER_BY_ID, groupIdOf, type Partner } from "@/lib/partners";
-import { GRAMS, NIGHT_BARS, NOT_RECYCLED, kstHour, kstWeekday, periodOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
+import { GRAMS, NIGHT_BARS, NOT_RECYCLED, kstHour, kstWeekday, people, periodOf, prevOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { readAll } from "@/lib/read-all";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
-type Row = { id: string; item: string | null; brand: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null };
+type Row = { id: string; item: string | null; brand: string | null; user_id: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null };
 type Cell = { id: string; road: string | null; area: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const COLS = "id, item, brand, crew_id, cell_id, created_at, collected_at";
+const COLS = "id, item, brand, user_id, crew_id, cell_id, created_at, collected_at";
 const TAG_ORDER = (p: Partner | null) => (p?.tags?.includes("poc") ? 0 : p?.tags?.includes("wish") ? 1 : 2);
 
 /** 많은 순으로 센 것 중 1등(같으면 먼저 나온 것) */
@@ -161,6 +161,29 @@ export async function GET(req: Request) {
     // 추천 시각은 밤(18~05시) 중에서 — 밤 기록이 없을 때만 하루 전체
     const nightPeak = NIGHT_BARS.reduce((best, h) => (hours[h] > hours[best] ? h : best), NIGHT_BARS[0]);
     const questHour = hours[nightPeak] > 0 ? nightPeak : peak(hours);
+    const ppl = people(rows);
+    // 비교 기간의 같은 기업 숫자 — 못 읽으면 비교만 뺀다
+    let prev: Report["prev"] = null;
+    const pv = prevOf(period);
+    if (pv) {
+      try {
+        const pr = (
+          await readAll<Row>((a, b) =>
+            db.from("pickups").select(COLS).eq("status", "collected").gte("collected_at", pv.from).lt("collected_at", pv.to).order("collected_at", { ascending: false }).order("id").range(a, b),
+          )
+        ).filter((r) => gid(r) === key);
+        const idOf = (r: Row) => (r.item && CATALOG_BY_ID[r.item] ? r.item : "other");
+        prev = {
+          ...pv,
+          count: pr.length,
+          grams: pr.filter((r) => !NOT_RECYCLED.has(idOf(r))).reduce((s, r) => s + (GRAMS[idOf(r)] ?? 5), 0),
+          users: people(pr).users,
+          cells: new Set(pr.map((r) => r.cell_id).filter(Boolean)).size,
+        };
+      } catch {
+        prev = null;
+      }
+    }
     report = {
       company,
       brands: [...(g?.names ?? new Map<string, number>()).entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko")),
@@ -168,6 +191,8 @@ export async function GET(req: Request) {
       pending: wait.filter((r) => gid(r) === key).length,
       grams: itemRows.filter((i) => i.recycled).reduce((s, i) => s + i.grams, 0),
       crews: crews.size,
+      users: ppl.users,
+      teams: ppl.teams,
       cells: cellRows,
       hours,
       weekdays,
@@ -183,6 +208,7 @@ export async function GET(req: Request) {
       })),
       quest: rows.length ? { roads, weekday: peak(weekdays), hour: questHour, group: groupRows[0]?.name ?? "" } : null,
       last: rows[0]?.id ?? null,
+      prev,
     };
   }
 

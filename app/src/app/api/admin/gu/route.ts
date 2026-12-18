@@ -4,7 +4,7 @@ import { denyMessage, viewerOf } from "@/lib/admin";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { guPeriod, type GuData } from "@/lib/gu";
 import { readAll } from "@/lib/read-all";
-import { GRAMS, NOT_RECYCLED, kstHour } from "@/lib/report";
+import { GRAMS, NOT_RECYCLED, kstHour, people, prevOf } from "@/lib/report";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
 type Row = { id: string; item: string | null; user_id: string | null; crew_id: string | null; cell_id: string | null; created_at: string; collected_at: string | null; crowd_mult: number | null };
@@ -68,6 +68,37 @@ export async function GET(req: Request) {
     if ((r.crowd_mult ?? 1) > 1) boosted++;
     hours[kstHour(r.created_at)]++;
   }
+  const ppl = people(done);
+
+  // 비교 기간(주말·오늘 밤은 7일 전, 이번 달은 지난달 같은 날짜까지) — 못 읽으면 비교만 빼고 보여 준다
+  let prev: GuData["prev"] = null;
+  const pv = prevOf(period);
+  if (pv) {
+    try {
+      const [pr, pc] = await Promise.all([
+        readAll<Row>((a, b) =>
+          db.from("pickups").select("id, item, user_id, crew_id, cell_id, created_at, collected_at, crowd_mult").eq("status", "collected").gte("collected_at", pv.from).lt("collected_at", pv.to)
+            .order("collected_at", { ascending: false }).order("id").range(a, b),
+        ),
+        db.from("coupons").select("id", { count: "exact", head: true }).eq("status", "used").gte("used_at", pv.from).lt("used_at", pv.to),
+      ]);
+      if (pc.error) throw pc.error;
+      const pn = new Map<string, number>();
+      for (const r of pr) if (r.cell_id) pn.set(r.cell_id, (pn.get(r.cell_id) ?? 0) + 1);
+      const pp = people(pr);
+      prev = {
+        ...pv,
+        collected: pr.length,
+        grams: pr.reduce((s, r) => s + (GRAMS[r.item && CATALOG_BY_ID[r.item] ? r.item : "other"] ?? 5), 0),
+        users: pp.users,
+        teams: pp.teams,
+        coupons: pc.count ?? 0,
+        cells: [...pn.entries()].map(([id, count]) => ({ id, area: cellBy.get(id)?.area ?? "kondae", count })),
+      };
+    } catch {
+      prev = null;
+    }
+  }
   const items = [...itemN.entries()]
     .map(([id, count]) => ({ id, name: CATALOG_BY_ID[id].name, count, grams: (GRAMS[id] ?? 5) * count, recycled: !NOT_RECYCLED.has(id) }))
     .sort((a, b) => b.count - a.count);
@@ -80,6 +111,7 @@ export async function GET(req: Request) {
       recycledGrams: items.filter((i) => i.recycled).reduce((s, i) => s + i.grams, 0),
       users: users.size,
       crews: crews.size,
+      teams: ppl.teams,
       boosted,
       coupons: coupons.length,
       couponWon: coupons.reduce((s, x) => s + (x.value_won ?? 0), 0),
@@ -91,6 +123,7 @@ export async function GET(req: Request) {
       .sort((a, b) => b.count - a.count),
     hours,
     items,
+    prev,
     last: done[0]?.id ?? null,
   };
   return json(body);

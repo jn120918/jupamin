@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import AskPanel from "@/components/report/AskPanel";
+import Delta from "@/components/report/Delta";
 import DemoWait from "@/components/report/DemoWait";
 import HexMap from "@/components/report/HexMap";
 import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
@@ -54,15 +55,23 @@ function csv(d: ReportData, r: Report) {
     ["회수된 자사 브랜드", r.brands.map((b) => `${b.name} ${b.count}`).join(" · ") || "없음"],
     ["회수한 자사 포장재(개)", r.count],
     [`재활용으로 보낸 양(${w.unit}, 추정)`, w.v],
-    ["퀘스트 참여 크루(팀)", r.crews],
-    ["밝힌 칸(정화)", r.cells.length],
-    ["브랜드가 보이는 회수 중 비중", pct(r.share)],
-    ["수거함 인증 대기(개)", r.pending],
+    ["참여 청년(명)", r.users],
+    ["2명 이상 크루(팀)", r.teams],
+    ["회수한 골목 구역(곳)", r.cells.length],
+    ["상표를 알아본 쓰레기 중 우리 제품 비율", pct(r.share)],
+    ["수거함에 넣기 전(개)", r.pending],
+    ...(r.prev
+      ? [
+          [`비교: ${r.prev.label}`, `${kst(r.prev.from, { dateStyle: "medium" })} ~ ${kst(r.prev.to, { dateStyle: "medium" })}`],
+          ["회수한 자사 포장재(개)", r.prev.count],
+          ["참여 청년(명)", r.prev.users],
+        ]
+      : []),
     [],
     ["품목", "개수", "추정 무게(g)", "재활용"],
     ...r.items.map((i) => [i.name, i.count, Math.round(i.grams), i.recycled ? "예" : "아니오(일반쓰레기)"]),
     [],
-    ["칸", "골목", "개수"],
+    ["구역 번호", "골목", "개수"],
     ...r.cells.map((c) => [c.id, c.road ?? "", c.count]),
     [],
     ["주운 시각(시)", "개수"],
@@ -70,8 +79,8 @@ function csv(d: ReportData, r: Report) {
     [],
     ...(c.facts.length ? [[], ["공개된 기업 활동", "시기", "출처"], ...c.facts.map((f) => [`[${f.kind}] ${f.t}`, f.when, `${f.src} ${f.url}`])] : []),
     [],
-    ["근거", "회수 = 수거함 QR 인증까지 끝난 줍기 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 칸 = 건대 일대 음식점 인허가 데이터(OA-23056·23059, " + FOOD_AT + " 내려받음)로 만든 한 변 40m 육각 칸"],
-    ["공개 범위", "기업별 수치는 참여 기업에만 비공개 제공 · 개인 위치는 칸 단위 · 사진·개인 정보는 포함하지 않음"],
+    ["근거", "회수 = 청년이 줍고 수거함 QR로 확인까지 끝낸 것 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 구역 = 건대 일대 음식점 인허가 데이터(OA-23056·23059, " + FOOD_AT + " 내려받음)로 만든 한 변 40m 육각형"],
+    ["공개 범위", "기업별 수치는 참여 기업에만 비공개 제공 · 개인 위치는 40m 구역 단위 · 사진·개인 정보는 포함하지 않음"],
     ["알림", "시연용 리포트 — 표시된 기업과 제휴 관계가 아님"],
   ];
   return "﻿" + rows.map((x) => x.map(q).join(",")).join("\r\n");
@@ -231,7 +240,7 @@ function View({ demo }: { demo: string }) {
     >
       {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기 */}
       <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-2">
+        <div className="mx-auto flex max-w-[1180px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
           <Link
             href={demo ? "/partner" : "/admin"}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
@@ -264,10 +273,10 @@ function View({ demo }: { demo: string }) {
                 value={p.startsWith("raid:") ? p : ""}
                 onChange={(e) => e.target.value && go({ p: e.target.value })}
                 className={`h-8 max-w-[180px] rounded-[8px] px-2 text-[13px] font-extrabold outline-none ${p.startsWith("raid:") ? "bg-white text-ink" : "bg-transparent text-on-dark2"}`}
-                aria-label="레이드 고르기"
+                aria-label="행사 고르기"
                 data-testid="report-period-raid"
               >
-                <option value="">레이드…</option>
+                <option value="">행사별로 보기…</option>
                 {(data?.raids ?? []).map((x) => (
                   <option key={x.id} value={`raid:${x.id}`}>
                     {x.name} {x.starts_at ? `(${kst(x.starts_at, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : "(대기)"}
@@ -364,6 +373,11 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
   const day = r.count - night.reduce((s, n) => s + n, 0);
   const mix = [...r.groups.slice(0, 3), ...(r.groups.length > 3 ? [{ id: "rest", name: "그 밖", count: r.groups.slice(3).reduce((s, g) => s + g.count, 0) }] : [])];
   const unbranded = d.totals.collected ? 1 - d.totals.branded / d.totals.collected : 0;
+  const pv = r.prev;
+  const wt = (g: number) => {
+    const x = fmtWeight(g);
+    return `${x.v}${x.unit}`;
+  };
 
   function download() {
     const blob = new Blob([csv(d, r)], { type: "text/csv;charset=utf-8" });
@@ -399,13 +413,18 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
         )}
         <span className="ml-auto text-[13.5px] text-muted" data-testid="report-period">
           {d.period.label}, {areas.length ? areas.map((a) => AREAS[a].label).join("·") : AREAS.kondae.label}
+          {pv && (
+            <span className="block text-[12px]" data-testid="report-compare">
+              비교: {pv.label} ({kst(pv.from, { month: "numeric", day: "numeric" })} ~ {kst(pv.to, { month: "numeric", day: "numeric" })})
+            </span>
+          )}
         </span>
         <button
           onClick={download}
           className="flex h-9 items-center gap-1.5 rounded-[9px] bg-ink px-3 text-[13.5px] font-extrabold text-white print:hidden"
           data-testid="report-download"
         >
-          <Download className="h-4 w-4 text-lime" /> ESG 요약 내려받기
+          <Download className="h-4 w-4 text-lime" /> ESG 요약 받기(CSV)
         </button>
         <button
           onClick={() => window.print()}
@@ -447,25 +466,32 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 핵심 숫자 */}
       <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4 print:grid-cols-4">
-        <Kpi v={r.count.toLocaleString()} unit="개" label="회수한 자사 포장재" test="report-count" pulse={flash?.key} />
-        <Kpi v={w.v} unit={w.unit} label="재활용으로 보낸 양(추정)" test="report-weight" />
-        <Kpi v={String(r.crews)} unit="팀" label="퀘스트 참여 크루" test="report-crews" />
-        <Kpi v={String(r.cells.length)} unit="칸" label="밝힌 칸(정화)" test="report-cells" />
+        <Kpi
+          v={r.count.toLocaleString()}
+          unit="개"
+          label="회수한 자사 포장재"
+          test="report-count"
+          pulse={flash?.key}
+          delta={pv && <Delta now={r.count} before={pv.count} short={pv.short} fmt={(n) => `${n.toLocaleString()}개`} test="report-delta-count" />}
+        />
+        <Kpi v={w.v} unit={w.unit} label="재활용으로 보낸 양(추정)" test="report-weight" delta={pv && <Delta now={r.grams} before={pv.grams} short={pv.short} fmt={wt} />} />
+        <Kpi v={String(r.users)} unit="명" label="주운 청년" test="report-users" delta={pv && <Delta now={r.users} before={pv.users} short={pv.short} fmt={(n) => `${n}명`} />} />
+        <Kpi v={String(r.cells.length)} unit="곳" label="회수한 골목 구역(40m)" test="report-cells" delta={pv && <Delta now={r.cells.length} before={pv.cells} short={pv.short} fmt={(n) => `${n}곳`} />} />
       </div>
 
       {/* 분담 비중 근거 */}
       <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-[12px] bg-white px-4 py-2.5 text-[13.5px]" data-testid="report-share">
         <span className="flex items-center gap-1.5 font-extrabold">
-          <Scale className="h-4 w-4 text-lime-d" /> 브랜드가 보이는 회수 중 {co.mapped ? "자사 제품" : "이 브랜드"} <b className="font-num text-[18px] text-lime-d">{pct(r.share)}</b>
-          {r.rank > 0 && <span className="text-muted">({r.rank}위)</span>}
+          <Scale className="h-4 w-4 text-lime-d" /> 상표를 알아본 쓰레기 중 {co.mapped ? "우리 제품" : "이 브랜드"} <b className="font-num text-[18px] text-lime-d">{pct(r.share)}</b>
+          {r.rank > 0 && <span className="text-muted">(기업 중 {r.rank}위)</span>}
         </span>
         <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
-          서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 브랜드를 읽지 못한 것이{" "}
+          서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 상표를 알아보지 못한 것이{" "}
           {pct(unbranded)}예요.
         </InfoTip>
         {r.pending > 0 && (
           <span className="ml-auto rounded-full bg-coral-50 px-2.5 py-0.5 text-[12.5px] font-bold text-[#a8331a]" data-testid="report-pending">
-            인증 대기 {r.pending}개
+            수거함에 넣기 전 {r.pending}개
           </span>
         )}
       </div>
@@ -474,7 +500,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 어디서 · 언제 · 무엇이 */}
       <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr] print:grid-cols-[1.25fr_1fr_1fr]">
-        <Panel title="어디서 회수됐나" sub="건대 실제 칸 위 회수량">
+        <Panel title="어디서 주웠나" sub="건대 골목 구역(40m)별 개수">
           <HexMap cells={r.cells} area={area} />
           <ol className="mt-2 grid gap-1 text-[13px]">
             {r.cells.slice(0, 4).map((c, i) => (
@@ -556,14 +582,14 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[1.25fr_1fr_1fr] print:grid-cols-[1.25fr_1fr_1fr]">
         <section className="rounded-[12px] bg-ink p-4 text-white" data-testid="report-quest">
           <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-lime">
-            <Sparkles className="h-4 w-4" /> 다음 달 추천 퀘스트
+            <Sparkles className="h-4 w-4" /> 다음 달 추천 퀘스트(우리 제품 줍기 이벤트)
           </p>
           {r.quest ? (
             <>
               <p className="font-head mt-2 text-[21px] leading-snug">
                 {r.quest.roads.length ? r.quest.roads.join("·") : AREAS[area].label}
                 <br />
-                {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 퀘스트 2배
+                {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 주우면 점수 2배
               </p>
               <p className="mt-2 text-[12.5px] text-on-dark2">회수가 몰린 골목과 시간대로 골랐어요{r.count < 10 ? `(기록 ${r.count}개라 참고용)` : ""}</p>
             </>
@@ -577,7 +603,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
           </div>
         </section>
 
-        <Panel title="최근 회수" sub="수거함 인증 시각">
+        <Panel title="최근 회수" sub="수거함에 넣은 시각">
           <ul className="grid gap-1.5 text-[13.5px]" data-testid="report-recent">
             {r.recent.map((x) => (
               <li key={x.id} className="flex items-center gap-2">
@@ -595,7 +621,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
           <ul className="grid gap-1.5 text-[13px]">
             <Scope lv="모두에게" cls="bg-lime-50 text-lime-d" t="품목·재질 단위 지도만 공개" />
             <Scope lv="참여 기업만" cls="bg-ink text-white" t="자사 브랜드 수치는 비공개 리포트로" />
-            <Scope lv="저장 안 함" cls="bg-coral-50 text-[#a8331a]" t="개인 위치(칸 단위만)·사진·얼굴" />
+            <Scope lv="저장 안 함" cls="bg-coral-50 text-[#a8331a]" t="사진·얼굴·개인 위치(위치는 40m 구역까지만)" />
             <Scope lv="배지" cls="bg-lime text-ink" t="참여 기업에 '클린 파트너' 인증" />
           </ul>
         </Panel>
@@ -652,14 +678,14 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       <p className="mt-3 flex items-center gap-1 text-[11.5px] text-muted">
         시연용 리포트예요. 표시된 기업과 제휴 관계가 아니고, 로고·상표는 각 회사의 것이에요.
         <InfoTip label="숫자 기준" title="숫자 기준" className="text-muted" test="report-basis">
-          <span className="block">회수: 수거함 QR 인증까지 끝난 줍기</span>
+          <span className="block">회수: 청년이 줍고 수거함 QR로 확인까지 끝낸 것</span>
           <span className="block">브랜드: AI가 상표 글자·로고를 읽은 것. 길거리 쓰레기는 절반 정도 브랜드를 알아볼 수 없어요. 국내 제조·수입·유통사 기준으로 기업에 묶어요.</span>
           <span className="block">무게: 품목별 빈 용기 평균 무게로 추정</span>
-          <span className="block">칸: 음식점 인허가(OA-23056, OA-23059, {FOOD_AT} 내려받음)로 만든 한 변 40m 육각 칸</span>
+          <span className="block">구역: 음식점 인허가(OA-23056, OA-23059, {FOOD_AT} 내려받음)로 만든 한 변 40m 육각형</span>
         </InfoTip>
       </p>
       <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
-        회수는 수거함 QR 인증까지 끝난 줍기, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 칸은 음식점 인허가({FOOD_AT} 내려받음)로 만든 한 변 40m 육각 칸이에요.
+        회수는 청년이 줍고 수거함 QR로 확인까지 끝낸 것, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 구역은 음식점 인허가({FOOD_AT} 내려받음)로 만든 한 변 40m 육각형이에요.
       </p>
     </>
   );
@@ -685,7 +711,7 @@ function Bars({ rows, height, title, test }: { rows: { k: number; label: string;
   );
 }
 
-function Kpi({ v, unit, label, test, pulse }: { v: string; unit: string; label: string; test: string; pulse?: number }) {
+function Kpi({ v, unit, label, test, pulse, delta }: { v: string; unit: string; label: string; test: string; pulse?: number; delta?: ReactNode }) {
   return (
     <div
       key={pulse}
@@ -698,6 +724,7 @@ function Kpi({ v, unit, label, test, pulse }: { v: string; unit: string; label: 
         <small className="ml-0.5 font-sans text-[15px] font-extrabold">{unit}</small>
       </p>
       <p className="mt-1.5 text-[13px] text-muted">{label}</p>
+      {delta}
     </div>
   );
 }

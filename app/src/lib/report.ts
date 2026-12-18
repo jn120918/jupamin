@@ -24,6 +24,7 @@ export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 export const NIGHT_BARS = [18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5];
 
 const KST = 9 * 3600_000;
+const DAY = 86_400_000;
 export const kstHour = (iso: string) => new Date(Date.parse(iso) + KST).getUTCHours();
 export const kstWeekday = (iso: string) => new Date(Date.parse(iso) + KST).getUTCDay();
 
@@ -46,6 +47,34 @@ export function periodOf(key: string, now: Date, raid?: { id: string; name: stri
   if (key === "all") return { key, label: "전체 기간", from: null, to };
   if (key.startsWith("raid:") && raid && key === `raid:${raid.id}`) return { key, label: `레이드 · ${raid.name}`, from: null, to, raid: raid.id };
   return null;
+}
+
+/** 비교 기간 — 같은 길이의 바로 앞 기간. 주말·오늘 밤은 7일 전 같은 시각, 이번 달은 지난달 1일부터 같은 날짜·시각까지. 전체·레이드는 비교하지 않는다 */
+export type Prev = { label: string; short: string; from: string; to: string };
+export function prevOf(p: Period): Prev | null {
+  if (!p.from || p.raid) return null;
+  const f = Date.parse(p.from);
+  const t = Date.parse(p.to);
+  const iso = (ms: number) => new Date(ms).toISOString();
+  if (p.key === "weekend") return { label: "그 전 주말", short: "전 주말", from: iso(f - 7 * DAY), to: iso(t - 7 * DAY) };
+  if (p.key === "night") return { label: "지난주 같은 요일 밤", short: "지난주 같은 밤", from: iso(f - 7 * DAY), to: iso(t - 7 * DAY) };
+  if (p.key === "month") {
+    const k = new Date(f + KST);
+    const pf = Date.UTC(k.getUTCFullYear(), k.getUTCMonth() - 1, 1) - KST;
+    return { label: "지난달 같은 기간", short: "지난달", from: iso(pf), to: iso(Math.min(pf + (t - f), f)) };
+  }
+  return null;
+}
+
+/** 참여 청년 수 · 2명 이상 함께 주운 크루 수 — 혼자 시작해도 크루가 자동으로 생겨서, 1명뿐인 크루는 크루로 세지 않는다 */
+export function people(rows: { user_id: string | null; crew_id: string | null }[]) {
+  const users = new Set<string>();
+  const crew = new Map<string, Set<string>>();
+  for (const r of rows) {
+    if (r.user_id) users.add(r.user_id);
+    if (r.crew_id && r.user_id) crew.set(r.crew_id, (crew.get(r.crew_id) ?? new Set<string>()).add(r.user_id));
+  }
+  return { users: users.size, teams: [...crew.values()].filter((s) => s.size >= 2).length };
 }
 
 export type ReportCell = { id: string; road: string | null; area: string; count: number };
@@ -71,7 +100,9 @@ export type Report = {
   count: number; // 회수한 자사 포장재(수거함 인증까지)
   pending: number; // 주웠지만 아직 수거함 인증 전
   grams: number; // 재활용으로 보낸 양(추정)
-  crews: number; // 퀘스트 참여 크루
+  crews: number; // 퀘스트 참여 크루(1인 크루 포함)
+  users: number; // 참여 청년(서로 다른 사람)
+  teams: number; // 2명 이상 함께 주운 크루
   cells: ReportCell[]; // 밝힌 칸 — 많은 순
   hours: number[]; // 24칸, 한국 시각(주운 시각)
   weekdays: number[]; // 7칸, 일=0
@@ -82,6 +113,7 @@ export type Report = {
   recent: { id: string; item: string; road: string | null; at: string }[];
   quest: { roads: string[]; weekday: number; hour: number; group: string } | null; // 다음 달 추천 퀘스트
   last: string | null; // 마지막 회수 id(새 기록 알림)
+  prev: (Prev & { count: number; grams: number; users: number; cells: number }) | null; // 비교 기간의 같은 숫자(전체·레이드면 없음)
 };
 
 /** 운영자 띠의 기업 하나 — 실증 후보·추가 제안 기업은 이 기간 0개여도 나온다 */

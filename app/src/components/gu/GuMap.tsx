@@ -73,7 +73,7 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }} data-testid="gu-map" data-ready="1" data-route={route.length} data-bins={binCands.length}>
-      <svg viewBox={`${-PAD} ${-PAD} ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="칸별 위험·수거·청결기동대 동선 지도">
+      <svg viewBox={`${-PAD} ${-PAD} ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="구역별 위험도·수거·청결기동대 동선 지도">
         <defs>
           <pattern id="gu-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="7" height="7" fill={CLEAN} />
@@ -85,7 +85,7 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
           const risk = riskAt(f, GU_HOUR);
           return (
             <path key={f.properties.id} d={d} fill={n ? "url(#gu-hatch)" : riskFill(risk)} stroke={n ? "#45700A" : "#F2F3EE"} strokeWidth={n ? 2 : 1.4} data-cell={f.properties.id}>
-              <title>{`${f.properties.road ?? f.properties.id} · 위험 ${Math.round(risk * 100)}% · 이 기간 수거 ${n}개`}</title>
+              <title>{`${f.properties.road ?? f.properties.id} · 위험도 ${Math.round(risk * 100)}점 · 이 기간 수거 ${n}개`}</title>
             </path>
           );
         })}
@@ -107,7 +107,7 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
           const p = byId.get(b.cell.properties.id);
           return p ? (
             <circle key={b.cell.properties.id} cx={p.cx} cy={p.cy} r={ring} fill="none" stroke="#45700A" strokeWidth="3.5" strokeDasharray="6 5" data-testid="gu-map-bin-cand">
-              <title>{`임시 휴지통 후보 · ${b.cell.properties.road ?? ""} · 가장 가까운 휴지통 ${b.binM}m`}</title>
+              <title>{`임시 휴지통 둘 곳 · ${b.cell.properties.road ?? ""} · 가장 가까운 휴지통 ${b.binM}m`}</title>
             </circle>
           ) : null;
         })}
@@ -169,7 +169,7 @@ export function GuLegend() {
           </defs>
           <rect x="1" y="1" width="14" height="12" rx="2" fill="url(#gu-hatch-lg)" stroke="#45700A" />
         </svg>
-        이 기간 치운 칸
+        이 기간 치운 구역
       </span>
       <span className="flex items-center gap-1.5">
         <span className="font-num grid h-4 w-4 place-items-center rounded-full bg-ink text-[10px] text-white">1</span>
@@ -182,7 +182,7 @@ export function GuLegend() {
         <svg width="14" height="14" aria-hidden>
           <circle cx="7" cy="7" r="5.5" fill="none" stroke="#45700A" strokeWidth="2" strokeDasharray="3 2" />
         </svg>
-        임시 휴지통 후보
+        임시 휴지통 둘 곳
       </span>
       <span className="flex items-center gap-1.5">
         <span className="h-3 w-3 rounded-[2px] border-2 border-white bg-ink outline outline-1 outline-line" />

@@ -42,12 +42,12 @@ export default function AskPanel({
     setBusy(null);
     if (r.ok) {
       const { model, ms, cached, ...a } = r.data;
-      setShown({ q: text, a, how: "ai", meta: cached ? "같은 질문에 한 답" : `${model} · ${(ms / 1000).toFixed(1)}초` });
+      setShown({ q: text, a, how: "ai", meta: cached ? "조금 전 같은 질문의 답" : `${model} · ${(ms / 1000).toFixed(1)}초` });
       return;
     }
     const basic = preset && (r.status === 0 || r.status === 429 || r.status >= 500) ? fallback(preset) : null;
     if (basic) {
-      setShown({ q: text, a: basic, how: "basic", meta: r.status === 429 ? "질문이 많아 잠깐 쉬는 중" : "AI 연결이 안 됨" });
+      setShown({ q: text, a: basic, how: "basic", meta: r.status === 429 ? "질문이 많아 잠깐 쉬는 중" : "AI 응답 없음" });
       return;
     }
     setError(r.data.message || "답을 받지 못했어요");
@@ -69,7 +69,10 @@ export default function AskPanel({
         <p className="flex items-center gap-1.5 text-[15px] font-extrabold text-lime">
           <Sparkles className="h-4 w-4" /> AI 브리핑
         </p>
-        <p className="text-[12.5px] text-on-dark3">이 화면의 집계 숫자로만 답해요. 사진·개인 위치는 AI에 보내지 않아요.</p>
+        <p className="text-[12.5px] text-on-dark3">
+          {kind === "gu" ? "이 대시보드의 숫자로 보고서 초안을 쓰고 질문에 답해요." : "이 리포트의 숫자로 ESG 문단 초안을 쓰고 질문에 답해요."} 화면에 없는 숫자는 만들지 않고, 사진·개인
+          위치는 AI에 보내지 않아요.
+        </p>
       </div>
 
       <div className="no-print mt-2.5 flex flex-wrap gap-1.5" data-testid="ask-presets">
@@ -116,7 +119,7 @@ export default function AskPanel({
 
       {busy ? (
         <div className="mt-3 rounded-[12px] bg-white/5 p-3.5" data-testid="ask-loading">
-          <p className="animate-pulse text-[14px] text-on-dark2">화면 숫자를 읽고 답을 쓰고 있어요…</p>
+          <p className="animate-pulse text-[14px] text-on-dark2">숫자를 확인하고 답을 쓰는 중이에요. 10초쯤 걸려요</p>
           <div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-white/10" />
           <div className="mt-1.5 h-3 w-1/2 animate-pulse rounded bg-white/10" />
         </div>
@@ -150,7 +153,7 @@ export default function AskPanel({
           )}
           {shown.a.evidence.length > 0 && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12.5px]" data-testid="ask-evidence">
-              <span className="font-bold text-on-dark3">근거</span>
+              <span className="font-bold text-on-dark3">근거 숫자</span>
               {shown.a.evidence.map((e, i) => (
                 <span key={i} className="rounded-full bg-white/10 px-2 py-0.5">
                   {e.label} <b className="text-lime">{e.value}</b>
@@ -160,7 +163,7 @@ export default function AskPanel({
           )}
           {shown.a.caution && <p className="mt-2 text-[12.5px] text-on-dark3">※ {shown.a.caution}</p>}
           <div className="no-print mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2 text-[11.5px] text-on-dark3">
-            <span>{shown.how === "ai" ? "AI 답은 틀릴 수 있어요. 숫자는 이 화면과 맞춰 보고 쓰세요." : "AI가 지금 답하지 못해 화면 숫자로 만든 기본 요약이에요."}</span>
+            <span>{shown.how === "ai" ? "AI가 쓴 글이에요. 보고서에 옮기기 전에 숫자를 위 화면과 맞춰 보세요." : "AI가 응답하지 않아, 화면 숫자로 자동 작성한 기본 요약이에요."}</span>
             <span className="text-on-dark3/80">{shown.meta}</span>
             <button onClick={() => copy(shown.a)} className="ml-auto flex h-7 items-center gap-1 rounded-[8px] border border-white/20 px-2 text-[12.5px] font-bold text-white" data-testid="ask-copy">
               {copied ? <Check className="h-3.5 w-3.5 text-lime" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "복사했어요" : shown.a.draft ? "초안 복사" : "복사"}

@@ -66,7 +66,7 @@ export default function HexMap({ cells, area }: { cells: ReportCell[]; area: str
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }} data-testid="report-map" data-ready="1" data-lit={tags.length}>
-      <svg viewBox={`${-PAD} ${-PAD} ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="칸별 회수량 지도">
+      <svg viewBox={`${-PAD} ${-PAD} ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="구역별 회수량 지도">
         {shape.polys.map((p) => {
           const n = count.get(p.id) ?? 0;
           return (

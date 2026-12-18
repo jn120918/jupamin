@@ -3,7 +3,7 @@
 // 수거량 = 수거함 QR 인증까지 끝난 줍기(운영 DB 실기록). 위험·화장실·휴지통은 공공데이터 파일(risk.geojson · toilets.geojson · gu_context.json).
 import { riskAt, type RiskFeature } from "@/lib/risk";
 import { cellCenter, meters, nearestToilet, type ToiletFeature } from "@/lib/toilets";
-import { periodOf as basePeriod, type Period } from "@/lib/report";
+import { periodOf as basePeriod, type Period, type Prev } from "@/lib/report";
 
 /** 위험을 보는 시각: 금·토 22시(반딧불 맵 기본과 같음) */
 export const GU_HOUR = 22;
@@ -53,12 +53,13 @@ export type GuData = {
   now: number;
   period: Period;
   totals: {
-    collected: number; grams: number; recycledGrams: number; users: number; crews: number; boosted: number; raids: number; pending: number;
+    collected: number; grams: number; recycledGrams: number; users: number; crews: number; teams: number; boosted: number; raids: number; pending: number;
     coupons: number; couponWon: number; // 이 기간 골목 가게에서 쓴 쿠폰(건대 골목) · 가게로 간 금액
   };
   cells: GuCell[]; // 칸별 수거량 — 많은 순
   hours: number[]; // 24칸, 주운 시각(한국 시각)
   items: GuItem[]; // 많은 순
+  prev: (Prev & { collected: number; grams: number; users: number; teams: number; coupons: number; cells: { id: string; area: string; count: number }[] }) | null; // 비교 기간(전체면 없음)
   last: string | null;
 };
 export type GuContext = {

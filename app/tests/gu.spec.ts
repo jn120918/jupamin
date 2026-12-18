@@ -68,10 +68,10 @@ test.describe("구청 대시보드", () => {
       await expect(page.getByTestId("gu-route").locator("li")).toHaveCount(route);
       await expect(page.getByTestId("gu-map-stop")).toHaveCount(route);
     } else await expect(page.getByTestId("gu-route-empty")).toBeVisible();
-    await expect(page.getByTestId("gu-when")).toContainText("투입");
+    await expect(page.getByTestId("gu-when")).toContainText("출동");
     await expect(page.getByTestId("gu-wash-summary")).toContainText("150m 안에 밤에 여는 화장실");
     expect(await page.getByTestId("gu-wash").locator("li").count()).toBeGreaterThan(0);
-    await expect(page.getByTestId("gu-legend")).toContainText("이 기간 치운 칸");
+    await expect(page.getByTestId("gu-legend")).toContainText("이 기간 치운 구역");
     expect(Number(await page.getByTestId("gu-hours-actual").getAttribute("data-sum"))).toBeGreaterThan(0);
     await page.screenshot({ path: info.outputPath("gu-kondae.png"), fullPage: true });
 
@@ -81,7 +81,7 @@ test.describe("구청 대시보드", () => {
     const file = await (await dl).path();
     const text = readFileSync(file, "utf8");
     expect(text).toContain("청결기동대 동선");
-    expect(text).toContain("화장실 안내 표지 후보");
+    expect(text).toContain("화장실 안내 표지 붙일 곳");
 
     // 구역: 뚝섬한강공원
     await page.getByTestId("gu-area-ttukseom").click();
