@@ -8,6 +8,7 @@ import { Check, ExternalLink, Link2, RotateCcw } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import TourBack from "@/components/TourBack";
 import { joinOrCreate, type Me } from "@/lib/me";
+import { markTour } from "@/lib/tour";
 import { CROWDED } from "@/lib/supabase/browser";
 
 // 카카오톡·네이버·인스타그램 같은 앱 안 브라우저로 들어오면, 나중에 폰 카메라로 찍은 수거함 QR 은 기본 브라우저에서 열려 다른 사람이 된다.
@@ -34,6 +35,11 @@ export default function JoinView() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [tries, setTries] = useState(0); // 다시 시도 횟수
+  const tour = sp.get("tour") === "1"; // 둘러보기(/tour) QR 로 휴대폰에서 들어옴 → 이 휴대폰도 둘러보기 모드(lib/tour.ts)
+
+  useEffect(() => {
+    if (tour) markTour();
+  }, [tour]);
 
   useEffect(() => {
     let alive = true;
