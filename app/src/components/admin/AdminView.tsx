@@ -129,6 +129,13 @@ export default function AdminView() {
             <FileChartColumn className="h-4 w-4" /> 파트너 리포트
           </Link>
           <Link
+            href="/report/bounty"
+            className="flex h-10 items-center gap-2 rounded-[10px] border border-[#f2c14e]/60 px-3 text-[14px] font-extrabold text-[#f2c14e]"
+            data-testid="admin-open-bounty"
+          >
+            회수 후원
+          </Link>
+          <Link
             href="/report/gu"
             className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
             data-testid="admin-open-gu"

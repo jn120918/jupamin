@@ -6,6 +6,7 @@
 //   열어 두었거나 레이드 중일 때만 QR 없이 넣어 준다. 넣는 곳은 골목 수거함 4곳 중 지금 덜 치운 곳. 평소 밤에는 닫혀 있어 QR 인증이 그대로 지켜진다.
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
+import { hopaeLabel, type Bounty } from "@/lib/bounty";
 import { CATALOG_BY_ID, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, scoreRules } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
 import { crowdNow } from "@/lib/live-server";
@@ -74,13 +75,18 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
       409,
     );
   }
+  // 본가 방: 점수를 받은 줍기 중 본가가 사례금을 건 것에 사례금(DB apply_bounties — 예산 잠금·한 번만). 실패해도 점수는 그대로
+  const bounties = await homecoming(db, user.id, rows).catch((e) => {
+    console.error("apply_bounties", e);
+    return {} as Record<string, Bounty>;
+  });
   const items = rows.map((r) => {
     const it = CATALOG_BY_ID[r.item] ?? CATALOG_BY_ID.other;
     const k = KKAEBI[it.id];
     const crowdExtra = r.gate ? 0 : Math.max(0, r.points - r.bonus - it.points); // 인파 보너스로 더해진 몫
     return {
       id: it.id, name: it.name, rarity: it.rarity, icon: it.icon, points: r.points, bonus: r.bonus, crowdExtra, newItem: r.new_item, setDone: r.set_done,
-      gate: r.gate ?? null, evolved: !!r.evolved, kkaebi: k ? { name: k.name, evo: k.evo } : null,
+      gate: r.gate ?? null, evolved: !!r.evolved, kkaebi: k ? { name: k.name, evo: k.evo } : null, bounty: bounties[r.pickup_id] ?? null,
     };
   });
   const sets = rows
@@ -95,7 +101,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
     items,
     sets,
     item: items[items.length - 1], // 마지막(가장 최근) 줍기 — 한 건일 때와 같은 자리
-    points: rows.reduce((s, r) => s + r.points, 0),
+    points: rows.reduce((s, r) => s + r.points + (bounties[r.pickup_id]?.points ?? 0), 0),
     cellId: rows[0].cell_id,
     road: rows[0].road ?? bin.label,
     bin: { id: bin.id, label: bin.label },
@@ -154,18 +160,38 @@ function areaOfCell(cell: string | null): AreaKey | null {
   return cell?.startsWith("K") ? "kondae" : cell?.startsWith("T") ? "ttukseom" : null;
 }
 
+/** 본가로 귀가: 이번에 넣은 줍기에 사례금을 붙이고(새로 붙은 것), 다시 보내기면 이미 붙은 것을 읽어 온다. pickup_id → 사례금 */
+async function homecoming(db: ReturnType<typeof supabaseAdmin>, userId: string, rows: Collected[]): Promise<Record<string, Bounty>> {
+  const ids = rows.map((r) => r.pickup_id);
+  const { error } = await db.rpc("apply_bounties", { p_user: userId, p_ids: ids });
+  if (error) throw error;
+  const { data, error: e2 } = await db.from("pickups").select("id, brand, bounty, bounty_campaign").in("id", ids).gt("bounty", 0);
+  if (e2) throw e2;
+  if (!data?.length) return {};
+  const camps = [...new Set(data.map((p) => p.bounty_campaign as string))];
+  const { data: cs, error: e3 } = await db.from("bounty_campaigns").select("id, partner_id, hopae, hopae_brand").in("id", camps);
+  if (e3) throw e3;
+  const out: Record<string, Bounty> = {};
+  for (const p of data) {
+    const c = cs?.find((x) => x.id === p.bounty_campaign);
+    if (!c) continue;
+    out[p.id] = { campaignId: c.id, partnerId: c.partner_id, house: c.hopae, hopae: hopaeLabel({ house: c.hopae, hopaeBrand: c.hopae_brand }, p.brand), points: p.bounty };
+  }
+  return out;
+}
+
 type Collected = {
   pickup_id: string; item: string; points: number; bonus: number; new_item: boolean; set_done: string | null; evolved?: boolean; cell_id: string; road: string | null;
   gate: Gate | null; cell_n: number; cell_target: number;
 };
 
 async function lastBatch(db: ReturnType<typeof supabaseAdmin>, userId: string, binId: string, cellId: string): Promise<Collected[]> {
-  const { data } = await db.from("pickups").select("id, item, points, bonus, new_item, set_done, evolved, gate, cell_id, collected_at")
+  const { data } = await db.from("pickups").select("id, item, points, bounty, bonus, new_item, set_done, evolved, gate, cell_id, collected_at")
     .eq("user_id", userId).eq("bin_id", binId).eq("status", "collected")
     .gte("collected_at", new Date(Date.now() - 3 * 60_000).toISOString()).order("collected_at", { ascending: false }).order("created_at").limit(60);
   const at = data?.[0]?.collected_at;
   return (data ?? []).filter((r) => r.collected_at === at)
-    .map((r) => ({ ...r, pickup_id: r.id, bonus: r.bonus ?? 0, cell_id: r.cell_id ?? cellId, road: null, cell_n: 0, cell_target: 0 }) as Collected);
+    .map((r) => ({ ...r, points: r.points - (r.bounty ?? 0), pickup_id: r.id, bonus: r.bonus ?? 0, cell_id: r.cell_id ?? cellId, road: null, cell_n: 0, cell_target: 0 }) as Collected);
 }
 
 /** 골목 사진용: 수거함 골목마다 정화 건수 — 진행 중 레이드가 있으면 그 레이드, 없으면 오늘 밤(방금 인증한 1건 포함) */

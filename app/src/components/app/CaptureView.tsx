@@ -12,10 +12,12 @@ import Link from "next/link";
 import { ChevronsUp, QrCode, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import Gourd3D, { type Flick, type GourdCtl } from "@/components/app/Gourd3D";
+import Hopae from "@/components/app/Hopae";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Gourd, Mystery, Talisman } from "@/components/app/Kkaebi";
 import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
+import type { Bounty } from "@/lib/bounty";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
 import { pendingChanged } from "@/lib/pending";
@@ -31,6 +33,7 @@ type Ok = {
   lowConfidence: boolean;
   candidates: Cand[];
   ms: number;
+  bounty?: Bounty | null; // 본가 방: 이 깨비의 본가가 건 사례금(호패)
 };
 type Fail = { code: string; message: string };
 type Stage = "aim" | "throw" | "suck" | "wobble" | "escaped" | "caught" | "fail";
@@ -425,10 +428,10 @@ export default function CaptureView() {
     choosing.current = true;
     setPickErr("");
     const id = res.pickupId;
-    const r = await api<{ item: Ok["item"]; message?: string }>(`/api/pickups/${id}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
+    const r = await api<{ item: Ok["item"]; bounty?: Bounty | null; message?: string }>(`/api/pickups/${id}`, { method: "PATCH", body: JSON.stringify({ item: c.item }) });
     choosing.current = false;
     // 그사이 '또 찍기'를 눌렀으면 새 결과를 덮지 않음
-    if (r.ok) setRes((x) => (x && x.pickupId === id ? { ...x, item: r.data.item, lowConfidence: false } : x));
+    if (r.ok) setRes((x) => (x && x.pickupId === id ? { ...x, item: r.data.item, bounty: r.data.bounty ?? null, lowConfidence: false } : x));
     else setPickErr(r.data.message || "바꾸지 못했어요. 다시 눌러 주세요");
   }
 
@@ -439,6 +442,7 @@ export default function CaptureView() {
   const throwing = !!photo && stage !== "fail" && !(stage === "caught" && shown);
   const pageState = stage === "fail" ? "fail" : shown ? "result" : photo ? "busy" : "idle";
   const tint = RARE_COLOR[res?.item.rarity ?? 1];
+  const bounty = res?.bounty && !(rewards && !rewards.open) ? res.bounty : null; // 본가 방 사례금(보상 시간에만)
   const flat = gl !== "on"; // 2D 연출(3D 를 못 쓰거나 불러오기 전)
 
   return (
@@ -550,6 +554,11 @@ export default function CaptureView() {
                         {rewards && !rewards.open ? (res.item.newItem ? "새 도감!" : "기록!") : `+${res.item.points}P`}
                         {res.item.newItem && rewards?.open !== false && <span className="ml-2 text-[19px] text-lime">새 도감 +{res.item.newBonus}P</span>}
                       </span>
+                      {bounty && !bounty.blurry && (
+                        <span className="cap-pts mt-1.5 text-[15px] font-extrabold whitespace-nowrap text-[#f2c14e]">
+                          {bounty.house} 본가 사례금 +{bounty.points}P
+                        </span>
+                      )}
                     </div>
                   </>
                 )}
@@ -684,7 +693,10 @@ export default function CaptureView() {
               <span className="cap-glow absolute top-[4px] h-[150px] w-[150px] rounded-full" style={{ background: `radial-gradient(circle, ${tint}99 0%, ${tint}00 68%)` }} />
               <span className="cap-hero relative grid h-[150px] w-[150px] place-items-center">
                 {kb ? (
-                  <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[148px] w-[148px] drop-shadow-[0_12px_18px_rgba(4,7,14,0.65)]" testId="result-kkaebi" />
+                  <>
+                    <Kkaebi id={res.item.id} evolved={had >= EVOLVE_AT} look="lost" className="h-[148px] w-[148px] drop-shadow-[0_12px_18px_rgba(4,7,14,0.65)]" testId="result-kkaebi" />
+                    {res.bounty && <Hopae label={res.bounty.hopae} size="lg" glow={!res.bounty.blurry} blur={res.bounty.blurry} swing className="right-[4px] bottom-[2px]" />}
+                  </>
                 ) : (
                   <span className="grid h-[92px] w-[92px] place-items-center bg-ink3" style={{ clipPath: HEX }}>
                     <ItemIcon name={res.item.icon} className="h-10 w-10 text-lime" />
@@ -709,6 +721,11 @@ export default function CaptureView() {
                     </span>
                     <span className="chip chip-od h-7 text-[12.5px]">{res.result.material}</span>
                     {rewards && !rewards.open ? <span className="chip chip-od h-7 text-[12.5px]">기록만</span> : <span className="chip chip-lime h-7 text-[13px]">+{res.item.points}P</span>}
+                    {bounty && !bounty.blurry && (
+                      <span className="chip h-7 border-[1.5px] border-[#f2c14e] text-[12.5px] font-extrabold text-[#f2c14e]" data-testid="bounty-chip">
+                        사례금 +{bounty.points}P
+                      </span>
+                    )}
                     {res.item.newItem && (
                       <span className="chip h-7 border-[1.5px] border-lime text-[12.5px] text-lime" data-testid="new-badge">
                         새 도감{rewards && !rewards.open ? "!" : ` +${res.item.newBonus}P`}
@@ -718,10 +735,14 @@ export default function CaptureView() {
                       AI {pct}%
                     </span>
                   </div>
-                  {res.result.brand && (
-                    <p className="mt-2 text-[14px] text-on-dark2" data-testid="brand">
-                      <b className="text-lime">{res.result.brand}</b> 확인!
-                    </p>
+                  {res.bounty ? (
+                    <BountyNote b={res.bounty} closed={!!rewards && !rewards.open} />
+                  ) : (
+                    res.result.brand && (
+                      <p className="mt-2 text-[14px] text-on-dark2" data-testid="brand">
+                        <b className="text-lime">{res.result.brand}</b> 확인!
+                      </p>
+                    )
                   )}
                   {kb && (
                     <p className="mt-2 text-[14px] leading-snug text-on-dark2" data-testid="kkaebi-hint">
@@ -799,5 +820,33 @@ export default function CaptureView() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+/** 본가 방 안내: 이 깨비가 찬 호패 — 수거함에 넣어 본가로 돌려보내면 사례금. 호패가 흐리면(브랜드 확신 낮음) 사례금 없음 */
+function BountyNote({ b, closed }: { b: Bounty; closed: boolean }) {
+  return (
+    <div
+      className="mt-3 w-full rounded-[14px] border-[1.5px] border-[#f2c14e]/60 bg-[linear-gradient(135deg,#3a2f17,#2a2416)] px-3.5 py-2.5 text-left"
+      data-testid="bounty-note"
+      data-partner={b.partnerId}
+      data-blurry={b.blurry ? "1" : "0"}
+    >
+      {b.blurry ? (
+        <>
+          <p className="text-[14.5px] font-extrabold text-[#f2c14e]">호패가 흐려서 어느 집 깨비인지 모르겠어</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">상표가 잘 보이게 다시 찍으면 {b.house} 본가 사례금을 받을 수 있어요</p>
+        </>
+      ) : (
+        <>
+          <p className="text-[14.5px] font-extrabold text-[#f2c14e]">
+            {b.hopae !== b.house ? `${b.hopae} 호패를 찬 ${b.house} 집 깨비예요!` : `${b.house} 집 깨비예요!`}
+          </p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">
+            {closed ? "지금은 보상 시간이 아니라 사례금이 없어요" : <>수거함에 넣어 본가로 돌려보내면 사례금 <b className="text-[#f2c14e]">+{b.points}P</b></>}
+          </p>
+        </>
+      )}
+    </div>
   );
 }

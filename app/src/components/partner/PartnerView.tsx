@@ -5,6 +5,9 @@ import { ArrowLeft, ChevronRight, Landmark } from "lucide-react";
 import { useLogosOn } from "@/components/report/Logo";
 import { DEMO_COMPANIES, DEMO_UNTIL_LABEL, GU_ACCOUNT, demoHref } from "@/lib/accounts";
 
+// 자사 쓰레기 회수 후원(본가 방) 시연 기업 — DB bounty_campaigns 시드와 같은 순서(docs/22)
+const BOUNTY_HOUSES = ["coca-cola", "ob", "lotte-chilsung", "ktng"];
+
 export default function PartnerView() {
   const logos = useLogosOn();
   return (
@@ -32,6 +35,36 @@ export default function PartnerView() {
           </span>
           <ChevronRight className="ml-auto h-5 w-5 flex-none" />
         </Link>
+
+        <h2 className="mt-7 text-[15px] font-extrabold text-white">자사 쓰레기 회수 후원</h2>
+        <p className="mt-0.5 text-[13.5px] text-on-dark2">자사 제품 쓰레기가 1개 회수될 때마다 내는 후원이에요. 확인된 회수, 후원 전후 비교, 청구 내역을 봐요.</p>
+        <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-testid="partner-bounty">
+          {BOUNTY_HOUSES.map((id) => {
+            const p = DEMO_COMPANIES.find((x) => x.id === id);
+            if (!p) return null;
+            return (
+              <li key={id}>
+                <Link
+                  href={`/report/bounty?demo=${id}`}
+                  className="flex h-full min-h-[60px] items-center gap-3 rounded-[14px] border border-[#f2c14e]/40 bg-ink p-3"
+                  data-testid="partner-bounty-account"
+                  data-id={id}
+                >
+                  <span className={`grid h-10 w-[84px] flex-none place-items-center rounded-[10px] ${logos && p.logo?.dark ? "bg-[#1b2a6b]" : "bg-white"}`}>
+                    {logos && p.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- 작은 로고 파일 그대로(public/partners)
+                      <img src={p.logo.src} alt="" className="max-h-[22px] max-w-[68px] object-contain" />
+                    ) : (
+                      <span className="font-head text-[18px] text-ink">{[...p.name][0]}</span>
+                    )}
+                  </span>
+                  <b className="min-w-0 truncate text-[14.5px] text-white">{p.name}</b>
+                  <ChevronRight className="ml-auto h-4 w-4 flex-none text-on-dark3" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
         <h2 className="mt-7 text-[15px] font-extrabold text-white">기업</h2>
         <p className="mt-0.5 text-[13.5px] text-on-dark2">자사 포장재가 어느 골목에서, 언제, 얼마나 회수됐는지 봐요. 다른 기업 수치는 볼 수 없어요.</p>

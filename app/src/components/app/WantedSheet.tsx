@@ -7,11 +7,14 @@
 // 줍기는 넣은 수거함의 칸에 기록되므로, 수거함이 없는 칸의 깨비는 늘 '정체불명'이고 '여기서 잡아 어느 수거함에 넣으면 어느 칸이 켜지는지'를 알려 준다.
 // 소굴 서열은 아직 안 치운 소굴끼리만 센다(densOf) — 맵 퀘스트의 '제일 지저분한 골목'이 여기서도 1위. 켜진 칸은 서열 대신 정화 기록, 도깨비불은 다 꺼짐.
 // 출동 · 쿠폰 단추는 창 아래에 늘 붙어 있다(Sheet footer) — 수배서가 길어도 내리지 않고 누른다.
+// 본가에서 붙인 방(docs/22): 상인 방 아래에, 깨비의 본가(브랜드)가 "길 잃은 우리 집 깨비를 데려와 주시오" 하고 사례금을 건 방(/api/bounty)
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Flame, Store, Swords } from "lucide-react";
+import { Flame, House, Store, Swords } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
+import Hopae from "@/components/app/Hopae";
 import Sheet from "@/components/app/Sheet";
+import { loadCampaigns, partnerOf, type BountyCampaign } from "@/lib/bounty";
 import { KKAEBI, kkaebiSrc } from "@/lib/kkaebi";
 import { loadCellItems, type CellItem, type LitCell } from "@/lib/me";
 import { AREAS, type RiskFeature } from "@/lib/risk";
@@ -292,6 +295,8 @@ export default function WantedSheet({ f, all, rank, of, lit, hour, rewards, mult
           ))}
         </div>
 
+        <HouseBoards />
+
         <p className="mt-4 flex items-center justify-center gap-1 text-[12px] font-semibold opacity-70">
           도깨비불은 가게 수와 밤 인파로 셌어요
           <InfoTip label="도깨비불 계산 안내" title="도깨비불은 이렇게 셌어요" className="text-[#2b1d10]/70" test="wanted-info">
@@ -308,5 +313,65 @@ export default function WantedSheet({ f, all, rank, of, lit, hour, rewards, mult
         </p>
       </div>
     </Sheet>
+  );
+}
+
+/** 본가에서 붙인 방: 지금 열린 본가(브랜드)마다 로고, 찾는 깨비, 사례금, 남은 궤짝. 담배 본가는 회사 이름만(제품 광고 없음) */
+function HouseBoards() {
+  const [list, setList] = useState<BountyCampaign[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadCampaigns().then((r) => alive && setList(r));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!list?.length) return null;
+  return (
+    <section data-testid="wanted-houses" data-count={list.length}>
+      <p className="mt-4 flex items-center gap-1.5 text-[13px] font-extrabold text-[#b3261e]">
+        <House className="h-4 w-4" aria-hidden /> 본가에서 붙인 방
+        <InfoTip label="본가 방 안내" title="본가 사례금은 이렇게 받아요" className="text-[#2b1d10]/60" test="wanted-house-info">
+          줍깨비는 버려진 물건에서 태어나서 깨비마다 본가(만든 회사)가 있어요. 본가가 사례금을 건 깨비는 상표가 보이게 찍으면 호패를 차고 나와요. 수거함에 넣어 본가로
+          돌려보내면 현상금에 사례금이 더해져요. 상표가 흐려 호패를 못 읽으면 사례금은 없어요. 사례금은 본가가 낸 궤짝에서 나가고, 궤짝이 비면 방이 내려가요. 지금
+          방은 시연용 예시이고 실제 제휴가 아니에요.
+        </InfoTip>
+      </p>
+      <div className="mt-1.5 grid gap-2">
+        {list.map((c) => {
+          const logo = partnerOf(c.partnerId)?.logo;
+          return (
+            <div key={c.id} className="flex items-center gap-3 rounded-[12px] border border-[#2b1d10]/20 bg-[#fffaf0]/65 p-2 pr-3" data-testid="wanted-house" data-partner={c.partnerId}>
+              <span className="relative grid h-12 w-12 flex-none place-items-center rounded-[9px] bg-[#fffdf7]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 로고 */}
+                {logo ? <img src={logo.src} alt="" className="max-h-6 w-10 object-contain" /> : <b className="text-[11px]">{c.house}</b>}
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block truncate text-[14.5px]">{c.house} 본가</b>
+                <span className="mt-0.5 flex items-center gap-0.5">
+                  {c.items.filter((id) => id in KKAEBI).slice(0, 5).map((id) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp
+                    <img key={id} src={kkaebiSrc(id, false)} alt={KKAEBI[id].name} title={KKAEBI[id].name} className="h-6 w-6 object-contain" />
+                  ))}
+                </span>
+              </span>
+              <span className="flex-none text-right">
+                <b className="block text-[16px] text-[#b3261e]">+{c.points}P</b>
+                <span className="mt-0.5 block h-1.5 w-16 overflow-hidden rounded-full bg-[#2b1d10]/15" title={`궤짝 ${Math.round(c.left * 100)}% 남음`}>
+                  <span className="block h-full rounded-full bg-[#c98a1b]" style={{ width: `${Math.round(c.left * 100)}%` }} />
+                </span>
+                <span className="block text-[11px] font-bold opacity-70">궤짝 {Math.round(c.left * 100)}%</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 flex items-center gap-2 text-[12.5px] leading-snug font-semibold opacity-75">
+        <span className="relative inline-block h-8 w-4 flex-none">
+          <Hopae label="본가" size="sm" className="top-1 left-0" testId="wanted-hopae" />
+        </span>
+        상표가 보이게 찍으면 깨비가 호패를 차고 나와요. 본가로 돌려보내면 사례금!
+      </p>
+    </section>
   );
 }

@@ -1,6 +1,8 @@
 // 줍기 사진 인식 → 대기 줍기 저장. 로그인(익명 포함) 사용자만, 1인 분당 RATE_PER_MIN 회.
 // 어뷰징 대책: 같은 사진 다시 올리기(본인·같은 크루, 48시간)와 생활 쓰레기(종량제 봉투 등)는 저장하지 않고, 얼굴·번호판은 흐려서 저장한다.
 import { after } from "next/server";
+import { bountyPreview } from "@/lib/bounty-server";
+import { brandKey } from "@/lib/brands";
 import { CATALOG_BY_ID, NEW_BONUS } from "@/lib/catalog";
 import { LOW_CONFIDENCE, findPrivacy, recognizeImage } from "@/lib/gemini";
 import { SAME_FILE, SAME_PHOTO, hashDistance, photoHash, safePhoto } from "@/lib/photo-server";
@@ -77,8 +79,9 @@ export async function POST(req: Request) {
   if (alike) return dup(alike);
 
   const item = CATALOG_BY_ID[r.item];
+  const bKey = r.brand ? brandKey(r.brand) || null : null; // 본가 방을 찾는 열쇠(brands.ts 와 같은 규칙)
   const { data: pickup, error } = await db.from("pickups").insert({
-    user_id: user.id, crew_id: crewId, item: item.id, material: r.material, brand: r.brand,
+    user_id: user.id, crew_id: crewId, item: item.id, material: r.material, brand: r.brand, brand_key: bKey, brand_conf: r.brand_confidence,
     confidence: r.confidence, rarity: item.rarity, status: "pending", photo_hash: hash,
     candidates: r.confidence < LOW_CONFIDENCE ? r.candidates.map((c) => c.item) : null,
   }).select("id").single();
@@ -111,10 +114,16 @@ export async function POST(req: Request) {
   // 수거함 인증을 기다리는 같은 품목(최근 2시간, 이번 줍기 포함) — 넣으면 진화하는지 안내용
   const { count: waiting } = await db.from("pickups").select("id", { count: "exact", head: true })
     .eq("user_id", user.id).eq("status", "pending").eq("item", item.id).gte("created_at", new Date(Date.now() - 2 * 3600_000).toISOString());
+  // 본가 방: 이 깨비의 본가가 사례금을 걸었나(호패) — 못 읽어도 줍기는 그대로
+  const bounty = await bountyPreview(db, item.id, r.brand, bKey, r.brand_confidence).catch((e) => {
+    console.error("bountyPreview", e);
+    return null;
+  });
 
   return json({
     pickupId,
     result: r,
+    bounty,
     item: { id: item.id, name: item.name, rarity: item.rarity, points: item.points, icon: item.icon, newItem, newBonus: newItem ? NEW_BONUS : 0, had: had ?? 0, waiting: waiting ?? 1 },
     lowConfidence: r.confidence < LOW_CONFIDENCE,
     candidates: r.candidates.map((c) => ({ ...c, name: CATALOG_BY_ID[c.item].name, icon: CATALOG_BY_ID[c.item].icon })),

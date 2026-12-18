@@ -11,6 +11,7 @@ export type Recognition = {
   item: string;
   material: string;
   brand: string | null;
+  brand_confidence: number | null; // 브랜드가 맞을 확률(본가 방 사례금은 이 값이 기준 이상일 때만)
   confidence: number;
   candidates: { item: string; confidence: number }[];
   household: boolean; // 종량제 봉투처럼 집에서 내놓은 생활 쓰레기(점수 없음 — 기획안 4-3)
@@ -24,6 +25,7 @@ const PROMPT = [
   "너는 길거리 쓰레기 줍기 게임 '줍파민'의 사진 인식기다.",
   "사진에서 가장 눈에 띄는 쓰레기(또는 손에 든 물건) 하나를 아래 품목 목록에서 고른다. 사진에 여러 개가 있으면 가장 크게·가운데에 보이는 것을 고른다.",
   "brand: 상표 글자나 로고가 보이면 상표 이름(한국 상표는 한글, 예: 카스·테라·참이슬·처음처럼·코카콜라·서울장수). 보이지 않으면 null.",
+  "brand_confidence: brand 가 맞을 확률(0~1). 상표 글자나 로고가 또렷하면 높게, 일부만 보이거나 흐리면 낮게. brand 가 null 이면 null.",
   "material: 그 물건의 재질. confidence: item 이 맞을 확률(0~1).",
   "candidates: 가능성 높은 순서로 품목 3개(첫 번째는 item 과 같다)와 각 확률.",
   "is_trash: 사진에 쓰레기로 볼 만한 물건이 없으면 false.",
@@ -40,6 +42,7 @@ const SCHEMA = {
     item: { type: "STRING", enum: [...ITEM_IDS, HOUSEHOLD] },
     material: { type: "STRING", enum: MATERIALS },
     brand: { type: "STRING", nullable: true },
+    brand_confidence: { type: "NUMBER", nullable: true },
     confidence: { type: "NUMBER" },
     candidates: {
       type: "ARRAY",
@@ -50,7 +53,7 @@ const SCHEMA = {
       },
     },
   },
-  required: ["is_trash", "item", "material", "brand", "confidence", "candidates"],
+  required: ["is_trash", "item", "material", "brand", "brand_confidence", "confidence", "candidates"],
 };
 
 type AskOpts = { model?: string; apiKey?: string; timeoutMs?: number };
@@ -163,6 +166,8 @@ export function normalize(r: Partial<Recognition>): Recognition {
     item,
     material: r.material && (MATERIALS as string[]).includes(r.material) ? r.material : CATALOG_BY_ID[item].material,
     brand: canonBrand(r.brand == null ? null : String(r.brand)), // 표기 맞춤(Cass → 카스)
+    // 브랜드 확신: 모델이 안 주면 품목 확신으로 대신(브랜드가 없으면 null)
+    brand_confidence: r.brand == null ? null : clamp(r.brand_confidence ?? r.confidence),
     confidence: clamp(r.confidence),
     candidates: cands,
     household: r.item === HOUSEHOLD,

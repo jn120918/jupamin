@@ -526,3 +526,73 @@ input[type="range"].hour-range::-moz-range-thumb {
 [data-testid="risk-page"] .maplibregl-ctrl-bottom-left {
   bottom: 262px;
 }
+
+/* 본가 방(브랜드 사례금, docs/22): 호패 — 줍깨비가 목에 찬 나무 패, 본가(브랜드) 이름을 세로로. Hopae.tsx */
+.hopae {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 30px;
+  height: 66px;
+  padding-top: 13px;
+  border: 1.5px solid #5b3d1c;
+  border-radius: 13px 13px 5px 5px;
+  background: linear-gradient(165deg, #f1d79f 0%, #d6aa64 55%, #b5823f 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform: rotate(-8deg);
+  z-index: 4;
+}
+.hopae::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #3d2810;
+}
+.hopae::after {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 2.5px;
+  height: 22px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: #c8302a;
+}
+.hopae > span {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-paperlogy), var(--font-pretendard), sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: #3a240e;
+  white-space: nowrap;
+  overflow: hidden;
+  max-height: calc(100% - 15px);
+}
+.hopae.sm { width: 21px; height: 48px; padding-top: 9px; border-width: 1px; border-radius: 8px 8px 3px 3px; }
+.hopae.sm::before { top: 3px; width: 4px; height: 4px; margin-left: -2px; }
+.hopae.sm::after { top: -10px; height: 12px; width: 1.5px; }
+.hopae.sm > span { font-size: 8.5px; letter-spacing: -0.8px; max-height: calc(100% - 11px); }
+.hopae.lg { width: 40px; height: 96px; padding-top: 18px; border-radius: 16px 16px 6px 6px; }
+.hopae.lg::before { top: 7px; width: 8px; height: 8px; margin-left: -4px; }
+.hopae.lg::after { top: -24px; height: 28px; width: 3px; }
+.hopae.lg > span { font-size: 15px; max-height: calc(100% - 22px); }
+.hopae.glow { box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.55), 0 0 18px 4px rgba(242, 193, 78, 0.55), 0 4px 8px rgba(0, 0, 0, 0.4); }
+.hopae.blur > span { filter: blur(1.6px); opacity: 0.7; }
+@keyframes hopae-swing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(-2deg); }
+}
+.hopae.swing { transform-origin: 50% -16px; animation: hopae-swing 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hopae.swing { animation: none; }
+}

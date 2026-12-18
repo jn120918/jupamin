@@ -10,6 +10,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Droplets, MapPinned, MoonStar, Navigation, QrCode, RotateCcw, Sparkles, Ticket, Users } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
+import Hopae from "@/components/app/Hopae";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
 import InfoTip from "@/components/InfoTip";
@@ -19,6 +20,7 @@ import { SET_BONUS } from "@/lib/catalog";
 import { audioOn, prefetchSfx, sfx, unlock, vib } from "@/lib/sfx";
 import { pendingChanged } from "@/lib/pending";
 import { api } from "@/lib/supabase/browser";
+import { partnerOf, type Bounty } from "@/lib/bounty";
 import type { Crowd } from "@/lib/live";
 import type { RiskCollection } from "@/lib/risk";
 import { EVENT_CELL, GATE_SHORT, GATE_TEXT, GATE_TITLE, NIGHT_CAP, type Gate } from "@/lib/rules";
@@ -36,6 +38,7 @@ type Got = {
   gate?: Gate | null; // 점수를 못 받은 이유
   evolved?: boolean;
   kkaebi?: { name: string; evo: string } | null;
+  bounty?: Bounty | null; // 본가 방 사례금(본가로 귀가)
 };
 type Ok = {
   items: Got[];
@@ -211,6 +214,7 @@ function BinScreen() {
               </p>
             )}
           </div>
+          <Homecoming items={ok.items} go={bonk} />
           <Gates ok={ok} />
           <Wash cellId={ok.cellId} />
           <Link
@@ -314,7 +318,7 @@ function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; g
       data-gate={it.gate ?? ""}
       data-phase={phase}
     >
-      <span className={`grid h-14 w-14 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/20 ring-2 ring-lime" : "bg-white/[0.06]"}`}>
+      <span className={`relative grid h-14 w-14 flex-none place-items-center rounded-[12px] ${it.newItem ? "bg-lime/20 ring-2 ring-lime" : "bg-white/[0.06]"}`}>
         {kb ? (
           <Kkaebi
             key={phase === 2 ? "evo" : "base"}
@@ -327,19 +331,33 @@ function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; g
         ) : (
           <ItemIcon name={it.icon} className="h-7 w-7 text-lime" />
         )}
+        {it.bounty && <Hopae label={it.bounty.hopae} size="sm" glow={phase > 0} className="-right-[7px] -bottom-[6px]" testId="bin-hopae" />}
       </span>
       <div className="min-w-0">
         <p className="truncate text-[13px] text-on-dark2">
-          {it.newItem ? <b className="text-lime">새 도감!</b> : phase ? "정화 완료" : "도감 등록"}
+          {it.bounty && phase ? (
+            <b className="text-[#f2c14e]">{it.bounty.house} 본가로 귀가!</b>
+          ) : it.newItem ? (
+            <b className="text-lime">새 도감!</b>
+          ) : phase ? (
+            "정화 완료"
+          ) : (
+            "도감 등록"
+          )}
           {kb ? ` · ${it.name}` : ""}
         </p>
         <p className="font-head truncate text-[20px] text-white">{kb ? (phase === 2 ? kb.evo : kb.name) : it.name}</p>
       </div>
       <span className={`font-num ml-auto flex-none text-right text-[24px] leading-none ${it.gate ? "text-on-dark3" : "text-lime"}`} data-testid={single ? "bin-points" : undefined}>
-        +{it.points}
+        +{it.points + (it.bounty?.points ?? 0)}
         <small className="text-[13px]">P</small>
         {it.gate && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">{GATE_SHORT[it.gate]}</span>}
         {it.bonus > 0 && <span className="mt-1 block font-sans text-[11.5px] font-bold text-on-dark2">보너스 +{it.bonus}</span>}
+        {it.bounty && (
+          <span className="mt-1 block font-sans text-[11.5px] font-bold text-[#f2c14e]" data-testid="bin-bounty">
+            사례금 +{it.bounty.points}
+          </span>
+        )}
         {!!it.crowdExtra && (
           <span className="mt-1 block font-sans text-[11.5px] font-bold text-coral" data-testid="bin-crowd-extra">
             인파 +{it.crowdExtra}
@@ -347,6 +365,48 @@ function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; g
         )}
       </span>
     </li>
+  );
+}
+
+/** 본가로 귀가: 본가가 사례금을 건 깨비를 돌려보냄 — 본가(로고)마다 몇 마리, 사례금 합계. 이 순간 본가에 1개씩 청구된다(docs/22) */
+function Homecoming({ items, go }: { items: Got[]; go: boolean }) {
+  const homes = new Map<string, { house: string; partnerId: string; n: number; pts: number }>();
+  for (const it of items) {
+    if (!it.bounty) continue;
+    const h = homes.get(it.bounty.partnerId) ?? { house: it.bounty.house, partnerId: it.bounty.partnerId, n: 0, pts: 0 };
+    h.n += 1;
+    h.pts += it.bounty.points;
+    homes.set(it.bounty.partnerId, h);
+  }
+  if (!homes.size) return null;
+  const list = [...homes.values()];
+  const n = list.reduce((s, h) => s + h.n, 0);
+  const pts = list.reduce((s, h) => s + h.pts, 0);
+  return (
+    <div
+      className={`mx-auto mt-4 w-full max-w-sm rounded-[18px] border-[1.5px] border-[#f2c14e]/55 bg-[linear-gradient(135deg,#3a2f17,#2a2416)] px-4 py-3 text-left ${go ? "feed-in" : "opacity-0"}`}
+      style={{ animationDelay: "1.6s" }}
+      data-testid="bin-homecoming"
+      data-count={n}
+    >
+      <p className="flex items-center text-[15.5px] font-extrabold text-[#f2c14e]">
+        {n}마리는 본가로 귀가!
+        <b className="font-num ml-auto text-[22px]">+{pts}P</b>
+      </p>
+      <p className="mt-1 text-[12.5px] leading-snug text-on-dark2">길 잃은 깨비를 데려다줘서 본가에서 사례금을 보냈어요</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {list.map((h) => {
+          const logo = partnerOf(h.partnerId)?.logo;
+          return (
+            <li key={h.partnerId} className="flex h-8 items-center gap-1.5 rounded-[9px] bg-[#fffdf7] px-2 text-[12px] font-extrabold text-ink" data-testid="bin-home" data-partner={h.partnerId}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {logo ? <img src={logo.src} alt={h.house} className="h-4 w-auto max-w-[64px] object-contain" /> : h.house}
+              <span className="text-ink/60">{h.n}마리</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

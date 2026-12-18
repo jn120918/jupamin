@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, MapPin, QrCode, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
+import Hopae from "@/components/app/Hopae";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
 import InfoTip from "@/components/InfoTip";
 import { DEX, GROUPS, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, stars, type CatalogItem } from "@/lib/catalog";
@@ -13,6 +14,7 @@ import { EVOLVE_AT, EVO_BONUS, KKAEBI, josa } from "@/lib/kkaebi";
 import { useMe } from "@/lib/me";
 import { GATE_SHORT, NIGHT_CAP, REWARD_FROM, REWARD_TO, type Gate } from "@/lib/rules";
 import { supabase } from "@/lib/supabase/browser";
+import { loadCampaigns, partnerOf, type BountyCampaign } from "@/lib/bounty";
 
 type Row = {
   id: string;
@@ -25,6 +27,8 @@ type Row = {
   blurred: number | null; // 가린 얼굴·번호판 수
   new_item: boolean | null;
   evolved: boolean | null;
+  bounty: number | null; // 본가 사례금(점수에 포함)
+  bounty_campaign: string | null; // 어느 본가 방
   created_at: string;
   collected_at: string | null;
   photo_path: string | null;
@@ -41,6 +45,15 @@ export default function DexView() {
   const { me } = useMe();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [open, setOpen] = useState<CatalogItem | null>(null);
+  const [tab, setTab] = useState<"dex" | "house">("dex"); // 도감 · 본가 족보
+  const [houses, setHouses] = useState<BountyCampaign[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void loadCampaigns().then((r) => alive && setHouses(r));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!me) return;
@@ -49,7 +62,7 @@ export default function DexView() {
     const load = () =>
       supabase()
       .from("pickups")
-      .select("id, item, status, brand, points, bonus, gate, blurred, new_item, evolved, created_at, collected_at, photo_path, cells(road), bins(id, label)")
+      .select("id, item, status, brand, points, bonus, gate, blurred, new_item, evolved, bounty, bounty_campaign, created_at, collected_at, photo_path, cells(road), bins(id, label)")
       .eq("user_id", me.userId)
       .neq("status", "rejected")
       .order("created_at", { ascending: false })
@@ -123,6 +136,27 @@ export default function DexView() {
           숨은 희귀 <span className="text-coral">★★★</span> {rareLeft}종이 남았어!{evolvedN ? ` 진화 ${evolvedN}종 완료!` : ""}
         </p>
 
+        {houses.length > 0 && (
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-[12px] bg-white/[0.06] p-1" role="tablist" aria-label="도감 보기">
+            {(["dex", "house"] as const).map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`h-9 rounded-[9px] text-[14px] font-extrabold ${tab === t ? (t === "house" ? "bg-[#f2c14e] text-ink" : "bg-lime text-ink") : "text-on-dark2"}`}
+                data-testid={`dex-tab-${t}`}
+              >
+                {t === "dex" ? "도감" : "본가 족보"}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tab === "house" && houses.length > 0 ? (
+          <Lineage list={houses} rows={rows ?? []} />
+        ) : (
+          <>
         {GROUPS.map((g) => {
           const items = groupItems(g.id);
           const got = items.filter((c) => has(c.id)).length;
@@ -155,6 +189,8 @@ export default function DexView() {
         <p className="mt-5 rounded-[12px] border border-dashed border-white/20 px-3 py-2.5 text-[12.5px] leading-snug text-on-dark2" data-testid="dex-other">
           정체를 알 수 없는 조각 <b className="font-num text-lime">{others}</b>개 — 도감엔 없어도 하나에 +10P!
         </p>
+          </>
+        )}
       </div>
       {open && <DexSheet item={open} rows={byItem[open.id] ?? []} onClose={() => setOpen(null)} />}
     </AppShell>
@@ -363,6 +399,7 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       {r.brand && (
                         <p className="mt-0.5 text-on-dark2">
                           <b className="text-lime">{r.brand}</b>
+                          {!!r.bounty && <span className="ml-1.5 text-[12px] font-bold text-[#f2c14e]">본가로 귀가 · 사례금 +{r.bounty}</span>}
                         </p>
                       )}
                       {!!r.blurred && <p className="mt-0.5 text-[12px] text-on-dark3">얼굴·번호판 {r.blurred}곳 가림</p>}
@@ -403,4 +440,71 @@ function guideLine(item: CatalogItem, got: number, met: boolean, hidden: boolean
   if (got >= EVOLVE_AT) return `${josa(k.name, "이")} ${josa(k.evo, "로")} 진화했어! ${k.evoMood}.`;
   if (!got) return `${josa(k.name, "을")} 잡았구나! ${k.mood}. 수거함에 넣어야 깨끗해져.`;
   return `${k.name}! ${k.mood}. ${josa(item.name, "을")} ${EVOLVE_AT}번 수거함에 넣으면 진화해. 지금 ${got}/${EVOLVE_AT}!`;
+}
+
+/** 본가 족보: 본가(브랜드)가 찾는 깨비 칸 — 그 본가 사례금을 받고 돌려보낸 깨비는 컬러 + 호패, 아직은 실루엣. 아래는 본가가 전하는 말(재활용 한 줄) */
+function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
+  return (
+    <div data-testid="dex-houses" data-count={list.length}>
+      <p className="mt-3 text-[12.5px] leading-snug text-on-dark2">본가가 찾는 깨비를 상표가 보이게 찍어 수거함에 넣으면, 호패를 찬 채로 족보에 올라가요.</p>
+      {list.map((c) => {
+        const mine = rows.filter((r) => r.status === "collected" && r.bounty_campaign === c.id);
+        const slots = c.items.filter((id) => id in KKAEBI);
+        const brandOf = (id: string) => mine.find((r) => r.item === id)?.brand ?? null;
+        const got = slots.filter((id) => mine.some((r) => r.item === id)).length;
+        const logo = partnerOf(c.partnerId)?.logo;
+        const face = slots.find((id) => mine.some((r) => r.item === id)) ?? slots[0];
+        return (
+          <section key={c.id} className="mt-4 rounded-[16px] border border-white/12 bg-white/[0.05] p-3" data-testid="dex-house" data-partner={c.partnerId} data-got={got}>
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-[72px] flex-none place-items-center rounded-[8px] bg-[#fffdf7] px-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 로고 */}
+                {logo ? <img src={logo.src} alt={c.house} className="max-h-5 w-auto max-w-full object-contain" /> : <b className="text-[11px] text-ink">{c.house}</b>}
+              </span>
+              <h2 className="truncate text-[15px] font-extrabold text-white">{c.house} 집안</h2>
+              <span className="font-num text-[14px] text-on-dark2">
+                {got}/{slots.length}
+              </span>
+              {got === slots.length ? (
+                <span className="chip ml-auto h-6 flex-none border-[1.5px] border-[#f2c14e] text-[12px] text-[#f2c14e]" data-testid="dex-house-done">
+                  족보 완성!
+                </span>
+              ) : (
+                <span className="ml-auto flex-none text-[12px] font-bold text-[#f2c14e]">사례금 +{c.points}P</span>
+              )}
+            </div>
+            <ul className="mt-2 grid grid-cols-5 gap-1.5">
+              {slots.map((id) => {
+                const has = mine.some((r) => r.item === id);
+                const b = brandOf(id);
+                return (
+                  <li
+                    key={id}
+                    className={`relative flex h-[92px] flex-col items-center justify-center rounded-[10px] ${has ? "border border-[#f2c14e]/50 bg-[#f2c14e]/[0.08]" : "border border-dashed border-white/20"}`}
+                    data-testid="dex-house-slot"
+                    data-item={id}
+                    data-state={has ? "got" : "empty"}
+                  >
+                    <Kkaebi id={id} look={has ? "pure" : "shadow"} className="h-[50px] w-[50px]" />
+                    <span className={`mt-0.5 text-[10.5px] leading-tight font-bold ${has ? "text-white" : "text-on-dark2/80"}`}>{KKAEBI[id].name}</span>
+                    {has && <Hopae label={c.hopaeBrand && b ? b : c.house} size="sm" className="top-[20px] right-[1px]" testId="dex-house-hopae" />}
+                  </li>
+                );
+              })}
+            </ul>
+            {c.line && face && (
+              <div className="mt-3 flex items-center gap-2.5 rounded-[12px] bg-[#f4e9d2] px-3 py-2.5 text-[#2b1d10]" data-testid="dex-house-line">
+                <Kkaebi id={face} look="pure" className="h-12 w-12 flex-none" />
+                <p className="text-[13px] leading-snug font-extrabold">
+                  &ldquo;{c.line}&rdquo;
+                  <span className="mt-0.5 block text-[11px] font-bold opacity-60">{c.house} 본가가 전하는 말</span>
+                </p>
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <p className="mt-3 text-[11.5px] text-on-dark3">본가 방은 시연용 예시이고 실제 제휴가 아니에요.</p>
+    </div>
+  );
 }
