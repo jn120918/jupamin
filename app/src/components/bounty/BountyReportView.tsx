@@ -1,6 +1,7 @@
 "use client";
-// 자사 쓰레기 회수 후원 리포트(기업 화면, docs/22 '브랜드 현상금') — 기업이 보는 말은 담백하게: 확인된 회수, 후원 효과, 청구 내역.
-// 참가자 화면의 '본가 방·사례금·호패'와 같은 기록이다. 1건 = 사진 인식 + 수거함 QR 로 넣은 자사 포장재 1개(체험 수거함은 따로 세고 청구하지 않음).
+// 자사 쓰레기 회수 후원 리포트(기업 화면, docs/22 '브랜드 현상금') — 기업이 보는 말은 담백하게: 확인된 회수, 후원 효과, 사례금 내역(예산 중 청년에게 간 돈과 남은 돈).
+// 1개당 청구는 없다: 기업은 캠페인 금액을 한 번에 내고, 사례금은 그 안의 청년 보상 몫(궤짝 budget_won)에서 나간다(0_기준_사업기획안 4-2).
+// 참가자 화면의 '본가 방·사례금·호패'와 같은 기록이다. 1건 = 사진 인식 + 수거함 QR 로 넣은 자사 포장재 1개(체험 수거함은 따로 세고 예산에서 빼지 않음).
 // 들어가는 길: 기업·구청 화면(/partner)의 시연 계정(?demo=기업) 또는 운영 콘솔 암호(이 탭에 저장된 값). 10초마다 다시 읽는다.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -26,8 +27,6 @@ type Data = {
   people: number;
   repeat: number;
   won: number;
-  fee: number;
-  total: number;
   blurry: number;
   lift: { beforeDays: number; duringDays: number; fair: boolean; fairDays: number; fairN: number; ours: Side; others: Side };
   byRoad: { k: string; n: number }[];
@@ -124,8 +123,8 @@ export default function BountyReportView() {
   const csv = () => {
     if (!data) return;
     const rows = [
-      ["시각", "품목", "읽은 상표", "골목", "넣은 곳", "청구(원)", "기록 번호"],
-      ...data.recent.map((r) => [kst(r.at, { dateStyle: "short", timeStyle: "short" }), r.item, r.brand ?? "", r.road ?? "", r.trial ? "체험 수거함(청구 안 함)" : "수거함 QR", String(r.won), r.id]),
+      ["시각", "품목", "읽은 상표", "골목", "넣은 곳", "사례금(원)", "기록 번호"],
+      ...data.recent.map((r) => [kst(r.at, { dateStyle: "short", timeStyle: "short" }), r.item, r.brand ?? "", r.road ?? "", r.trial ? "체험 수거함(예산에서 안 뺌)" : "수거함 QR", String(r.won), r.id]),
     ];;
     const blob = new Blob(["\ufeff" + rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -195,7 +194,7 @@ export default function BountyReportView() {
               <Kpi
                 label="확인된 회수"
                 value={`${data.count.toLocaleString("ko-KR")}개`}
-                note={`사진은 1개씩 인식, 수거함 QR로 넣은 것만 셈${data.trial ? `. 체험 수거함 ${data.trial}개는 따로(청구 안 함)` : ""}`}
+                note={`사진은 1개씩 인식, 수거함 QR로 넣은 것만 셈${data.trial ? `. 체험 수거함 ${data.trial}개는 따로 셈(예산에서 안 뺌)` : ""}`}
                 test="bounty-count"
               />
               <Kpi label="참여한 청년" value={`${data.people.toLocaleString("ko-KR")}명`} note={`다른 밤에 다시 온 사람 ${data.repeat}명`} />
@@ -232,27 +231,25 @@ export default function BountyReportView() {
               </section>
             </div>
 
-            <section className="mt-3 rounded-[18px] border border-white/10 bg-ink p-4" data-testid="bounty-invoice">
+            <section className="mt-3 rounded-[18px] border border-white/10 bg-ink p-4" data-testid="bounty-ledger">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-[16px] font-extrabold text-white">청구 내역</h2>
+                <h2 className="text-[16px] font-extrabold text-white">사례금 내역</h2>
                 <span className="text-[12px] text-on-dark3">표는 최근 12건, CSV는 전체</span>
-                <span className="text-[13px] text-on-dark2">
-                  1건 = 확인된 회수 1개. 1개당 {won(Math.round(cp.points * cp.wonPerPoint * 1.2))}(사례금 {won(cp.points * cp.wonPerPoint)}, 확인 수수료{" "}
-                  {won(Math.round(cp.points * cp.wonPerPoint * 0.2))})
-                </span>
+                <span className="text-[13px] text-on-dark2">후원 예산 중 청년에게 간 사례금과 남은 예산</span>
                 <button onClick={csv} className="no-print ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2" data-testid="bounty-csv">
                   <Download className="h-4 w-4" /> CSV
                 </button>
               </div>
               <dl className="mt-3 grid gap-1.5 text-[14.5px] sm:max-w-md">
-                <Line k={`사례금(청년 보상, ${data.count}개)`} v={won(data.won)} />
-                <Line k="확인 수수료(20%)" v={won(data.fee)} />
-                <Line k={`${day(cp.startsAt)}부터 지금까지 청구 예정액`} v={won(data.total)} strong />
+                <Line k="사례금 예산" v={won(cp.budgetWon)} />
+                <Line k={`청년에게 간 사례금(${data.count}개, 1개에 +${cp.points}P)`} v={won(data.won)} />
+                <Line k="남은 예산" v={won(left)} strong />
               </dl>
               <p className="mt-2 text-[12.5px] leading-snug text-on-dark3">
-                사례금은 청년에게 포인트로 가요. 포인트는 건대 골목 가게 쿠폰으로 바꿀 수 있어요. 골목 참여비(거점, 기본 보상, AI, 보험)는 계약서 기준으로 따로 청구해요.
-                {data.trial > 0 && ` 체험 수거함(행사장, QR 없이)으로 넣은 ${data.trial}개는 청구하지 않아요.`}
-                {data.blurry > 0 && ` 상표가 흐려 확신이 낮았던 ${data.blurry}개는 청구에서 뺐어요.`}
+                사례금은 캠페인 금액(청년 보상 몫) 안에서 나가요. 제품 1개마다 따로 청구하지 않아요. 청년은 이 포인트를 건대 골목 가게 쿠폰으로 바꿔요. 예산을 다 쓰면
+                사례금은 끝나요.
+                {data.trial > 0 && ` 체험 수거함(행사장, QR 없이)으로 넣은 ${data.trial}개는 따로 셌고 예산에서 빼지 않았어요.`}
+                {data.blurry > 0 && ` 상표가 흐려 확신이 낮았던 ${data.blurry}개에는 사례금을 주지 않았어요.`}
               </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-[13.5px]">
@@ -262,7 +259,7 @@ export default function BountyReportView() {
                       <th className="font-bold">품목</th>
                       <th className="font-bold">읽은 상표</th>
                       <th className="font-bold">골목</th>
-                      <th className="text-right font-bold">청구</th>
+                      <th className="text-right font-bold">사례금</th>
                     </tr>
                   </thead>
                   <tbody data-testid="bounty-rows">
@@ -272,7 +269,7 @@ export default function BountyReportView() {
                         <td>{r.item}</td>
                         <td>{r.brand ?? "-"}</td>
                         <td>{r.road ?? "-"}</td>
-                        <td className="text-right font-bold">{r.trial ? <span className="font-semibold text-on-dark3">체험, 청구 안 함</span> : won(r.won)}</td>
+                        <td className="text-right font-bold">{r.trial ? <span className="font-semibold text-on-dark3">체험, 예산에서 안 뺌</span> : won(r.won)}</td>
                       </tr>
                     ))}
                     {!data.recent.length && (

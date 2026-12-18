@@ -372,7 +372,7 @@ function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; g
   );
 }
 
-/** 본가로 귀가: 본가가 사례금을 건 깨비를 돌려보냄 — 본가(로고)마다 몇 마리, 사례금 합계. 이 순간 본가에 1개씩 청구된다(docs/22) */
+/** 본가로 귀가: 본가가 사례금을 건 깨비를 돌려보냄 — 본가(로고)마다 몇 마리, 사례금 합계. 이 순간 사례금이 본가 궤짝(후원 예산)에서 나간다(체험 수거함은 빼지 않음, docs/22) */
 function Homecoming({ items, go }: { items: Got[]; go: boolean }) {
   const homes = new Map<string, { house: string; partnerId: string; n: number; pts: number }>();
   for (const it of items) {

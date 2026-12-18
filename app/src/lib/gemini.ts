@@ -95,7 +95,7 @@ export async function findPrivacy(image: Uint8Array, mime: string, opts: AskOpts
   return boxes;
 }
 
-// 본가 방 사례금(브랜드 청구)은 실제 물건만: 화면·인쇄물 속 상품을 찍은 사진인지 따로 묻는다.
+// 본가 방 사례금(기업 후원 예산에서 나감)은 실제 물건만: 화면·인쇄물 속 상품을 찍은 사진인지 따로 묻는다.
 // 인식 질문에 섞으면 인식이 흔들려서(docs/15) 따로, 본가 방 브랜드가 읽힌 사진에만 묻는다
 const COPY_PROMPT = [
   "Decide whether the main item in this photo (a can, bottle, cup, pack or piece of trash) is a REAL physical object in front of the camera, or only a PICTURE of one.",

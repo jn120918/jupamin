@@ -147,7 +147,7 @@ export default function GoldReportView() {
                     <b className="text-white print:text-ink">미션 운영비</b>(퀘스트 후원)는 줍파민에, <b className="text-white print:text-ink">기부금</b>은 {jo(name, "이", "가")} 받는 곳에 직접
                     내요. 영수증도 받는 곳이 발급해요. 줍파민은 기부금을 받지도 옮기지도 않아요.
                   </li>
-                  <li>같은 회사의 다른 미션(자사 쓰레기 회수 후원)과 따로 세요. 그 미션은 자사 제품 1개마다, 이 미션은 모두가 채운 목표에 걸려요.</li>
+                  <li>같은 회사의 다른 미션(자사 쓰레기 회수 후원)과 따로 세요. 그 미션은 자사 제품을 돌려보낸 청년에게 사례금 포인트를 주고(후원 예산 안에서), 이 미션은 이웃에게 기부해요(모두가 목표를 채우면 덤).</li>
                 </ul>
               </section>
             </div>

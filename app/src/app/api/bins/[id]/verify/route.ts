@@ -163,7 +163,7 @@ function areaOfCell(cell: string | null): AreaKey | null {
 /** 본가로 귀가: 이번에 넣은 줍기에 사례금을 붙이고(새로 붙은 것), 다시 보내기면 이미 붙은 것을 읽어 온다. pickup_id → 사례금 */
 async function homecoming(db: ReturnType<typeof supabaseAdmin>, userId: string, rows: Collected[], trial: boolean): Promise<Record<string, Bounty>> {
   const ids = rows.map((r) => r.pickup_id);
-  // 체험 수거함(QR 없이): 호패와 사례금은 보여 주되 기업 궤짝에서 빼지 않고 청구하지 않는다(via 'try')
+  // 체험 수거함(QR 없이): 호패와 사례금은 보여 주되 기업 궤짝(후원 예산)에서 빼지 않는다(via 'try')
   const { error } = await db.rpc("apply_bounties", { p_user: userId, p_ids: ids, p_via: trial ? "try" : "qr" });
   if (error) throw error;
   const { data, error: e2 } = await db.from("pickups").select("id, brand, bounty, bounty_campaign").in("id", ids).gt("bounty", 0);

@@ -1,5 +1,6 @@
 // 자사 쓰레기 회수 후원 리포트(기업 화면, docs/22) — GET ?c=기업. 머리글 x-admin-key: 운영 암호(모든 기업) 또는 기업 시연 계정(자기 것만).
-// 청구는 1건 = 확인된 회수 1개(bounty_hits via 'qr': 사진 인식 + 수거함 QR 로 넣은 줍기). 체험 수거함(via 'try', QR 없이)은 따로 세고 청구하지 않는다.
+// 사례금 내역은 1건 = 확인된 회수 1개(bounty_hits via 'qr': 사진 인식 + 수거함 QR 로 넣은 줍기). 체험 수거함(via 'try', QR 없이)은 따로 세고 궤짝에서 빼지 않는다.
+// 1개당 청구는 없다(캠페인 정액, 0_기준_사업기획안 4-2). 사례금은 궤짝 budget_won 에서 나가고, 쓴 돈은 spent_won(apply_bounties 가 'qr' 건만 더함).
 // 후원 효과는 두 가지로 어림한다(상표가 읽힌 줍기 하루 평균): ① 우리 브랜드 후원 전 2주 → 후원 중  ② 같은 품목, 후원하지 않은 다른 회사 브랜드 같은 기간.
 //   사례금 때문에 상표가 보이게 찍는 사람이 늘어난 영향도 섞이므로 '어림'이라 부르고, 후원 2주·양쪽 30개가 모이기 전에는 배수를 내지 않는다(fair).
 import { denyMessage, viewerOf } from "@/lib/admin";
@@ -11,7 +12,6 @@ import { json, supabaseAdmin } from "@/lib/supabase/server";
 
 const DAY = 86_400_000;
 const BEFORE_DAYS = 14;
-const FEE_RATE = 0.2; // 확인 수수료(기획서 7장 가정)
 const FAIR_DAYS = 14; // 후원 효과 배수를 내는 최소 기간(일)
 const FAIR_N = 30; // 후원 전·후원 중 각각 이만큼은 모여야 배수를 낸다
 
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
     const keyOf = (p: Pick) => p.brand_key ?? (p.brand ? brandKey(canonBrand(p.brand) ?? p.brand) || null : null);
     const days = { before: BEFORE_DAYS, during: Math.max((end - start) / DAY, 1 / 24) };
     const cnt = { ours: { before: 0, during: 0 }, others: { before: 0, during: 0 } };
-    let blurry = 0; // 우리 상표로 읽었지만 확신이 낮아(호패 흐림) 청구에서 뺀 것
+    let blurry = 0; // 우리 상표로 읽었지만 확신이 낮아(호패 흐림) 사례금을 주지 않은 것
     for (const p of picks) {
       const t = Date.parse(p.collected_at);
       if (t > end || p.gate) continue; // 점수를 받은 줍기만
@@ -83,7 +83,6 @@ export async function GET(req: Request) {
     };
     const won = billed.reduce((s, h) => s + h.won, 0);
     const roadOf = (h: Hit) => (h.via === "try" ? "체험 수거함(행사장)" : (h.pickups?.cells?.road ?? "골목 미상"));
-    const fee = Math.round(won * FEE_RATE);
     return json({
       houses,
       company: companyOf(camp.partner_id),
@@ -96,7 +95,7 @@ export async function GET(req: Request) {
       trial,
       people: nights.size,
       repeat,
-      won, fee, total: won + fee,
+      won, // 청년에게 간 사례금(원어치, 'qr' 건 합계 = 궤짝에서 나간 돈)
       blurry,
       lift: {
         beforeDays: days.before, duringDays: Math.round(days.during * 10) / 10, fair, fairDays: FAIR_DAYS, fairN: FAIR_N,
