@@ -22,7 +22,7 @@ export default function CellActions({ lit, houses, onOpen }: { lit: boolean; hou
           type="button"
           onClick={openHouseBoard}
           className="flex h-12 flex-none items-center rounded-[13px] border-[1.5px] border-[#efe3c8]/60 bg-[#efe3c8]/10 px-3.5 text-[14.5px] font-extrabold whitespace-nowrap text-[#efe3c8]"
-          aria-label={`참여 기업 ${houses}곳 보기`}
+          aria-label={`참여 기업 (${houses})`}
           aria-haspopup="dialog"
           data-testid="cell-houses"
           data-count={houses}

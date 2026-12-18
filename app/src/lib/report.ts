@@ -28,10 +28,29 @@ const DAY = 86_400_000;
 export const kstHour = (iso: string) => new Date(Date.parse(iso) + KST).getUTCHours();
 export const kstWeekday = (iso: string) => new Date(Date.parse(iso) + KST).getUTCDay();
 
+/** 다음 캠페인 추천 요일: 금·토 밤만(줍파민이 운영하는 밤 — 구청 '주말' 금 18시~일 06시와 같음). 시각은 NIGHT_BARS(18시~새벽 5시) 안에서 */
+export const QUEST_DAYS = [5, 6];
+/** 밤 기준 요일·시: 새벽(0~5시)은 전날 밤으로 센다(토요일 01시 = 금요일 밤) */
+export const nightSlot = (iso: string) => {
+  const h = kstHour(iso);
+  return { day: (kstWeekday(iso) + (h < 6 ? 6 : 0)) % 7, h };
+};
+/** 추천 시각 글: 저녁은 '금요일 22시', 새벽은 '금요일 밤 1시'(토요일 새벽) */
+export const questWhen = (weekday: number, hour: number) => `${WEEKDAYS[weekday]}요일 ${hour < 6 ? `밤 ${hour || 12}시` : `${hour}시`}`;
+
 export type PeriodKey = "month" | "night" | "all" | `raid:${string}`;
 export type Period = { key: string; label: string; from: string | null; to: string; raid?: string };
 
-/** 기간: 이번 달(한국 시각 1일 0시부터) · 오늘 밤(06시 이후 — 골목 사진과 같은 기준) · 전체 · 레이드 하나 */
+/** 저녁 시작(한국 시각, '언제' 막대 NIGHT_BARS 첫 칸과 같음). 06시~이 시각 전 낮에는 '오늘 밤' 대신 끝난 지난밤을 보여 준다 */
+export const EVENING = 18;
+const isDay = (now: number) => {
+  const h = new Date(now + KST).getUTCHours();
+  return h >= 6 && h < EVENING;
+};
+/** 밤 기간 단추 이름 — 낮(06~18시)에는 '지난밤', 저녁·새벽에는 '오늘 밤' */
+export const nightName = (now: number) => (isDay(now) ? "지난밤" : "오늘 밤");
+
+/** 기간: 이번 달(한국 시각 1일 0시부터) · 오늘 밤(06시 이후 — 골목 사진과 같은 기준, 낮에는 지난밤 = 어제 06시~오늘 06시) · 전체 · 레이드 하나 */
 export function periodOf(key: string, now: Date, raid?: { id: string; name: string } | null): Period | null {
   const k = new Date(now.getTime() + KST);
   const y = k.getUTCFullYear();
@@ -39,10 +58,11 @@ export function periodOf(key: string, now: Date, raid?: { id: string; name: stri
   const to = now.toISOString();
   if (key === "month") return { key, label: `${y}년 ${m + 1}월`, from: new Date(Date.UTC(y, m, 1) - KST).toISOString(), to };
   if (key === "night") {
-    const d = k.getUTCDate() - (k.getUTCHours() < 6 ? 1 : 0);
+    const day = isDay(now.getTime()); // 낮이면 끝난 지난밤(to = 오늘 06시)
+    const d = k.getUTCDate() - (k.getUTCHours() < 6 || day ? 1 : 0);
     const from = new Date(Date.UTC(y, m, d, 6) - KST);
     const f = new Date(from.getTime() + KST);
-    return { key, label: `오늘 밤 · ${f.getUTCMonth() + 1}월 ${f.getUTCDate()}일`, from: from.toISOString(), to };
+    return { key, label: `${nightName(now.getTime())} · ${f.getUTCMonth() + 1}월 ${f.getUTCDate()}일`, from: from.toISOString(), to: day ? new Date(from.getTime() + DAY).toISOString() : to };
   }
   if (key === "all") return { key, label: "전체 기간", from: null, to };
   if (key.startsWith("raid:") && raid && key === `raid:${raid.id}`) return { key, label: `레이드 · ${raid.name}`, from: null, to, raid: raid.id };
@@ -111,7 +131,7 @@ export type Report = {
   share: number; // 브랜드가 보이는 회수 중 이 기업 비중(0~1) — P1 분담 비중 근거
   rank: number; // 그 순위(0 = 순위 없음)
   recent: { id: string; item: string; road: string | null; at: string }[];
-  quest: { roads: string[]; weekday: number; hour: number; group: string } | null; // 다음 달 추천 퀘스트
+  quest: { roads: string[]; weekday: number | null; hour: number | null; n: number; group: string } | null; // 다음 달 추천 퀘스트 — 요일·시각은 금·토 밤에서만(그 밤 기록이 없으면 null), n = 그 밤 회수 수
   last: string | null; // 마지막 회수 id(새 기록 알림)
   prev: (Prev & { count: number; grams: number; users: number; cells: number }) | null; // 비교 기간의 같은 숫자(전체·레이드면 없음)
 };

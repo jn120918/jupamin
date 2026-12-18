@@ -17,7 +17,7 @@ import { adminCall as call } from "@/lib/admin-call";
 import { guFacts, guFallback, type GuAskIn } from "@/lib/ask-facts";
 import { BIN_FAR_M, GU_HOUR, GU_PERIODS, WASH_NEAR_M, guPlan, type GuContext, type GuData } from "@/lib/gu";
 import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
-import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
+import { NIGHT_BARS, fmtWeight, nightName, pct } from "@/lib/report";
 import { AREAS, riskAt, type AreaKey, type RiskCollection } from "@/lib/risk";
 import { TOILET_SOURCE, OPEN_LABEL, type ToiletCollection } from "@/lib/toilets";
 import { SRC, ymDot } from "@/lib/sources";
@@ -162,9 +162,9 @@ function View({ demo }: { demo: string }) {
       data-collected={data?.totals.collected ?? 0}
       data-ready={data && plan ? "1" : "0"}
     >
-      {/* 운영자 띠(시연 계정이면 계정 띠) */}
-      <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1360px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
+      {/* 운영자 띠(시연 계정이면 계정 띠) — 휴대폰은 줄을 바꿔 모두 보이고(구역·CSV는 짧은 이름), 띠가 높아져서 위에 붙이지 않는다 */}
+      <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2 *:flex-none">
           <Link
             href={demo ? "/partner" : "/admin"}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
@@ -175,15 +175,16 @@ function View({ demo }: { demo: string }) {
           <span className="chip chip-od h-7 text-[12px]" data-testid="gu-who">
             {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>
-          <Seg label="기간" items={GU_PERIODS.map((x) => [x.k, x.label])} on={p} onPick={(k) => go({ p: k })} test="gu-period" />
-          <Seg label="지역" items={(Object.keys(AREAS) as AreaKey[]).map((a) => [a, AREAS[a].label])} on={area} onPick={(k) => go({ a: k as AreaKey })} test="gu-area" />
+          <Seg label="기간" items={GU_PERIODS.map((x) => [x.k, x.k === "night" && data ? nightName(data.now) : x.label])} on={p} onPick={(k) => go({ p: k })} test="gu-period" />
+          <Seg label="지역" items={(Object.keys(AREAS) as AreaKey[]).map((a) => [a, AREAS[a].label, AREAS[a].short])} on={area} onPick={(k) => go({ a: k as AreaKey })} test="gu-area" />
           <button
             disabled={!data || !plan}
             onClick={() => data && plan && download(csv(data, area, plan, liveA?.dispersal ?? null), `줍파민_구청_${AREAS[area].short}_${data.period.label.replace(/[\s·]+/g, "_")}.csv`)}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2 disabled:opacity-50"
             data-testid="gu-csv"
           >
-            <Download className="h-4 w-4" /> 엑셀로 받기(CSV)
+            <Download className="h-4 w-4" /> <span className="sm:hidden">CSV</span>
+            <span className="hidden sm:inline">엑셀로 받기(CSV)</span>
           </button>
           <button onClick={() => print()} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <Printer className="h-4 w-4" /> 인쇄
@@ -563,10 +564,11 @@ function Body({
   );
 }
 
+/** 고르기 줄 — items: [열쇠, 이름, 휴대폰에서 쓸 짧은 이름(없으면 이름)] */
 function Seg({ label, items, on, onPick, test }: { label: string; items: string[][]; on: string; onPick: (k: string) => void; test: string }) {
   return (
     <div className="flex gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label={label}>
-      {items.map(([k, l]) => (
+      {items.map(([k, l, s]) => (
         <button
           key={k}
           role="radio"
@@ -575,7 +577,14 @@ function Seg({ label, items, on, onPick, test }: { label: string; items: string[
           className={`h-8 rounded-[8px] px-3 text-[13px] font-extrabold whitespace-nowrap ${on === k ? "bg-white text-ink" : "text-on-dark2"}`}
           data-testid={`${test}-${k}`}
         >
-          {l}
+          {s ? (
+            <>
+              <span className="sm:hidden">{s}</span>
+              <span className="hidden sm:inline">{l}</span>
+            </>
+          ) : (
+            l
+          )}
         </button>
       ))}
     </div>

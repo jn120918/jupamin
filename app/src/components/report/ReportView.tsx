@@ -21,7 +21,7 @@ import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
 import { accountName, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
 import { brandFacts, brandFallback } from "@/lib/ask-facts";
-import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
+import { NIGHT_BARS, WEEKDAYS, fmtWeight, nightName, pct, questWhen, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { AREAS, type AreaKey } from "@/lib/risk";
 import { FOOD_AT } from "@/lib/sources";
 
@@ -225,7 +225,7 @@ function View({ demo }: { demo: string }) {
   }
 
   const r = data?.report ?? null;
-  const live = p !== "all" && !(p.startsWith("raid:") && data?.raids.find((x) => `raid:${x.id}` === p)?.status === "ended");
+  const live = p !== "all" && !(p.startsWith("raid:") && data?.raids.find((x) => `raid:${x.id}` === p)?.status === "ended") && !(data && Date.parse(data.period.to) < data.now); // 낮의 지난밤은 끝난 기간
   const now = data?.now ?? 0;
 
   return (
@@ -239,9 +239,9 @@ function View({ demo }: { demo: string }) {
       data-count={r?.count ?? 0}
       data-logos={logos ? "1" : "0"}
     >
-      {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기 */}
-      <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-[1360px] items-center gap-2 overflow-x-auto *:flex-none sm:flex-wrap sm:overflow-visible">
+      {/* 운영자 띠(시연 계정이면 계정 띠) — 인쇄·발표 땐 접기. 휴대폰은 줄을 바꿔 모두 보이고(옆으로 밀지 않음), 띠가 높아져서 위에 붙이지 않는다 */}
+      <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2 *:flex-none">
           <Link
             href={demo ? "/partner" : "/admin"}
             className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
@@ -252,10 +252,10 @@ function View({ demo }: { demo: string }) {
           <span className="chip chip-od h-7 text-[12px]" data-testid="report-who">
             {demo ? <UserRound className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {demo ? `${accountName(demo)} 시연 계정` : "운영자 보기"}
           </span>
-          <div className="flex gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label="기간">
+          <div className="flex max-w-full flex-wrap gap-1 rounded-[10px] bg-ink2 p-1" role="radiogroup" aria-label="기간">
             {[
               ["month", "이번 달"],
-              ["night", "오늘 밤"],
+              ["night", data ? nightName(data.now) : "오늘 밤"],
               ["all", "전체"],
             ].map(([k, label]) => (
               <button
@@ -377,6 +377,8 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
   const mix = [...r.groups.slice(0, 3), ...(r.groups.length > 3 ? [{ id: "rest", name: "그 밖", count: r.groups.slice(3).reduce((s, g) => s + g.count, 0) }] : [])];
   const unbranded = d.totals.collected ? 1 - d.totals.branded / d.totals.collected : 0;
   const pv = r.prev;
+  const noData = `${d.period.key === "all" ? "아직" : "이 기간"} 회수 기록이 없어요. 캠페인을 열면 여기에 쌓여요.`;
+  const slot = r.quest && r.quest.weekday !== null && r.quest.hour !== null ? questWhen(r.quest.weekday, r.quest.hour) : null; // 금·토 밤 추천 시각
   const wt = (g: number) => {
     const x = fmtWeight(g);
     return `${x.v}${x.unit}`;
@@ -492,7 +494,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
             <b className="font-num text-[26px] leading-none text-lime-d">{pct(r.share)}</b>
             {r.rank > 0 && <span className="text-muted">(기업 중 {r.rank}위)</span>}
             <InfoTip label="비중 설명" title="이 비중은" className="text-muted" test="report-share-info">
-              서울형 생산자 참여제(P1)에서 정화 비용을 나눌 때 근거로 쓰는 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 상표를 알아보지 못한 것이{" "}
+              제도 제안 P1(서울형 생산자 참여제)이 생기면 정화 비용을 나누는 근거가 될 값이에요. 이 기간 전체 회수 {d.totals.collected.toLocaleString()}개 중 상표를 알아보지 못한 것이{" "}
               {pct(unbranded)}예요.
             </InfoTip>
           </span>
@@ -539,7 +541,11 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
           </div>
           <div className="grid content-start gap-5">
             <Panel title="언제" sub="밤 18시~새벽 5시">
-              {night.some((n) => n > 0) ? (
+              {!r.count ? (
+                <p className="rounded-[12px] bg-paper px-4 py-3.5 text-[15px] text-muted" data-testid="report-hours-nodata">
+                  {noData}
+                </p>
+              ) : night.some((n) => n > 0) ? (
                 <>
                 <Bars
                   test="report-hours"
@@ -554,55 +560,67 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
                   이 기간 밤에 회수한 기록이 없어요{day > 0 ? `(낮에 ${day}개)` : ""}
                 </p>
               )}
-              <p className="mt-6 mb-2 text-[14px] font-bold">요일</p>
-              <Bars
-                test="report-weekdays"
-                rows={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ k: d, label: WEEKDAYS[d], n: r.weekdays[d] }))}
-                height={110}
-                title={(x) => `${WEEKDAYS[x.k]}요일 ${x.n}개`}
-              />
+              {r.count > 0 && (
+                <>
+                  <p className="mt-6 mb-2 text-[14px] font-bold">요일</p>
+                  <Bars
+                    test="report-weekdays"
+                    rows={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ k: d, label: WEEKDAYS[d], n: r.weekdays[d] }))}
+                    height={110}
+                    title={(x) => `${WEEKDAYS[x.k]}요일 ${x.n}개`}
+                  />
+                </>
+              )}
             </Panel>
             <Panel title="무엇이" sub="품목 구성">
-              <div className="flex h-[28px] overflow-hidden rounded-[8px]" data-testid="report-items">
-                {mix.map((g, i) => (
-                  <i key={g.id} style={{ width: `${(g.count / r.count) * 100}%`, background: MIX[i] }} title={`${g.name} ${g.count}개`} />
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">
-                {mix.map((g, i) => (
-                  <span key={g.id} className="flex items-center gap-1.5">
-                    <i className="h-3 w-3 rounded-[3px]" style={{ background: MIX[i] }} />
-                    {g.name} <b className="text-text">{pct(g.count / r.count)}</b>
-                  </span>
-                ))}
-              </div>
-              <table className="mt-4 w-full text-[15px]">
-                <thead className="text-left text-[13px] text-muted">
-                  <tr>
-                    <th className="pb-1.5 font-bold">품목</th>
-                    <th className="pb-1.5 text-right font-bold">개수</th>
-                    <th className="pb-1.5 text-right font-bold">무게(추정)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {r.items.slice(0, 5).map((i) => {
-                    const iw = fmtWeight(i.grams);
-                    return (
-                      <tr key={i.id} className="border-t border-line/70">
-                        <td className="py-2 font-bold">
-                          {i.name}
-                          {!i.recycled && <span className="ml-1.5 text-[12.5px] font-medium text-muted">일반쓰레기</span>}
-                        </td>
-                        <td className="py-2 text-right">{i.count}</td>
-                        <td className="py-2 text-right text-muted">
-                          {iw.v}
-                          {iw.unit}
-                        </td>
+              {!r.count ? (
+                <p className="rounded-[12px] bg-paper px-4 py-3.5 text-[15px] text-muted" data-testid="report-items-nodata">
+                  {noData}
+                </p>
+              ) : (
+                <>
+                  <div className="flex h-[28px] overflow-hidden rounded-[8px]" data-testid="report-items">
+                    {mix.map((g, i) => (
+                      <i key={g.id} style={{ width: `${(g.count / r.count) * 100}%`, background: MIX[i] }} title={`${g.name} ${g.count}개`} />
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">
+                    {mix.map((g, i) => (
+                      <span key={g.id} className="flex items-center gap-1.5">
+                        <i className="h-3 w-3 rounded-[3px]" style={{ background: MIX[i] }} />
+                        {g.name} <b className="text-text">{pct(g.count / r.count)}</b>
+                      </span>
+                    ))}
+                  </div>
+                  <table className="mt-4 w-full text-[15px]">
+                    <thead className="text-left text-[13px] text-muted">
+                      <tr>
+                        <th className="pb-1.5 font-bold">품목</th>
+                        <th className="pb-1.5 text-right font-bold">개수</th>
+                        <th className="pb-1.5 text-right font-bold">무게(추정)</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody>
+                      {r.items.slice(0, 5).map((i) => {
+                        const iw = fmtWeight(i.grams);
+                        return (
+                          <tr key={i.id} className="border-t border-line/70">
+                            <td className="py-2 font-bold">
+                              {i.name}
+                              {!i.recycled && <span className="ml-1.5 text-[12.5px] font-medium text-muted">일반쓰레기</span>}
+                            </td>
+                            <td className="py-2 text-right">{i.count}</td>
+                            <td className="py-2 text-right text-muted">
+                              {iw.v}
+                              {iw.unit}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </>
+              )}
             </Panel>
             <Panel title="최근 회수" sub="수거함에 넣은 시각">
               <ul className="divide-y divide-line text-[15px]" data-testid="report-recent">
@@ -632,9 +650,13 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
                 <p className="font-head mt-3 text-[26px] leading-[1.25] sm:text-[36px]">
                   {r.quest.roads.length ? r.quest.roads.join("·") : AREAS[area].label}
                   <br />
-                  {WEEKDAYS[r.quest.weekday]}요일 {hourLabel(r.quest.hour)}, {r.quest.group} 주우면 점수 2배
+                  {slot ?? "금·토 밤"}, {r.quest.group} 주우면 점수 2배
                 </p>
-                <p className="mt-4 text-[14.5px] text-on-dark2">회수가 가장 많았던 골목과 시각이에요{r.count < 10 ? `(기록 ${r.count}개라 참고용)` : ""}</p>
+                <p className="mt-4 text-[14.5px] text-on-dark2" data-testid="report-quest-note">
+                  {slot
+                    ? `회수가 가장 많았던 골목과 금·토 밤 시각이에요${r.quest.n < 10 ? `(금·토 밤 기록 ${r.quest.n}개라 참고용)` : ""}`
+                    : "금·토 밤 기록이 아직 적어 시각은 정하지 않았어요. 회수가 가장 많았던 골목이에요"}
+                </p>
               </>
             ) : (
               <p className="mt-3 text-[16px] text-on-dark2">회수 기록이 쌓이면 추천해요</p>

@@ -135,7 +135,7 @@ export default function BountyReportView() {
 
   return (
     <main className="min-h-dvh bg-ink2 pb-10 text-on-dark print:bg-white print:pb-0" data-testid="bounty-report" data-auth="1" data-company={data?.company.id ?? ""} data-count={data?.count ?? 0}>
-      <div className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur">
+      <div className="no-print top-0 z-30 border-b border-white/10 bg-ink/95 px-4 py-2.5 backdrop-blur sm:sticky">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2">
           <Link href={demo ? "/partner" : "/admin"} className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <ArrowLeft className="h-4 w-4" /> {demo ? "계정 고르기" : "운영 콘솔"}
@@ -252,7 +252,7 @@ export default function BountyReportView() {
                 {data.blurry > 0 && ` 상표가 흐려 확신이 낮았던 ${data.blurry}개에는 사례금을 주지 않았어요.`}
               </p>
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-left text-[13.5px]">
+                <table className={`w-full text-left text-[13.5px] ${data.recent.length ? "min-w-[560px]" : ""}`}>
                   <thead className="text-[12px] text-on-dark3">
                     <tr className="border-b border-white/10">
                       <th className="py-1.5 font-bold">시각</th>

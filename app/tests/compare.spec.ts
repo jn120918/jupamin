@@ -40,12 +40,27 @@ test("기업: 이번 달은 지난달과 비교하고, 참여 청년 수를 보�
   await expect(page.getByTestId("report-delta-count")).toContainText("지난달");
 });
 
-test("휴대폰: 상단 줄은 한 줄로 두고 옆으로 민다", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/report/gu?demo=gu&p=month");
-  await expect(page.getByTestId("gu-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
-  const h = await page.getByTestId("gu-period-all").evaluate((el) => (el.closest(".overflow-x-auto") as HTMLElement).getBoundingClientRect().height);
-  expect(h).toBeLessThan(60); // 줄바꿈하면 4줄(약 170px)이 된다
+test("휴대폰: 상단 줄은 줄을 바꿔 단추를 모두 보인다(옆으로 밀지 않음)", async ({ page }) => {
+  // 360~390px 화면 안에 단추가 다 들어오는가(오른쪽으로 잘려 '전체'나 CSV·인쇄가 안 보이던 일이 있었다)
+  const inView = async (loc: ReturnType<typeof page.getByTestId>, width: number, name: string) => {
+    const b = await loc.boundingBox();
+    expect(b, name).not.toBeNull();
+    expect(b!.x, name).toBeGreaterThanOrEqual(0);
+    expect(b!.x + b!.width, `${name} @${width}px`).toBeLessThanOrEqual(width + 0.5);
+  };
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/report/gu?demo=gu&p=month");
+    await expect(page.getByTestId("gu-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+    for (const t of ["gu-period-weekend", "gu-period-night", "gu-period-month", "gu-period-all", "gu-area-kondae", "gu-area-ttukseom", "gu-csv"]) await inView(page.getByTestId(t), width, t);
+    await inView(page.getByRole("button", { name: "인쇄" }), width, "인쇄");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+
+    await page.goto("/report/brand?demo=coca-cola&p=month");
+    await expect(page.getByTestId("report-users")).toBeVisible({ timeout: 30_000 });
+    for (const t of ["report-period-month", "report-period-night", "report-period-all", "company-nav-report", "company-nav-bounty", "company-nav-gold"]) await inView(page.getByTestId(t), width, t);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
 });
 
 test("탭: 구청은 출동 계획 · 분석·효과, 기업은 회수 현황 · 다음 캠페인", async ({ page }) => {

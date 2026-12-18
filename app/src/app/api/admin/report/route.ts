@@ -5,7 +5,7 @@ import { denyMessage, viewerOf } from "@/lib/admin";
 import { canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID, GROUP_BY_ID } from "@/lib/catalog";
 import { PARTNERS, PARTNER_BY_ID, groupIdOf, type Partner } from "@/lib/partners";
-import { GRAMS, NIGHT_BARS, NOT_RECYCLED, kstHour, kstWeekday, people, periodOf, prevOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
+import { GRAMS, NIGHT_BARS, NOT_RECYCLED, QUEST_DAYS, kstHour, kstWeekday, nightSlot, people, periodOf, prevOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { readAll } from "@/lib/read-all";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
@@ -63,6 +63,7 @@ export async function GET(req: Request) {
   }
   const period = periodOf(p, now, raid);
   if (!period) return json({ code: "bad_period", message: "기간을 알 수 없어요" }, 400);
+  const ended = Date.parse(period.to) < now.getTime(); // 낮에 보는 지난밤처럼 이미 끝난 기간 — 끝 시각까지만
 
   let done: Row[], wait: Row[], cells: Cell[];
   try {
@@ -72,6 +73,7 @@ export async function GET(req: Request) {
         let q = db.from("pickups").select(COLS).eq("status", "collected");
         if (period.raid) q = q.eq("raid_id", period.raid);
         else if (period.from) q = q.gte("collected_at", period.from);
+        if (!period.raid && ended) q = q.lt("collected_at", period.to);
         return q.order("collected_at", { ascending: false }).order("id").range(a, b);
       }),
       // 인증 대기(레이드 기간은 인증 때 레이드가 붙으므로 없음)
@@ -80,7 +82,8 @@ export async function GET(req: Request) {
         : readAll<Row>((a, b) => {
             // 아직 넣을 수 있는 것만(2시간이 지나면 인증할 수 없음)
             const alive = new Date(Date.now() - 2 * 3600_000).toISOString();
-            const q = db.from("pickups").select(COLS).eq("status", "pending").not("brand", "is", null).gte("created_at", period.from && period.from > alive ? period.from : alive);
+            let q = db.from("pickups").select(COLS).eq("status", "pending").not("brand", "is", null).gte("created_at", period.from && period.from > alive ? period.from : alive);
+            if (ended) q = q.lt("created_at", period.to);
             return q.order("created_at", { ascending: false }).order("id").range(a, b);
           }),
       readAll<Cell>((a, b) => db.from("cells").select("id, road, area").order("id").range(a, b)),
@@ -157,10 +160,14 @@ export async function GET(req: Request) {
       .sort((a, b) => b.count - a.count);
     const groupRows = [...grp.entries()].map(([id, count]) => ({ id, name: GROUP_BY_ID[id]?.name ?? id, count })).sort((a, b) => b.count - a.count);
     const roads = [...new Set(cellRows.map((c) => c.road).filter((x): x is string => !!x))].slice(0, 2);
-    const peak = (xs: number[]) => xs.indexOf(Math.max(...xs));
-    // 추천 시각은 밤(18~05시) 중에서 — 밤 기록이 없을 때만 하루 전체
-    const nightPeak = NIGHT_BARS.reduce((best, h) => (hours[h] > hours[best] ? h : best), NIGHT_BARS[0]);
-    const questHour = hours[nightPeak] > 0 ? nightPeak : peak(hours);
+    // 추천 요일·시각은 금·토 밤(18시~새벽 5시, 새벽은 전날 밤으로 셈)에서만 — 그 밤 기록이 없으면 요일·시각 없이 골목·품목만
+    const slots = new Map<number, number>(); // 요일 × 100 + 시
+    for (const r of rows) {
+      const s = nightSlot(r.created_at);
+      if (QUEST_DAYS.includes(s.day) && NIGHT_BARS.includes(s.h)) bump(slots, s.day * 100 + s.h);
+    }
+    const slot = top(slots);
+    const slotN = [...slots.values()].reduce((a, b) => a + b, 0);
     const ppl = people(rows);
     // 비교 기간의 같은 기업 숫자 — 못 읽으면 비교만 뺀다
     let prev: Report["prev"] = null;
@@ -206,7 +213,9 @@ export async function GET(req: Request) {
         road: r.cell_id ? (cellBy.get(r.cell_id)?.road ?? null) : null,
         at: r.collected_at ?? r.created_at,
       })),
-      quest: rows.length ? { roads, weekday: peak(weekdays), hour: questHour, group: groupRows[0]?.name ?? "" } : null,
+      quest: rows.length
+        ? { roads, weekday: slot === undefined ? null : Math.floor(slot / 100), hour: slot === undefined ? null : slot % 100, n: slotN, group: groupRows[0]?.name ?? "" }
+        : null,
       last: rows[0]?.id ?? null,
       prev,
     };

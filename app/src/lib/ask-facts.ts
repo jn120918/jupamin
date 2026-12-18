@@ -2,7 +2,7 @@
 // facts 에는 그 화면이 이미 보여 주는 집계 숫자만 넣는다(사진·사용자·크루 이름·개인 위치 없음). 숫자는 화면 표기 그대로(단위 포함) — AI 답의 근거 숫자를 화면과 맞춰 보기 쉽게.
 import type { AskAnswer } from "./ask";
 import type { GuContext, GuData, guPlan } from "./gu";
-import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportData } from "./report";
+import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, questWhen, type Report, type ReportData } from "./report";
 import { AREAS, type AreaKey } from "./risk";
 import { OPEN_LABEL } from "./toilets";
 
@@ -13,6 +13,8 @@ const kstShort = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(new Date(iso));
 const road = (c: { properties: { road: string | null; id: string } }) => c.properties.road ?? c.properties.id;
 const r100 = (x: number) => `${Math.round(x * 100)}점`;
+/** 다음 캠페인 추천 시각(금·토 밤에서만, 화면과 같은 글) — 그 밤 기록이 없으면 null */
+const questSlot = (r: Report) => (r.quest && r.quest.weekday !== null && r.quest.hour !== null ? questWhen(r.quest.weekday, r.quest.hour) : null);
 
 // ── 구청 ──
 export type GuAskIn = {
@@ -209,8 +211,9 @@ export function brandFacts(d: ReportData, r: Report) {
       return { 품목: i.name, 개수: `${i.count}개`, 무게_추정: `${iw.v}${iw.unit}`, 구분: i.recycled ? "재활용" : "일반쓰레기" };
     }),
     다음_달_추천_퀘스트: r.quest
-      ? `${r.quest.roads.length ? r.quest.roads.join("·") : "건대맛의거리"} ${WEEKDAYS[r.quest.weekday]}요일 ${r.quest.hour}시, ${r.quest.group} 주우면 점수 2배`
+      ? `${r.quest.roads.length ? r.quest.roads.join("·") : "건대맛의거리"} ${questSlot(r) ?? "금·토 밤(금·토 밤 기록이 아직 적어 시각은 정하지 않음)"}, ${r.quest.group} 주우면 점수 2배`
       : "기록이 없어 추천 없음",
+    추천_요일_시각_기준: "줍파민은 금·토 밤에 운영해서, 퀘스트 요일·시각은 금·토 밤(18시~다음 날 05시) 기록에서만 고름",
     최근_회수: r.recent.slice(0, 4).map((x) => `${x.item}, ${x.road ?? "골목 모름"}, ${kstShort(x.at)}`),
     기업이_이미_하는_일_공개보도: co.facts.map((f) => `${f.when} ${f.t}(${f.src})`),
     함께_해_볼_실증_제안: co.quest ?? "",
@@ -257,11 +260,16 @@ export function brandFallback(preset: string, d: ReportData, r: Report): AskAnsw
   if (preset === "quest") {
     if (!r.quest) return { headline: "회수 기록이 없어 아직 추천할 수 없어요", bullets: ["회수 기록이 쌓이면 골목, 요일, 시각을 골라 드려요"], draft: "", evidence: [], caution };
     const where = r.quest.roads.length ? r.quest.roads.join("·") : "건대맛의거리";
+    const slot = questSlot(r);
     return {
-      headline: `${where}, ${WEEKDAYS[r.quest.weekday]}요일 ${r.quest.hour}시에 ${r.quest.group} 퀘스트를 거세요`,
-      bullets: [`이 기간 자사 포장재가 가장 많이 회수된 골목과 시간대예요`, `가장 많이 나온 품목이 ${r.quest.group}이라, 그 품목을 주우면 점수를 2배로 주는 이벤트를 걸어요`, ...(co.quest ? [`함께 해 볼 실증: ${co.quest}`] : [])],
+      headline: `${where}, ${slot ?? "금·토 밤"}에 ${r.quest.group} 퀘스트를 거세요`,
+      bullets: [
+        slot ? "이 기간 자사 포장재가 가장 많이 회수된 골목과 금·토 밤 시간대예요" : "금·토 밤 기록이 아직 적어 시각은 정하지 않았어요. 회수가 가장 많았던 골목이에요",
+        `가장 많이 나온 품목이 ${r.quest.group}이라, 그 품목을 주우면 점수를 2배로 주는 이벤트를 걸어요`,
+        ...(co.quest ? [`함께 해 볼 실증: ${co.quest}`] : []),
+      ],
       draft: "",
-      evidence: [ev.회수, { label: "회수가 가장 많은 시각", value: `${r.quest.hour}시` }],
+      evidence: [ev.회수, ...(slot ? [{ label: "금·토 밤 중 회수가 가장 많은 때", value: slot }] : [])],
       caution,
     };
   }
@@ -271,7 +279,7 @@ export function brandFallback(preset: string, d: ReportData, r: Report): AskAnsw
       bullets: [
         `성과: 건대 골목에서 자사 포장재 ${r.count}개를 회수하고 약 ${w.v}${w.unit}을 재활용으로 보냈어요`,
         `의미: 골목에서 청년 ${r.users}명과 만났고, 상표를 알아본 쓰레기 중 우리 제품이 ${pct(r.share)}예요`,
-        r.quest ? `다음: ${WEEKDAYS[r.quest.weekday]}요일 ${r.quest.hour}시에 ${r.quest.group} 줍기 이벤트를 걸어 회수를 늘려요` : "다음: 줍기 이벤트를 걸어 기록을 더 모아요",
+        r.quest ? `다음: ${questSlot(r) ?? "금·토 밤"}에 ${r.quest.group} 줍기 이벤트를 걸어 회수를 늘려요` : "다음: 줍기 이벤트를 걸어 기록을 더 모아요",
       ],
       draft: "",
       evidence: [ev.회수, ev.청년, ev.비중],
