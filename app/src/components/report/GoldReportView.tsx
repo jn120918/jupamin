@@ -1,6 +1,6 @@
 "use client";
 // 이웃 기부 미션 리포트(기업 화면, docs/24 '금 나와라 뚝딱') — 기업이 보는 말은 담백하게: 진행, 단계 달성, 참여, 셈 기준, 돈의 흐름, 미션 달성 증서(예시).
-// 참가자 화면의 '방망이 금빛'과 같은 셈이다(/api/gold, 공개 묶음 숫자만). 시연 후원사는 한국코카콜라(예시, 실제 제휴 아님) — 두 번째 미션.
+// 참가자 화면의 '방망이 금빛'과 같은 셈이다(/api/gold, 공개 묶음 숫자만). 시연 후원사는 가상 기업 반짝음료(실제 기업과 무관) — 두 번째 미션.
 // 기부금은 기업이 받는 곳에 직접 낸다. 줍파민은 받지도 옮기지도 않고, 미션 운영비(퀘스트 후원)만 받는다. 10초마다 다시 읽는다.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,15 +8,15 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Printer, UserRound } from "lucide-react";
 import CompanyNav from "@/components/report/CompanyNav";
 import { LogoMark } from "@/components/report/Logo";
-import { accountName } from "@/lib/accounts";
-import { bonusSoFar, goldTop, wonKo, type GoldState } from "@/lib/gold";
-import { PARTNERS } from "@/lib/partners";
+import { accountName, demoAccount } from "@/lib/accounts";
+import { GOLD, bonusSoFar, goldTop, wonKo, type GoldState } from "@/lib/gold";
+import { FICTION_NOTE, PARTNER_BY_ID } from "@/lib/partners";
 
 const POLL_MS = 10_000;
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", ...o }).format(new Date(iso));
 const when = (iso: string) => kst(iso, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const hm = (iso: string) => kst(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-// 받침에 따라 조사(한국코카콜라 → 와/가)
+// 받침에 따라 조사(반짝음료 → 와/가)
 const batchim = (w: string) => {
   const c = w.charCodeAt(w.length - 1) - 0xac00;
   return c >= 0 && c <= 11171 && c % 28 !== 0;
@@ -24,7 +24,7 @@ const batchim = (w: string) => {
 const jo = (w: string, a: string, b: string) => `${w}${batchim(w) ? a : b}`;
 
 export default function GoldReportView() {
-  const demo = useSearchParams().get("demo") || "";
+  const demo = demoAccount(useSearchParams().get("demo") || "");
   const [g, setG] = useState<GoldState | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,8 +49,8 @@ export default function GoldReportView() {
     };
   }, []);
 
-  const partner = PARTNERS.find((p) => p.id === (g?.sponsorId ?? "coca-cola"));
-  const name = g?.sponsor ?? partner?.name ?? "";
+  const partner = PARTNER_BY_ID[g?.sponsorId ?? GOLD.sponsorId];
+  const name = partner?.name ?? g?.sponsor ?? "";
   const top = g ? goldTop(g) : 1;
   const bonus = g ? bonusSoFar(g) : 0;
   const maxBonus = g ? g.stages.reduce((a, s) => a + s.bonusWon, 0) : 0;
@@ -72,7 +72,7 @@ export default function GoldReportView() {
             <Printer className="h-4 w-4" /> 인쇄
           </button>
         </div>
-        <CompanyNav id={demo || g?.sponsorId || "coca-cola"} demo={!!demo} on="gold" />
+        <CompanyNav id={demo || g?.sponsorId || GOLD.sponsorId} demo={!!demo} on="gold" />
       </div>
 
       <div className="mx-auto max-w-[1360px] px-4 pt-5">
@@ -90,7 +90,7 @@ export default function GoldReportView() {
                 </p>
               </div>
               <span className="ml-auto flex flex-wrap gap-1.5">
-                <span className="chip chip-coral h-7 text-[12.5px]" data-testid="gold-report-example">예시, 실제 제휴·기부 아님</span>
+                <span className="chip chip-coral h-7 text-[12.5px]" data-testid="gold-report-example" title={FICTION_NOTE}>가상 기업 예시, 실제 기부 아님</span>
                 <span className={`chip h-7 text-[12.5px] ${g.state === "live" ? "chip-lime" : "chip-od"}`}>{status}</span>
               </span>
             </header>

@@ -1,6 +1,7 @@
 // 본가 방 서버 쪽 — 캠페인 읽기, 찍은 직후 '사례금이 붙을지' 미리 보기. 실제 지급은 수거함 인증 때 DB apply_bounties(원자적).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hopaeLabel, type Bounty, type BountyCampaign } from "./bounty";
+import { houseOf } from "./partners";
 
 type Row = {
   id: string; partner_id: string; hopae: string; hopae_brand: boolean; brand_keys: string[]; items: string[]; bounty_points: number;
@@ -17,9 +18,10 @@ export async function liveCampaigns(db: SupabaseClient): Promise<Row[]> {
   return ((data ?? []) as Row[]).filter((c) => c.spent_won + c.bounty_points * c.won_per_point <= c.budget_won);
 }
 
+// 본가 이름은 DB hopae 대신 가상 기업 이름(partners.ts)
 export function toPublic(c: Row): BountyCampaign {
   return {
-    id: c.id, partnerId: c.partner_id, house: c.hopae, hopaeBrand: c.hopae_brand, items: c.items, points: c.bounty_points,
+    id: c.id, partnerId: c.partner_id, house: houseOf(c.partner_id), hopaeBrand: c.hopae_brand, items: c.items, points: c.bounty_points,
     left: Math.max(0, Math.min(1, 1 - c.spent_won / c.budget_won)), line: c.card_line, endsAt: c.ends_at,
   };
 }
@@ -30,7 +32,7 @@ export async function bountyPreview(db: SupabaseClient, item: string, brand: str
   const c = (await liveCampaigns(db)).find((x) => x.brand_keys.includes(brandKey) && x.items.includes(item));
   if (!c) return null;
   return {
-    campaignId: c.id, partnerId: c.partner_id, house: c.hopae, hopae: hopaeLabel({ house: c.hopae, hopaeBrand: c.hopae_brand }, brand),
+    campaignId: c.id, partnerId: c.partner_id, house: houseOf(c.partner_id), hopae: hopaeLabel({ partnerId: c.partner_id, hopaeBrand: c.hopae_brand }, brand),
     points: c.bounty_points, blurry: (conf ?? 0) < c.min_conf,
   };
 }

@@ -10,7 +10,7 @@ import { Guide } from "@/components/app/Kkaebi";
 import Sheet from "@/components/app/Sheet";
 import { api } from "@/lib/supabase/browser";
 import { bonusSoFar, goldTop, markGoldSeen, nextStage, seenGold, wonKo, type GoldState } from "@/lib/gold";
-import { PARTNER_BY_ID } from "@/lib/partners";
+import { FICTION_NOTE, PARTNER_BY_ID } from "@/lib/partners";
 import { prefetchSfx, sfx, vib } from "@/lib/sfx";
 
 const POLL_MS = 30_000;
@@ -124,6 +124,7 @@ export function GoldSheet({ g, onClose }: { g: GoldState; onClose: () => void })
   const reached = g.stages.map((s, i) => (s.reachedAt ? i : -1)).filter((i) => i >= 0);
   const top = goldTop(g);
   const logo = PARTNER_BY_ID[g.sponsorId]?.logo;
+  const sponsor = PARTNER_BY_ID[g.sponsorId]?.name ?? g.sponsor;
   const pledge = wonKo(g.pledgeWon);
   const unit = pledge.search(/[^\d,]/); // "1,000만 원" → 숫자는 크게, 단위는 작게
   return (
@@ -135,7 +136,7 @@ export function GoldSheet({ g, onClose }: { g: GoldState; onClose: () => void })
           <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e4d7b8] bg-white px-3.5 shadow-[0_2px_8px_rgba(138,100,0,.12)]" data-testid="gold-sponsor">
             <span className="text-[12px] font-extrabold text-[#8a6400]">후원</span>
             {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 로고 */}
-            {logo ? <img src={logo.src} width={logo.w} height={logo.h} alt={g.sponsor} className="h-5 w-auto" /> : <b className="text-[14px]">{g.sponsor}</b>}
+            {logo ? <img src={logo.src} width={logo.w} height={logo.h} alt={sponsor} className="h-5 w-auto" /> : <b className="text-[14px]">{sponsor}</b>}
             <span className="text-[12px] font-bold text-muted">(예시)</span>
           </span>
         </p>
@@ -251,7 +252,7 @@ export function GoldSheet({ g, onClose }: { g: GoldState; onClose: () => void })
           </button>
         )}
         <p className="mt-3 text-center text-[11.5px] leading-snug text-[#8a7a55]" data-testid="gold-demo">
-          시연용 예시예요. 실제 기부가 아니에요 · 본선장 시연 기록(체험 수거함 포함)
+          시연용 예시예요. {FICTION_NOTE}, 실제 기부가 아니에요 · 본선장 시연 기록(체험 수거함 포함)
         </p>
       </div>
       {replay !== null && <GoldBurst g={g} stage={replay} onDone={() => setReplay(null)} />}

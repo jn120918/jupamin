@@ -124,15 +124,14 @@ test("클린 파트너: 브랜드를 기업으로 묶고 로고·공개 활동�
   const api = await playwright.request.newContext({ baseURL: base, extraHTTPHeaders: oidc });
   const headers = { "x-admin-key": process.env.ADMIN_PASSCODE! };
   type Chip = { id: string; count: number; logo: { src: string } | null };
-  type Fact = { url: string };
 
   // 1) 표기가 달라도 같은 기업
   for (const [raw, id, name] of [
-    ["Cass", "ob", "오비맥주"],
-    ["chamisul", "hitejinro", "하이트진로"],
-    ["Marlboro", "pmk", "한국필립모리스"],
-    ["Pepsi", "lotte-chilsung", "롯데칠성음료"],
-    ["Monster Energy", "coca-cola", "한국코카콜라"],
+    ["Cass", "ob", "보름맥주"],
+    ["chamisul", "hitejinro", "새벽주조"],
+    ["Marlboro", "pmk", "안개상회"],
+    ["Pepsi", "lotte-chilsung", "들꽃음료"],
+    ["Monster Energy", "coca-cola", "반짝음료"],
   ]) {
     const d = await (await api.get(`/api/admin/report?p=all&b=${encodeURIComponent(raw)}`, { headers })).json();
     expect(d.report.company.id, raw).toBe(id);
@@ -144,23 +143,21 @@ test("클린 파트너: 브랜드를 기업으로 묶고 로고·공개 활동�
   const ids = (d.companies as Chip[]).map((c) => c.id);
   for (const id of ["ktng", "coca-cola", "ob", "hitejinro", "lotte-chilsung", "pmk", "baemin", "coupang-eats", "gs25", "cu", "bat", "donga-otsuka"]) expect(ids).toContain(id);
   for (const c of (d.companies as Chip[]).filter((x) => x.logo)) expect((await api.get(c.logo!.src)).status(), c.logo!.src).toBe(200);
-  expect(d.report.company.facts.length).toBeGreaterThan(0);
-  for (const f of d.report.company.facts as Fact[]) expect(f.url).toMatch(/^https:\/\//);
+  expect(d.report.company.facts).toEqual([]); // 가상 기업이라 실제 기업 공개 활동은 없음
+  expect(JSON.stringify(d)).not.toMatch(/KT&G|코카콜라|오비맥주|하이트진로|partners\/(?!fictional)/);
 
-  // 3) 화면: KT&G 리포트 — 로고 · 본선 장소 · 공개 활동(출처 링크) · 함께 해 볼 실증
+  // 3) 화면: 구름상사(가상, 안쪽 id ktng) 리포트 — 가상 로고, 공개 활동 칸 없음
   const desk = await newPage(browser, base, DESKTOP);
   await desk.goto("/report/brand?p=all&c=ktng");
   await desk.getByTestId("report-code").fill(process.env.ADMIN_PASSCODE!);
   await desk.getByTestId("report-login").click();
   const rep = desk.getByTestId("report-page");
   await expect(rep).toHaveAttribute("data-company", "ktng", { timeout: 20_000 });
-  await expect(desk.getByTestId("report-company-name")).toHaveText("KT&G");
+  await expect(desk.getByTestId("report-company-name")).toHaveText("구름상사");
   const logo = desk.getByTestId("report-logo");
   await expect(logo).toBeVisible();
   expect(await logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  await expect(desk.getByTestId("report-partner")).toContainText("상상플래닛");
-  await expect(desk.getByTestId("report-fact").first().locator("a")).toHaveAttribute("href", /^https:\/\//);
-  await expect(desk.getByTestId("report-partner-quest")).toContainText("꽁초");
+  await expect(desk.getByTestId("report-partner")).toHaveCount(0);
   await desk.screenshot({ path: info.outputPath("ktng.png"), fullPage: true });
 
   // 4) 로고 끄기 → 글자 머리, 다시 열어도 그대로(이 기기에 저장) → 다시 켜기
@@ -176,5 +173,5 @@ test("클린 파트너: 브랜드를 기업으로 묶고 로고·공개 활동�
   // 5) 기업 칩으로 바꾸기 — 회수 0개여도 열린다
   await desk.locator('[data-testid="report-company"][data-id="ob"]').click();
   await expect(rep).toHaveAttribute("data-company", "ob", { timeout: 20_000 });
-  await expect(desk.getByTestId("report-company-name")).toHaveText("오비맥주");
+  await expect(desk.getByTestId("report-company-name")).toHaveText("보름맥주");
 });

@@ -20,7 +20,7 @@ test("API: 기업은 자기 것만 · 구청은 구청 것만 · 모르는 계�
     expect(d.report.company.id, q).toBe("coca-cola");
     expect(d.companies.every((c: { id: string }) => c.id === "coca-cola"), q).toBe(true);
     expect(d.raids, q).toEqual([]);
-    expect(JSON.stringify(d)).not.toMatch(/하이트진로|user_id|photo|crew_name/);
+    expect(JSON.stringify(d)).not.toMatch(/새벽주조|하이트진로|코카콜라|user_id|photo|crew_name/); // 가상 기업만, 실제 이름 없음
   }
   const g = await request.get("/api/admin/gu?p=all", as("demo:gu"));
   expect(g.status()).toBe(200);
@@ -51,13 +51,13 @@ test("화면: 첫 화면 → 기업·구청 화면 → 기업을 누르면 암�
   await page.getByTestId("home-partner").click();
   await expect(page).toHaveURL(/\/partner$/);
   await expect(page.getByTestId("partner-account")).toHaveCount(13);
-  await page.locator('[data-testid="partner-account"][data-id="coca-cola"]').click();
+  await page.locator('[data-testid="partner-account"][data-id="banjjak"]').click(); // 가상 기업 slug(안쪽 id coca-cola)
 
   const main = page.getByTestId("report-page").filter({ visible: true });
   await expect(main).toHaveAttribute("data-company", "coca-cola", { timeout: 30_000 });
   await expect(main).toHaveAttribute("data-period", "all");
   expect(Number(await main.getAttribute("data-count"))).toBeGreaterThan(0);
-  await expect(main.getByTestId("report-who")).toContainText("한국코카콜라 시연 계정");
+  await expect(main.getByTestId("report-who")).toContainText("반짝음료 시연 계정");
   for (const t of ["report-companies", "report-period-raid", "report-logo-toggle"]) await expect(main.getByTestId(t)).toHaveCount(0);
   await expect(page.getByTestId("report-code")).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem("jupamin-admin"))).toBeNull(); // 운영 암호 자리를 건드리지 않음
@@ -66,7 +66,7 @@ test("화면: 첫 화면 → 기업·구청 화면 → 기업을 누르면 암�
   // 기간을 바꿔도 계정 그대로, 새로 고쳐도 그대로
   await main.getByTestId("report-period-night").click();
   await expect(main).toHaveAttribute("data-period", "night");
-  await expect(page).toHaveURL(/demo=coca-cola/);
+  await expect(page).toHaveURL(/demo=banjjak/);
   await expect(main).toHaveAttribute("data-company", "coca-cola");
   await page.reload();
   await expect(main).toHaveAttribute("data-period", "night", { timeout: 30_000 });
@@ -75,14 +75,14 @@ test("화면: 첫 화면 → 기업·구청 화면 → 기업을 누르면 암�
   await main.getByTestId("report-period-all").click();
   await expect(main).toHaveAttribute("data-period", "all");
   const [d] = await Promise.all([page.waitForEvent("download"), main.getByTestId("report-download").click()]);
-  expect(d.suggestedFilename()).toContain("한국코카콜라");
+  expect(d.suggestedFilename()).toContain("반짝음료");
 
   // 다른 계정으로: 앞 기업 숫자가 남지 않음
   await main.getByTestId("report-back").click();
   await expect(page).toHaveURL(/\/partner$/);
-  await page.locator('[data-testid="partner-account"][data-id="hitejinro"]').filter({ visible: true }).click();
+  await page.locator('[data-testid="partner-account"][data-id="saebyeok"]').filter({ visible: true }).click();
   await expect(main).toHaveAttribute("data-company", "hitejinro", { timeout: 30_000 });
-  await expect(main.getByTestId("report-company-name")).toHaveText("하이트진로");
+  await expect(main.getByTestId("report-company-name")).toHaveText("새벽주조");
 });
 
 test("화면: 구청을 누르면 바로 대시보드 · 잠금 화면에서도 시연 계정으로 · 모르는 계정은 안내", async ({ page }) => {
@@ -117,7 +117,7 @@ test("시연 계정을 열어도 이 탭의 운영 암호는 그대로", async (
   test.skip(test.info().project.name !== "pixel-7", "한 기종이면 충분");
   await page.goto("/partner");
   await page.evaluate(() => sessionStorage.setItem("jupamin-admin", "keep-me"));
-  await page.locator('[data-testid="partner-account"][data-id="ob"]').click();
+  await page.locator('[data-testid="partner-account"][data-id="boreum"]').click();
   await expect(page.getByTestId("report-page").filter({ visible: true })).toHaveAttribute("data-company", "ob", { timeout: 30_000 });
   await page.goto("/report/brand?demo=nope");
   await expect(page.getByTestId("demo-error")).toBeVisible();

@@ -18,7 +18,8 @@ import DemoWait from "@/components/report/DemoWait";
 import CompanyNav from "@/components/report/CompanyNav";
 import HexMap from "@/components/report/HexMap";
 import { LogoMark, setLogosOn, useLogosOn } from "@/components/report/Logo";
-import { accountName, demoKey } from "@/lib/accounts";
+import { accountName, demoAccount, demoKey, demoParam } from "@/lib/accounts";
+import { FICTION_NOTE } from "@/lib/partners";
 import { adminCall as call } from "@/lib/admin-call";
 import { brandFacts, brandFallback } from "@/lib/ask-facts";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, nightName, pct, questWhen, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
@@ -80,15 +81,15 @@ function csv(d: ReportData, r: Report) {
     [],
     ...(c.facts.length ? [[], ["공개된 기업 활동", "시기", "출처"], ...c.facts.map((f) => [`[${f.kind}] ${f.t}`, f.when, `${f.src} ${f.url}`])] : []),
     [],
-    ["근거", "회수 = 청년이 줍고 수거함 QR로 확인까지 끝낸 것 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 구역 = 건대 일대 음식점 인허가 데이터(OA-23056·23059, " + FOOD_AT + " 내려받음)로 만든 한 변 40m 육각형"],
+    ["근거", "회수 = 청년이 줍고 수거함 QR로 확인까지 끝낸 것 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(제조·수입·유통사 기준으로 기업에 묶고, 화면에는 시연용 가상 기업·상표로 보임) · 구역 = 건대 일대 음식점 인허가 데이터(OA-23056·23059, " + FOOD_AT + " 내려받음)로 만든 한 변 40m 육각형"],
     ["공개 범위", "기업별 수치는 참여 기업에만 비공개 제공 · 개인 위치는 40m 구역 단위 · 사진·개인 정보는 포함하지 않음"],
-    ["알림", "시연용 리포트 — 표시된 기업과 제휴 관계가 아님"],
+    ["알림", `시연용 리포트 — ${FICTION_NOTE}`],
   ];
   return "﻿" + rows.map((x) => x.map(q).join(",")).join("\r\n");
 }
 
 export default function ReportView() {
-  const demo = useSearchParams().get("demo") || "";
+  const demo = demoAccount(useSearchParams().get("demo") || "");
   return <View key={demo} demo={demo} />; // 계정이 바뀌면 처음부터(앞 계정 숫자가 남지 않게)
 }
 
@@ -171,9 +172,9 @@ function View({ demo }: { demo: string }) {
     const q = new URLSearchParams();
     const np = next.p ?? p;
     const nc = demo ? "" : (next.c ?? (data?.report?.company.id || c)); // 시연 계정은 자기 기업만
-    if (demo) q.set("demo", demo);
+    if (demo) q.set("demo", demoParam(demo));
     if (np !== "month") q.set("p", np);
-    if (nc) q.set("c", nc);
+    if (nc) q.set("c", demoParam(nc));
     else if (b) q.set("b", b);
     setFlash(null);
     router.replace(`/report/brand${q.size ? `?${q}` : ""}`, { scroll: false });
@@ -713,7 +714,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       </TabPanel>
 
       <p className="mt-6 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
-        시연용 리포트예요. 표시된 기업과 제휴 관계가 아니고, 로고·상표는 각 회사의 것이에요.
+        시연용 리포트예요. {FICTION_NOTE}.
         <InfoTip label="숫자 기준" title="숫자 기준" className="text-muted" test="report-basis">
           <span className="block">회수: 청년이 줍고 수거함 QR로 확인까지 끝낸 것</span>
           <span className="block">브랜드: AI가 상표 글자·로고를 읽은 것. 길거리 쓰레기는 절반 정도 브랜드를 알아볼 수 없어요. 국내 제조·수입·유통사 기준으로 기업에 묶어요.</span>
@@ -798,14 +799,12 @@ function CompanyChip({ x, on, logos, onClick }: { x: ReportCompanyChip; on: bool
     <button
       onClick={onClick}
       className={`chip h-9 flex-none text-[13px] ${logos && x.logo ? "pl-1.5" : ""} ${on ? "chip-lime" : "chip-od"} ${x.count === 0 && !on ? "opacity-60" : ""}`}
-      title={x.tags.includes("venue") ? "본선 장소(KT&G 상상플래닛)" : undefined}
       data-testid="report-company"
       data-id={x.id}
       data-count={x.count}
     >
       {logos && x.logo && <LogoMark name={x.name} logo={x.logo} size="sm" />}
       {x.name}
-      {x.tags.includes("venue") && <span className={`rounded-[4px] px-1 text-[10.5px] ${on ? "bg-ink text-lime" : "bg-lime text-ink"}`}>본선장</span>}
       <span className="font-num opacity-70">{x.count}</span>
     </button>
   );

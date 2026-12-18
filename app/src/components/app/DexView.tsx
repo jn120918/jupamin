@@ -15,6 +15,7 @@ import { useMe } from "@/lib/me";
 import { GATE_SHORT, NIGHT_CAP, REWARD_FROM, REWARD_TO, type Gate } from "@/lib/rules";
 import { supabase } from "@/lib/supabase/browser";
 import { loadCampaigns, partnerOf, type BountyCampaign } from "@/lib/bounty";
+import { FICTION_NOTE, displayBrand } from "@/lib/partners";
 
 type Row = {
   id: string;
@@ -398,7 +399,7 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       </p>
                       {r.brand && (
                         <p className="mt-0.5 text-on-dark2">
-                          <b className="text-lime">{r.brand}</b>
+                          <b className="text-lime">{displayBrand(r.brand)}</b>
                           {!!r.bounty && <span className="ml-1.5 text-[12px] font-bold text-[#f2c14e]">본가로 귀가, 사례금 +{r.bounty}P</span>}
                         </p>
                       )}
@@ -502,7 +503,7 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
           </section>
         );
       })}
-      <p className="mt-3 text-[11.5px] text-on-dark3">본가와 사례금은 시연용 예시예요. 실제 제휴가 아니에요.</p>
+      <p className="mt-3 text-[11.5px] text-on-dark3">본가와 사례금은 시연용 예시예요. {FICTION_NOTE}.</p>
     </div>
   );
 }

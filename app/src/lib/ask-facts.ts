@@ -187,7 +187,7 @@ export function brandFacts(d: ReportData, r: Report) {
     업종: co.sector ?? "",
     묶음_설명: co.sub ?? "",
     자사_브랜드: co.lineup.join(", "),
-    관계: "시연용 리포트이며 표시된 기업과 제휴 관계가 아님",
+    관계: "시연용 가상 기업과 가상 상표(실제 기업과 무관). 답에도 이 이름만 씀",
     용어: { 회수: "청년이 줍고 수거함 QR로 확인까지 끝낸 것", 회수한_골목_구역: "자사 포장재가 회수된 한 변 40m 육각형 골목 구역" },
     기간: d.period.label,
     회수된_자사_브랜드: r.brands.map((b) => `${b.name} ${b.count}개`),
@@ -215,7 +215,6 @@ export function brandFacts(d: ReportData, r: Report) {
       : "기록이 없어 추천 없음",
     추천_요일_시각_기준: "줍파민은 금·토 밤에 운영해서, 퀘스트 요일·시각은 금·토 밤(18시~다음 날 05시) 기록에서만 고름",
     최근_회수: r.recent.slice(0, 4).map((x) => `${x.item}, ${x.road ?? "골목 모름"}, ${kstShort(x.at)}`),
-    기업이_이미_하는_일_공개보도: co.facts.map((f) => `${f.when} ${f.t}(${f.src})`),
     함께_해_볼_실증_제안: co.quest ?? "",
     데이터_한계: [LIMITS_COMMON, "무게는 품목별 빈 용기 평균 무게로 추정", "상표가 보이게 찍은 것만 브랜드로 셈"],
   };

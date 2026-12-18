@@ -42,7 +42,7 @@ for (const [name, mission] of Object.entries(STATES)) {
     await expect(rep).toHaveAttribute("data-n", String(mission.n));
     await expect(page.getByTestId("gold-report-example")).toBeVisible(); // 예시 표시
     await expect(page.getByTestId("gold-certificate")).toContainText("기부금 영수증이 아니");
-    await expect(page.getByTestId("gold-certificate")).toContainText("한국코카콜라와 시민"); // 받침 없는 이름 → 와
+    await expect(page.getByTestId("gold-certificate")).toContainText("반짝음료와 시민"); // 받침 없는 이름 → 와(가상 기업)
     const done = page.locator("[data-testid=gold-report-stages] li[data-done='1']");
     await expect(done).toHaveCount(name === "soon" ? 0 : name === "live" ? 2 : 3);
     if (name === "soon") await expect(page.getByTestId("gold-report-items")).toContainText("부터 세요");
@@ -50,8 +50,8 @@ for (const [name, mission] of Object.entries(STATES)) {
     // 미션 2개 메뉴: 지금 화면은 이웃 기부, 나머지 둘로 이동
     const nav = page.getByTestId("company-nav");
     await expect(nav).toHaveAttribute("data-on", "gold");
-    await expect(nav.getByTestId("company-nav-report")).toHaveAttribute("href", "/report/brand?demo=coca-cola&p=all");
-    await expect(nav.getByTestId("company-nav-bounty")).toHaveAttribute("href", "/report/bounty?demo=coca-cola");
+    await expect(nav.getByTestId("company-nav-report")).toHaveAttribute("href", "/report/brand?demo=banjjak&p=all"); // 예전 주소로 열어도 메뉴는 가상 slug
+    await expect(nav.getByTestId("company-nav-bounty")).toHaveAttribute("href", "/report/bounty?demo=banjjak");
     await expect(nav.getByTestId("company-nav-bounty")).toContainText("미션 1");
     await expect(nav.getByTestId("company-nav-gold")).toContainText("미션 2");
   });
@@ -63,12 +63,12 @@ test("기업 화면(이웃 기부): 불러오지 못하면 안내", async ({ pag
   await expect(page.getByText("잠시 뒤 다시")).toBeVisible();
 });
 
-test("기업 고르기: 코카콜라 미션 2개, 본가만 1개, 따로 있던 회수 후원 목록은 없음", async ({ page }) => {
+test("기업 고르기: 반짝음료 미션 2개, 본가만 1개, 따로 있던 회수 후원 목록은 없음", async ({ page }) => {
   await page.goto("/partner");
   await expect(page.getByTestId("partner-page")).toBeVisible();
-  await expect(page.locator("a[data-id='coca-cola'] [data-testid=partner-missions]")).toHaveAttribute("data-n", "2");
-  for (const id of ["ob", "lotte-chilsung", "ktng"]) await expect(page.locator(`a[data-id='${id}'] [data-testid=partner-missions]`)).toHaveAttribute("data-n", "1");
-  await expect(page.locator("a[data-id='hitejinro'] [data-testid=partner-missions]")).toHaveCount(0);
+  await expect(page.locator("a[data-id='banjjak'] [data-testid=partner-missions]")).toHaveAttribute("data-n", "2");
+  for (const id of ["boreum", "deulkkot", "gureum"]) await expect(page.locator(`a[data-id='${id}'] [data-testid=partner-missions]`)).toHaveAttribute("data-n", "1");
+  await expect(page.locator("a[data-id='saebyeok'] [data-testid=partner-missions]")).toHaveCount(0);
   await expect(page.getByTestId("partner-bounty")).toHaveCount(0);
 });
 

@@ -9,7 +9,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Download, Lock, Printer, UserRound } from "lucide-react";
 import CompanyNav from "@/components/report/CompanyNav";
 import { LogoMark } from "@/components/report/Logo";
-import { accountName, demoKey } from "@/lib/accounts";
+import { accountName, demoAccount, demoKey } from "@/lib/accounts";
+import { FICTION_NOTE } from "@/lib/partners";
 import type { Logo } from "@/lib/partners";
 
 const KEY = "jupamin-admin"; // 운영 콘솔과 같은 저장 칸
@@ -42,7 +43,7 @@ const times = (s: Side) => (s.ratio !== null ? `${s.ratio.toLocaleString("ko-KR"
 
 export default function BountyReportView() {
   const sp = useSearchParams();
-  const demo = sp.get("demo") || "";
+  const demo = demoAccount(sp.get("demo") || "");
   const [c, setC] = useState(sp.get("c") || "");
   const [code, setCode] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -185,7 +186,7 @@ export default function BountyReportView() {
                 </p>
               </div>
               <span className="ml-auto flex flex-wrap gap-1.5">
-                <span className="chip chip-coral h-7 text-[12.5px]" data-testid="bounty-example">예시, 실제 제휴 아님</span>
+                <span className="chip chip-coral h-7 text-[12.5px]" data-testid="bounty-example" title={FICTION_NOTE}>가상 기업 예시</span>
                 <span className={`chip h-7 text-[12.5px] ${cp.status === "live" ? "chip-lime" : "chip-od"}`}>{cp.status === "live" ? "시연 중" : "끝남"}</span>
               </span>
             </header>
@@ -283,7 +284,7 @@ export default function BountyReportView() {
                 </table>
               </div>
             </section>
-            <p className="mt-4 text-center text-[12px] text-on-dark3">시연용 예시예요. 실제 제휴가 아니고, 숫자는 시연 중 쌓인 기록이에요.</p>
+            <p className="mt-4 text-center text-[12px] text-on-dark3">시연용 예시예요. {FICTION_NOTE}. 숫자는 시연 중 쌓인 기록이에요.</p>
           </>
         )}
       </div>

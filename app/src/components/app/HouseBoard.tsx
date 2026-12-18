@@ -11,6 +11,7 @@ import Hopae from "@/components/app/Hopae";
 import Sheet from "@/components/app/Sheet";
 import { BOARD_EVENT, SEEN_EVENT, SEEN_KEY, isQuietHouse, loadCampaigns, markHousesSeen, partnerOf, seenHouses, type BountyCampaign } from "@/lib/bounty";
 import { KKAEBI, kkaebiSrc } from "@/lib/kkaebi";
+import { FICTION_NOTE } from "@/lib/partners";
 
 export const openHouseBoard = () => dispatchEvent(new Event(BOARD_EVENT));
 
@@ -191,7 +192,7 @@ function HouseBoardSheet({ list, onClose }: { list: BountyCampaign[]; onClose: (
         <Link href="/dex" onClick={onClose} className="mt-3 flex h-11 items-center justify-center gap-1.5 rounded-[12px] border border-[#2b1d10]/25 text-[14px] font-extrabold" data-testid="houses-dex">
           <BookOpen className="h-4 w-4" aria-hidden /> 도감에서 본가 족보 보기
         </Link>
-        <p className="mt-3 text-center text-[11.5px] font-semibold opacity-60">본가와 사례금은 시연용 예시예요. 실제 제휴가 아니에요.</p>
+        <p className="mt-3 text-center text-[11.5px] font-semibold opacity-60">본가와 사례금은 시연용 예시예요. {FICTION_NOTE}.</p>
       </div>
     </Sheet>
   );

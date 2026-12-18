@@ -18,6 +18,7 @@ import Kkaebi, { Gourd, Mystery, Talisman } from "@/components/app/Kkaebi";
 import { EVOLVE_AT, KKAEBI, josa } from "@/lib/kkaebi";
 import { api, supabase } from "@/lib/supabase/browser";
 import type { Bounty } from "@/lib/bounty";
+import { displayBrand } from "@/lib/partners";
 import { stars, type Rarity } from "@/lib/catalog";
 import { useMe } from "@/lib/me";
 import { pendingChanged } from "@/lib/pending";
@@ -740,7 +741,7 @@ export default function CaptureView() {
                   ) : (
                     res.result.brand && (
                       <p className="mt-2 text-[14px] text-on-dark2" data-testid="brand">
-                        <b className="text-lime">{res.result.brand}</b> 확인!
+                        <b className="text-lime">{displayBrand(res.result.brand)}</b> 확인!
                       </p>
                     )
                   )}

@@ -55,7 +55,7 @@ test.describe("AI 브리핑 · 화면", () => {
     await expect(page.getByTestId("ask-headline")).toHaveText(answer.headline);
     await expect(page.getByTestId("ask-evidence")).toContainText("3개");
     expect(asked[0].preset).toBe("where");
-    expect(asked[0].facts!["기업"]).toBe("한국코카콜라");
+    expect(asked[0].facts!["기업"]).toBe("반짝음료");
 
     await page.getByTestId("ask-input").fill("캔과 병 중 무엇이 더 많아요?");
     await page.getByTestId("ask-send").click();

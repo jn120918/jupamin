@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, Landmark } from "lucide-react";
 import { useLogosOn } from "@/components/report/Logo";
 import { BOUNTY_HOUSES, DEMO_COMPANIES, DEMO_UNTIL_LABEL, GU_ACCOUNT, demoHref } from "@/lib/accounts";
 import { GOLD } from "@/lib/gold";
+import { FICTION_NOTE } from "@/lib/partners";
 
 // 기업마다 진행 중인 미션(들어가면 위쪽 메뉴로 오간다, components/report/CompanyNav)
 const missionsOf = (id: string) => [...(BOUNTY_HOUSES.includes(id) ? ["자사 쓰레기 회수"] : []), ...(id === GOLD.sponsorId ? ["이웃 기부"] : [])];
@@ -19,7 +20,7 @@ export default function PartnerView() {
           <ArrowLeft className="h-4 w-4" /> 처음으로
         </Link>
         <h1 className="font-head mt-1 text-[32px] leading-tight text-white sm:text-[40px]">기업·구청 화면</h1>
-        <p className="mt-1.5 text-[15px] text-on-dark2 sm:text-[16px]">시연용 임시 계정이에요. 고르면 암호 없이 바로 열려요.</p>
+        <p className="mt-1.5 text-[15px] text-on-dark2 sm:text-[16px]">시연용 임시 계정이에요. 고르면 암호 없이 바로 열려요. 기업은 모두 가상이에요.</p>
 
         <h2 className="mt-7 text-[15px] font-extrabold text-white">구청</h2>
         <Link
@@ -49,12 +50,12 @@ export default function PartnerView() {
                 href={demoHref(p.id)}
                 className="flex h-full min-h-[72px] items-center gap-3 rounded-[14px] border border-white/12 bg-ink p-3"
                 data-testid="partner-account"
-                data-id={p.id}
+                data-id={p.slug}
               >
                 {/* 로고 칸은 모두 같은 크기(넓은 로고가 이름을 덮지 않게) */}
                 <span className={`grid h-12 w-[104px] flex-none place-items-center rounded-[12px] ${logos && p.logo?.dark ? "bg-[#1b2a6b]" : "bg-white"}`}>
                   {logos && p.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- 작은 로고 파일 그대로(public/partners)
+                    // eslint-disable-next-line @next/next/no-img-element -- 가상 기업 로고(public/partners/fictional)
                     <img src={p.logo.src} alt="" className="max-h-[28px] max-w-[84px] object-contain" />
                   ) : (
                     <span className="font-head text-[22px] text-ink">{[...p.name][0]}</span>
@@ -80,7 +81,7 @@ export default function PartnerView() {
         </ul>
 
         <p className="mt-7 text-[13px] leading-relaxed text-on-dark3">
-          여기 나온 기업·기관과 제휴한 것은 아니에요. 로고·상표는 각 회사의 것이에요. 임시 계정은 {DEMO_UNTIL_LABEL}까지 열려요.
+          {FICTION_NOTE}. 구청 계정도 시연용이고 실제 제휴가 아니에요. 임시 계정은 {DEMO_UNTIL_LABEL}까지 열려요.
         </p>
       </div>
     </main>

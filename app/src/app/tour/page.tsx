@@ -72,7 +72,7 @@ const STOPS: Stop[] = [
     title: "기업: 리포트와 AI",
     time: "약 1분",
     Icon: Building2,
-    lead: "한국코카콜라 시연 계정으로 바로 열려요.",
+    lead: "가상 기업 반짝음료의 시연 계정으로 바로 열려요.",
     steps: [
       <>클린 파트너 리포트에서 자사 포장재가 어느 골목에서, 언제, 얼마나 회수됐는지 봐요.</>,
       <>
@@ -86,7 +86,7 @@ const STOPS: Stop[] = [
       </>,
     ],
     notes: ["AI는 리포트 숫자로만 답을 써요. 사진과 개인 위치는 AI에 보내지 않아요.", "시연 계정은 자기 회사 수치만 볼 수 있어요."],
-    go: { href: demoHref("coca-cola"), label: "코카콜라 리포트 열기", test: "tour-brand" },
+    go: { href: demoHref("coca-cola"), label: "반짝음료 리포트 열기", test: "tour-brand" }, // 안쪽 id → ?demo=banjjak
     more: { href: "/partner", label: "다른 기업 고르기", test: "tour-partner" },
   },
   {
@@ -230,7 +230,7 @@ export default function TourPage() {
         </div>
 
         <p className="mt-6 text-[13px] leading-relaxed text-on-dark3" data-testid="tour-honest">
-          기업 이름과 금액, 골목 가게는 시연용 예시예요(실제 제휴 아님). 운영 기록에는 시연·시험 기록이 섞여 있어요.
+          기업과 상표는 시연용 가상이에요(실제 기업과 무관). 금액과 골목 가게도 시연용 예시예요. 운영 기록에는 시연·시험 기록이 섞여 있어요.
         </p>
       </div>
     </main>

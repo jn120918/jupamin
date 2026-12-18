@@ -7,6 +7,7 @@
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
 import { hopaeLabel, type Bounty } from "@/lib/bounty";
+import { houseOf } from "@/lib/partners";
 import { CATALOG_BY_ID, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, scoreRules } from "@/lib/catalog";
 import { KKAEBI } from "@/lib/kkaebi";
 import { crowdNow } from "@/lib/live-server";
@@ -176,7 +177,7 @@ async function homecoming(db: ReturnType<typeof supabaseAdmin>, userId: string, 
   for (const p of data) {
     const c = cs?.find((x) => x.id === p.bounty_campaign);
     if (!c) continue;
-    out[p.id] = { campaignId: c.id, partnerId: c.partner_id, house: c.hopae, hopae: hopaeLabel({ house: c.hopae, hopaeBrand: c.hopae_brand }, p.brand), points: p.bounty };
+    out[p.id] = { campaignId: c.id, partnerId: c.partner_id, house: houseOf(c.partner_id), hopae: hopaeLabel({ partnerId: c.partner_id, hopaeBrand: c.hopae_brand }, p.brand), points: p.bounty };
   }
   return out;
 }

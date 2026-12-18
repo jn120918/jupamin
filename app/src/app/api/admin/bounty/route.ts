@@ -6,7 +6,7 @@
 import { denyMessage, viewerOf } from "@/lib/admin";
 import { brandKey, canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID } from "@/lib/catalog";
-import { PARTNER_BY_ID } from "@/lib/partners";
+import { PARTNER_BY_ID, displayBrand, houseOf, partnerIdOf } from "@/lib/partners";
 import { readAll } from "@/lib/read-all";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
@@ -31,9 +31,9 @@ export async function GET(req: Request) {
     .neq("status", "draft").order("bounty_points", { ascending: false }).order("created_at");
   if (error) return json({ code: "db_error", message: "불러오지 못했어요" }, 500);
   const list = (camps ?? []) as Camp[];
-  const want = who.role === "co" ? who.company : new URL(req.url).searchParams.get("c") || list[0]?.partner_id || "";
+  const want = who.role === "co" ? who.company : partnerIdOf(new URL(req.url).searchParams.get("c") || list[0]?.partner_id || "");
   const camp = list.find((c) => c.partner_id === want);
-  const houses = who.role === "admin" ? list.map((c) => ({ partnerId: c.partner_id, house: c.hopae })) : [];
+  const houses = who.role === "admin" ? list.map((c) => ({ partnerId: c.partner_id, house: houseOf(c.partner_id) })) : [];
   if (!camp) return json({ houses, campaign: null, company: companyOf(want) });
 
   try {
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
       houses,
       company: companyOf(camp.partner_id),
       campaign: {
-        id: camp.id, house: camp.hopae, items: camp.items.map((i) => ({ id: i, name: CATALOG_BY_ID[i]?.name ?? i })), points: camp.bounty_points,
+        id: camp.id, house: houseOf(camp.partner_id), items: camp.items.map((i) => ({ id: i, name: CATALOG_BY_ID[i]?.name ?? i })), points: camp.bounty_points,
         wonPerPoint: camp.won_per_point, budgetWon: camp.budget_won, spentWon: camp.spent_won, minConf: camp.min_conf,
         startsAt: camp.starts_at, endsAt: camp.ends_at, status: camp.status, brands: camp.brand_keys.length,
       },
@@ -105,7 +105,7 @@ export async function GET(req: Request) {
       byRoad: tally(roadOf).slice(0, 6),
       byItem: tally((h) => CATALOG_BY_ID[h.pickups?.item ?? ""]?.name ?? "기타").slice(0, 6),
       recent: hits.map((h) => ({
-        at: h.created_at, item: CATALOG_BY_ID[h.pickups?.item ?? ""]?.name ?? "기타", brand: h.pickups?.brand ?? null, road: roadOf(h), won: h.won,
+        at: h.created_at, item: CATALOG_BY_ID[h.pickups?.item ?? ""]?.name ?? "기타", brand: displayBrand(h.pickups?.brand), road: roadOf(h), won: h.won,
         trial: h.via === "try", id: h.pickup_id,
       })),
     });

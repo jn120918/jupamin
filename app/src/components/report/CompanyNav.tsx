@@ -3,16 +3,16 @@
 // 미션이 없는 기업은 그리지 않는다. 시연 계정(?demo=기업)이면 그 계정으로, 운영자면 ?c=기업 으로 잇는다.
 // 휴대폰(640px 밑)은 짧은 이름으로 한 줄에 두고, 모자라면 줄을 바꾼다(옆으로 밀어 숨기지 않음).
 import Link from "next/link";
-import { BOUNTY_HOUSES } from "@/lib/accounts";
+import { BOUNTY_HOUSES, demoParam } from "@/lib/accounts";
 import { GOLD } from "@/lib/gold";
 
 export type CompanyTab = "report" | "bounty" | "gold";
 
 export function companyTabs(id: string, demo: boolean) {
-  const q = (base: string, extra = "") => (demo ? `${base}?demo=${encodeURIComponent(id)}${extra}` : `${base}?c=${encodeURIComponent(id)}`);
+  const q = (base: string, extra = "") => (demo ? `${base}?demo=${encodeURIComponent(demoParam(id))}${extra}` : `${base}?c=${encodeURIComponent(demoParam(id))}`);
   const tabs: { k: CompanyTab; href: string; label: string; short: string; tag?: string }[] = [{ k: "report", href: q("/report/brand", "&p=all"), label: "클린 파트너 리포트", short: "리포트" }];
   if (BOUNTY_HOUSES.includes(id)) tabs.push({ k: "bounty", href: q("/report/bounty"), tag: "미션", label: "자사 쓰레기 회수 후원", short: "회수 후원" });
-  if (id === GOLD.sponsorId) tabs.push({ k: "gold", href: demo ? `/report/gold?demo=${encodeURIComponent(id)}` : "/report/gold", tag: "미션", label: "이웃 기부(금 나와라 뚝딱)", short: "이웃 기부" });
+  if (id === GOLD.sponsorId) tabs.push({ k: "gold", href: demo ? `/report/gold?demo=${encodeURIComponent(demoParam(id))}` : "/report/gold", tag: "미션", label: "이웃 기부(금 나와라 뚝딱)", short: "이웃 기부" });
   return tabs;
 }
 

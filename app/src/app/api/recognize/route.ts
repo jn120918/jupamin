@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { bountyPreview, liveCampaigns } from "@/lib/bounty-server";
 import { brandKey } from "@/lib/brands";
+import { displayBrand } from "@/lib/partners";
 import { CATALOG_BY_ID, NEW_BONUS } from "@/lib/catalog";
 import { LOW_CONFIDENCE, checkCopy, findPrivacy, isCopy, recognizeImage } from "@/lib/gemini";
 import { SAME_FILE, SAME_PHOTO, hashDistance, photoHash, safePhoto } from "@/lib/photo-server";
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
 
   return json({
     pickupId,
-    result: r,
+    result: { ...r, brand: displayBrand(r.brand) }, // 화면에는 시연용 가상 상표(DB 에는 읽은 실제 대표 이름)
     bounty,
     item: { id: item.id, name: item.name, rarity: item.rarity, points: item.points, icon: item.icon, newItem, newBonus: newItem ? NEW_BONUS : 0, had: had ?? 0, waiting: waiting ?? 1 },
     lowConfidence: r.confidence < LOW_CONFIDENCE,

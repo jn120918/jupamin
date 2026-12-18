@@ -4,7 +4,7 @@
 import { denyMessage, viewerOf } from "@/lib/admin";
 import { canonBrand } from "@/lib/brands";
 import { CATALOG_BY_ID, GROUP_BY_ID } from "@/lib/catalog";
-import { PARTNERS, PARTNER_BY_ID, groupIdOf, type Partner } from "@/lib/partners";
+import { OTHER_BRAND, PARTNERS, PARTNER_BY_ID, displayBrand, groupIdOf, partnerIdOf, type Partner } from "@/lib/partners";
 import { GRAMS, NIGHT_BARS, NOT_RECYCLED, QUEST_DAYS, kstHour, kstWeekday, nightSlot, people, periodOf, prevOf, type Report, type ReportCompany, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { readAll } from "@/lib/read-all";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
@@ -30,16 +30,17 @@ const gid = (r: Row) => {
   return b ? groupIdOf(b) : null;
 };
 
-function companyOf(id: string, p: Partner | null, name: string): ReportCompany {
+// 화면에는 가상 기업·가상 상표만(partners.ts). 기업에 묶이지 않는 상표는 모두 '기타 상표' 한 묶음
+function companyOf(id: string, p: Partner | null): ReportCompany {
   return {
     id,
-    name: p?.name ?? name,
+    name: p?.name ?? OTHER_BRAND,
     sub: p?.sub ?? null,
     sector: p?.sector ?? null,
     logo: p?.logo ?? null,
     mapped: !!p,
-    lineup: p?.brands ?? [name],
-    facts: p?.facts ?? [],
+    lineup: p?.shown ?? [OTHER_BRAND],
+    facts: [],
     link: p?.link ?? null,
     quest: p?.quest ?? null,
   };
@@ -100,14 +101,14 @@ export async function GET(req: Request) {
     if (!id) continue;
     const g = groups.get(id) ?? { partner: PARTNER_BY_ID[id] ?? null, rows: [] as Row[], names: new Map<string, number>() };
     g.rows.push(r);
-    bump(g.names, canonBrand(r.brand)!);
+    bump(g.names, displayBrand(r.brand) ?? OTHER_BRAND);
     groups.set(id, g);
   }
   const ranked = [...groups.entries()].sort((a, b) => b[1].rows.length - a[1].rows.length);
   const branded = ranked.reduce((s, [, g]) => s + g.rows.length, 0);
   const chips: ReportCompanyChip[] = ranked.map(([id, g]) => ({
     id,
-    name: g.partner?.name ?? top(g.names)!,
+    name: g.partner?.name ?? OTHER_BRAND,
     count: g.rows.length,
     tags: g.partner?.tags ?? [],
     logo: g.partner?.logo ?? null,
@@ -120,7 +121,7 @@ export async function GET(req: Request) {
   chips.sort((a, b) => b.count - a.count || TAG_ORDER(PARTNER_BY_ID[a.id] ?? null) - TAG_ORDER(PARTNER_BY_ID[b.id] ?? null) || a.name.localeCompare(b.name, "ko"));
 
   // 고른 기업 — c(기업 id) > b(브랜드 → 기업) > 가장 최근에 회수된 기업(방금 주운 것이 바로 보이게 · 확인된 기업 먼저, 없으면 확인 전 브랜드)
-  const askC = url.searchParams.get("c");
+  const askC = partnerIdOf(url.searchParams.get("c") ?? "") || null;
   const askB = canonBrand(url.searchParams.get("b"));
   let key: string | null = null;
   if (own) key = own;
@@ -136,7 +137,7 @@ export async function GET(req: Request) {
     const g = groups.get(key);
     const partner = PARTNER_BY_ID[key] ?? null;
     const rows = g?.rows ?? [];
-    const company = companyOf(key, partner, g ? top(g.names)! : (askB ?? key.replace(/^b:/, "")));
+    const company = companyOf(key, partner);
     const items = new Map<string, number>();
     const grp = new Map<string, number>();
     const cellN = new Map<string, number>();
