@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""출처 원문 보관. sources.json 목록대로 원문을 열어 files/ 에 남기고 docs/18_출처_보관함.md 를 다시 만든다.
+"""출처 원문 보관. sources.json 목록대로 원문을 열어 files/ 에 남기고 docs/6_출처_출처보관함.md 를 다시 만든다.
 
     python -I -X utf8 docs/sources/archive.py            # 전부
     python -I -X utf8 docs/sources/archive.py S20 S22    # 몇 개만 다시
@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = HERE / "files"
 LOG = HERE / "archive_log.json"
-INDEX = ROOT / "docs" / "18_출처_보관함.md"
+INDEX = ROOT / "docs" / "6_출처_출처보관함.md"
 M = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 MAX_H = 6000
@@ -172,11 +172,12 @@ def kept(r):
 def index():
     log = json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else {}
     L = ["# 출처 보관함", "",
-         "발표자료(`deck/deck.json`·`deck/comps`)와 기획안(`form/build_form.py`)에 쓴 **바깥 사실은 모두 이 표에 있어야 한다.** 세션이 바뀌어도 이 표가 기준이다.",
+         "> 역할: 운영 자료 — 바깥 사실과 숫자의 기준표. 발표자료(`deck/`), 기획안, 앱 문구에 쓰는 바깥 사실은 이 표에 있는 것만 쓰고, '상태' 칸을 따른다.", "",
+         "발표자료(`deck/`)와 기획안(`form/build_form.py`), 앱 문구에 쓴 **바깥 사실은 모두 이 표에 있어야 한다.** 세션이 바뀌어도 이 표가 기준이다.",
          "목록 원본은 `docs/sources/sources.json`, 보관 파일은 `docs/sources/files/`, 이 문서는 `python -I -X utf8 docs/sources/archive.py` 가 다시 만든다(손으로 고치지 말 것).", "",
          "- **화면**: 원문 페이지를 위에서부터 찍은 것(인용 문장은 노란색). **인용**: 인용 문장 둘레만 확대. **본문**: 페이지 글자 전체(검색용).",
          "- **인용 확인**: 보관할 때 적어 둔 원문 문장이 페이지에 실제로 있었는지. ✗ 면 원문이 바뀌었거나 막힌 것이니 다시 확인한다.",
-         "- **상태**: 기사 이후 바뀐 사실이 있으면 여기에 적는다(예: 달빛상품권 삭감 → 복원). 날짜 붙은 사실은 쓰기 전에 그 뒤 소식까지 찾는다. 자세한 검증 경위는 `docs/17_숫자_출처_검증.md`.", "",
+         "- **상태**: 기사 이후 바뀐 사실이 있으면 여기에 적는다(예: 달빛상품권 삭감 → 복원). 날짜 붙은 사실은 쓰기 전에 그 뒤 소식까지 찾는다. 자세한 검증 경위는 `docs/6_출처_숫자출처검증.md`.", "",
          "| 번호 | 쓴 사실 | 쓰는 곳 | 상태 | 출처(날짜) | 인용 확인 | 보관 파일 |", "|---|---|---|---|---|---|---|"]
     for s in M["sources"]:
         r = log.get(s["id"], {})

@@ -1,0 +1,17 @@
+주소: https://futurechosun.com/archives/123700
+최종 주소: https://web.archive.org/web/20260410180752/https://futurechosun.com/archives/123700
+제목: 429 Too Many Requests
+보관: 2026-12-18 19:19
+인용 확인: {"성과 측정의 어려움도 언급됐다": false, "성과 지표 설정 및 공개(12곳)": false}
+============================================================
+Too many requests
+
+Your request is being blocked because our system has flagged it as suspected abusive bot traffic that is degrading the performance of the Wayback Machine.
+
+We recognize this might be a false positive designation, that you might be a normal human and browser just trying to use our service. We apologize if that is the case.
+
+Please know we are actively working to provide better service to humans and block high-volume robotic traffic that is overloading our systems. We wish that was an easier task.
+
+If you would like us to look into this further, please email info@archive.org with your OS/Browser and this reference:
+
+2026-12-18T10:19:40+00:00 · server wwwb-front11.us.archive.org · IP 59.6.20.138 · H2

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>금 나와라 뚝딱 — 미션 달성 기부 기획 (2026.12.18.)</title>
+<style>
+  :root { --ink:#141a2a; --muted:#5d6475; --line:#e3e6ee; --lime:#c6ec3a; --lime-d:#5d7a00; --coral:#e2754f; --gold:#f2c14e; --gold-d:#8a6400; --bg:#f6f7fa; --card:#fff; --navy:#1f2a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15.5px/1.7 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:36px 22px 80px; }
+  header { background:var(--ink); color:#fff; border-radius:18px; padding:28px 30px; }
+  header h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.5px; }
+  header h1 b { color:var(--gold); }
+  header p { margin:4px 0; color:#c9cfdc; font-size:14px; }
+  nav { margin:18px 0 6px; display:flex; flex-wrap:wrap; gap:6px; }
+  nav a { font-size:13px; padding:5px 11px; border-radius:99px; background:#fff; border:1px solid var(--line); color:var(--ink); text-decoration:none; }
+  nav a.dev { background:var(--ink); color:var(--gold); border-color:var(--ink); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 26px; margin-top:18px; }
+  section.devsec { border:2px solid var(--ink); }
+  h2 { margin:0 0 14px; font-size:21px; letter-spacing:-0.3px; }
+  h2 .n { display:inline-block; background:var(--gold); color:var(--ink); border-radius:8px; padding:0 9px; margin-right:8px; font-size:16px; }
+  h3 { margin:20px 0 8px; font-size:16.5px; }
+  p { margin:8px 0; }
+  ul, ol { margin:6px 0; padding-left:22px; }
+  li { margin:4px 0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 4px; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:9px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f3f8; font-weight:700; white-space:nowrap; }
+  .box { border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .good { background:#f3fbdc; border:1px solid #d9ef93; }
+  .bad { background:#fdf0ea; border:1px solid #f4cdbb; }
+  .note { background:#f1f3f8; border:1px solid var(--line); }
+  .verdict { background:var(--ink); color:#fff; }
+  .verdict b { color:var(--gold); }
+  .big { font-size:20px; font-weight:800; letter-spacing:-0.3px; line-height:1.5; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:700; border-radius:6px; padding:0 6px; margin-left:3px; vertical-align:1px; white-space:nowrap; background:#e4e8f7; color:var(--navy); }
+  .as { background:#fff2c2; color:#7a5a00; }
+  .ok { background:#e3f5c4; color:#3d5600; }
+  .no { background:#fde1d6; color:#9a3a17; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  @media (max-width:820px){ .grid2, .grid3 { grid-template-columns:1fr; } }
+  .mini { font-size:13px; color:var(--muted); }
+  code { font-family:Consolas,"D2Coding",monospace; font-size:13px; background:#f1f3f8; padding:1px 5px; border-radius:5px; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .flow .st { flex:1 1 150px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfcfe; font-size:14px; }
+  .flow .st b { display:block; font-size:15px; }
+  .flow .ar { align-self:center; color:var(--muted); font-weight:800; }
+  .money { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:820px){ .money { grid-template-columns:1fr; } }
+  .money .m { border-radius:14px; padding:14px 16px; }
+  .money .us { background:#eef2ff; border:1.5px solid #c9d3f5; }
+  .money .them { background:#fff7df; border:1.5px solid #f0d98a; }
+  .money h4 { margin:0 0 6px; font-size:16px; }
+  /* 화면 시안 */
+  .phones { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .phone { width:300px; border-radius:28px; background:#0d1220; padding:14px 12px 18px; box-shadow:0 8px 24px rgba(20,26,42,.18); color:#fff; }
+  .phone .cap { font-size:12px; color:#9aa3b8; text-align:center; margin:2px 0 10px; }
+  .qcard { background:#1b2236; border-radius:16px; padding:12px; }
+  .qcard .qt { font-size:12px; color:#9aa3b8; }
+  .qcard .qh { font-weight:800; font-size:15px; margin:2px 0 8px; }
+  .goldline { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#3a2f17,#2a2416); border:1px solid rgba(242,193,78,.55); border-radius:12px; padding:8px 10px; font-size:13px; }
+  .goldline img { width:30px; height:30px; object-fit:contain; }
+  .bar { position:relative; height:9px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:4px; }
+  .bar i { position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,#f7d774,#f2c14e,#e0a21a); border-radius:99px; }
+  .bar .tick { position:absolute; top:-2px; bottom:-2px; width:2px; background:#fff; opacity:.7; }
+  .hint { font-size:12px; color:#9aa3b8; margin-top:8px; }
+  .sheet { background:#fffaf0; color:var(--ink); border-radius:18px; padding:14px; }
+  .sheet h5 { margin:0; font-size:19px; font-weight:900; text-align:center; }
+  .sheet .gd { display:flex; gap:10px; align-items:center; margin:10px 0; }
+  .sheet .gd img { width:64px; height:64px; object-fit:contain; }
+  .sheet .row { display:flex; justify-content:space-between; font-size:13px; border-top:1px dashed #e4d7b8; padding:6px 0; }
+  .sheet .foot { font-size:11px; color:#8a7a55; text-align:center; margin-top:8px; }
+  .bubble { background:#fff; color:var(--ink); border-radius:16px; padding:12px 14px; font-size:14px; position:relative; }
+  .bubble b { font-size:17px; }
+  .bubble .third { margin-top:6px; font-size:13px; color:var(--gold-d); font-weight:800; }
+  .burst { margin-top:12px; background:radial-gradient(circle at 50% 30%,#fff3c4,#f2c14e 60%,#d99a12); color:#3a2a00; border-radius:18px; padding:16px; text-align:center; font-weight:900; }
+  .burst .s { font-size:13px; font-weight:700; }
+  .src a { color:var(--navy); word-break:break-all; }
+  .src li { font-size:13.5px; }
+  .dec li { margin:9px 0; }
+  .dec b.q { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><b>금 나와라 뚝딱</b> — 미션 달성 기부 기획</h1>
+  <p>2026.12.18. 본선 멘토링 제안을 바탕으로 리서치 1명, 리뷰 3명, 토론(제안·반박·정리) 3명, 모두 8명이 41분 동안 만든 안을 정리함.</p>
+  <p>모든 금액은 <b style="color:#f2c14e">예시나 가정</b>이고, 기업과 기부처는 아직 협의하지 않았음. 제출 기획안(PDF)은 고치지 않음.</p>
+</header>
+
+<nav>
+  <a href="#s1">1. 결론</a><a href="#s2">2. 돈 구조</a><a href="#s3">3. 세계관</a><a href="#s4">4. 화면 시안</a>
+  <a href="#s5">5. 기부처</a><a href="#s6">6. 선례</a><a href="#s7">7. 나중: 구 대항</a>
+  <a class="dev" href="#s8">8. 오늘 밤 개발</a><a href="#s9">9. 위험과 질문 대비</a><a class="dev" href="#s10">10. 정하실 것</a><a href="#s11">11. 출처</a>
+</nav>
+
+<section id="s1">
+  <h2><span class="n">1</span>결론</h2>
+  <div class="box verdict">
+    <p class="big">기업은 이미 잡아 둔 사회공헌 기부를 <b>먼저 약속</b>하고, 이 돈은 꼭 전달함.<br>
+    사람들이 줍깨비를 정화할수록 도깨비 대장 방망이에 금빛이 차고, 다 차면 <b>"금 나와라, 뚝딱!"</b> 하며 <b>덤</b>이 더 나와 광진 이웃에게 감.</p>
+    <p>줍파민은 기부금을 만지지 않음. 기업은 앱 운영비(기획안의 <b>퀘스트 후원</b>)를 줍파민에 내고, 기부금은 받는 곳에 직접 냄.</p>
+  </div>
+  <h3>질문하신 것에 대한 답</h3>
+  <ul>
+    <li><b>앱 이용료는 기획안에 이미 있음.</b> 기업 상품 줄이 "퀘스트(기업이 거는 줍기 과제) 후원과 클린 파트너 리포트, <b>4주 1구역 3,000만 원</b>"임(<code>form/build_form.py</code> 470줄). 금 나와라 뚝딱은 새 상품이 아니라 이 퀘스트의 한 형태임. 과제가 "줍깨비 N마리 정화"이고, 보상이 이웃에게 가는 것만 다름.</li>
+    <li><b>사례금과의 관계: "상품은 퀘스트 하나, 보상 방향 둘."</b> 사례금은 만든 회사가 자기 쓰레기 1개마다 줍는 사람에게 냄(나에게). 금 미션은 어느 기업이든 모두의 목표에 기부를 걺(이웃에게). 한 줄로 <b>"사례금은 나에게, 금은 이웃에게."</b></li>
+    <li><b>사업성에서 진짜 의미:</b> 사례금은 쓰레기를 만드는 회사(음료, 술, 담배)만 살 수 있음. 금 미션은 <b>자기 쓰레기가 없는 기업(은행, 통신, 병원, 플랫폼)도 살 수 있는 퀘스트</b>라 고객이 넓어짐.</li>
+  </ul>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>돈 구조</h2>
+  <div class="money">
+    <div class="m us">
+      <h4>① 퀘스트 값 → 줍파민 <span class="tag">마케팅·ESG 운영 예산</span></h4>
+      <ul>
+        <li>4주 1구역 3,000만 원<span class="tag as">기획안, 가정</span></li>
+        <li>사는 것: 미션 설계, 앱·지도 노출, 달성 연출, 규칙을 통과한 정화 기록, 진행 화면과 결과 리포트(CSV), 달성 증서, 기부처 연결 도움, (실증 때) 임직원 크루</li>
+        <li>그중 40%(1,200만 원)는 청년 쿠폰으로 같은 골목 가게에 돌아감<span class="tag as">기획안 돈의 쓰임</span></li>
+      </ul>
+    </div>
+    <div class="m them">
+      <h4>② 기부금 → 받는 곳에 직접 <span class="tag">사회공헌 기부 예산</span></h4>
+      <ul>
+        <li>예시: <b>약속 1,000만 원(꼭 전달)</b> + 1단계 덤 100만 원 + 2단계 덤 100만 원 = 최대 1,200만 원<span class="tag as">예시</span></li>
+        <li>영수증은 받는 곳이 기업에 발급. 줍파민은 받지도, 옮기지도, 떼지도 않음</li>
+        <li>매출표와 시장 규모(첫해 약 2.9억 원)에는 넣지 않음</li>
+      </ul>
+    </div>
+  </div>
+  <h3>"못 채우면 기부 안 함"은 하지 않음</h3>
+  <ul>
+    <li>못 채우면 이웃 몫이 없어지는 구조는 이웃 몫을 볼모로 잡는 그림이 됨.</li>
+    <li>그래서 <b>기본 약속은 시작할 때 공개하고 꼭 전달</b>하고, 조건은 <b>덤</b>에만 붙임. 실패 화면은 두지 않음. 끝나면 "N마리 정화 · 약속한 금은 꼭 전달"로 바뀜.</li>
+    <li>단계마다 덤을 더하는 틀은 카카오페이 걸음 기부(100억 걸음에 5억 원, 300억·500억 걸음에 5억 원씩 추가, 2026.10.)와 같음. 다만 카카오페이는 기본 5억 원도 조건부이고, 우리는 기본을 확정으로 바꿈.</li>
+    <li>1마리당 기부는 하지 않음. 쓰레기를 일부러 만들 유인이 생기기 때문임. 1개마다 돈이 붙는 것은 사례금 하나로 둠.</li>
+  </ul>
+  <h3>첫 고객 후보 <span class="tag">접촉 전</span></h3>
+  <ul>
+    <li>자기 쓰레기가 없는 기업: 기획안 기업 표의 KT(데이터), 배민(배달), GS리테일(편의점), 금융(은행, 카드: 청년 고객, 지역 상생, '금'이라는 말이 잘 맞음)</li>
+    <li>지역 기관: 건국대학교병원은 2006년부터 20년 가까이 광진구에 쌀을 기부해 옴(2026.1. 기사). 나중 구 대항의 '광진 구단주' 후보이기도 함.</li>
+    <li>음료 회사는 본가 방(사례금)에 금 미션을 더하는 형태로 제안함.</li>
+    <li>술·담배 회사는 금 미션 후원사에서 뺌. 담배 후원은 회사 이름 외에 제품 광고를 할 수 없고(S83), 담배 회사 정화 활동에는 그린워싱 지적이 있음(S86). <b>내부 원칙으로만 두고 무대에서는 말하지 않음</b>(본선장이 KT&G 상상플래닛).</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>세계관: 도깨비 대장의 방망이</h2>
+  <div class="flow">
+    <div class="st"><b>① 봉인</b>수거함에 넣으면 대장이 지금처럼 "깨끗해져라, 뚝딱!"</div><div class="ar">→</div>
+    <div class="st"><b>② 금빛 한 칸</b>정화 하나마다 대장 방망이에 금빛이 한 칸 참</div><div class="ar">→</div>
+    <div class="st"><b>③ 금 나와라, 뚝딱!</b>다 차면 방망이를 내리치고, 덤 금이 광진 이웃에게</div><div class="ar">→</div>
+    <div class="st"><b>④ 한 번 더, 뚝딱!</b>한 번 더 차면 덤이 또 나옴</div>
+  </div>
+  <ul>
+    <li><b>새로 쓰는 말은 셋뿐:</b> 방망이 금빛, 금 나와라 뚝딱, 한 번 더 뚝딱.</li>
+    <li>그림은 지금 있는 도깨비 대장(<code>guide_kkaebi.webp</code>)과 방망이 동작(<code>.bonk</code>)을 다시 씀. 새 그림은 만들지 않음.</li>
+    <li>후원사와 기부처에는 세계관 이름을 붙이지 않고 '후원', '받는 곳'이라고만 씀. 앱에서 '집'은 이미 본가(사례금)를 뜻하기 때문임.</li>
+    <li>"금 나와라 뚝딱!"은 이미 수배서 쿠폰 단추, 본선 인쇄 포스터, 팀 소개 장에 있음. 이번에 이 구호에 <b>진짜 뜻</b>이 생김.
+      <ul><li>헷갈리지 않게 수배서 쿠폰 단추만 '골목 쿠폰 받기'로 바꿈. 이미 찍은 인쇄물은 그대로 둠.</li></ul></li>
+    <li>옛이야기: 도깨비방망이 설화는 "착한 사람이 방망이를 얻어 부자가 되고, 따라 한 욕심쟁이는 망한다"는 민담임(한국민족문화대백과). 다만 '금 나와라'라는 구절은 그 항목에 없으므로 발표에서 '원문 구절'이라고 하지 않음.</li>
+  </ul>
+  <table>
+    <tr><th>사업에서는</th><th>도깨비 세계에서는</th><th>화면 문구(예)</th></tr>
+    <tr><td>미션 달성 기부</td><td>방망이 금빛</td><td>"방망이 금빛 27/30 · 금 나와라 뚝딱까지 3마리"</td></tr>
+    <tr><td>규칙을 통과한 정화 1건</td><td>금빛 한 칸</td><td>"방망이에 금빛 27/30 · 내가 보탠 3/5"</td></tr>
+    <tr><td>기본 약속(확정)</td><td>약속한 금</td><td>"약속한 금 1,000만 원(예시) · 꼭 전달"</td></tr>
+    <tr><td>1단계 덤</td><td>금 나와라, 뚝딱!</td><td>"금 나와라, 뚝딱! 덤 +100만 원(예시)이 광진 이웃에게!"</td></tr>
+    <tr><td>2단계 덤</td><td>한 번 더, 뚝딱!</td><td>"한 번 더, 뚝딱! 덤 +100만 원(예시)"</td></tr>
+    <tr><td>한 사람 몫 상한 5마리</td><td>내가 보탠 금빛</td><td>ⓘ "혼자 다 채우지 않게 한 사람 5마리까지 세요"</td></tr>
+    <tr><td>참여 인원</td><td>보탠 사람</td><td>"12명이 보탰어"</td></tr>
+    <tr><td>본가 사례금(이미 있음)</td><td>궤짝, 쓸수록 줄어듦</td><td>나에게 오는 돈</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>화면 시안 <span class="tag as">모양 예시, 숫자는 가정</span></h2>
+  <div class="phones">
+    <div class="phone">
+      <div class="cap">① 지도: 오늘의 퀘스트 카드 안 한 줄</div>
+      <div class="qcard">
+        <div class="qt">오늘의 퀘스트</div>
+        <div class="qh">반딧불 골목 밝히기</div>
+        <div class="goldline"><img src="../app/public/kkaebi/guide_kkaebi.webp" alt="">
+          <div style="flex:1"><b style="color:#f7d774">방망이 금빛 27/30</b> · 금 나와라 뚝딱까지 3마리 ›
+            <div class="bar"><i style="width:45%"></i><span class="tick" style="left:50%"></span></div></div></div>
+        <div class="hint">07:00 전에는 "금 나와라 뚝딱 · 07:00부터 세요 ›"로 보임</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="cap">② 누르면 열리는 금빛 창(본가 방과 따로)</div>
+      <div class="sheet">
+        <h5>금 나와라, 뚝딱!</h5>
+        <div class="gd"><img src="../app/public/kkaebi/guide_kkaebi.webp" alt="">
+          <div style="flex:1;font-size:13px">방망이 금빛 <b>27/30</b><div class="bar" style="background:#efe3c3"><i style="width:45%"></i><span class="tick" style="left:50%"></span></div>
+          <span class="mini">1단계 30 · 2단계 60</span></div></div>
+        <div class="row"><span>약속한 금</span><b>1,000만 원(예시) · 꼭 전달</b></div>
+        <div class="row"><span>덤</span><b>+100만 원 · +100만 원</b></div>
+        <div class="row"><span>후원</span><span>후원 기업(예시)</span></div>
+        <div class="row"><span>받는 곳</span><span>광진 이웃 돕기(예시, 협의 전)</span></div>
+        <div class="row"><span>12명이 보탰어</span><span>남은 시간 3:12</span></div>
+        <div class="foot">시연용 예시예요. 실제 기부가 아니에요 · 본선장 시연 기록(체험 수거함 포함)</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="cap">③ 수거함 결과 말풍선 셋째 줄 + ④ 넘긴 사람 덮개</div>
+      <div class="bubble"><b>깨끗해져라, 뚝딱!</b><div>줍깨비 2마리 정화</div>
+        <div class="third">방망이에 금빛 30/30 · 내가 보탠 3/5</div></div>
+      <div class="burst">금 나와라, 뚝딱!<div class="s">덤 +100만 원(예시)이 광진 이웃에게!<br>내 정화가 방망이를 채웠어</div></div>
+    </div>
+  </div>
+  <p class="mini" style="margin-top:12px">오늘 만들지 않는 것: 전광판 연출(레이드를 켜야 열리는데, 켜면 점수 규칙이 바뀜), 기업 리포트 카드, 운영 콘솔 칸. 종은 정하실 것 6번에 따로 적음.</p>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>기부처(받는 곳)</h2>
+  <div class="box good">
+    <p class="big">추천: 광진구 이웃(취약계층 지원)</p>
+    <p>실제 시범 경로 후보 <span class="tag">협의 전</span>: 기업이 <b>서울사회복지공동모금회(사랑의열매)</b>에 직접 기탁하면서 '광진구'를 지정 → <b>광진복지재단</b>이 생계비, 의료비, 주거비 등으로 나눠 씀(광진구 희망온돌과 같은 경로).</p>
+    <p>앱 화면에는 실명과 로고 없이 <b>"받는 곳: 광진 이웃 돕기(예시, 협의 전)"</b>로만 씀.</p>
+  </div>
+  <h3>고른 까닭</h3>
+  <ol>
+    <li><b>공공 상생 한 줄:</b> "포인트는 같은 골목 가게로, 기부는 같은 구 이웃으로."</li>
+    <li><b>믿음:</b> 법정 모금기관이고, 광진복지재단은 2019년 공동모금회의 '기부금품 배분' 기능을 넘겨받은 구 재단임.</li>
+    <li><b>서울시도 쓰는 방식:</b> 서울시 손목닥터9988이 2025.6.과 2026.11. 두 번 "참여하면 사랑의열매로 기부"를 씀(2026.11.은 생명보험협회 후원, 완주자 1인당 7,000원).</li>
+    <li><b>구 대항으로 그대로 넓힘:</b> 희망온돌은 25개 자치구가 함께 하고, 지역별 성금은 그 지역 이웃에게 감(2020년 서울시 안내, 2026~27에도 노원구 등이 모금 시작).</li>
+  </ol>
+  <table>
+    <tr><th>후보</th><th>좋은 점</th><th>걸리는 점</th></tr>
+    <tr><td><b>1순위</b> 사랑의열매 '광진구 지정' → 광진복지재단</td><td>같은 구 이웃으로 이어짐, 영수증 발급, 구마다 같은 통로, 목표 달성 기부를 모금회로 낸 선례(경동제약 2022)</td><td>희망온돌은 겨울 캠페인. 봄 실증 때 구 지정 기탁 절차는 상담 필요. 쓰레기 주제와 바로 이어지진 않음</td></tr>
+    <tr><td>대안: 광진복지재단에 직접</td><td>골목과 가장 가까움</td><td>광진만 할 때 맞음. 다른 구로 넓히기 어려움</td></tr>
+    <tr><td>환경을 원하는 기업용: 환경재단, 한국WWF, 와이퍼스, 사랑의열매 '초록열매'</td><td>쓰레기·자원순환 주제, 환경 보고에 좋음(바다쓰담 S75, BAT→와이퍼스 S74, IBK→WWF 2억 원)</td><td>돈이 골목 밖으로 나감. 담배+환경단체 조합엔 그린워싱 지적(S86)</td></tr>
+    <tr><td>자립준비청년 단체</td><td>같은 세대 이야기(유진그룹 × 빅워크 선례)</td><td>밤 골목과 고리가 약함. 청년 앱이 청년에게 주면 '셀프'처럼 보임</td></tr>
+    <tr><td>환경미화원 현물 감사</td><td>밤 골목을 실제로 치우는 사람에게 감</td><td>현금은 피해야 함. 주 기부처보다 구 대항 1위 덤으로 맞음</td></tr>
+  </table>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>선례: 활동이 목표를 채우면 기업이 기부</h2>
+  <p>흔한 방식임. 줍파민의 다른 점은 <b>걸음 대신 수거함 봉인 개수로 증명하고, 그 자체로 골목을 치운다</b>는 것.</p>
+  <table>
+    <tr><th>누가</th><th>방식</th><th>때</th></tr>
+    <tr><td>서울시 손목닥터9988</td><td>걷기 완주 → 생명보험협회 후원으로 1인당 7,000원을 사랑의열매에</td><td>2026.11.</td></tr>
+    <tr><td>카카오페이 LONG RUN</td><td>100억 걸음에 5억 원, 300억·500억 걸음에 5억 원씩 추가(단계형)</td><td>2026.10.</td></tr>
+    <tr><td>유진그룹 × 빅워크</td><td>3억 걸음을 채우면 자립준비청년 지원에 1,000만 원</td><td>2026.10.</td></tr>
+    <tr><td>IBK기업은행</td><td>6,500만 보 목표를 약 117% 채워 한국WWF에 2억 원 기부 예정</td><td>2026.12.</td></tr>
+    <tr><td>대우건설</td><td>단계형 목표, 임직원이 고른 10곳에 500만 원씩 모두 5,000만 원(실제 전달)</td><td>2025.4.~6.</td></tr>
+    <tr><td>유한양행 플로깅</td><td>쓰레기 8만 개 목표 달성으로 한국백혈병어린이재단에 1,000만 원 기부 예정</td><td>2024.6.</td></tr>
+    <tr><td>서울시자원봉사센터 '모아'</td><td>공동 목표를 채우면 연계 기업이 지역사회에 기부, 가장 많이 참여한 지역의 경비원·미화원에게 선물</td><td>2024.10.</td></tr>
+    <tr><td>경동제약</td><td>걸음 목표 105% 달성, 5,000만 원을 사회복지공동모금회를 거쳐 기부</td><td>2022.12.</td></tr>
+  </table>
+  <p class="mini">이 사실들은 아직 출처 보관함(docs/18)에 없음. 발표에 쓰기 전에 실제로 쓸 4~5개만 S101부터 보관함(sources.json, archive.py)에 넣음.</p>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>나중: 구 대항 '도깨비 씨름판' <span class="tag">오늘은 개발 안 함, 발표엔 로드맵 한 줄</span></h2>
+  <p>도깨비는 씨름을 즐긴다는 민담이 있어(한국민족문화대백과) 이름을 '도깨비 씨름판'으로 잡음.</p>
+  <div class="flow">
+    <div class="st"><b>지금</b>방망이 하나를 다 같이 채움. 크루가 사실상 1명씩(553명 = 553크루)이라 순위는 띄우지 않음</div><div class="ar">→</div>
+    <div class="st"><b>1단계 건대 실증</b>골목별 밝힌 칸, 등록 크루 명예 순위, 후원 기업 임직원 크루</div><div class="ar">→</div>
+    <div class="st"><b>2단계 대학가 대항</b>같은 동네 대학 동아리 크루끼리(원더플 캠퍼스 챌린지 틀, S30)</div><div class="ar">→</div>
+    <div class="st"><b>3단계 구 대항</b>달빛야장이 여러 구로 넓어진 뒤(2028년까지 25곳 계획, S27·S29)</div>
+  </div>
+  <h3>규칙</h3>
+  <ul>
+    <li><b>점수는 사는 곳이 아니라 '주운 곳의 구'로 셈.</b> 건대 손님 상당수가 다른 구에 살아도 "오늘 밤 이 구를 위해 뛰는" 원정 경기가 되고, 돈도 그 골목이 있는 구로 감.</li>
+    <li><b>순위 기준은 줍은 개수가 아니라 '그 구 위험 칸 중 시즌 동안 밝힌 칸 비율'.</b> 개수로 하면 큰 구가 독식하고 쓰레기를 일부러 버릴 유인이 생김. 동률이면 '다시 온 사람 비율'로 가림.</li>
+    <li><b>돈 구조 '구단주':</b> 구마다 지역 연고 후원사가 자기 구 방망이(기본 약속과 덤)를 맡고, 그 돈은 그 구 이웃에게 감. 리그 후원사 한 곳이 1·2·3위 상만 냄.</li>
+    <li>시즌은 1년에 1~2번: 서울시 조례의 9월 '줍깅 주간', 연말 나눔철.</li>
+  </ul>
+  <h3>1·2·3위 보상</h3>
+  <table>
+    <tr><th>순위</th><th>보상</th></tr>
+    <tr><td>모든 참여 구</td><td>자기 구단주의 기본 약속은 순위와 상관없이 그 구 이웃에게 전달. 진 구의 이웃이 덜 받는 일은 없음</td></tr>
+    <tr><td>1위</td><td>리그 상금 50%<span class="tag as">가정</span>를 그 구 이웃에게(받는 곳은 미리 확인한 후보 2~3곳 중 그 구 참여자 투표로), 전광판·도감 '씨름판 현판'에 구 이름, 그 구 달빛야장 '감사 주간' 골목 쿠폰(쿠폰 돈은 퀘스트 예산에서)</td></tr>
+    <tr><td>2위 / 3위</td><td>상금 30% / 20%<span class="tag as">가정</span>와 현판</td></tr>
+    <tr><td>1~3위 구 참여자</td><td>시즌 배지(금테 도감 카드). 현금은 주지 않음</td></tr>
+    <tr><td>선택</td><td>1위 구 환경미화원에게 기부처를 거쳐 현물 감사 상자('모아' 선례)</td></tr>
+  </table>
+  <p>하지 않을 것: 개인 현금 상금, 추첨, 참가비, 구청에 현금 직접 주기. 근거: 서울시는 2003년 청결 평가에서 최우수 구로구에 3억 원, 2019년 도시청결도 시민평가제에서 최우수 구에 1억 원 특별조정교부금을 줌(지금도 이어지는지는 모름). 구끼리 시민 챌린지 순위를 매겨 기부로 보상한 서울의 직접 선례는 찾지 못함.</p>
+</section>
+
+<section id="s8" class="devsec">
+  <h2><span class="n">8</span>오늘 밤 개발 계획 'A-lite' <span class="tag">약 3시간</span></h2>
+  <div class="box note">
+    <p><b>원칙:</b> DB 마이그레이션 없음, 운영 DB에 쓰는 일 없음, 점수·쿠폰·사례금 계산과 수거함 인증 경로는 건드리지 않음. 미션은 코드 상수 하나이고, 서버가 기존 줍기 기록을 <b>읽기만</b> 해서 셈.</p>
+  </div>
+  <h3>무엇을 세나</h3>
+  <ul>
+    <li>줍기 기록 중 <b>수거함 봉인이 끝나고 점수를 받은 것</b>(status collected, gate 없음)만, 미션 시간 안의 것만 셈. 품목과 브랜드는 가리지 않음.</li>
+    <li>보상 시간, 1인 하룻밤 상한, 칸 몫, 같은 사진 막기, 화면·인쇄물 거르기를 그대로 물려받음. 새 부정 경로가 생기지 않음.</li>
+    <li>한 사람당 5마리까지만 셈(혼자 다 채우지 않게).</li>
+    <li><b>미션 시간: 12.19. 07:00~13:00(본선 끝)</b>. 07:00 전에는 "07:00부터 세요" 예고만 보임. 시험 기록이 섞이지 않고, 1차 투표(08:00~09:50) 동안 실제로 차오름.</li>
+    <li><b>목표:</b> 오늘 15:00 뒤 수거 속도를 읽어서, 1차 투표 중간쯤 1단계, 끝 무렵 2단계가 차게 정함. 못 읽으면 1단계 20마리, 2단계 40마리(1인 5마리라 최소 4명, 8명 필요).</li>
+  </ul>
+  <h3>만들 것</h3>
+  <table>
+    <tr><th>순서</th><th>할 일</th><th>시간</th></tr>
+    <tr><td>G1</td><td><code>lib/gold.ts</code>: 상수(시간, 약속, 단계, 1인 몫, 표기), 셈 함수</td><td>25분</td></tr>
+    <tr><td>G2</td><td><code>GET /api/gold</code>: 읽기만, 캐시 안 함, 사용자 번호 안 보냄. 로그인했으면 내 몫과 "내가 넘겼나"만 붙임</td><td>25분</td></tr>
+    <tr><td>G3</td><td>지도 한 줄 + 금빛 창(게이지, 약속, 받는 곳, 다시 보기)</td><td>45분</td></tr>
+    <tr><td>G4</td><td>수거함 말풍선 셋째 줄 + 넘긴 사람 덮개(약 2.5초, 동전 소리)</td><td>30분</td></tr>
+    <tr><td>G5</td><td>수배서 쿠폰 단추 글 '골목 쿠폰 받기'</td><td>2분</td></tr>
+    <tr><td>G6</td><td>검사: tsc, lint, build, 새 시험(가짜 응답으로 화면 확인), 기존 수배서 시험, 로컬에서 실제 기록으로 셈 맞추기(읽기만)</td><td>40분</td></tr>
+    <tr><td>G7</td><td>push, 운영 안전 시험, 운영 지도에서 예고 줄 확인</td><td>20분</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box bad"><b>멈춤 기준</b>
+      <ul><li>03:30까지 운영 배포와 확인이 안 끝나면 push하지 않고 발표 '다음 단계'로만 넣음</li>
+      <li>다시 push는 05:30까지만, 06:00 뒤에는 push 안 함</li>
+      <li>제출 4칸 저장, 발표 PDF 시간은 따로 남겨 둠</li></ul></div>
+    <div class="box note"><b>시간이 모자라면 빼는 순서</b>
+      <ol><li>넘긴 사람 덮개</li><li>창의 '다시 보기'</li><li>수거함 말풍선 셋째 줄</li><li>금빛 창 줄이기</li><li>지도 한 줄은 마지막까지 남김</li></ol></div>
+  </div>
+  <p class="mini">손대지 않는 것: DB 표와 함수, 수거함 인증 경로, 점수 규칙, 레이드 켜기, 보상 시간, 인쇄물, 제출 기획안, 운영 주소의 흐름 시험. 커밋은 이번에 바꾼 앱 파일만.</p>
+</section>
+
+<section id="s9">
+  <h2><span class="n">9</span>위험과 질문 대비</h2>
+  <h3>위험</h3>
+  <ul>
+    <li><b>07:00 뒤엔 목표를 못 바꿈:</b> 너무 크면 0%에 머물고, 너무 작으면 투표 전에 다 참. 수거 속도로 정하고, '다시 보기'로 연출을 보여 줄 수 있게 함.</li>
+    <li><b>07:00에 켜지는 순간을 운영에서 미리 못 봄:</b> 07:00 전 예고 줄로 모양을 확인하고, 로컬에서 실제 기록으로 셈을 맞춰 봄.</li>
+    <li><b>실제 약정처럼 읽힘:</b> 모든 화면에 '예시', '협의 전', '실제 기부가 아니에요'. 실명과 로고는 쓰지 않음.</li>
+    <li><b>시연 기록이 건대 수치처럼 읽힘:</b> 수거함 B01~B04 실물은 성수 본선장에 있음. "본선장 시연 기록(체험 수거함 포함)"으로만 씀.</li>
+    <li><b>보상 시간이 닫히면 금빛이 멈춤:</b> '24시간 열기'가 12.19. 15:12까지 열려 있는지 시연 전에 확인.</li>
+    <li><b>발표가 헷갈림:</b> 기업 상품이 셋으로 보이지 않게 "상품은 퀘스트 하나, 보상 방향 둘"로만 말함.</li>
+  </ul>
+  <h3>예상 질문</h3>
+  <table>
+    <tr><th>질문</th><th>답</th></tr>
+    <tr><td>어차피 할 기부인데 왜 줍파민에 돈을 내나?</td><td>두 돈은 다른 예산임. 퀘스트 값은 마케팅·ESG 운영 예산으로 골목 운영, 청년 쿠폰, 기록, 밤 골목에서 20대를 만나는 자리를 삼. 기부금은 사회공헌 예산이고 받는 곳에 직접 냄(기업 1곳 평균 사회공헌 지출 약 166억 원, S77).</td></tr>
+    <tr><td>1,000만 원 기부하려고 3,000만 원을 내나?</td><td>기부하려고 내는 돈이 아님. 3,000만 원은 4주 운영 값이고 그중 40%가 같은 골목 가게 쿠폰으로 돌아감. 골목과 이웃에 남는 돈이 둘임.</td></tr>
+    <tr><td>기부금에서 수수료를 떼나?</td><td>안 뗌. 줍파민은 기부금을 받지도 옮기지도 않음.</td></tr>
+    <tr><td>목표를 못 채우면?</td><td>약속한 금은 꼭 전달. 조건은 덤에만 붙음.</td></tr>
+    <tr><td>쓰레기를 일부러 버려 채우면?</td><td>점수를 받은 정화만, 한 사람 5마리까지만 셈. 개인에게 돈이 붙지 않고 1마리당 기부도 아니라 유인이 작음. 넣는 순간을 보는 AI 수거함은 다음 단계.</td></tr>
+    <tr><td>걷기 기부와 뭐가 다른가?</td><td>줍기는 그 자체로 골목을 치우고, 1건씩 규칙을 통과한 기록이 남음.</td></tr>
+    <tr><td>오늘 화면은 진짜 기부인가?</td><td>후원사, 받는 곳, 금액은 시연용 예시. 정화 수는 본선장에서 실제로 쌓인 기록(체험 수거함 포함).</td></tr>
+    <tr><td>구 대항이면 큰 구가 이기지 않나?</td><td>개수가 아니라 밝힌 칸 비율로 겨루고, 기본 약속은 순위와 상관없이 전달.</td></tr>
+  </table>
+</section>
+
+<section id="s10" class="devsec">
+  <h2><span class="n">10</span>정하실 것 <span class="tag">각 줄의 권장안대로 하려면 "권장대로"만 말씀해 주세요</span></h2>
+  <ol class="dec">
+    <li><b class="q">오늘 범위: 마이그레이션 없는 A-lite(약 3시간)로 시작할까요?</b> 권장: 예. 21:40 기준으로 시작하면 01:00 전후 배포, 늦어도 03:00.</li>
+    <li><b class="q">돈 방식: "약속은 꼭 전달 + 덤" 대 "채우면 기부(조건부)"</b> 권장: 앞의 것.</li>
+    <li><b class="q">예시 금액: 약속 1,000만 원 + 덤 100만 원 × 2(최대 1,200만 원)</b> 권장: 예.</li>
+    <li><b class="q">목표를 정하려고 운영 DB를 읽기만 해도 될까요?</b> 오늘 15:00 뒤 시간대별 수거 수를 셈. 쓰기는 없음. 권장: 예. 못 읽으면 20마리/40마리, 1인 5마리.</li>
+    <li><b class="q">미션 시간 12.19. 07:00~13:00, 그 전에는 예고만</b> 권장: 예. (지금 배포 시각부터 세면 밤에도 보이지만, 제 시험 기록이 섞여 셈이 지저분해짐.)</li>
+    <li><b class="q">오른쪽 위 종에도 알릴까요?</b> 앞서 "기업 이벤트는 종으로"라고 하셨음. 다만 지금 종은 누르면 본가 방(사례금) 창이 바로 열려서, 금 미션을 넣으면 종을 '알림 목록'으로 바꿔야 함(+30~40분). 권장: 지도 한 줄로 먼저 배포하고, 시간이 남으면 종을 둘째 배포로.</li>
+    <li><b class="q">기업 화면(/partner)에 금 미션 카드(진행, 달성 증서 예시)를 넣을까요?</b> 토론에서는 '후원 기업(예시)'에 붙일 기업 계정이 없어서 뺐음. 넣으면 +40분. 권장: 오늘은 빼고 발표 노트에만.</li>
+    <li><b class="q">표기: "후원: 후원 기업(예시)", "받는 곳: 광진 이웃 돕기(예시, 협의 전)", 실명·로고 없음</b> 권장: 예. 한국코카콜라(예시)를 후원사로 쓰는 건 권하지 않음(사례금과 섞임).</li>
+    <li><b class="q">수배서 쿠폰 단추를 '골목 쿠폰 받기'로 바꿀까요?</b> 권장: 예. 인쇄물은 그대로.</li>
+    <li><b class="q">구 대항 틀(주운 곳의 구, 밝힌 칸 비율, 구단주, 1·2·3위 덤·현판·투표)은 이대로 두고 발표엔 로드맵 한 줄?</b> 권장: 예. 발표자료는 말씀하실 때까지 손대지 않음.</li>
+  </ol>
+</section>
+
+<section id="s11">
+  <h2><span class="n">11</span>출처</h2>
+  <p class="mini">리서치와 반박 담당이 원문에서 인용 문장을 직접 확인한 것만 남김. 보관함(docs/18)에 아직 없는 것은 발표에 쓰기 전에 보관함 절차를 거침. 원문을 열지 못한 것(교촌, 호텔신라 등)과 보관함 인용 ✗(S97)은 뺌.</p>
+  <ul class="src">
+    <li>제출 기획안 기업 상품: <code>form/build_form.py</code> 470·481줄</li>
+    <li>카카오페이 LONG RUN 단계식 기부(2026.10.20.): <a href="https://biz.sbs.co.kr/amp/article/20000340941">biz.sbs.co.kr</a></li>
+    <li>광진구 희망온돌, 광진복지재단 배분(2025.12.1.): <a href="https://m.go.seoul.co.kr/news/2025/12/01/20251201500225">서울신문</a> / 2026~27 모금(2026.11.25., 영어 번역판이라 보관은 한국어 원문으로): <a href="https://mbiz.heraldcorp.com/article/10949023">헤럴드</a></li>
+    <li>희망온돌 25개 자치구, 지역 성금은 그 지역에(2020.11.16.): <a href="https://news.seoul.go.kr/welfare/archives/tag/%ed%9d%ac%eb%a7%9d%ec%98%a8%eb%8f%8c">서울시</a> / 노원구 2027 희망온돌(2026.11.17.): <a href="https://news.tf.co.kr/read/life/2390058.htm">더팩트</a> / 강동구(2025.11.24.): <a href="https://www.gangdong.go.kr/web/newportal/bbs/b_068/153933">강동구</a></li>
+    <li>광진복지재단이 기부금품 배분 기능을 넘겨받음(2019.11.20.): <a href="https://m.go.seoul.co.kr/news/2019/11/20/20191120014006">서울신문</a> / 2026 여름 나눔(2026.7.8.): <a href="https://www.heraldk.com/article/2026070822513802055">헤럴드</a></li>
+    <li>사랑의열매 기업 직접 기부 안내: <a href="https://www.chest.or.kr/ct/entcntrb/initSoctycntrbdntncntr.do">chest.or.kr</a> / 지정 기부 설명(2021.9.14.): <a href="https://futurechosun.com/archives/58938">더나은미래</a></li>
+    <li>경동제약 걸음 기부, 모금회 경유(2022.12.5.): <a href="https://m.dailypharm.com/user/news/33643">데일리팜</a></li>
+    <li>손목닥터9988: 300만 명 기념 걷기(2026.11.2.) <a href="https://mediahub.seoul.go.kr/archives/2019913">미디어허브</a>, 200만 명 기념(2025.6.2.) <a href="https://mediahub.seoul.go.kr/archives/2014664">미디어허브</a>, 지역 커뮤니티 11개 구(2026.9.15.) <a href="https://mediahub.seoul.go.kr/archives/2019388">미디어허브</a>, 자치구별 500~2,000포인트(시민기자, 2026.9.21.) <a href="https://mediahub.seoul.go.kr/archives/2019399">미디어허브</a></li>
+    <li>유진그룹 × 빅워크(2026.10.1.): <a href="https://news.mtn.co.kr/news-detail/2026100109101792080">MTN</a> / 유한양행 플로깅(2024.6.19.): <a href="https://m.dailypharm.com/user/news/15953">데일리팜</a> / IBK 걸음 기부(2026.12.1.): <a href="https://sateconomy.co.kr/news/view/1065594340615009">토요경제</a></li>
+    <li>대우건설 계획(2025.4.22.): <a href="https://www.hankyung.com/article/202504226890i">한국경제</a> / 결과(2025.6.5.): <a href="https://www.smarttoday.co.kr/ko-kr/articles/82587">스마트투데이</a></li>
+    <li>서울시자원봉사센터 '모아'(2024.10.22.): <a href="https://futurechosun.com/archives/104156">더나은미래</a></li>
+    <li>도시청결도 시민평가제(2019): <a href="https://news.seoul.go.kr/env/?p=503858">서울시</a> / 2003 깨끗한 서울가꾸기 평가: <a href="https://mediahub.seoul.go.kr/archives/139851">미디어허브</a> / 줍깅 주간 조례(시민기자, 2024.10.7.): <a href="https://mediahub.seoul.go.kr/archives/2012357">미디어허브</a></li>
+    <li>달빛야장 25개 자치구 확대(2026.9.14., S29 본문): <a href="https://www.newdaily.co.kr/site/data/html/2026/09/14/2026091400348.html">뉴데일리</a></li>
+    <li>도깨비방망이 설화: <a href="https://encykorea.aks.ac.kr/Article/E0015530">한국민족문화대백과</a> / 도깨비와 씨름: <a href="https://encykorea.aks.ac.kr/Article/E0015527">한국민족문화대백과</a></li>
+    <li>건국대학교병원 광진구 쌀 기부(2026.1.27.): <a href="https://www.heraldk.com/article/2026012700540111683">헤럴드</a></li>
+    <li>보관함에 이미 있는 것: S74(BAT→와이퍼스 1,000만 원), S77(사회공헌 지출 평균 약 166억 원), S83(담배 후원은 회사 이름만), S86(그린워싱 지적), S27·S29·S30</li>
+    <li>기부금품 모집 1천만 원 이상 등록 의무(서울시 안내, 줍파민이 돈을 만지지 않는 이유): <a href="https://news.seoul.go.kr/gov/archives/111984">서울시</a></li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>

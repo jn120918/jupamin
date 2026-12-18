@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>본가 방 — 화면 시안 (2026.12.18.)</title>
+<!-- 시안 전용. 그림은 앱 public 폴더를 그대로 쓴다(../app/public). 글꼴은 http 서버로 열 때만 앱 글꼴이 들어간다(file:// 은 기본 글꼴). -->
+<style>
+  @font-face { font-family:"Pretendard"; src:url("../app/src/fonts/PretendardVariable.woff2") format("woff2"); font-weight:100 900; }
+  @font-face { font-family:"Paperlogy"; src:url("../app/src/fonts/Paperlogy-8ExtraBold.woff") format("woff"); font-weight:800; }
+  @font-face { font-family:"WantedNum"; src:url("../app/src/fonts/WantedSans-ExtraBlack.sub.woff") format("woff"); font-weight:900; }
+  :root {
+    --ink:#0f1522; --ink2:#1a2333; --ink3:#26324a; --nline:#34405c; --on:#eef2f6; --on2:#b4bccb; --on3:#8791a4;
+    --lime:#d2f54a; --lime-d:#45700a; --coral:#ff6b45; --paper:#f2f3ee; --line:#d5d8ce; --text:#141a26; --muted:#5e6676;
+    --han:#efe3c8; --hink:#2b1d10; --hred:#b3261e; --gold:#f2c14e;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#dfe1e6; font-family:"Pretendard","Malgun Gothic",sans-serif; color:var(--text); }
+  .head { font-family:"Paperlogy","Pretendard",sans-serif; font-weight:800; }
+  .num { font-family:"WantedNum","Pretendard",sans-serif; font-weight:900; }
+  .page-title { text-align:center; padding:26px 20px 0; }
+  .page-title h1 { margin:0; font-size:26px; letter-spacing:-0.4px; }
+  .page-title p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+  .board { display:flex; flex-wrap:wrap; gap:30px; padding:26px 26px 60px; justify-content:center; align-items:flex-start; }
+  .shot { width:406px; }
+  .shot.wide { width:736px; }
+  .cap { margin:0 0 10px; font-size:16px; font-weight:800; }
+  .cap small { display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.5; }
+  .note { margin:10px 2px 0; font-size:12.5px; color:var(--muted); line-height:1.55; }
+  .phone { width:406px; height:860px; border:8px solid #0b0e15; border-radius:38px; overflow:hidden; position:relative; background:var(--ink); color:var(--on); box-shadow:0 22px 44px -22px rgba(15,21,34,.7); }
+  .demo { position:absolute; left:50%; transform:translateX(-50%); top:5px; z-index:30; font-size:10.5px; font-weight:700; color:var(--on3); background:rgba(15,21,34,.7); padding:2px 7px; border-radius:6px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; padding:20px 18px 0; position:relative; z-index:3; }
+  .brandmark { display:flex; align-items:center; gap:8px; font-size:21px; font-weight:900; letter-spacing:-0.5px; }
+  .brandmark i { width:11px; height:11px; border-radius:50%; background:var(--lime); box-shadow:0 0 10px var(--lime); }
+  .crewchip { border:1.5px solid var(--nline); border-radius:99px; padding:5px 13px; font-size:13.5px; font-weight:800; color:var(--on); background:rgba(15,21,34,.55); }
+  .nav { position:absolute; left:0; right:0; bottom:0; height:72px; background:#121827; border-top:1px solid var(--nline); display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:12.5px; font-weight:700; color:var(--on3); padding-top:12px; }
+  .nav svg { display:block; width:25px; height:25px; margin:0 auto 4px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .nav .on { color:var(--lime); }
+  .kk { object-fit:contain; display:block; }
+  .gray { filter:grayscale(1) brightness(.92) contrast(1.05); }
+  .sil { filter:brightness(0) invert(.32); opacity:.55; }
+
+  /* 호패: 깨비가 찬 나무 명패 — 본가(브랜드) 이름을 세로로 */
+  .hopae { position:absolute; width:30px; height:66px; border-radius:13px 13px 5px 5px; border:1.5px solid #5b3d1c;
+           background:linear-gradient(165deg,#f1d79f 0%,#d6aa64 55%,#b5823f 100%); box-shadow:0 4px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.45);
+           display:flex; flex-direction:column; align-items:center; padding-top:13px; transform:rotate(-8deg); z-index:4; }
+  .hopae::before { content:""; position:absolute; top:5px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#3d2810; }
+  .hopae::after { content:""; position:absolute; top:-18px; left:50%; width:2.5px; height:22px; margin-left:-1px; background:#c8302a; border-radius:2px; }
+  .hopae span { writing-mode:vertical-rl; text-orientation:upright; font-family:"Paperlogy","Pretendard",sans-serif; font-weight:800; font-size:11px; letter-spacing:-1px; color:#3a240e; }
+  .hopae.sm { width:21px; height:48px; border-radius:8px 8px 3px 3px; padding-top:9px; border-width:1px; }
+  .hopae.sm::before { top:3px; width:4px; height:4px; margin-left:-2px; }
+  .hopae.sm::after { top:-10px; height:12px; width:1.5px; }
+  .hopae.sm span { font-size:8.5px; letter-spacing:-0.8px; }
+  .hopae.lg { width:40px; height:96px; border-radius:16px 16px 6px 6px; padding-top:18px; }
+  .hopae.lg::before { top:7px; width:8px; height:8px; margin-left:-4px; }
+  .hopae.lg::after { top:-24px; height:28px; width:3px; }
+  .hopae.lg span { font-size:15px; letter-spacing:-1px; }
+  .glowhp { box-shadow:0 0 0 2px rgba(242,193,78,.55), 0 0 18px 4px rgba(242,193,78,.55), 0 4px 8px rgba(0,0,0,.4); }
+
+  /* ① 수배서 */
+  .mapbg { position:absolute; inset:0; background:radial-gradient(circle at 30% 18%, rgba(210,245,74,.18), transparent 32%), radial-gradient(circle at 75% 10%, rgba(255,107,69,.22), transparent 30%), #131a2a; }
+  .mapbg::after { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(52,64,92,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(52,64,92,.5) 1px, transparent 1px); background-size:34px 34px; opacity:.5; }
+  .sheet { position:absolute; left:0; right:0; top:64px; bottom:0; background:var(--han) url("../app/public/wanted/hanji.webp") center/cover; color:var(--hink); border-radius:26px 26px 0 0; padding:10px 0 0; z-index:2; box-shadow:0 -10px 24px rgba(0,0,0,.35); }
+  .grip { width:44px; height:5px; border-radius:9px; background:rgba(43,29,16,.3); margin:0 auto 9px; }
+  .poster { position:relative; margin:0 12px; border:2.5px solid rgba(179,38,30,.75); border-radius:14px; padding:12px 14px 14px; }
+  .poster::before { content:""; position:absolute; inset:5px; border:1px solid rgba(179,38,30,.4); border-radius:10px; pointer-events:none; }
+  .bang { display:flex; align-items:center; justify-content:center; gap:7px; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--hred); }
+  .bang i { font-style:normal; display:grid; place-items:center; width:25px; height:25px; border-radius:6px; background:var(--hred); color:#f6ead0; font-size:14px; letter-spacing:0; }
+  .wtitle { margin:4px 0 0; text-align:center; font-size:34px; letter-spacing:.14em; line-height:1; }
+  .wroad { margin:7px 0 0; text-align:center; font-size:15px; font-weight:800; }
+  .merch { display:flex; align-items:center; gap:10px; margin-top:8px; padding:7px 10px; border-radius:12px; background:rgba(255,250,240,.55); border:1px solid rgba(43,29,16,.18); }
+  .merch img { width:54px; height:54px; }
+  .merch p { margin:0; font-size:13px; font-weight:800; line-height:1.4; }
+  .merch p span { display:block; font-size:11.5px; font-weight:600; opacity:.65; }
+  .bonga { position:relative; margin-top:12px; border:2px dashed rgba(179,38,30,.7); border-radius:12px; padding:11px 10px 10px; background:rgba(255,250,240,.38); }
+  .bonga .new { position:absolute; top:-11px; right:12px; background:var(--hred); color:#fff7e6; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; }
+  .bonga h3 { margin:0; text-align:center; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--hred); }
+  .bonga h3 i { font-style:normal; display:inline-grid; place-items:center; width:22px; height:22px; margin-right:6px; border-radius:5px; background:var(--hred); color:#f6ead0; font-size:11px; letter-spacing:0; vertical-align:1px; }
+  .bonga .ask { margin:6px 0 9px; text-align:center; font-size:16px; line-height:1.3; }
+  .bon { display:grid; grid-template-columns:78px 1fr auto; gap:8px; align-items:center; padding:7px 0; border-top:1px solid rgba(43,29,16,.22); }
+  .bon .logo { height:36px; border-radius:8px; background:#fffdf7; border:1px solid rgba(43,29,16,.2); display:grid; place-items:center; padding:4px 6px; }
+  .bon .logo img { max-width:100%; max-height:22px; }
+  .bon .logo.joint { background:var(--hred); color:#f6ead0; font-size:11px; font-weight:800; line-height:1.15; text-align:center; border:0; }
+  .bon .mid b { display:block; font-size:13.5px; }
+  .bon .kids { display:flex; align-items:center; gap:2px; margin-top:2px; }
+  .bon .kids img { width:24px; height:24px; }
+  .bon .kids em { font-style:normal; font-size:11px; font-weight:700; opacity:.7; margin-left:3px; }
+  .bon .rew { text-align:right; }
+  .bon .rew b { display:block; font-size:17px; color:var(--hred); }
+  .bon .rew span { font-size:10.5px; font-weight:700; opacity:.7; }
+  .chest { width:62px; height:5px; border-radius:9px; background:rgba(43,29,16,.18); margin:3px 0 0 auto; overflow:hidden; }
+  .chest i { display:block; height:100%; background:#c98a1b; }
+  .bonfoot { margin:8px 0 0; text-align:center; font-size:12.5px; font-weight:800; line-height:1.45; }
+  .bonfoot span { display:block; font-size:11px; font-weight:600; opacity:.6; }
+  .wfoot { position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:1.25fr 1fr; gap:8px; padding:10px 12px 14px; border-top:1px solid rgba(43,29,16,.2); background:rgba(239,227,200,.92); }
+  .wfoot b { height:46px; display:grid; place-items:center; border-radius:13px; font-size:15px; }
+  .wfoot .go { background:var(--hred); color:#fff7e6; }
+  .wfoot .cp { border:2px solid var(--hink); }
+
+  /* ② 잡은 직후 */
+  .street { position:absolute; left:0; right:0; top:0; height:520px; background:url("../app/public/alleys/street-0.webp") center 72%/cover; }
+  .street::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(15,21,34,.25), rgba(15,21,34,.1) 45%, rgba(15,21,34,.85)); }
+  .catch { position:absolute; left:50%; top:268px; width:190px; height:190px; margin-left:-95px; z-index:3; }
+  .catch .kk { width:100%; height:100%; filter:grayscale(1) brightness(.95) drop-shadow(0 0 26px rgba(210,245,74,.45)); }
+  .panel { position:absolute; left:0; right:0; top:440px; bottom:72px; background:linear-gradient(180deg,#1d2638,#151c2b); border-radius:28px 28px 0 0; padding:44px 18px 0; text-align:center; z-index:2; }
+  .got { margin:0; color:var(--lime); font-size:15px; font-weight:800; }
+  .itemname { margin:4px 0 0; font-size:34px; letter-spacing:-0.5px; }
+  .chips { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:11px; }
+  .chip { border:1.5px solid var(--nline); border-radius:99px; padding:4px 11px; font-size:13px; font-weight:800; }
+  .chip.l { background:var(--lime); color:var(--ink); border-color:var(--lime); }
+  .chip.g { border-color:var(--gold); color:var(--gold); display:flex; align-items:center; gap:5px; }
+  .chip.g s { text-decoration:none; display:inline-block; width:8px; height:15px; border-radius:4px 4px 2px 2px; background:linear-gradient(165deg,#f1d79f,#b5823f); border:1px solid #5b3d1c; }
+  .hint { margin:9px 0 0; color:var(--on2); font-size:13.5px; }
+  .hint b { color:var(--gold); }
+  .need { display:flex; align-items:center; gap:12px; margin-top:12px; text-align:left; padding:11px 14px; border-radius:16px; background:#3a2530; }
+  .need .qr { width:30px; height:30px; border:3px dotted var(--coral); border-radius:6px; flex:none; }
+  .need p { margin:0; font-size:14.5px; font-weight:800; line-height:1.35; flex:1; }
+  .need p span { display:block; font-size:12.5px; font-weight:600; color:var(--on2); }
+  .need .n { font-size:30px; color:var(--coral); }
+  .btns { display:grid; grid-template-columns:1.6fr 1fr; gap:9px; margin-top:12px; }
+  .btns b { height:50px; display:grid; place-items:center; border-radius:15px; font-size:16px; }
+  .btns .p { background:var(--lime); color:var(--ink); }
+  .btns .s { border:1.5px solid var(--nline); }
+
+  /* ③ 수거함 */
+  .binwrap { padding:16px 16px 0; text-align:center; }
+  .binchip { display:inline-block; border:1.5px solid var(--nline); border-radius:99px; padding:4px 13px; font-size:12.5px; font-weight:800; color:var(--on2); }
+  .done { margin:8px 0 0; color:var(--lime); font-size:40px; letter-spacing:-1px; line-height:1.05; }
+  .guide { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; }
+  .guide img { width:66px; height:78px; }
+  .bubble { background:#fff; color:var(--text); border-radius:16px; padding:9px 14px; text-align:left; font-size:15px; font-weight:800; line-height:1.35; }
+  .bubble span { display:block; font-size:12.5px; font-weight:700; color:var(--muted); }
+  .bubble b { color:#b0680a; }
+  .list { margin-top:12px; border:1.5px solid var(--nline); border-radius:20px; background:linear-gradient(180deg,#1a2233,#141b29); padding:6px 14px; text-align:left; }
+  .row { display:grid; grid-template-columns:66px 1fr auto; gap:11px; align-items:center; padding:9px 0; }
+  .row + .row { border-top:1px solid rgba(52,64,92,.6); }
+  .thumb { position:relative; width:66px; height:66px; border:2px solid var(--lime); border-radius:15px; background:#344027; }
+  .thumb .kk { width:100%; height:100%; padding:4px; }
+  .thumb .hopae { right:-7px; bottom:-6px; }
+  .row .t small { display:block; font-size:12px; font-weight:700; color:var(--on2); }
+  .row .t small em { font-style:normal; color:var(--gold); }
+  .row .t b { display:block; font-size:19px; letter-spacing:-0.3px; margin-top:1px; }
+  .row .p { text-align:right; }
+  .row .p b { display:block; font-size:23px; color:var(--lime); }
+  .row .p span { font-size:11.5px; font-weight:700; color:var(--on2); }
+  .row .p span em { font-style:normal; color:var(--gold); }
+  .sum { display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(52,64,92,.6); padding:10px 0 6px; font-weight:800; color:var(--on2); }
+  .sum b { font-size:27px; color:var(--lime); }
+  .home { position:relative; margin-top:12px; border-radius:18px; padding:12px 14px; background:linear-gradient(135deg,#3a2f17,#2a2416); border:1.5px solid rgba(242,193,78,.55); text-align:left; }
+  .home h4 { margin:0; font-size:15.5px; color:var(--gold); }
+  .home p { margin:4px 0 0; font-size:12.5px; color:var(--on2); line-height:1.45; }
+  .home .seals { display:flex; gap:8px; margin-top:8px; }
+  .home .seal { display:flex; align-items:center; gap:7px; padding:5px 9px 5px 5px; border-radius:10px; background:#fffdf7; color:var(--text); font-size:12px; font-weight:800; }
+  .home .seal span { display:grid; place-items:center; width:40px; height:24px; }
+  .home .seal img { max-width:40px; max-height:16px; }
+  .home .stamp { position:absolute; right:10px; top:-20px; width:58px; height:58px; transform:rotate(-12deg); opacity:.9; mix-blend-mode:screen; }
+  .cellbar { margin-top:12px; border-radius:16px; background:#171e2d; padding:11px 14px; text-align:left; }
+  .cellbar p { margin:0; display:flex; justify-content:space-between; font-size:13.5px; font-weight:800; color:var(--on2); }
+  .cellbar p b { color:var(--on); }
+  .cellbar div { height:7px; border-radius:9px; background:#2c3447; margin-top:8px; overflow:hidden; }
+  .cellbar div i { display:block; width:4%; height:100%; background:var(--lime); }
+  .bigbtn { margin-top:12px; height:52px; border-radius:16px; background:var(--lime); color:var(--ink); display:grid; place-items:center; font-size:16.5px; font-weight:900; }
+
+  /* ④ 도감 족보 */
+  .dexhead { display:flex; align-items:center; justify-content:space-between; padding:16px 18px 0; }
+  .dexhead h2 { margin:0; font-size:28px; }
+  .tabs { display:flex; gap:8px; padding:12px 18px 0; }
+  .tab { padding:7px 14px; border-radius:99px; font-size:13.5px; font-weight:800; border:1.5px solid var(--nline); color:var(--on2); }
+  .tab.on { background:var(--gold); color:#2a1d05; border-color:var(--gold); }
+  .fam { margin:14px 16px 0; border-radius:20px; border:1.5px solid rgba(242,193,78,.6); background:linear-gradient(180deg,#252012,#171b27 60%); padding:14px; }
+  .famtop { display:flex; align-items:center; gap:10px; }
+  .famtop .logo { width:86px; height:34px; border-radius:9px; background:#fffdf7; display:grid; place-items:center; padding:3px 8px; }
+  .famtop .logo img { max-width:100%; max-height:22px; }
+  .famtop h3 { margin:0; font-size:17px; flex:1; line-height:1.25; }
+  .famtop h3 span { display:block; font-size:11.5px; font-weight:700; color:var(--on3); }
+  .famtop .cnt { font-size:30px; color:var(--gold); }
+  .famtop .cnt small { font-size:15px; color:var(--on3); }
+  .fambar { height:7px; border-radius:9px; background:#2c3447; margin:10px 0 0; overflow:hidden; }
+  .fambar i { display:block; width:60%; height:100%; background:var(--gold); }
+  .slots { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:12px; }
+  .slot { position:relative; height:96px; border-radius:13px; background:#222a3b; border:1.5px solid #39445e; text-align:center; padding-top:6px; }
+  .slot.got { border-color:rgba(242,193,78,.75); background:#2c2a1f; }
+  .slot .kk { width:52px; height:52px; margin:0 auto; }
+  .slot p { margin:4px 0 0; font-size:10.5px; font-weight:800; color:var(--on2); line-height:1.2; }
+  .slot .hopae { right:3px; top:30px; }
+  .slot.off { border-style:dashed; }
+  .famrew { margin:11px 0 0; font-size:12.5px; font-weight:700; color:var(--on2); }
+  .famrew b { color:var(--gold); }
+  .back { margin:14px 16px 0; border-radius:20px; padding:14px; background:var(--han) url("../app/public/wanted/hanji.webp") center/cover; color:var(--hink); display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center; }
+  .back .kk { width:92px; height:92px; }
+  .back .say { position:relative; background:#fbf4e4; border:2px solid var(--hink); border-radius:14px; padding:9px 11px; font-size:14px; font-weight:800; line-height:1.4; }
+  .back .say::before { content:""; position:absolute; left:-8px; top:22px; width:12px; height:12px; background:#fbf4e4; border-left:2px solid var(--hink); border-bottom:2px solid var(--hink); transform:rotate(45deg); }
+  .back small { grid-column:1 / -1; font-size:11.5px; font-weight:700; opacity:.65; margin-top:-2px; }
+  .backlabel { margin:14px 18px 0; font-size:12.5px; font-weight:800; color:var(--on3); letter-spacing:.06em; }
+  .fam2 { margin:10px 16px 0; border-radius:18px; border:1.5px solid #39445e; background:#1a2131; padding:11px 14px; display:flex; align-items:center; gap:10px; }
+  .fam2 .logo { width:86px; height:30px; border-radius:8px; background:#fffdf7; display:grid; place-items:center; padding:3px 8px; }
+  .fam2 .logo img { max-width:100%; max-height:18px; }
+  .fam2 b { flex:1; font-size:14.5px; }
+  .fam2 span { font-size:20px; color:var(--on2); }
+
+  /* ⑤ 기업 리포트 — 담백하게 */
+  .desk { width:736px; min-height:700px; padding-bottom:30px; border-radius:16px; overflow:hidden; background:#fff; border:1px solid #c9ccd4; box-shadow:0 22px 44px -22px rgba(15,21,34,.55); position:relative; }
+  .chrome { height:34px; background:#eceef2; border-bottom:1px solid #d6d9df; display:flex; align-items:center; gap:7px; padding:0 14px; }
+  .chrome i { width:11px; height:11px; border-radius:50%; background:#c9ccd4; }
+  .chrome span { margin-left:12px; font-size:12px; color:var(--muted); background:#fff; border-radius:7px; padding:3px 12px; }
+  .rep { padding:18px 26px; }
+  .reptop { display:flex; align-items:center; gap:14px; }
+  .reptop .logo { width:120px; height:42px; border:1px solid var(--line); border-radius:10px; display:grid; place-items:center; padding:5px 10px; }
+  .reptop .logo img { max-width:100%; max-height:28px; }
+  .reptop h2 { margin:0; font-size:21px; letter-spacing:-0.3px; }
+  .reptop h2 span { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-top:2px; }
+  .reptabs { display:flex; gap:18px; margin-top:14px; border-bottom:1px solid var(--line); font-size:14px; font-weight:700; color:var(--muted); }
+  .reptabs b { padding:0 0 9px; }
+  .reptabs b.on { color:var(--text); border-bottom:2.5px solid var(--text); }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fafbf7; }
+  .kpi p { margin:0; font-size:12px; font-weight:700; color:var(--muted); }
+  .kpi b { display:block; margin-top:4px; font-size:25px; letter-spacing:-0.5px; }
+  .kpi b small { font-size:13px; font-weight:700; }
+  .kpi span { display:block; margin-top:3px; font-size:11.5px; color:var(--muted); line-height:1.4; }
+  .blk { margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .blk h4 { margin:0 0 8px; font-size:14px; }
+  .budget { height:10px; border-radius:9px; background:#e6e8e1; overflow:hidden; }
+  .budget i { display:block; width:64%; height:100%; background:var(--lime-d); }
+  .bline { display:flex; justify-content:space-between; margin-top:6px; font-size:12.5px; color:var(--muted); }
+  .bill { display:grid; grid-template-columns:repeat(5,auto); gap:4px 12px; margin-top:10px; font-size:12.5px; align-items:baseline; }
+  .bill span { color:var(--muted); }
+  .bill b { font-size:14px; }
+  .bill .tot { font-size:16px; color:var(--text); }
+  table.claims { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.claims th { text-align:left; font-weight:700; color:var(--muted); border-bottom:1px solid var(--line); padding:6px 6px; background:#f6f7f3; }
+  table.claims td { border-bottom:1px solid #eceee8; padding:7px 6px; }
+  table.claims td.ph { color:var(--muted); }
+  .blur { display:inline-block; width:34px; height:24px; border-radius:5px; background:linear-gradient(135deg,#8b8f97,#c4c7cc); filter:blur(.6px); vertical-align:middle; }
+  .repfoot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--muted); }
+  .repfoot b { border:1px solid var(--line); border-radius:9px; padding:6px 12px; color:var(--text); font-size:12.5px; margin-left:6px; }
+  .demo2 { position:absolute; right:14px; bottom:10px; font-size:11px; font-weight:700; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1 class="head">본가 방 — 화면 시안</h1>
+  <p>브랜드 현상금(자사 쓰레기 회수 후원)을 줍깨비 세계관에 녹인 화면 예시 · 숫자는 가정 · 로고는 예시이며 실제 제휴 아님</p>
+</div>
+
+<div class="board">
+
+  <!-- ① 수배서 -->
+  <div class="shot" id="s1">
+    <p class="cap">① 골목 수배서에 '본가 방'이 붙는다<small>상인이 붙인 방 아래에, 깨비의 본가(만든 회사)가 붙인 방. 집안마다 사례금과 남은 궤짝</small></p>
+    <div class="phone">
+      <div class="mapbg"></div>
+      <div class="sheet">
+        <div class="grip"></div>
+        <div class="poster">
+          <p class="bang"><i>榜</i>골목 상인들이 붙인 방</p>
+          <h2 class="wtitle head">현상수배</h2>
+          <p class="wroad">아차산로33길에 줍깨비 출몰!</p>
+          <div class="merch">
+            <img class="kk" src="../app/public/wanted/shadow.webp" alt="">
+            <p>“우리 골목 손님 쫓는 깨비를 잡아 주시오!”<span>아차산로33길 상인 일동 · 현상금 10~20점</span></p>
+          </div>
+
+          <div class="bonga">
+            <span class="new">NEW</span>
+            <h3><i>本家</i>본가에서 붙인 방</h3>
+            <p class="ask head">“길 잃은 우리 집 깨비를 데려와 주시오!”</p>
+
+            <div class="bon">
+              <div class="logo"><img src="../app/public/partners/coca-cola.svg" alt="한국코카콜라"></div>
+              <div class="mid"><b>한국코카콜라</b>
+                <span class="kids"><img class="kk" src="../app/public/kkaebi/can_soda.webp" alt=""><img class="kk" src="../app/public/kkaebi/pet_soda.webp" alt=""><img class="kk" src="../app/public/kkaebi/can_coffee.webp" alt=""><em>외 2</em></span></div>
+              <div class="rew"><b class="num">+15P</b><span>사례금 궤짝 72%</span><div class="chest"><i style="width:72%"></i></div></div>
+            </div>
+            <div class="bon">
+              <div class="logo"><img src="../app/public/partners/ob.svg" alt="오비맥주"></div>
+              <div class="mid"><b>오비맥주</b>
+                <span class="kids"><img class="kk" src="../app/public/kkaebi/can_beer.webp" alt=""><img class="kk" src="../app/public/kkaebi/bottle_beer.webp" alt=""></span></div>
+              <div class="rew"><b class="num">+15P</b><span>사례금 궤짝 54%</span><div class="chest"><i style="width:54%"></i></div></div>
+            </div>
+            <div class="bon">
+              <div class="logo"><img src="../app/public/partners/lotte-chilsung.svg" alt="롯데칠성음료"></div>
+              <div class="mid"><b>롯데칠성음료</b>
+                <span class="kids"><img class="kk" src="../app/public/kkaebi/can_soda.webp" alt=""><img class="kk" src="../app/public/kkaebi/pet_water.webp" alt=""><img class="kk" src="../app/public/kkaebi/can_coffee.webp" alt=""></span></div>
+              <div class="rew"><b class="num">+10P</b><span>사례금 궤짝 90%</span><div class="chest"><i style="width:90%"></i></div></div>
+            </div>
+            <div class="bon">
+              <div class="logo joint">담배 3사<br>공동 방</div>
+              <div class="mid"><b>KT&amp;G, 한국필립모리스, BAT로스만스</b>
+                <span class="kids"><img class="kk" src="../app/public/kkaebi/cigarette_butt.webp" alt=""><em>호패 없는 꽁깨비</em></span></div>
+              <div class="rew"><b class="num">+5P</b><span>사례금 궤짝 88%</span><div class="chest"><i style="width:88%"></i></div></div>
+            </div>
+            <p class="bonfoot">호패로 본가를 알아보고, 봉인하면 본가로 귀가!<span>사례금도 골목 가게 쿠폰으로 써요</span></p>
+          </div>
+        </div>
+        <div class="wfoot"><b class="go">출동!</b><b class="cp">쿠폰 보기</b></div>
+      </div>
+    </div>
+    <p class="note">담배는 공동 방에 회사 이름만 올린다(행사 후원 때 후원자 명칭 외 제품광고 금지, S83). 궤짝이 비면 그 집안 방은 내려간다(예산 상한).</p>
+  </div>
+
+  <!-- ② 잡은 직후 -->
+  <div class="shot" id="s2">
+    <p class="cap">② 잡은 깨비가 '호패'를 차고 있다<small>AI가 브랜드를 읽으면 = 호패 확인. 깨비는 아직 흑백, 호패만 반짝</small></p>
+    <div class="phone">
+      <div class="street"></div>
+      <div class="topbar"><span class="brandmark"><i></i>줍파민</span><span class="crewchip">반딧불탐험대 82</span></div>
+      <div class="catch">
+        <img class="kk" src="../app/public/kkaebi/can_soda.webp" alt="톡깨비">
+        <div class="hopae lg glowhp" style="right:6px; bottom:22px;"><span>코카콜라</span></div>
+      </div>
+      <div class="panel">
+        <p class="got">코카콜라 집 톡깨비를 잡았다!</p>
+        <h2 class="itemname head">탄산음료 캔</h2>
+        <div class="chips">
+          <span class="chip">알루미늄</span><span class="chip l">+10P</span><span class="chip g"><s></s>사례금 +15P</span><span class="chip num">AI 91%</span>
+        </div>
+        <p class="hint"><b>호패 확인!</b> 수거함에 넣으면 본가로 귀가해요</p>
+        <div class="need"><span class="qr"></span><p>수거함에 넣어야 점수!<span>사례금도 수거함에 넣을 때 들어와요</span></p><b class="n num">1</b></div>
+        <div class="btns"><b class="p">또 찍기</b><b class="s">도감 보기</b></div>
+      </div>
+      <span class="demo">예시 화면</span>
+      <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>반딧불 맵</span><span class="on"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>줍기 촬영</span><span><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>도감</span><span><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>쿠폰</span></div>
+    </div>
+    <p class="note">호패가 흐리면(브랜드 확신 0.8 미만) 도깨비 대장이 “호패가 흐려서 집을 모르겠어!”라고 하고, 사례금 없이 기본 점수만 준다. 기업 청구에서도 빠진다.</p>
+  </div>
+
+  <!-- ③ 수거함: 본가로 귀가 -->
+  <div class="shot" id="s3">
+    <p class="cap">③ 수거함에 봉인하면 '본가로 귀가'<small>뚝딱! 정화와 함께 호패 찬 깨비는 본가로. 이때 사례금이 확정되고 기업 청구 1건이 된다</small></p>
+    <div class="phone">
+      <div class="binwrap">
+        <span class="binchip">수거함 B02 · 아차산로33길</span>
+        <h2 class="done head">3개 수집 완료!</h2>
+        <div class="guide">
+          <img class="kk" src="../app/public/kkaebi/guide_kkaebi.webp" alt="도깨비 대장">
+          <div class="bubble">깨끗해져라, 뚝딱!<span><b>2마리는 본가로 귀가!</b> 사례금 +30P</span></div>
+        </div>
+        <div class="list">
+          <div class="row">
+            <div class="thumb"><img class="kk" src="../app/public/kkaebi/can_soda.webp" alt=""><div class="hopae sm"><span>코카콜라</span></div></div>
+            <div class="t"><small>탄산음료 캔 · <em>본가 한국코카콜라</em></small><b class="head">톡깨비</b></div>
+            <div class="p"><b class="num">+25P</b><span><em>사례 +15</em></span></div>
+          </div>
+          <div class="row">
+            <div class="thumb"><img class="kk" src="../app/public/kkaebi/can_beer.webp" alt=""><div class="hopae sm"><span>카스</span></div></div>
+            <div class="t"><small>맥주 캔 · <em>본가 오비맥주</em></small><b class="head">캔깨비</b></div>
+            <div class="p"><b class="num">+25P</b><span><em>사례 +15</em></span></div>
+          </div>
+          <div class="row">
+            <div class="thumb"><img class="kk" src="../app/public/kkaebi/cup_plastic.webp" alt=""></div>
+            <div class="t"><small>플라스틱 컵 · 호패 없음</small><b class="head">컵깨비</b></div>
+            <div class="p"><b class="num">+10P</b><span>기본</span></div>
+          </div>
+          <div class="sum"><span>합계</span><b class="num">+60P</b></div>
+        </div>
+        <div class="home">
+          <img class="stamp" src="../app/public/wanted/seal.webp" alt="">
+          <h4>본가로 돌려보냈어요</h4>
+          <p>본가에서 다시 캔으로 태어나요. 사례금은 골목 가게 쿠폰으로!</p>
+          <div class="seals">
+            <span class="seal"><span><img src="../app/public/partners/coca-cola.svg" alt=""></span>1마리</span>
+            <span class="seal"><span><img src="../app/public/partners/ob.svg" alt=""></span>1마리</span>
+          </div>
+        </div>
+        <div class="cellbar"><p>이 칸 오늘 밤 <b class="num">3/90개</b></p><div><i></i></div></div>
+        <div class="bigbtn">반딧불 맵에서 보기</div>
+      </div>
+      <span class="demo">예시 화면</span>
+      <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>반딧불 맵</span><span class="on"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>줍기 촬영</span><span><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>도감</span><span><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>쿠폰</span></div>
+    </div>
+    <p class="note">지금 앱의 정화 화면(3개 수집 완료!, 뚝딱)에 '사례' 줄과 '본가로 돌려보냈어요' 칸만 더한다. 점수 상한(하룻밤 30마리, 다 치운 칸 0점)은 그대로.</p>
+  </div>
+
+  <!-- ④ 도감 족보 -->
+  <div class="shot" id="s4">
+    <p class="cap">④ 도감에 '본가 족보' 탭<small>4주 시즌 동안 한 집안 깨비를 다 모으면 족보 완성. 카드 뒷면엔 본가가 전하는 말</small></p>
+    <div class="phone">
+      <div class="topbar"><span class="brandmark"><i></i>줍파민</span><span class="crewchip">반딧불탐험대 82</span></div>
+      <div class="dexhead"><h2 class="head">도감</h2></div>
+      <div class="tabs"><span class="tab">품목 32칸</span><span class="tab on">본가 족보</span></div>
+      <div class="fam">
+        <div class="famtop">
+          <div class="logo"><img src="../app/public/partners/coca-cola.svg" alt="한국코카콜라"></div>
+          <h3>코카콜라 집안 족보<span>4주 시즌 · 5.29.까지</span></h3>
+          <b class="cnt num">3<small>/5</small></b>
+        </div>
+        <div class="fambar"><i></i></div>
+        <div class="slots">
+          <div class="slot got"><img class="kk" src="../app/public/kkaebi/can_soda.webp" alt=""><div class="hopae sm"><span>코카콜라</span></div><p>톡깨비</p></div>
+          <div class="slot got"><img class="kk" src="../app/public/kkaebi/pet_soda.webp" alt=""><div class="hopae sm"><span>스프라이트</span></div><p>뽀글깨비</p></div>
+          <div class="slot got"><img class="kk" src="../app/public/kkaebi/can_coffee.webp" alt=""><div class="hopae sm"><span>조지아</span></div><p>졸깨비</p></div>
+          <div class="slot off"><img class="kk sil" src="../app/public/kkaebi/energy_drink.webp" alt=""><p>???</p></div>
+          <div class="slot off"><img class="kk sil" src="../app/public/kkaebi/pet_tea.webp" alt=""><p>???</p></div>
+        </div>
+        <p class="famrew">다 모으면 <b>족보 배지 + 골목 쿠폰 2,000원</b> (코카콜라 사례금에서)</p>
+      </div>
+      <p class="backlabel">카드 뒷면 · 본가가 전하는 말</p>
+      <div class="back">
+        <img class="kk" src="../app/public/kkaebi/can_soda_2.webp" alt="톡톡대왕">
+        <div class="say">“헹궈서 캔류에 쏙 넣어 주면, 나 다시 캔으로 태어난다네!”</div>
+        <small>한국코카콜라가 전하는 말 · 예시 문구</small>
+      </div>
+      <div class="fam2"><div class="logo"><img src="../app/public/partners/ob.svg" alt="오비맥주"></div><b>오비맥주 집안 족보</b><span class="num">1/3</span></div>
+      <div class="fam2"><div class="logo"><img src="../app/public/partners/lotte-chilsung.svg" alt="롯데칠성음료"></div><b>롯데칠성음료 집안 족보</b><span class="num">0/4</span></div>
+      <span class="demo">예시 화면</span>
+      <div class="nav"><span><svg viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>반딧불 맵</span><span><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>줍기 촬영</span><span class="on"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>도감</span><span><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>쿠폰</span></div>
+    </div>
+    <p class="note">새 깨비 그림은 만들지 않는다. 지금 32마리에 호패 하나를 덧붙이고, 브랜드를 품목에 묶어 족보를 만든다. 술 브랜드 깨비의 대사는 귀가와 재활용 이야기만.</p>
+  </div>
+
+  <!-- ⑤ 기업 리포트 -->
+  <div class="shot wide" id="s5">
+    <p class="cap">⑤ 기업 화면은 담백하게: 자사 쓰레기 회수 후원 리포트<small>청년 화면의 '본가, 호패, 귀가'는 기업 화면에서 '자사 포장재 회수, 브랜드 확인, 청구'로 읽는다</small></p>
+    <div class="desk">
+      <div class="chrome"><i></i><i></i><i></i><span>jupamin.vercel.app/report/brand · 자사 쓰레기 회수 후원</span></div>
+      <div class="rep">
+        <div class="reptop">
+          <div class="logo"><img src="../app/public/partners/coca-cola.svg" alt="한국코카콜라"></div>
+          <h2>한국코카콜라 · 자사 쓰레기 회수 후원<span>건대 골목(4개 구역) · 4주 · 2027.5.1.~5.29. · 기준 기간 2주(4.17.~4.30.)</span></h2>
+        </div>
+        <div class="reptabs"><b>클린 파트너 리포트</b><b class="on">자사 쓰레기 회수 후원</b><b>청구 내역</b></div>
+        <div class="kpis">
+          <div class="kpi"><p>확인된 자사 포장재 회수</p><b>1,284<small>개</small></b><span>사진, 시각, 골목, 수거함을 1개씩 확인</span></div>
+          <div class="kpi"><p>후원 효과</p><b>2.1<small>배</small></b><span>기준 기간 대비. 같은 기간 다른 브랜드 캔은 1.3배</span></div>
+          <div class="kpi"><p>아침에 남은 자사 포장재</p><b>3.2→1.1<small>개</small></b><span>고정 지점 20곳 평균, 07시 촬영</span></div>
+          <div class="kpi"><p>참여한 청년</p><b>312<small>명</small></b><span>2주 넘게 다시 온 비율 41%</span></div>
+        </div>
+        <div class="blk">
+          <h4>사례금 예산</h4>
+          <div class="budget"><i></i></div>
+          <div class="bline"><span>60만 원 중 38.5만 원 사용(64%) · 1개당 300원(15P)</span><span>예산을 다 쓰면 자동 종료</span></div>
+          <div class="bill">
+            <span>골목 공동비(4개사 나눔)</span><span>기본 보상 나눔(쓴 만큼)</span><span>사례금</span><span>확인 수수료 20%</span><span>이번 청구</span>
+            <b>450만 원</b><b>212만 원</b><b>38.5만 원</b><b>7.7만 원</b><b class="tot">708.2만 원</b>
+          </div>
+        </div>
+        <div class="blk">
+          <h4>청구 내역 (1건 = 회수 1개)</h4>
+          <table class="claims">
+            <tr><th>찍은 시각</th><th>골목</th><th>품목</th><th>읽은 브랜드</th><th>확신</th><th>수거함</th><th>사진(흐린 사본)</th></tr>
+            <tr><td>5.16. 23:42</td><td>아차산로33길</td><td>탄산음료 캔</td><td>코카콜라</td><td>0.94</td><td>B02</td><td class="ph"><span class="blur"></span></td></tr>
+            <tr><td>5.16. 23:39</td><td>동일로22길</td><td>탄산 페트</td><td>스프라이트</td><td>0.88</td><td>B01</td><td class="ph"><span class="blur"></span></td></tr>
+            <tr><td>5.16. 22:57</td><td>능동로19길</td><td>커피 캔</td><td>조지아</td><td>0.91</td><td>B03</td><td class="ph"><span class="blur"></span></td></tr>
+          </table>
+          <div class="repfoot"><span>확신 0.8 미만 37건은 청구하지 않음 · 이의 신청 2건 처리 완료</span><span><b>CSV 내려받기</b><b>인쇄</b></span></div>
+        </div>
+      </div>
+      <span class="demo2">예시 화면 · 숫자는 가정 · 실제 제휴 아님</span>
+    </div>
+    <p class="note">기업이 보는 것은 세 가지다. 낸 돈만큼 회수가 일어났는지(1건 = 1개), 후원 때문에 늘었는지(기준 기간과 다른 브랜드 비교), 예산을 넘지 않는지(자동 종료).</p>
+  </div>
+
+</div>
+</body>
+</html>

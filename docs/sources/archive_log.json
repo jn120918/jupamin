@@ -1,7 +1,7 @@
 {
  "S01": {
   "url": "https://www.newdaily.co.kr/site/data/html/2026/09/07/2026090700195.html",
-  "archived": "2026-12-02 18:16",
+  "archived": "2026-12-19 01:18",
   "kind": "web",
   "final_url": "https://www.newdaily.co.kr/site/data/html/2026/09/07/2026090700195.html",
   "title": "100만명 떠난 여의도에 쓰레기 49톤 … \"시민의식 아직 멀었다\" | 뉴데일리",
@@ -18,14 +18,16 @@
  },
  "S25": {
   "url": "https://mediahub.seoul.go.kr/archives/2019784",
-  "archived": "2026-12-02 18:20",
+  "archived": "2026-12-18 17:15",
   "kind": "web",
   "final_url": "https://mediahub.seoul.go.kr/archives/2019784",
   "title": "6개 야장 상권에서 10% 할인! '달빛상품권' 발행 | 서울시 - 내 손안에 서울",
   "status": 200,
   "quotes": {
    "100억 원": true,
-   "10% 할인": true
+   "10% 할인": true,
+   "1인당 월 구매한도는 50만 원": true,
+   "오후 5시부터 자정": true
   },
   "files": [
    "S25.jpg",
@@ -116,14 +118,16 @@
  },
  "S07": {
   "url": "https://news.seoul.go.kr/env/archives/507323",
-  "archived": "2026-12-02 18:18",
+  "archived": "2026-12-18 20:27",
   "kind": "web",
   "final_url": "https://news.seoul.go.kr/env/archives/507323",
   "title": "서울시, 가로 쓰레기통 체계적 관리에 나선다 < 환경 | 서울특별시",
   "status": 200,
   "quotes": {
    "7,607": true,
-   "3,707": true
+   "3,707": true,
+   "가정이나 사업장에서 발생하는 쓰레기를 가로 쓰레기통에 배출하는 사례가 발생하여": true,
+   "6,940대로 늘어났으며": true
   },
   "files": [
    "S07.jpg",
@@ -199,14 +203,15 @@
  },
  "S12": {
   "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=454796",
-  "archived": "2026-12-02 18:16",
+  "archived": "2026-12-19 01:18",
   "kind": "web",
   "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=454796",
   "title": "“BTS 공연도 함께한 친환경 바람…서울시 ‘행사폐기물 제로화’ 추진” > 보도자료 | 서울특별시",
   "status": 200,
   "quotes": {
    "감량계획 수립을 의무화": true,
-   "표준 조례안": true
+   "표준 조례안": true,
+   "시는 행사폐기물 감량 실적을 자치구 성과평가와 연계하고": true
   },
   "files": [
    "S12.jpg",
@@ -460,13 +465,16 @@
  },
  "S29": {
   "url": "https://www.newdaily.co.kr/site/data/html/2026/09/14/2026091400348.html",
-  "archived": "2026-12-02 18:21",
+  "archived": "2026-12-19 01:18",
   "kind": "web",
   "final_url": "https://www.newdaily.co.kr/site/data/html/2026/09/14/2026091400348.html",
   "title": "서울시가 키우는 '야장' 상권 … 6곳 선정해 최대 20억씩 지원 | 뉴데일리",
   "status": 200,
   "quotes": {
-   "건대맛의거리": true
+   "건대맛의거리": true,
+   "2028년까지 상권당 최대 20억 원을 지원받게 된다": true,
+   "화장실·쓰레기 처리시설 등 편의·위생시설도 개선한다": true,
+   "청결 유지 등 상권별 운영수칙이 담긴다": true
   },
   "files": [
    "S29.jpg",
@@ -801,13 +809,15 @@
  },
  "S50": {
   "url": "https://mediahub.seoul.go.kr/archives/2019785",
-  "archived": "2026-12-02 18:24",
+  "archived": "2026-12-19 01:18",
   "kind": "web",
   "final_url": "https://mediahub.seoul.go.kr/archives/2019785",
   "title": "서울의 밤을 채울 새로운 즐거움 '서울 달빛야장'(ft. 달빛상품권) | 서울시 - 내 손안에 서울",
   "status": 200,
   "quotes": {
-   "달빛상품권": true
+   "달빛상품권": true,
+   "최대 20억 원 규모의 사업비를 지원하는": true,
+   "온·오프라인 홍보와 마케팅 등을 지원하는 사업이다": true
   },
   "files": [
    "S50.jpg",
@@ -1119,14 +1129,16 @@
  },
  "S70": {
   "url": "https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang",
-  "archived": "2026-12-03 11:26",
+  "archived": "2026-12-18 16:32",
   "kind": "web",
   "final_url": "https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang",
   "title": "Einwegkunststofffonds: Auszahlung erfolgt Anfang 2027 | Umweltbundesamt",
   "status": 200,
   "quotes": {
    "205 Millionen Euro": true,
-   "Jahresanfang 2027": true
+   "Jahresanfang 2027": true,
+   "zahlen seit 2024 eine Sonderabgabe": true,
+   "komplexes Punktesystem": true
   },
   "files": [
    "S70.jpg",
@@ -1388,6 +1400,928 @@
    "S73.jpg",
    "S73_quote.jpg",
    "S73.txt"
+  ]
+ },
+ "S74": {
+  "url": "https://www.ceoscoredaily.com/page/view/2024042216242912913",
+  "archived": "2026-12-18 17:16",
+  "kind": "web",
+  "final_url": "https://www.ceoscoredaily.com/page/view/2024042216242912913",
+  "title": "BAT로스만스, 와이퍼스와 함께 ‘쓰레기 3톤’ 수거 협력 - CEOSCOREDAILY",
+  "status": 200,
+  "quotes": {
+   "1000만원의 기부금을 전달하고": true,
+   "쓰레기 3톤 수거": true
+  },
+  "files": [
+   "S74.jpg",
+   "S74_quote.jpg",
+   "S74.txt"
+  ]
+ },
+ "S75": {
+  "url": "https://futurechosun.com/archives/116539",
+  "archived": "2026-12-18 17:21",
+  "via": "http://web.archive.org/web/20260711210841/https://futurechosun.com/archives/116539",
+  "kind": "web",
+  "final_url": "http://web.archive.org/web/20260711210841/https://futurechosun.com/archives/116539",
+  "title": "환경재단-코카콜라, ‘2025 바다쓰담 캠페인’ 참가팀 모집 - 더나은미래",
+  "status": null,
+  "quotes": {
+   "12개 팀을 선정해 총 500만원의 활동비를 지원한다": true
+  },
+  "files": [
+   "S75.jpg",
+   "S75_quote.jpg",
+   "S75.txt"
+  ]
+ },
+ "S76": {
+  "url": "https://m.go.seoul.co.kr/news/2022/09/08/20220908010013",
+  "archived": "2026-12-18 17:16",
+  "kind": "web",
+  "final_url": "https://m.go.seoul.co.kr/news/2022/09/08/20220908010013",
+  "title": "청주, 전국 최초 인센티브 지급 ‘환경 앱’ 오픈",
+  "status": 200,
+  "quotes": {
+   "기부한 1500만원과 시 예산으로 마련됐다": true
+  },
+  "files": [
+   "S76.jpg",
+   "S76_quote.jpg",
+   "S76.txt"
+  ]
+ },
+ "S77": {
+  "url": "https://www.etoday.co.kr/news/view/2535828",
+  "archived": "2026-12-19 01:18",
+  "kind": "web",
+  "final_url": "https://www.etoday.co.kr/news/view/2535828",
+  "title": "2024년 기업 평균 사회공헌 지출 약 166억, 역대 최대치 - 이투데이",
+  "status": 200,
+  "quotes": {
+   "5조 3843억 원": true,
+   "약 166억 원": true,
+   "환경(12.1%)": true,
+   "임직원 1인당 연간 평균 봉사활동 시간은 5.8시간": true
+  },
+  "files": [
+   "S77.jpg",
+   "S77_quote.jpg",
+   "S77.txt"
+  ]
+ },
+ "S78": {
+  "url": "https://www.bizhankook.com/bk/article/24654",
+  "archived": "2026-12-18 17:16",
+  "kind": "web",
+  "final_url": "https://bizhankook.com/articles/24654.html",
+  "title": "“정규직 환경미화원 채용 버거워” 서울시, 계약직 ‘청결기동대’만 늘렸다",
+  "status": 200,
+  "quotes": {
+   "6억 9521만 5000원": true,
+   "8개 자치구에 총 66명": true,
+   "209만 9000원": true,
+   "서울시에서 예산을 지원하고": true
+  },
+  "files": [
+   "S78.jpg",
+   "S78_quote.jpg",
+   "S78.txt"
+  ]
+ },
+ "S79": {
+  "url": "https://view.asiae.co.kr/article/2024102815205607979",
+  "archived": "2026-12-19 04:25",
+  "kind": "web",
+  "final_url": "https://view.asiae.co.kr/article/2024102815205607979",
+  "title": "예산 수억원 쏟아 CCTV 설치해도…쓰레기 무단 투기 ‘여전’",
+  "status": 200,
+  "quotes": {
+   "2억9000만원": true,
+   "107대": true,
+   "9400여건": true,
+   "쓰레기·폐기물 과태료 부과 건수는 8만5492건": true
+  },
+  "files": [
+   "S79.jpg",
+   "S79_quote.jpg",
+   "S79.txt"
+  ]
+ },
+ "S80": {
+  "url": "https://itunes.apple.com/lookup?id=1624612080&country=kr",
+  "archived": "2026-12-18 17:22",
+  "error": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://itunes.apple.com/lookup?id=1624612080&country=kr\", waiting until \"domcontentloaded\"\n"
+ },
+ "S81": {
+  "url": "https://mediahub.seoul.go.kr/archives/2005619",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2005619",
+  "title": "'모든 자치구 사용' 법인용 서울사랑상품권 100억원 발행 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "임직원포상": true,
+   "기업이벤트경품": true
+  },
+  "files": [
+   "S81.jpg",
+   "S81_quote.jpg",
+   "S81.txt"
+  ]
+ },
+ "S82": {
+  "url": "https://mediahub.seoul.go.kr/archives/2010437",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2010437",
+  "title": "모으고, 쓴다! 손목닥터9988 4년차 참여자의 이용팁 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "서울페이 상품권으로 전환": true
+  },
+  "files": [
+   "S82.jpg",
+   "S82_quote.jpg",
+   "S82.txt"
+  ]
+ },
+ "S83": {
+  "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/908/3-2-3-9/parsed/content.view.html",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/908/3-2-3-9/parsed/content.view.html",
+  "title": "content",
+  "status": 200,
+  "quotes": {
+   "후원하는 자의 명칭을 사용하는 외에 제품광고를 하여서는 안 됩니다": true
+  },
+  "files": [
+   "S83.jpg",
+   "S83_quote.jpg",
+   "S83.txt"
+  ]
+ },
+ "S84": {
+  "url": "https://mobile.newsis.com/view/NISX20231113_0002518728",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://mobile.newsis.com/view/NISX20231113_0002518728",
+  "title": "롯데 '크러시' 맥주 모델에 카리나…'만24세 이하' 술광고 출연 논란 재점화",
+  "status": 200,
+  "quotes": {
+   "광고 모델 기용을 자제해 왔다": true,
+   "계류 중": true
+  },
+  "files": [
+   "S84.jpg",
+   "S84_quote.jpg",
+   "S84.txt"
+  ]
+ },
+ "S85": {
+  "url": "https://www.segye.com/newsView/20251226508865",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://www.segye.com/newsView/20251226508865",
+  "title": "[정책돋보기] ‘업체 외면’ 일회용컵…EPR 넣어 ‘실질적’ 재활용 노린다 | 세계일보",
+  "status": 200,
+  "quotes": {
+   "아직 산정하지 않았다": true
+  },
+  "files": [
+   "S85.jpg",
+   "S85_quote.jpg",
+   "S85.txt"
+  ]
+ },
+ "S86": {
+  "url": "https://biz.newdaily.co.kr/site/data/html/2025/11/04/2025110400062.html",
+  "archived": "2026-12-18 17:17",
+  "kind": "web",
+  "final_url": "https://biz.newdaily.co.kr/site/data/html/2025/11/04/2025110400062.html",
+  "title": "담배회사가 거리로 나와 꽁초를 줍는 이유는 | 뉴데일리",
+  "status": 200,
+  "quotes": {
+   "그린워싱(Greenwashing)이라고 지적하기도 한다": true
+  },
+  "files": [
+   "S86.jpg",
+   "S86_quote.jpg",
+   "S86.txt"
+  ]
+ },
+ "S87": {
+  "url": "https://mobile.newsis.com/view/NISX20260708_0003700237",
+  "archived": "2026-12-18 17:18",
+  "kind": "web",
+  "final_url": "https://mobile.newsis.com/view/NISX20260708_0003700237",
+  "title": "'ESG 공시' 2028년 자산 10조 상장사부터 의무화…3년간 제재 한시적 면제",
+  "status": 200,
+  "quotes": {
+   "최종안": true,
+   "10조": true
+  },
+  "files": [
+   "S87.jpg",
+   "S87_quote.jpg",
+   "S87.txt"
+  ]
+ },
+ "S88": {
+  "url": "https://corp.pirika.org/service/takanome/",
+  "archived": "2026-12-18 18:07",
+  "kind": "web",
+  "final_url": "https://corp.pirika.org/service/takanome/",
+  "title": "タカノメ（ごみ分布調査サービス） | Pirika",
+  "status": 200,
+  "quotes": {
+   "45万円": true,
+   "PRとサステナビリティ報告に": true
+  },
+  "files": [
+   "S88.jpg",
+   "S88_quote.jpg",
+   "S88.txt"
+  ]
+ },
+ "S89": {
+  "url": "https://corp.pirika.org/service/pirika/group/",
+  "archived": "2026-12-18 18:08",
+  "kind": "web",
+  "final_url": "https://corp.pirika.org/service/pirika/group/",
+  "title": "ピリカ 企業・団体版 | Pirika",
+  "status": 200,
+  "quotes": {
+   "見える化ページ": true
+  },
+  "files": [
+   "S89.jpg",
+   "S89_quote.jpg",
+   "S89.txt"
+  ]
+ },
+ "S90": {
+  "url": "https://corp.pirika.org/",
+  "archived": "2026-12-18 18:08",
+  "kind": "web",
+  "final_url": "https://corp.pirika.org/",
+  "title": "Pirika | 世界はきれいな方が良い",
+  "status": 200,
+  "quotes": {
+   "4.7億個": true
+  },
+  "files": [
+   "S90.jpg",
+   "S90_quote.jpg",
+   "S90.txt"
+  ]
+ },
+ "S91": {
+  "url": "https://corp.pirika.org/company/",
+  "archived": "2026-12-18 18:08",
+  "kind": "web",
+  "final_url": "https://corp.pirika.org/company/",
+  "title": "企業情報 | Pirika",
+  "status": 200,
+  "quotes": {
+   "2011年11月21日": true,
+   "35名": true
+  },
+  "files": [
+   "S91.jpg",
+   "S91_quote.jpg",
+   "S91.txt"
+  ]
+ },
+ "S92": {
+  "url": "https://prtimes.jp/main/html/rd/p/000000129.000015952.html",
+  "archived": "2026-12-18 18:08",
+  "kind": "web",
+  "final_url": "https://prtimes.com/main/html/rd/p/000000129.000015952.html",
+  "title": "市民協働・データ活用でごみ課題解決を支援　〜ピリカ、4自治体でサービスの提供を拡大〜 | 株式会社ピリカのプレスリリース",
+  "status": 200,
+  "quotes": {
+   "大阪市此花区": true
+  },
+  "files": [
+   "S92.jpg",
+   "S92_quote.jpg",
+   "S92.txt"
+  ]
+ },
+ "S93": {
+  "url": "https://herp.careers/careers/companies/pirika",
+  "archived": "2026-12-18 18:08",
+  "kind": "web",
+  "final_url": "https://herp.careers/careers/companies/pirika#business-details",
+  "title": "株式会社ピリカ の求人・採用情報/会社概要 ｜【公式】ハープキャリア",
+  "status": 200,
+  "quotes": {
+   "17.8億円": true,
+   "3.8億円": true
+  },
+  "files": [
+   "S93.jpg",
+   "S93_quote.jpg",
+   "S93.txt"
+  ]
+ },
+ "S94": {
+  "url": "https://www.terracycle-kr.com/programs/KANU",
+  "archived": "2026-12-18 18:12",
+  "kind": "web",
+  "final_url": "https://www.terracycle-kr.com/programs/KANU",
+  "title": "TerraCycle",
+  "status": 200,
+  "quotes": {
+   "카누 알루미늄 캡슐 재활용 프로그램": true,
+   "카누와 테라사이클": true
+  },
+  "files": [
+   "S94.jpg",
+   "S94_quote.jpg",
+   "S94.txt"
+  ]
+ },
+ "S95": {
+  "url": "https://view.asiae.co.kr/article/2026072810213276857",
+  "archived": "2026-12-18 19:16",
+  "kind": "web",
+  "final_url": "https://view.asiae.co.kr/article/2026072810213276857",
+  "title": "\"하루 대관료 1000만원, 굳이 성수여야 하나?\"…달라지는 팝업 지도",
+  "status": 200,
+  "quotes": {
+   "330㎡ 규모는 1000만원대에 달한다": true,
+   "233개에서 올해 196개로 줄었다": true
+  },
+  "files": [
+   "S95.jpg",
+   "S95_quote.jpg",
+   "S95.txt"
+  ]
+ },
+ "S96": {
+  "url": "https://inside.ampm.co.kr/insight/9349",
+  "archived": "2026-12-18 19:16",
+  "kind": "web",
+  "final_url": "https://inside.ampm.co.kr/insight/9349",
+  "title": "유튜브 광고, 어렵지 않습니다! - 인사이트 | 마케팅 인사이드",
+  "status": 200,
+  "quotes": {
+   "50원에서 200원": true
+  },
+  "files": [
+   "S96.jpg",
+   "S96_quote.jpg",
+   "S96.txt"
+  ]
+ },
+ "S97": {
+  "url": "https://futurechosun.com/archives/123700",
+  "archived": "2026-12-18 19:19",
+  "via": "https://web.archive.org/web/20260410180752/https://futurechosun.com/archives/123700",
+  "kind": "web",
+  "final_url": "https://web.archive.org/web/20260410180752/https://futurechosun.com/archives/123700",
+  "title": "429 Too Many Requests",
+  "status": null,
+  "quotes": {
+   "성과 측정의 어려움도 언급됐다": false,
+   "성과 지표 설정 및 공개(12곳)": false
+  },
+  "files": [
+   "S97.jpg",
+   "S97.txt"
+  ]
+ },
+ "S98": {
+  "url": "https://ai.google.dev/gemini-api/docs/pricing",
+  "archived": "2026-12-18 19:57",
+  "kind": "web",
+  "final_url": "https://aistudio.google.com/docs/pricing",
+  "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+  "status": 200,
+  "quotes": {
+   "A cost-efficient model, optimized for high-volume agentic tasks, translation, and simple data processing": true,
+   "$0.25 (text / image / video)": true,
+   "Output price (including thinking tokens)": true
+  },
+  "files": [
+   "S98.jpg",
+   "S98_quote.jpg",
+   "S98.txt"
+  ]
+ },
+ "S99": {
+  "url": "https://ai.google.dev/gemini-api/docs/media-resolution",
+  "archived": "2026-12-18 19:57",
+  "kind": "web",
+  "final_url": "https://aistudio.google.com/docs/media-resolution",
+  "title": "Media resolution - Gemini API | Google AI Studio",
+  "status": 200,
+  "quotes": {
+   "The tables below summarize the approximate token counts for each": true,
+   "Lower token count, resulting in faster processing and lower cost": true
+  },
+  "files": [
+   "S99.jpg",
+   "S99_quote.jpg",
+   "S99.txt"
+  ]
+ },
+ "S100": {
+  "url": "https://cloud.google.com/products/compute/pricing/accelerator-optimized",
+  "archived": "2026-12-18 19:58",
+  "kind": "web",
+  "final_url": "https://cloud.google.com/products/compute/pricing/accelerator-optimized",
+  "title": "가속기 최적화 VM 가격 책정 | Google Cloud",
+  "status": 200,
+  "quotes": {
+   "g2-standard-4": true,
+   "$0.706832276 / 1 hour": true
+  },
+  "files": [
+   "S100.jpg",
+   "S100_quote.jpg",
+   "S100.txt"
+  ]
+ },
+ "S101": {
+  "url": "https://www.law.go.kr/법령/지방자치단체를당사자로하는계약에관한법률시행령",
+  "archived": "2026-12-19 01:16",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A7%80%EB%B0%A9%EC%9E%90%EC%B9%98%EB%8B%A8%EC%B2%B4%EB%A5%BC%EB%8B%B9%EC%82%AC%EC%9E%90%EB%A1%9C%ED%95%98%EB%8A%94%EA%B3%84%EC%95%BD%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0%EC%8B%9C%ED%96%89%EB%A0%B9",
+  "title": "지방자치단체를 당사자로 하는 계약에 관한 법률 시행령 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "추정가격이 2천만원 이하인 물품의 제조ㆍ구매계약 또는 용역계약": true,
+   "추정가격이 2천만원 초과 5천만원 이하인 계약으로서 「중소기업창업 지원법」 제2조제11호에 따른 청년창업기업과 체결하는": true,
+   "추정가격이 2천만원 초과 1억원 이하인 계약으로서 「중소기업기본법」 제2조제2항에 따른 소기업 또는 「소상공인기본법」 제2조에 따른 소상공인과 체결하는": true,
+   "수의계약을 체결하려는 경우에는 2인 이상으로부터 견적서를 받아야 한다": true,
+   "추정가격이 5천만원 이하인 경우로 한다": true,
+   "지정정보처리장치를 이용해야 한다": true,
+   "추정가격에 부가가치세를 포함한 금액": true,
+   "해당 회계연도 또는 그 직후 12개월 동안에 계약할 금액의 총액": true
+  },
+  "files": [
+   "S101.jpg",
+   "S101_quote.jpg",
+   "S101.txt"
+  ]
+ },
+ "S102": {
+  "url": "https://www.law.go.kr/법령/지방자치단체를당사자로하는계약에관한법률시행령",
+  "archived": "2026-12-19 01:17",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A7%80%EB%B0%A9%EC%9E%90%EC%B9%98%EB%8B%A8%EC%B2%B4%EB%A5%BC%EB%8B%B9%EC%82%AC%EC%9E%90%EB%A1%9C%ED%95%98%EB%8A%94%EA%B3%84%EC%95%BD%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0%EC%8B%9C%ED%96%89%EB%A0%B9",
+  "title": "지방자치단체를 당사자로 하는 계약에 관한 법률 시행령 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "「조달사업에 관한 법률」 제27조제1항에 따른 혁신제품을 구매하려는 경우": true,
+   "제20조제3항에 따라 선정된 디지털서비스에 관한 계약을 하는 경우": true,
+   "청소ㆍ경비 등 단순한 노무를 제공하는 용역은 제외한다": true,
+   "추정가격이 1억원 미만인 경우 10일": true
+  },
+  "files": [
+   "S102.jpg",
+   "S102_quote.jpg",
+   "S102.txt"
+  ]
+ },
+ "S103": {
+  "url": "https://www.law.go.kr/법령/지방재정법",
+  "archived": "2026-12-19 01:17",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A7%80%EB%B0%A9%EC%9E%AC%EC%A0%95%EB%B2%95",
+  "title": "지방재정법 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "공공기관에 지출하는 경우에만 개인 또는 법인ㆍ단체에 기부ㆍ보조, 그 밖의 공금 지출을 할 수 있다": true,
+   "3. 용도가 지정된 기부금의 경우": true,
+   "해당 사업에의 지출근거가 조례에 직접 규정되어 있는 경우로 한정한다": true
+  },
+  "files": [
+   "S103.jpg",
+   "S103_quote.jpg",
+   "S103.txt"
+  ]
+ },
+ "S104": {
+  "url": "https://www.law.go.kr/법령/중소기업창업지원법",
+  "archived": "2026-12-19 01:17",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A4%91%EC%86%8C%EA%B8%B0%EC%97%85%EC%B0%BD%EC%97%85%EC%A7%80%EC%9B%90%EB%B2%95",
+  "title": "중소기업창업 지원법 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "“청년창업기업”이란 창업기업 대표자의 연령이 39세 이하인 창업기업을 말한다": true,
+   "사업을 개시한 날부터 7년이 지나지 아니한 기업(법인과 개인사업자를 포함한다)": true
+  },
+  "files": [
+   "S104.jpg",
+   "S104_quote.jpg",
+   "S104.txt"
+  ]
+ },
+ "S105": {
+  "url": "https://www.law.go.kr/자치법규/서울특별시줍깅활성화조례",
+  "archived": "2026-12-19 01:17",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EC%9E%90%EC%B9%98%EB%B2%95%EA%B7%9C/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%EC%A4%8D%EA%B9%85%ED%99%9C%EC%84%B1%ED%99%94%EC%A1%B0%EB%A1%80",
+  "title": "서울특별시 줍깅 활성화 조례 > 자치법규 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "기업의 사회공헌 및 자원봉사 활동 등에 줍깅이 활용될 수 있도록 행정적ㆍ재정적 지원을 할 수 있다": true,
+   "1. 관련 법인 또는 단체 등의 지원": true,
+   "관련 기관ㆍ법인ㆍ단체 등이 행사를 개최하는 경우 이를 지원할 수 있다": true
+  },
+  "files": [
+   "S105.jpg",
+   "S105_quote.jpg",
+   "S105.txt"
+  ]
+ },
+ "S116": {
+  "url": "https://www.law.go.kr/법령/고향사랑기부금에관한법률",
+  "archived": "2026-12-19 01:25",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B3%A0%ED%96%A5%EC%82%AC%EB%9E%91%EA%B8%B0%EB%B6%80%EA%B8%88%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0",
+  "title": "고향사랑 기부금에 관한 법률 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "기부자는 제1항에 따른 사업 또는 제11조제2항 각 호의 어느 하나에 해당하는 목적을 지정하여 기부할 수 있다": true,
+   "3. 시민참여, 자원봉사 등 지역공동체 활성화 지원": true,
+   "연간 상한액은 2천만원으로 한다": true
+  },
+  "files": [
+   "S116.jpg",
+   "S116_quote.jpg",
+   "S116.txt"
+  ]
+ },
+ "S120": {
+  "url": "https://www.law.go.kr/법령/지방자치법",
+  "archived": "2026-12-19 01:17",
+  "kind": "web",
+  "final_url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A7%80%EB%B0%A9%EC%9E%90%EC%B9%98%EB%B2%95",
+  "title": "지방자치법 > 법령 > 본문 | 국가법령정보센터",
+  "status": 200,
+  "quotes": {
+   "시ㆍ군 및 자치구는 회계연도 시작 40일 전까지 지방의회에 제출하여야 한다": true,
+   "회계연도 시작 10일 전까지": true
+  },
+  "files": [
+   "S120.jpg",
+   "S120_quote.jpg",
+   "S120.txt"
+  ]
+ },
+ "S106": {
+  "url": "https://magazine.hankyung.com/business/article/202609066536b",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://magazine.hankyung.com/business/article/202609066536b",
+  "title": "한화 130억 투입 불꽃축제100만 인파 몰렸다 │ 한경매거진&북",
+  "status": 200,
+  "quotes": {
+   "안전관리 비용 45억원을 포함해 총 130억원을 투입한 것으로 알려졌다": true,
+   "한화 임직원 봉사단 1200여명을 포함해 역대 최대 규모인 5000여명의 안전관리·질서유지 인력": true,
+   "클린 캠페인": true
+  },
+  "files": [
+   "S106.jpg",
+   "S106_quote.jpg",
+   "S106.txt"
+  ]
+ },
+ "S107": {
+  "url": "https://www.segye.com/newsView/20260906503939",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://www.segye.com/newsView/20260906503939",
+  "title": "한화, 100만 시민에게 선물한 ‘불꽃 가을밤’…축제에 130억 투입 | 세계일보",
+  "status": 200,
+  "quotes": {
+   "약 130억원의 비용(안전관리 45억원 포함)을 전액 부담한": true
+  },
+  "files": [
+   "S107.jpg",
+   "S107_quote.jpg",
+   "S107.txt"
+  ]
+ },
+ "S108": {
+  "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=458722",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=458722",
+  "title": "&amp;#39;서울을 혁신기술 실험장으로&amp;#39;…서울시, &amp;#39;테스트베드서울&amp;#39;로 글로벌 실증 확대 > 보도자료 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "과제당 최대 2억 원의 예산이 지원된다": true,
+   "AI, 로봇, IoT 등 혁신기술을 보유한 서울 소재 중소기업": true,
+   "총 20개 과제를 선발할 예정이며": true,
+   "총 23개 과제가 지난 5월 22일 선정되었다": true
+  },
+  "files": [
+   "S108.jpg",
+   "S108_quote.jpg",
+   "S108.txt"
+  ]
+ },
+ "S109": {
+  "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=455021",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=455021",
+  "title": "보도자료 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "총 43개 과제를 선발 예정이며": true,
+   "과제당 최대 2억 원과 실증 공간을 제공하며": true
+  },
+  "files": [
+   "S109.jpg",
+   "S109_quote.jpg",
+   "S109.txt"
+  ]
+ },
+ "S110": {
+  "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=455609",
+  "archived": "2026-12-19 01:25",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=455609",
+  "title": "온실가스 감축부터 적응까지…서울시, 기후혁신 실증기업에 최대 2억·장소 지원 > 보도자료 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "실증비용(최대 2억 원)": true,
+   "탄소포집, 자원순환": true,
+   "서울 소재 중소·중견 기업만 참여할 수 있고": true,
+   "자부담 비율은 중소기업은 20%, 중견기업은 40%이다": true
+  },
+  "files": [
+   "S110.jpg",
+   "S110_quote.jpg",
+   "S110.txt"
+  ]
+ },
+ "S111": {
+  "url": "https://www.fnnews.com/news/202609141817460861",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://www.fnnews.com/news/202609141817460861",
+  "title": "강남 세로수길·건대 맛의거리에 ‘달빛야장’ 들어선다 - 파이낸셜뉴스",
+  "status": 200,
+  "quotes": {
+   "청년층을 겨냥한 야장 콘텐츠를 강화한다": true,
+   "2028년까지 상권당 최대 20억원이 지원된다": true,
+   "청결 유지 등 상권별 운영수칙을 담는다": true
+  },
+  "files": [
+   "S111.jpg",
+   "S111_quote.jpg",
+   "S111.txt"
+  ]
+ },
+ "S112": {
+  "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=472184",
+  "archived": "2026-12-19 01:19",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_report.do?nttNo=472184",
+  "title": "보도자료 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "3개 상권 시범개장 마쳐": true,
+   "매출액 최대 32%": true,
+   "신규 상권 선정예정": true
+  },
+  "files": [
+   "S112.jpg",
+   "S112_quote.jpg",
+   "S112.txt"
+  ]
+ },
+ "S113": {
+  "url": "https://www.gangdong.go.kr/web/newportal/press/14972",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://www.gangdong.go.kr/web/newportal/press/14972",
+  "title": "보도자료 | 구정소식 | 강동소개 | 강동구청",
+  "status": 200,
+  "quotes": {
+   "공모 사업에 선정돼 기동대원 4명을 청소 현장에 배치한다": true,
+   "평일 오후 4시부터 10시까지": true
+  },
+  "files": [
+   "S113.jpg",
+   "S113_quote.jpg",
+   "S113.txt"
+  ]
+ },
+ "S114": {
+  "url": "https://mediahub.seoul.go.kr/archives/2017329",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://mediahub.seoul.go.kr/archives/2017329",
+  "title": "내년 예산 어디에 쓰면 좋을까? '시민참여예산' 사업 제안하세요 | 서울시 - 내 손안에 서울",
+  "status": 200,
+  "quotes": {
+   "청년 분야는 100억 원 규모로 운영되며": true,
+   "행사성 사업 건당 1억 원 미만": true,
+   "서울 생활권자라면 누구나 아이디어를 제안할 수 있다": true
+  },
+  "files": [
+   "S114.jpg",
+   "S114_quote.jpg",
+   "S114.txt"
+  ]
+ },
+ "S115": {
+  "url": "https://www.heraldk.com/article/2026012113493309172",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://www.heraldk.com/article/2026012113493309172",
+  "title": "성동구, 고향사랑기부금 4억6000만 돌파... 역대 최고 모금액 달성 - 헤럴드경제 미주판",
+  "status": 200,
+  "quotes": {
+   "자립 청년 지원을 위한 지정기부금 사업": true,
+   "총 2억614만 원을 기록했다": true
+  },
+  "files": [
+   "S115.jpg",
+   "S115_quote.jpg",
+   "S115.txt"
+  ]
+ },
+ "S117": {
+  "url": "https://pps.go.kr/kor/content.do?key=00648",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://pps.go.kr/kor/content.do?key=00648",
+  "title": "혁신제품 지정 | 조달청",
+  "status": 200,
+  "quotes": {
+   "혁신제품으로 지정 후, 3년 동안 수의계약 가능": true,
+   "상용화 직전 제품 · 서비스(기술개발단계 7이상)": true,
+   "조달청 예산으로": true
+  },
+  "files": [
+   "S117.jpg",
+   "S117_quote.jpg",
+   "S117.txt"
+  ]
+ },
+ "S118": {
+  "url": "https://www.seoul.go.kr/news/news_tender.do?nttNo=470233",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://www.seoul.go.kr/news/news_tender.do?nttNo=470233",
+  "title": "[입찰공고](재공고) 2027년 공공앱 운영관리 용역 > 입찰공고 | 서울특별시",
+  "status": 200,
+  "quotes": {
+   "공공앱 운영관리 용역": true,
+   "금58,717,000원 (부가세 포함)": true,
+   "(협상에 의한 계약)": true
+  },
+  "files": [
+   "S118.jpg",
+   "S118_quote.jpg",
+   "S118.txt"
+  ]
+ },
+ "S119": {
+  "url": "https://www.heraldk.com/article/2026041203132547427",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://www.heraldk.com/article/2026041203132547427",
+  "title": "중구민 200명 쓰레기 다이어트 나선다 - 헤럴드경제 미주판",
+  "status": 200,
+  "quotes": {
+   "모든 과제를 완수한 참여자에게는 온누리상품권을 지급하고": true,
+   "플로깅": true
+  },
+  "files": [
+   "S119.jpg",
+   "S119_quote.jpg",
+   "S119.txt"
+  ]
+ },
+ "S121": {
+  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910801&bidPbancOrd=000",
+  "archived": "2026-12-19 01:20",
+  "kind": "web",
+  "final_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910801&bidPbancOrd=000",
+  "title": "나라장터",
+  "status": 200,
+  "quotes": {
+   "2027년 데이터 통합관리 플랫폼 유지관리 용역": true,
+   "본 입찰공고는 수의시담/다자간수의시담 건입니다": true
+  },
+  "files": [
+   "S121.jpg",
+   "S121_quote.jpg",
+   "S121.txt"
+  ]
+ },
+ "S122": {
+  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01535436&bidPbancOrd=000",
+  "archived": "2026-12-19 01:21",
+  "kind": "web",
+  "final_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01535436&bidPbancOrd=000",
+  "title": "나라장터",
+  "status": 200,
+  "quotes": {
+   "2026년 축제(행사) 및 다중이용시설 다회용기 공급 세척 용역": true
+  },
+  "files": [
+   "S122.jpg",
+   "S122_quote.jpg",
+   "S122.txt"
+  ]
+ },
+ "S123": {
+  "url": "https://www.fki-emuseum.or.kr/assets/main/file/Social_Value_Report_of_Major_Companies_2023.pdf",
+  "archived": "2026-12-19 01:24",
+  "kind": "pdf",
+  "files": [
+   "S123.pdf",
+   "S123.txt"
+  ],
+  "quotes": {
+   "근무시간 내 봉사활동을 인정하는 ‘봉사 휴가제도’ 16.9%": true,
+   "‘25% 미만’이라고 응답한 기업이 47.8%": true,
+   "해당항목 분석기업 기준(162개사), 246개 프로그램 대상(중복응답 포함)": true,
+   "임직원 봉사에 사용된 각종 부대비용": true,
+   "회사 차원에서 지출한 회계상 처리 가능한 내역": true
+  }
+ },
+ "S124": {
+  "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00743085&bidPbancOrd=001&fileType=&fileSeq=2",
+  "archived": "2026-12-19 01:24",
+  "kind": "pdf",
+  "files": [
+   "S124.pdf",
+   "S124.txt"
+  ],
+  "quotes": {
+   "임직원 및 가족 1,000여명": true,
+   "200,000,000원 미만 (VAT포함": true,
+   "플로깅 진행 및 행사 기념식": true,
+   "2025. 5. 17(토) 10:00 ~ 15:00": true
+  }
+ },
+ "S125": {
+  "url": "https://www.newswire.co.kr/newsRead.php?no=1039484",
+  "archived": "2026-12-19 01:21",
+  "kind": "web",
+  "final_url": "https://www.newswire.co.kr/newsRead.php?no=1039484",
+  "title": "하루 평균 5만여 명 자원봉사 참여… 경제적 가치 1조6000억 원 - 뉴스와이어",
+  "status": 200,
+  "quotes": {
+   "총 5953만 시간으로 집계됐다": true,
+   "평균임금으로 환산한 경제적 가치는 약 1조6276억 원으로 추산됐다": true
+  },
+  "files": [
+   "S125.jpg",
+   "S125_quote.jpg",
+   "S125.txt"
+  ]
+ },
+ "S126": {
+  "url": "https://futurechosun.com/archives/159245",
+  "archived": "2026-12-19 01:23",
+  "via": "http://web.archive.org/web/20261102112016/https://futurechosun.com/archives/159245",
+  "kind": "web",
+  "final_url": "http://web.archive.org/web/20261102112016/https://futurechosun.com/archives/159245",
+  "title": "\"촉진환경이 없으면 자원봉사도 없다\"…GIVE 4대 지표로 본 기업 자원봉사  - 더나은미래",
+  "status": null,
+  "quotes": {
+   "봉사시간은 근무시간으로 인정한다.": true,
+   "교통비와 식비, 안전보험도 회사가 지원한다.": true,
+   "행정안전부의 환산식을 적용하면 약 99억 원의 가치에 해당한다.": true,
+   "36만2038시간": true
+  },
+  "files": [
+   "S126.jpg",
+   "S126_quote.jpg",
+   "S126.txt"
+  ]
+ },
+ "S127": {
+  "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=287628",
+  "archived": "2026-12-19 01:23",
+  "kind": "web",
+  "final_url": "https://eiec.kdi.re.kr/policy/materialView.do?num=287628",
+  "title": "2025 회계연도 기업체노동비용조사 결과 발표 | 경제정책자료 |KDI 경제교육·정보센터",
+  "status": 200,
+  "quotes": {
+   "‘300인 이상’(8,290천원)은 6.9% 증가하였으며": true
+  },
+  "files": [
+   "S127.jpg",
+   "S127_quote.jpg",
+   "S127.txt"
   ]
  }
 }

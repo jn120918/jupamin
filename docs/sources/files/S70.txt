@@ -1,8 +1,8 @@
 주소: https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang
 최종 주소: https://www.umweltbundesamt.de/presse/pressemitteilungen/einwegkunststofffonds-auszahlung-erfolgt-anfang
 제목: Einwegkunststofffonds: Auszahlung erfolgt Anfang 2027 | Umweltbundesamt
-보관: 2026-12-03 11:26
-인용 확인: {"205 Millionen Euro": true, "Jahresanfang 2027": true}
+보관: 2026-12-18 16:32
+인용 확인: {"205 Millionen Euro": true, "Jahresanfang 2027": true, "zahlen seit 2024 eine Sonderabgabe": true, "komplexes Punktesystem": true}
 ============================================================
 Direkt zum Inhalt
 Direkt zum Hauptmenü
@@ -13,8 +13,8 @@ Tipps
 Publikationen
 Das UBA
 Service & Kontakt Presse Newsletter Barrierefreiheit Hoher Kontrast
-Suche
-Startseite
+Suchen
+Start
 Presse
 Einwegkunststofffonds: Auszahlung erfolgt Anfang 2027
 Interne Prüfung ergab Korrekturbedarf bei Leistungsbescheiden. Betroffene Kommunen erhalten automatisch korrigierte Bescheide.

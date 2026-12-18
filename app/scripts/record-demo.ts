@@ -217,7 +217,7 @@ async function main() {
   await sleep(4200);
 
   // 3) QR 접속 → 크루 자동 생성
-  await cap(3, "QR 한 번이면 바로 퀘스트", "앱 설치·로그인 없이 익명 접속 → 크루 자동 생성", "0:00–0:30 QR 접속");
+  await cap(3, "QR 한 번이면 바로 퀘스트", "앱 설치·로그인 없이 익명 접속 → 내 별명 자동 생성", "0:00–0:30 QR 접속");
   await ph.goto(`${BASE}/join`);
   await ph.waitForSelector('[data-testid="join-page"][data-ready="1"]', { timeout: 30_000 });
   mark("QR 접속");
@@ -274,7 +274,7 @@ async function main() {
 
   // 7) 관람객 크루 합류
   const [a, b, c] = await crowd;
-  await cap(9, "다른 크루도 합류해 순위 경쟁", "관람객 크루가 각자 줍고 인증 — 순위표와 골목 사진이 한 단계씩", "2:40–3:20 실시간 순위");
+  await cap(9, "다른 참여자도 합류해 순위 경쟁", "관람객이 각자 줍고 인증 — 순위표와 골목 사진이 한 단계씩", "2:40–3:20 실시간 순위");
   await a.p.goto(`${BASE}${bins.B03.path}`);
   await a.p.getByTestId("bin-success").waitFor({ timeout: 30_000 });
   mark(`관람객 1 (${bins.B03.label})`);
@@ -290,14 +290,14 @@ async function main() {
   await sleep(5200);
 
   // 8) 내 휴대폰 반딧불 맵
-  await cap(11, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드 순위에 우리 크루", "2:40–3:20 실시간 순위");
+  await cap(11, "내 휴대폰에도 칸이 밝아져요", "반딧불 맵 — 방금 치운 골목 칸이 빛나고, 레이드에 내 순위", "2:40–3:20 실시간 순위");
   await tap(ph, '[data-testid="bin-to-map"]');
   await ph.waitForSelector('[data-testid="map-page"][data-ready="1"]', { timeout: 45_000 });
   mark("내 맵");
   await sleep(4800);
 
   // 9) 종료 → 시상대
-  await cap(12, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위와 되살린 골목, 휴대폰엔 우리 크루 순위", "3:20");
+  await cap(12, "레이드 종료 → 시상대", "운영자가 종료하면 전광판엔 최종 순위와 되살린 골목, 휴대폰엔 내 순위", "3:20");
   await page.evaluate(
     ([u, k]) => fetch(u, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": k }, body: JSON.stringify({ action: "end" }) }).then((r) => r.status),
     [`${BASE}/api/admin/raids/${raidId}`, PASS] as const,

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브랜드 현상금 — 자사 쓰레기 회수 후원 기획 (2026.12.18.)</title>
+<style>
+  :root { --ink:#141a2a; --muted:#5d6475; --line:#e3e6ee; --lime:#c6ec3a; --lime-d:#5d7a00; --coral:#e2754f; --bg:#f6f7fa; --card:#fff; --navy:#1f2a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15.5px/1.7 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:36px 22px 80px; }
+  header { background:var(--ink); color:#fff; border-radius:18px; padding:28px 30px; }
+  header h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.5px; }
+  header h1 b { color:var(--lime); }
+  header p { margin:4px 0; color:#c9cfdc; font-size:14px; }
+  nav { margin:18px 0 6px; display:flex; flex-wrap:wrap; gap:6px; }
+  nav a { font-size:13px; padding:5px 11px; border-radius:99px; background:#fff; border:1px solid var(--line); color:var(--ink); text-decoration:none; }
+  nav a.dev { background:var(--ink); color:var(--lime); border-color:var(--ink); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 26px; margin-top:18px; }
+  section.devsec { border:2px solid var(--ink); }
+  h2 { margin:0 0 14px; font-size:21px; letter-spacing:-0.3px; }
+  h2 .n { display:inline-block; background:var(--lime); color:var(--ink); border-radius:8px; padding:0 9px; margin-right:8px; font-size:16px; }
+  h3 { margin:20px 0 8px; font-size:16.5px; }
+  p { margin:8px 0; }
+  ul, ol { margin:6px 0; padding-left:22px; }
+  li { margin:4px 0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 4px; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:9px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f3f8; font-weight:700; white-space:nowrap; }
+  td.num { white-space:nowrap; font-weight:700; text-align:right; }
+  .box { border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .good { background:#f3fbdc; border:1px solid #d9ef93; }
+  .bad { background:#fdf0ea; border:1px solid #f4cdbb; }
+  .note { background:#f1f3f8; border:1px solid var(--line); }
+  .verdict { background:var(--ink); color:#fff; }
+  .verdict b { color:var(--lime); }
+  .big { font-size:20px; font-weight:800; letter-spacing:-0.3px; line-height:1.5; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:700; border-radius:6px; padding:0 6px; margin-left:3px; vertical-align:1px; white-space:nowrap; background:#e4e8f7; color:var(--navy); }
+  .as { background:#fff2c2; color:#7a5a00; }
+  .chain { counter-reset:c; list-style:none; padding:0; }
+  .chain li { position:relative; padding:10px 12px 10px 52px; border:1px solid var(--line); border-radius:12px; margin:8px 0; background:#fbfcfe; }
+  .chain li::before { counter-increment:c; content:counter(c); position:absolute; left:12px; top:10px; width:28px; height:28px; border-radius:50%; background:var(--ink); color:var(--lime); font-weight:800; text-align:center; line-height:28px; }
+  .chain .m { display:block; font-size:13px; color:var(--lime-d); font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:760px){ .grid2 { grid-template-columns:1fr; } }
+  .mini { font-size:13px; color:var(--muted); }
+  code { font-family:Consolas,"D2Coding",monospace; font-size:13px; background:#f1f3f8; padding:1px 5px; border-radius:5px; }
+  pre { background:#141a2a; color:#e8ecf5; padding:14px 16px; border-radius:12px; overflow:auto; font-size:12.5px; line-height:1.55; }
+  .k { font-weight:700; }
+  .shots { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:10px 0; }
+  @media (max-width:860px){ .shots { grid-template-columns:repeat(2,1fr); } }
+  figure { margin:0; }
+  figure img { width:100%; display:block; border-radius:14px; }
+  figcaption { margin-top:6px; font-size:12.5px; color:var(--muted); line-height:1.45; }
+  .wideshot { max-width:640px; margin:14px auto 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>브랜드 현상금 — <b>자사 쓰레기 회수 후원</b></h1>
+  <p>기획 초안 v0.1 · 2026.12.18. 본선 첫날 · 제출 기획안의 기업 상품(퀘스트 후원, 클린 파트너 리포트)을 구체화한 것. 방향(세 고객, 골목 가게 보상, 생산자 분담)은 같음</p>
+  <p>표시: <span class="tag">S번호</span> 출처 보관함(docs/18)에 원문 있음 · <span class="tag as">가정</span> 우리가 정한 숫자, 실증으로 고침 · (판단) 근거를 바탕으로 한 우리 생각</p>
+</header>
+
+<nav>
+  <a href="#one">1. 한 줄</a><a href="#why">2. 왜</a><a href="#product">3. 상품</a><a href="#chain">4. 인과관계</a><a href="#proof">5. 효과 증명</a>
+  <a href="#value">6. 부서별 가치</a><a href="#price">7. 가격</a><a href="#variants">8. 변형</a><a href="#screens">9. 세계관과 화면</a><a href="#trust">10. 신뢰</a>
+  <a href="#law">11. 법·표시</a><a href="#pilot">12. 실증</a><a href="#pitch">13. 발표·Q&amp;A</a><a class="dev" href="#dev">14. 개발 착수 준비</a><a class="dev" href="#decide">15. 정할 것</a>
+</nav>
+
+<!-- 1 -->
+<section id="one">
+  <h2><span class="n">1</span>한 줄</h2>
+  <div class="box verdict">
+    <p class="big">기업은 자기 브랜드 쓰레기가 <b>1개 회수될 때마다</b> 낸다. 회수가 없으면 내지 않는다.</p>
+    <p>낸 돈과 결과가 1:1로 이어진다. 1개마다 사진, 시각, 골목, 수거함 기록이 남고, 청년이 받은 보상은 같은 골목 가게에서 쓰인다.</p>
+  </div>
+  <ul>
+    <li><b>기업</b>: 자사 포장재가 밤 골목에 굴러다니는 시간을 줄이고, "우리 쓰레기 N개 회수(확인됨)"를 숫자로 말한다.</li>
+    <li><b>청년</b>: 본가(브랜드)가 사례금을 건 깨비를 찾아 줍고, 기본 점수에 사례금을 더 받는다(9장 세계관).</li>
+    <li><b>가게</b>: 쿠폰 손님이 온다. 쿠폰 값은 후원 기업 몫으로 정산한다.</li>
+    <li><b>구청</b>: 브랜드별 회수 기록이 쌓인다. 제도 제안(생산자 참여제)의 근거가 된다.</li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section id="why">
+  <h2><span class="n">2</span>왜 이 상품인가</h2>
+  <h3>기업 쪽에서 막혀 있던 것</h3>
+  <ul>
+    <li>기업은 이미 정화 활동에 돈과 사람을 쓴다. 원더플 <span class="tag">S30</span>, 쓰담서울 <span class="tag">S32</span>, 꽃BAT <span class="tag">S66</span>, 플로깅 단체 기부 1,000만 원 <span class="tag">S74</span>가 그 예다.</li>
+    <li>그런데 그 돈이 <b>자기 쓰레기</b>를 얼마나 줄였는지는 보여 주지 못한다. 결과는 참여 인원, 몇 kg, 사진 몇 장으로 남는다.</li>
+    <li>한 골목에는 모든 브랜드 쓰레기가 섞여 있다. 한 기업이 혼자 내면 <b>남의 쓰레기 값까지</b> 낸다. 그래서 오래가지 못한다(판단).</li>
+    <li>길에서 주운 양은 아직 생산자책임재활용(EPR) 법정 실적이 아니다 <span class="tag">S72</span>. 그래서 지금은 <b>자발적으로 내는 단계</b>다.</li>
+  </ul>
+  <h3>흐름은 생산자 쪽으로 가고 있다</h3>
+  <ul>
+    <li>EU: 일회용 플라스틱 생산자가 길거리 쓰레기 청소 비용을 낸다 <span class="tag">S44</span>.</li>
+    <li>독일: 포장재, 물티슈, 담배 필터 같은 일회용 플라스틱 제조사가 2024년부터 기금에 부담금을 내고, 지자체가 신고한 청소 실적을 점수로 매겨 청소비 일부를 돌려준다. 줄 돈은 약 2억 500만 유로(다시 계산 중)이고, 첫 지급은 2027년 초로 늦춰졌다 <span class="tag">S70</span>.</li>
+    <li>한국: 담배 폐기물부담금 1,017억 원(2024)은 꽁초 수거에 쓰인 몫을 구분하지 못한다 <span class="tag">S42</span>. 일회용컵은 EPR 편입이 정해졌고, 분담금은 아직 정하지 않았다 <span class="tag">S19</span> <span class="tag">S85</span>.</li>
+  </ul>
+  <h3>비슷한 회사들은 어디서 돈을 받나</h3>
+  <table>
+    <tr><th>회사</th><th>기업에게 파는 것</th><th>브랜드 현상금과 다른 점</th></tr>
+    <tr><td>Pirika(일본, 2011년 설립, 직원 35명) <span class="tag">S91</span></td><td>임직원 줍기 자동 기록과 회사 안팎용 '가시화 페이지'(견적) <span class="tag">S89</span>. 쓰레기 분포 조사 '타카노메'(기업용 초기 10만 엔 + 연 50만 엔부터, "PR과 지속가능성 보고에") <span class="tag">S88</span></td><td>'우리 회사가 한 일'을 보여 준다. '우리 쓰레기'와는 이어지지 않는다. 줍기 보상은 없다(확인한 페이지 기준)</td></tr>
+    <tr><td>테라사이클 코리아</td><td>브랜드 이름을 건 자사 포장재 회수 프로그램(카누, 브리타, 록시땅 등). 카누는 자기 캡슐만 받고, 100개 넘게 모아 전용 수거백으로 방문 수거한다 <span class="tag">S94</span></td><td>소비자가 집에서 모아 보낸다. 길거리, 밤, 1개 단위 확인, 골목 가게 보상은 없다. 브랜드가 내는 금액은 공개되지 않았다</td></tr>
+  </table>
+  <div class="box good">브랜드 현상금은 테라사이클의 "브랜드가 자기 포장재 회수에 이름을 건다"와 Pirika의 "활동을 숫자로 보여 준다"를 합친 것이다. 국내 브랜드도 이미 자기 포장재 회수 프로그램을 운영하고 있어, 길거리판으로 넓히자는 제안이 낯설지 않다(판단). 여기에 <b>밤 골목, 1개 단위 확인, 보상이 같은 골목 가게로 돌아감</b>을 더했다.</div>
+</section>
+
+<!-- 3 -->
+<section id="product">
+  <h2><span class="n">3</span>상품 정의</h2>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td class="k">이름</td><td>기업에게는 "자사 쓰레기 회수 후원"(브랜드 현상금). 청년 화면에서는 <b>본가 방</b>과 <b>사례금</b>(9장). 앱의 현상수배서에 이어 붙인다</td></tr>
+    <tr><td class="k">기업이 정하는 것</td><td>브랜드(여러 개 가능), 대상 품목(캔, 페트, 병, 컵 등), 골목(칸 묶음), 기간, 1개당 현상금, 예산 상한</td></tr>
+    <tr><td class="k">기업이 받는 것</td><td>
+      <ul>
+        <li>회수 1개마다 확인 기록: 흐린 사본 사진, 찍은 시각, 골목 칸, 수거함</li>
+        <li>실시간 현황: 회수 수, 남은 예산, 지도</li>
+        <li>결과 리포트: 회수 수, 후원 효과(5장), 아침에 남은 칸, 만난 청년 수, 골목 가게 쿠폰 사용액</li>
+        <li>청구 내역 CSV(1개씩)</li>
+      </ul></td></tr>
+    <tr><td class="k">청년이 받는 것</td><td>기본 점수 + 사례금 점수 → 골목 가게 쿠폰(지금 앱과 같은 길)</td></tr>
+    <tr><td class="k">가게가 받는 것</td><td>쿠폰 손님. 쿠폰 값은 후원 기업 몫에서 정산</td></tr>
+    <tr><td class="k">구청이 받는 것</td><td>브랜드별 회수 통계(기업이 동의한 범위). 생산자 참여제(제출 기획안 9장, 발표 22장 P1)의 근거</td></tr>
+    <tr><td class="k">돈의 구조</td><td><b>골목 공동비 + 자기 몫 현상금.</b> 아파트 관리비(공용)와 개별 사용료처럼, 골목을 돌리는 비용과 기본 보상은 참여 브랜드가 나눠 내고, 자기 브랜드 쓰레기의 현상금은 각자 낸다. 그래서 남의 쓰레기 값 문제가 풀린다</td></tr>
+  </table>
+</section>
+
+<!-- 4 -->
+<section id="chain">
+  <h2><span class="n">4</span>인과관계 사슬 — 단계마다 숫자가 남는다</h2>
+  <ol class="chain">
+    <li>○○음료가 자기 캔과 페트에 현상금을 건다(1개 +15P, 예산 상한 지정). <span class="m">남는 숫자: 현상금 단가, 예산</span></li>
+    <li>수배서에 ○○ 집안의 '본가 방'이 붙는다. 도깨비 대장이 "길 잃은 캔깨비를 데려오면 사례한대!"라고 알린다. <span class="m">남는 숫자: 본가 방을 본 청년 수</span></li>
+    <li>청년이 그 캔을 찾아 찍고, 수거함 QR을 찍어 넣는다. <span class="m">남는 숫자: 찍은 개수, 칸, 시각</span></li>
+    <li>AI가 브랜드를 읽으면 깨비가 ○○ 호패를 찬다. 수거함 인증과 사진으로 1개씩 확인하고, 확신이 낮으면(호패가 흐리면) 사례금과 청구에서 뺀다. <span class="m">남는 숫자: 확인된 회수 N개, 뺀 개수</span></li>
+    <li>봉인하면 깨비가 본가로 귀가한다. ○○에게 N개분이 청구되고, 청년에게 사례금 점수가 들어간다. 점수는 같은 골목 가게 쿠폰으로 쓰인다. <span class="m">남는 숫자: 청구액, 쿠폰 사용 건수와 금액, 가게 수</span></li>
+    <li>리포트: "4주 동안 건대 골목에서 ○○ 포장재 N개 회수, 후원 전보다 +x%, 아침에 남은 칸 y개, 청년 M명, 골목 가게 쿠폰 K원". <span class="m">남는 숫자: 후원 효과</span></li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section id="proof">
+  <h2><span class="n">5</span>효과 증명 — "현상금 때문에 늘었다"를 보이는 법</h2>
+  <ul>
+    <li><b>기간 비교</b>: 현상금 없이 2주(기준) → 현상금 4주. 같은 골목, 같은 금·토 밤.</li>
+    <li><b>브랜드 비교</b>: 같은 품목에서 후원 브랜드와 후원하지 않은 브랜드의 회수 변화를 비교한다. 두 차이를 다시 빼면 날씨, 행사, 참여자 수 같은 바깥 영향이 줄어든다.</li>
+    <li><b>아침 관찰</b>: 제출 기획안 KPI '골목 청결도'와 같은 방법을 쓴다. 고정 지점 20곳을 23시와 다음 날 07시에 찍고, 후원 브랜드 쓰레기가 남은 수를 센다.</li>
+    <li><b>리포트 문장 예</b>: "현상금 기간에 ○○ 캔 회수가 기준 기간보다 2.1배(같은 기간 다른 캔은 1.3배). 아침에 남은 ○○ 캔은 지점당 평균 3.2개 → 1.1개" <span class="tag as">예시 숫자</span></li>
+  </ul>
+  <p class="mini">이 비교가 기업이 낸 돈의 효과를 보여 주는 핵심이다. 그래서 실증 설계(12장)에 기준 기간을 꼭 넣는다.</p>
+</section>
+
+<!-- 6 -->
+<section id="value">
+  <h2><span class="n">6</span>기업 안에서 누가, 왜 결재하나</h2>
+  <table>
+    <tr><th>부서</th><th>그 부서가 보는 숫자</th><th>브랜드 현상금이 주는 것</th></tr>
+    <tr><td>ESG·사회공헌</td><td>활동 실적, 보고서에 쓸 정량 성과</td><td>"자사 포장재 N개 회수(1개씩 확인됨)", 후원 효과. 지속가능경영보고서와 보도자료에 그대로 쓴다. Pirika도 "PR과 지속가능성 보고"로 판다 <span class="tag">S88</span></td></tr>
+    <tr><td>마케팅</td><td>청년(20대) 도달, 1인당 비용</td><td>현상금을 보고 움직인 청년 수, 도감에 브랜드 카드를 모은 청년 수, 청년 1명당 비용</td></tr>
+    <tr><td>홍보·대관</td><td>규제 대응 실적, 평판</td><td>제도가 생기기 전에 생산자로서 자발적으로 낸 기록. 담배, 컵, 배달 용기처럼 규제 논의가 있는 곳(판단)</td></tr>
+    <tr><td>영업(지역)</td><td>주력 상권 관계</td><td>자사 제품이 많이 팔리는 골목의 상인회와 함께하는 활동. 단, 판매를 늘리라고 권하는 판촉은 하지 않는다(11장)</td></tr>
+  </table>
+  <div class="box note">처음에는 <b>ESG·사회공헌 예산</b>으로 들어가고, 후원 효과와 청년 숫자가 쌓이면 <b>마케팅 예산</b>으로 넓힌다(판단). 주요 기업의 사회공헌 지출은 1곳 평균 약 166억 원(2024)이라 예산 크기는 걸림돌이 아니다 <span class="tag">S77</span>. 걸림돌은 "왜 우리 돈이 필요한가"였고, 1개 단위 청구가 그 답이다.</div>
+</section>
+
+<!-- 7 -->
+<section id="price">
+  <h2><span class="n">7</span>가격 구조 <span class="tag as">가정</span></h2>
+  <h3>두 덩어리: 골목 공동비 + 현상금</h3>
+  <table>
+    <tr><th>덩어리</th><th>무엇</th><th>누가 얼마</th></tr>
+    <tr><td class="k">골목 공동비(4주, 1골목)</td><td>운영비(거점과 수거, AI와 서버, 보험, 영업과 공통비, 이익) + 기본 보상 재원(모든 쓰레기의 기본 점수 → 쿠폰, 쓴 만큼만)</td><td>참여 브랜드가 똑같이 또는 회수 비중대로 나눔</td></tr>
+    <tr><td class="k">현상금</td><td>자기 브랜드 쓰레기 1개당 청년에게 주는 추가 점수 + 확인 수수료 20%</td><td>각자 자기 몫만, 예산 상한 안에서</td></tr>
+  </table>
+  <h3>예시: 건대 골목 4주, 브랜드 4곳(음료, 맥주, 소주, 담배 공동)</h3>
+  <p class="mini">운영비와 기본 보상 크기는 제출 기획안의 퀘스트 1건 3,000만 원 쓰임(청년 보상 40%, 나머지 60%)을 그대로 썼다. 현상금은 캔 1개 +15P(300원어치), 브랜드당 2,000개를 가정했다.</p>
+  <table>
+    <tr><th>항목</th><th>골목 전체</th><th>브랜드 1곳</th></tr>
+    <tr><td>운영비(이익 510만 원 포함)</td><td class="num">1,800만 원</td><td class="num">450만 원</td></tr>
+    <tr><td>기본 보상 재원(쓴 만큼, 상한)</td><td class="num">최대 1,200만 원</td><td class="num">최대 300만 원</td></tr>
+    <tr><td>현상금(2,000개 × 300원 + 수수료 20%)</td><td class="num">288만 원</td><td class="num">72만 원</td></tr>
+    <tr><td><b>합계</b></td><td class="num">최대 3,288만 원</td><td class="num">최대 822만 원</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box good"><b>좋아지는 점</b>
+      <ul>
+        <li>골목 하나의 규모는 제출 기획안(약 3,000만 원)과 같다. 그런데 <b>기업 1곳이 내는 돈은 1,000만 원 안쪽</b>이 된다. 공개된 기업 후원 금액(500만~1,500만 원대, <span class="tag">S74</span> <span class="tag">S75</span>)과 비슷해서 결재가 쉬워진다.</li>
+        <li>브랜드가 늘수록 1곳 부담은 줄고, 같은 운영으로 매출은 그대로다.</li>
+      </ul>
+    </div>
+    <div class="box bad"><b>솔직한 한계</b>
+      <ul>
+        <li>현상금 자체는 실증 규모에서 작다(예시로 브랜드당 72만 원). 돈은 공동비, 골목 수, 기간에서 커진다. <b>현상금은 '인과관계를 보여 주는 장치'</b>로 봐야 한다.</li>
+        <li>브랜드당 2,000개는 근거 없는 가정이다. 기준 기간 2주의 실제 회수 수로 다시 정한다.</li>
+        <li>현상금은 제품 값보다 훨씬 낮게 둔다. 그래야 사서 버리고 줍는 일이 이득이 되지 않는다(10장).</li>
+      </ul>
+    </div>
+  </div>
+  <h3>커지는 길</h3>
+  <ul>
+    <li>골목 수 × 기간 × 브랜드 수. 건대 1곳 → 달빛야장 6곳 → 2028년 25곳 계획 <span class="tag">S27</span>.</li>
+    <li>행사 레이드(8장): 축제 하루에 회수가 몰려 현상금 비중이 커진다.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="variants">
+  <h2><span class="n">8</span>상품 변형</h2>
+  <table>
+    <tr><th>변형</th><th>내용</th><th>왜</th></tr>
+    <tr><td class="k">골목 연합(기본)</td><td>한 골목에 여러 브랜드. 공동비 + 각자 현상금</td><td>남의 쓰레기 값 문제를 푼다. 22장 P1 생산자 참여제의 작은 실험판</td></tr>
+    <tr><td class="k">행사 레이드 현상금</td><td>클린 레이드(행사 끝나고 30분)에 음료·주류 브랜드가 현상금을 건다. 주최사 레이드 비용 일부를 브랜드가 나눠 낸다</td><td>제출 기획안의 레이드 상품과 결합. 불꽃축제처럼 이틀 49톤이 나오는 곳 <span class="tag">S01</span></td></tr>
+    <tr><td class="k">꽁초 공동 현상금</td><td>꽁초는 브랜드를 읽기 어렵다. 담배 회사들이 '꽁초 1개당'을 함께 내고 회사 이름만 표시한다</td><td>담배는 행사 후원 때 회사 이름 외 제품광고 금지 <span class="tag">S83</span>. 부담금 1,017억 원과 같은 쪽 이야기 <span class="tag">S42</span></td></tr>
+    <tr><td class="k">임직원 크루(부가)</td><td>후원 기업 임직원이 '회사 크루'로 레이드에 들어온다. 활동 기록을 회사 페이지로 준다</td><td>Pirika 기업판과 같은 수요 <span class="tag">S89</span>. 쓰담서울에도 임직원 95명이 참여했다 <span class="tag">S32</span></td></tr>
+  </table>
+</section>
+
+<!-- 9 -->
+<section id="screens">
+  <h2><span class="n">9</span>세계관과 화면 — "본가 방"</h2>
+  <div class="box verdict">
+    <p class="big">줍깨비는 버려진 물건에서 태어난다. 그러니 깨비마다 <b>태어난 집(본가)</b>이 있다.</p>
+    <p>본가(만든 회사)가 "길 잃은 우리 집 깨비를 데려와 주시오" 하고 방을 붙인다. 지금 수배서는 상인이 붙인 방이고, 그 아래에 본가가 붙인 방이 하나 더 생긴다.</p>
+  </div>
+  <h3>말 맞추기: 청년 화면은 이야기로, 기업 화면은 담백하게</h3>
+  <table>
+    <tr><th>사업에서는</th><th>청년 화면(도깨비 세계)</th><th>기업·운영 화면</th></tr>
+    <tr><td>돈 내는 브랜드</td><td><b>본가</b>: 깨비가 태어난 집</td><td>후원사</td></tr>
+    <tr><td>브랜드 현상금</td><td><b>본가 방</b>, <b>사례금</b>(+15P). 수배서의 '현상금'은 지금처럼 기본 점수</td><td>회수 1개당 지급액(사례금)</td></tr>
+    <tr><td>AI 브랜드 인식</td><td>깨비가 찬 <b>호패</b>로 어느 집인지 알아봄</td><td>읽은 브랜드, 확신값</td></tr>
+    <tr><td>확신이 낮아 청구 안 함</td><td>"호패가 흐려서 집을 모르겠어" → 사례금 없음(기본 점수는 그대로)</td><td>확신 0.8 미만 N건 청구 제외</td></tr>
+    <tr><td>수거함 인증 = 청구 확정</td><td>봉인(뚝딱)하면 <b>본가로 귀가</b></td><td>청구 1건 = 회수 1개</td></tr>
+    <tr><td>재활용</td><td>본가에서 다시 태어남. 카드 뒷면에 본가가 전하는 말</td><td>재활용으로 보낸 양(추정)</td></tr>
+    <tr><td>예산 상한</td><td><b>사례금 궤짝</b>(남은 %). 비면 그 집안 방이 내려감</td><td>예산 사용률, 자동 종료</td></tr>
+    <tr><td>여러 기업 분담</td><td>한 골목 방에 여러 집안이 이름을 올림</td><td>골목 공동비(N개사 나눔)</td></tr>
+    <tr><td>꽁초(브랜드 모름)</td><td>호패 없는 꽁깨비 → 담배 3사 <b>공동 방</b>(회사 이름만)</td><td>꽁초 공동 후원</td></tr>
+    <tr><td>브랜드 시즌</td><td>도감의 <b>본가 족보</b>: 4주 동안 한 집안 깨비를 다 모으면 배지와 골목 쿠폰</td><td>도감에 브랜드 카드를 모은 청년 수</td></tr>
+    <tr><td>임직원 참여</td><td>본가 사람들이 직접 출동(회사 크루)</td><td>임직원 활동 기록</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="box good"><b>이 설정이 좋은 이유</b>
+      <ul>
+        <li>생산자 책임이 한 줄이 된다. "만든 집이 데려간다." 제도 제안(생산자 참여제)과 바로 이어진다.</li>
+        <li>브랜드가 '쓰레기 만든 쪽'이 아니라 '길 잃은 깨비를 찾는 집'으로 보인다. 홍보팀이 받아들이기 쉽다(판단).</li>
+        <li>20대가 쓰는 말이다("본가 간다").</li>
+        <li>새 깨비 그림이 필요 없다. 지금 32마리에 호패 하나를 덧붙인다.</li>
+      </ul>
+    </div>
+    <div class="box bad"><b>지킬 선</b>
+      <ul>
+        <li>담배는 공동 방과 호패에 회사 이름만 쓴다. 제품 이름과 포장 그림은 쓰지 않는다 <span class="tag">S83</span>.</li>
+        <li>술 브랜드 호패를 찬 쏘깨비, 뻥깨비의 대사는 귀가와 재활용 이야기만 한다. 술을 권하는 말은 쓰지 않는다.</li>
+        <li>호패와 본가 방에 무엇을 보일지(이름, 색, 로고)는 기업마다 동의를 받는다.</li>
+        <li>시안의 로고는 예시이며 실제 제휴가 아니다. 발표에 쓸 때도 이 표시를 붙인다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>화면 시안 (예시, 숫자는 가정)</h3>
+  <p class="mini">전체 시안: <code>docs/3_디자인_브랜드현상금시안.html</code>(앱 글꼴은 로컬 서버로 열 때 보임). 그림: <code>docs/screens/concept/bonga_*.png</code>(2배 해상도).</p>
+  <div class="shots">
+    <figure><img src="screens/concept/bonga_1_wanted.png" alt="수배서의 본가 방"><figcaption>① 수배서에 '본가 방'. 집안마다 사례금과 남은 궤짝, 담배 3사는 공동 방</figcaption></figure>
+    <figure><img src="screens/concept/bonga_2_capture.png" alt="호패 찬 깨비"><figcaption>② 잡은 깨비가 호패를 참. 깨비는 아직 흑백, 호패만 반짝. 사례금 +15P</figcaption></figure>
+    <figure><img src="screens/concept/bonga_3_bin.png" alt="본가로 귀가"><figcaption>③ 수거함에 봉인하면 본가로 귀가. 이때 사례금이 확정되고 기업 청구 1건</figcaption></figure>
+    <figure><img src="screens/concept/bonga_4_dex.png" alt="본가 족보"><figcaption>④ 도감 '본가 족보' 탭. 카드 뒷면에 본가가 전하는 말</figcaption></figure>
+  </div>
+  <figure class="wideshot"><img src="screens/concept/bonga_5_report.png" alt="기업 리포트"><figcaption>⑤ 기업 화면은 담백하게: 확인된 회수, 후원 효과, 아침 잔류, 사례금 예산, 청구 내역(1건 = 1개)</figcaption></figure>
+
+  <h3>지금 앱 위에 얹는 것</h3>
+  <table>
+    <tr><th>곳</th><th>지금 있는 것</th><th>더할 것</th></tr>
+    <tr><td>수배서</td><td>상인이 붙인 방: 도깨비불, 소굴 서열, 현상금(기본 점수), 봉인 터, 현상금을 건 가게</td><td>'본가에서 붙인 방' 칸: 집안별 로고, 대상 깨비, 사례금, 궤짝</td></tr>
+    <tr><td>잡은 직후</td><td>흑백 깨비, 품목, 점수, AI 확신</td><td>호패(브랜드 이름), "○○ 집 톡깨비를 잡았다!", 사례금 칩. 호패가 흐리면 안내</td></tr>
+    <tr><td>수거함 정화</td><td>뚝딱, 깨비별 점수, 합계, 반딧불 칸</td><td>깨비 줄에 '본가 ○○ · 사례 +15', '본가로 돌려보냈어요' 칸</td></tr>
+    <tr><td>도감</td><td>품목 32칸, 진화, 새 칸과 계열 보너스, 상세에 읽은 브랜드</td><td>'본가 족보' 탭(시즌, 집안별 칸), 카드 뒷면 한 줄</td></tr>
+    <tr><td>지갑</td><td>포인트 → 골목 가게 쿠폰</td><td>사례금으로 받은 점수 따로 표시(어느 본가가 보탰는지)</td></tr>
+    <tr><td>도깨비 대장</td><td>안내 말풍선</td><td>"○○ 집에서 방을 붙였어! 길 잃은 캔깨비를 데려오면 사례한대!"</td></tr>
+  </table>
+  <h3>기업, 운영자, 가게, 구청 (담백하게)</h3>
+  <table>
+    <tr><th>누구</th><th>화면</th></tr>
+    <tr><td>기업(<code>/report/brand</code>에 '자사 쓰레기 회수 후원' 탭)</td><td>확인된 회수, 후원 효과(기준 기간 대비, 다른 브랜드 대비), 아침 잔류, 참여 청년, 사례금 예산, 이번 청구, 청구 내역 1개씩(흐린 사진), CSV</td></tr>
+    <tr><td>운영자(<code>/admin</code>)</td><td>캠페인 만들기, 켜고 끄기. 확신 낮은 브랜드 인식 검수 목록. 이의 처리. 월 정산(기업 청구 = 공동비 + 사례금 + 수수료, 가게 지급 = 쿠폰 사용액)</td></tr>
+    <tr><td>가게(<code>/shop</code>)</td><td>월 정산서: "이번 달 쿠폰 N장, ○원, 후원 기업별"</td></tr>
+    <tr><td>구청(<code>/report/gu</code>)</td><td>브랜드별 회수 통계(기업 동의 범위). 생산자 참여제 논의 자료</td></tr>
+  </table>
+</section>
+
+<!-- 10 -->
+<section id="trust">
+  <h2><span class="n">10</span>신뢰 — 청구가 맞는지 기업이 믿게</h2>
+  <table>
+    <tr><th>구멍</th><th>막는 법</th><th>지금 앱</th></tr>
+    <tr><td>AI가 브랜드를 잘못 읽음 → 청구 분쟁</td><td>브랜드 확신이 기준보다 낮으면 현상금 없음(기본 점수만). 흐린 사본 사진을 보관해 이의가 오면 1개씩 확인. 표본은 사람이 다시 봄</td><td>품목 확신값은 있음. 브랜드 확신값은 없음 → 새로 받기</td></tr>
+    <tr><td>일부러 사서 버리고 줍기</td><td>현상금을 제품 값보다 훨씬 낮게(캔 +15P = 300원어치) <span class="tag as">가정</span>. 칸별, 브랜드별 상한</td><td>하룻밤 30개 상한, 다 치운 칸 0점, 보상 시간 제한 있음</td></tr>
+    <tr><td>같은 사진, 집 쓰레기</td><td>지금 장치 그대로</td><td>같은 사진 막기, 집 쓰레기 거르기 있음</td></tr>
+    <tr><td>수거하지 않고 찍기만</td><td>수거함 QR을 찍어야 현상금 확정</td><td>있음(점수는 수거함 인증 때 계산)</td></tr>
+    <tr><td>예산을 넘김</td><td>현상금을 줄 때마다 캠페인 예산에서 빼고, 다 쓰면 자동 종료. 동시에 넣어도 넘지 않게 잠금</td><td>없음 → 새로 만들기</td></tr>
+  </table>
+</section>
+
+<!-- 11 -->
+<section id="law">
+  <h2><span class="n">11</span>법·표시 체크</h2>
+  <ul>
+    <li><b>담배</b>: 행사 후원 때는 후원자 명칭 외 제품광고를 할 수 없다 <span class="tag">S83</span>. → 담배는 회사 이름만 표시하고, 제품 이름과 포장 그림은 쓰지 않는다. 꽁초는 공동 현상금으로 한다.</li>
+    <li><b>주류</b>: 업계는 자율로 만 24세 미만 모델을 피해 왔다 <span class="tag">S84</span>. → 술을 권하는 문구나 "○○ 시키면 할인" 같은 판매 연동은 하지 않는다. 현상금은 쓰레기 회수에만 붙인다.</li>
+    <li><b>상품권</b>: 줍파민 쿠폰은 가게 할인권이다. 서울사랑상품권 같은 상품권을 발행하지 않는다.</li>
+    <li><b>개인정보</b>: 사진은 지금처럼 얼굴과 번호판을 흐린 사본만 저장하고, 기업에는 흐린 사본만 보여 준다.</li>
+    <li><b>확인 필요</b>: 현상금 점수를 경품으로 볼지(표시광고, 경품 관련 규정), 주류 회사 후원 표시 기준. 실증 전에 법률 자문으로 확인한다.</li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section id="pilot">
+  <h2><span class="n">12</span>실증 — 제출 기획안 1단계(2027.4~5, 건대 4주)에 얹기</h2>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td>준비(2026.12~2027.3)</td><td>개발(14장), 브랜드 2~4곳 접촉(제출 기획안 PoC 표의 음료, 주류, 담배 후보), 가게 정산 방식 합의, 법률 확인</td></tr>
+    <tr><td>기준 기간</td><td>현상금 없이 2주(금·토 밤). 브랜드별 회수 수와 아침 잔류를 잼</td></tr>
+    <tr><td>현상금 기간</td><td>4주. 브랜드마다 현상금과 예산 상한</td></tr>
+    <tr><td>성공 기준 <span class="tag as">가정</span></td><td>후원 브랜드 회수가 기준 대비 1.5배 이상이면서 다른 브랜드보다 더 늘어남 · 아침 잔류 30% 감소(제출 기획안 KPI와 같은 선) · 청구 이의 2% 미만 · 브랜드 인식 표본 검수 95% 이상 · 다음 시즌 재계약 1곳 이상</td></tr>
+    <tr><td>결과물</td><td>브랜드별 리포트, 실증 보고서, 생산자 참여제 제안 자료(구청, 서울시)</td></tr>
+  </table>
+</section>
+
+<!-- 13 -->
+<section id="pitch">
+  <h2><span class="n">13</span>발표(7분판)에 넣는 법과 예상 질문</h2>
+  <h3>한 장 구성</h3>
+  <ul>
+    <li>제목: "기업은 자기 쓰레기 1개마다 냅니다"</li>
+    <li>그림: 4장의 인과관계 사슬 6칸을 가로로. 칸마다 남는 숫자</li>
+    <li>아래 한 줄: "Pirika는 '회사가 한 일'을 보여 주고, 줍파민은 '우리 쓰레기를 회수한 결과'를 1개 단위로 보여 줍니다" <span class="tag">S89</span></li>
+    <li>오른쪽 작은 칸: 골목 공동비 + 현상금, 기업 1곳 1,000만 원 안쪽 <span class="tag as">가정</span></li>
+    <li>지금 된 것: 브랜드 인식, 1개 단위 회수 기록, 클린 파트너 리포트. 다음 단계: 현상금 정산(실증 준비 기간)</li>
+  </ul>
+  <h3>예상 질문</h3>
+  <table>
+    <tr><th>질문</th><th>짧은 답</th></tr>
+    <tr><td>기업이 왜 자기 캠페인 말고 이걸 사나?</td><td>지금 캠페인은 참여 인원과 kg으로 끝납니다. 여기서는 자사 쓰레기 회수를 1개 단위로, 후원 전후를 비교해서 보여 줍니다. 남의 쓰레기 값은 내지 않습니다.</td></tr>
+    <tr><td>AI가 브랜드를 잘못 읽으면?</td><td>확신이 낮으면 청구하지 않고, 흐린 사본 사진을 남겨 1개씩 이의를 확인합니다.</td></tr>
+    <tr><td>일부러 사서 버리면?</td><td>현상금이 제품 값보다 훨씬 낮고, 하룻밤 상한, 수거함 인증, 다 치운 칸 0점 규칙이 있습니다.</td></tr>
+    <tr><td>Pirika와 뭐가 다른가?</td><td>Pirika는 활동 기록과 조사가 중심이고 보상이 없습니다. 줍파민은 밤 골목, 게임, 골목 가게 보상, 브랜드별 1개 단위 청구가 있습니다.</td></tr>
+    <tr><td>금액이 작지 않나?</td><td>현상금은 효과를 증명하는 장치이고, 매출은 골목 공동비 × 골목 수 × 기간에서 나옵니다.</td></tr>
+  </table>
+</section>
+
+<!-- 14 -->
+<section id="dev" class="devsec">
+  <h2><span class="n">14</span>개발 착수 준비 (스탠바이)</h2>
+  <div class="box bad">
+    <b>시점 규칙(중요)</b>
+    <ul>
+      <li>본선 최종 제출은 <b>12.19. 07:00</b>이다. 그 뒤 코드나 배포본을 고치면 실격이다(docs/00 7-3).</li>
+      <li>main에 push하면 운영(jupamin.vercel.app)에 바로 배포된다. 운영 DB는 하나다.</li>
+      <li>그래서 현상금은 <b>본선이 끝날 때까지 main과 운영 DB를 건드리지 않는다.</b> 시작한다면 로컬 브랜치(<code>feat/brand-bounty</code>)에서 로컬 DB로만 하고, push는 본선이 끝난 뒤에 한다.</li>
+      <li>오늘 밤 시연에 넣으려면 점수 함수와 DB를 바꿔야 한다. 앞선 리뷰 판정(점수와 쿠폰 함수, 마이그레이션은 손대지 않음)과 어긋나므로 권하지 않는다. 발표에는 화면 시안이나 그림으로 보여 준다.</li>
+    </ul>
+  </div>
+
+  <h3>지금 있는 것(그대로 쓴다)</h3>
+  <table>
+    <tr><th>기능</th><th>파일</th></tr>
+    <tr><td>브랜드 인식과 표기 맞춤(Cass → 카스)</td><td><code>app/src/lib/gemini.ts</code>, <code>app/src/lib/brands.ts</code></td></tr>
+    <tr><td>줍기 기록(브랜드, 품목 확신값, 사진)</td><td><code>pickups</code> 표(<code>supabase/migrations/20261125000000_init.sql</code>), <code>app/src/app/api/recognize/route.ts</code></td></tr>
+    <tr><td>수거함 인증 때 점수 계산(보상 시간, 하룻밤 상한, 칸 몫, 도감 보너스, 진화)</td><td><code>collect_pickups</code>(<code>20261130150000_collect_wait.sql</code>)</td></tr>
+    <tr><td>지갑 잔액과 쿠폰</td><td><code>wallet_balance</code>(<code>20261129200000_coupons.sql</code>), <code>take_coupon</code>(<code>20261130160000_coupon_request.sql</code>)</td></tr>
+    <tr><td>기업 묶음(브랜드 → 기업)과 리포트</td><td><code>app/src/lib/partners.ts</code>(<code>brands</code> 목록), <code>app/src/lib/report.ts</code>, <code>/report/brand</code></td></tr>
+    <tr><td>도감, 줍깨비, 수배서</td><td><code>DexView.tsx</code>, <code>kkaebi.ts</code>, <code>catalog.ts</code>, <code>WantedSheet.tsx</code>, <code>MapView.tsx</code></td></tr>
+  </table>
+
+  <h3>새로 만들 것 — 단계별</h3>
+  <table>
+    <tr><th>단계</th><th>할 일</th><th>파일</th></tr>
+    <tr><td class="k">P0 데이터</td><td>캠페인 표, 현상금 기록 표, <code>pickups</code>에 현상금 칸 추가(아래 초안)</td><td>새 마이그레이션 <code>2026xxxx_brand_bounty.sql</code></td></tr>
+    <tr><td class="k">P1 인식</td><td>Gemini 응답에 <code>brand_confidence</code>(브랜드 확신값) 추가, 저장</td><td><code>gemini.ts</code>, <code>recognize/route.ts</code></td></tr>
+    <tr><td class="k">P1 점수</td><td><code>collect_pickups</code>: 점수 문을 통과한 줍기만, 맞는 캠페인(브랜드 열쇠, 품목, 칸, 기간)을 찾아 캠페인 행을 잠그고, 예산이 남으면 현상금을 더하고 기록. 예산이 모자라면 캠페인을 끝냄</td><td>새 마이그레이션(함수 교체)</td></tr>
+    <tr><td class="k">P2 청년 화면</td><td>호패 부품(<code>Hopae.tsx</code>, 브랜드 이름 세로 글씨). 잡은 직후 호패와 사례금 칩, 수배서 '본가 방' 칸, 정화 화면 '본가로 귀가' 칸, 도감 '본가 족보' 탭과 카드 뒷면, 지갑 표시, 도깨비 대장 말</td><td><code>CaptureView.tsx</code>, <code>BinView.tsx</code>, <code>WantedSheet.tsx</code>, <code>MapView.tsx</code>, <code>DexView.tsx</code>, <code>WalletView.tsx</code></td></tr>
+    <tr><td class="k">P2 기업 화면</td><td>'자사 쓰레기 회수 후원' 탭: 현황, 후원 효과(기준 기간, 다른 브랜드 대비), 청구 내역 1개씩, CSV</td><td><code>report.ts</code>, <code>ReportView.tsx</code>, 새 API <code>/api/bounty/report</code></td></tr>
+    <tr><td class="k">P3 운영</td><td>캠페인 만들기, 켜고 끄기, 확신 낮은 인식 검수, 이의 처리(현상금 취소), 월 정산표</td><td><code>/admin</code>, 새 API <code>/api/admin/bounty</code></td></tr>
+    <tr><td class="k">P3 가게</td><td>월 정산서(후원 기업별 쿠폰 금액)</td><td><code>/shop</code></td></tr>
+    <tr><td class="k">시험</td><td>점수 함수: 캠페인 맞음, 안 맞음, 예산 소진, 동시 인증 경쟁, 확신 미달. 화면: 로컬 흐름 시험(운영 주소에서 돌리지 않음)</td><td><code>app/tests/</code></td></tr>
+  </table>
+
+  <h3>P0 데이터 초안</h3>
+<pre>-- 브랜드 현상금 캠페인
+create table public.bounty_campaigns (
+  id uuid primary key default gen_random_uuid(),
+  partner_id text not null,                -- partners.ts 의 id (기업)
+  title text not null,                     -- "○○ 건대 4주 현상금"
+  brand_keys text[] not null,              -- brands.ts brandKey() 결과. 꽁초 공동이면 null 허용 검토
+  items text[] not null,                   -- 대상 품목 id (catalog.ts)
+  cell_ids text[],                         -- null 이면 모든 칸
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  bounty_points integer not null check (bounty_points between 1 and 100),  -- 1개당 청년 추가 점수
+  won_per_point integer not null default 20,                                -- 1P = 20원
+  fee_rate numeric not null default 0.2,                                    -- 확인 수수료
+  budget_won integer not null,             -- 현상금 예산 상한(청년 몫 기준)
+  spent_won integer not null default 0,
+  min_brand_conf real not null default 0.8,
+  hopae_label text not null,               -- 호패와 본가 방에 쓸 이름(담배는 회사 이름만)
+  card_line text,                          -- 도감 카드 뒷면, 본가가 전하는 말(기업 동의 문구)
+  status text not null default 'draft' check (status in ('draft', 'live', 'ended')),
+  created_at timestamptz not null default now()
+);
+
+-- 현상금 1건 = 줍기 1개
+create table public.bounty_hits (
+  pickup_id uuid primary key references public.pickups (id) on delete cascade,
+  campaign_id uuid not null references public.bounty_campaigns (id),
+  points integer not null,
+  won integer not null,                    -- 청년 몫(points × won_per_point)
+  status text not null default 'ok' check (status in ('ok', 'void')),  -- void = 이의로 취소
+  created_at timestamptz not null default now()
+);
+
+alter table public.pickups add column brand_conf real check (brand_conf between 0 and 1);
+alter table public.pickups add column bounty integer not null default 0;
+-- RLS: 두 표 모두 service_role 만 쓰기. 기업 리포트는 서버 API 로 읽음(지금 리포트와 같은 방식)</pre>
+
+  <h3>P1 점수 함수에 넣을 자리</h3>
+  <p><code>collect_pickups</code>의 반복문 안, <code>v_gate is null</code>(점수를 받는 줍기)일 때만 아래를 한다. 현상금은 하룻밤 상한과 칸 몫을 늘리지 않는다.</p>
+<pre>-- (의사 코드)
+if v_gate is null and v_p.brand is not null and coalesce(v_p.brand_conf, 0) >= c.min_brand_conf then
+  select * into c from bounty_campaigns
+   where status = 'live' and now() between starts_at and ends_at
+     and brand_key(v_p.brand) = any (brand_keys) and v_p.item = any (items)
+     and (cell_ids is null or v_bin.cell_id = any (cell_ids))
+   order by bounty_points desc limit 1
+   for update;                                   -- 예산 동시 차감 막기
+  if found and c.spent_won + c.bounty_points * c.won_per_point <= c.budget_won then
+    v_bounty := c.bounty_points;
+    update bounty_campaigns set spent_won = spent_won + v_bounty * won_per_point where id = c.id;
+    insert into bounty_hits (pickup_id, campaign_id, points, won) values (v_p.id, c.id, v_bounty, v_bounty * c.won_per_point);
+  elsif found then
+    update bounty_campaigns set status = 'ended' where id = c.id;   -- 예산 소진
+  end if;
+end if;
+-- points = v_base + v_bonus + v_bounty, pickups.bounty = v_bounty
+-- 반환 칸에 bounty, bounty_partner 를 더해 찍은 뒤 화면에 보여 줌</pre>
+  <p class="mini">브랜드 열쇠 비교는 지금 앱(<code>brands.ts</code>의 <code>brandKey</code>)과 같은 규칙을 DB 함수로도 만든다. 아니면 저장할 때 <code>brand_key</code> 칸을 같이 넣는다(더 단순함).</p>
+
+  <h3>예상 작업량 <span class="tag as">가정</span></h3>
+  <ul>
+    <li>P0~P1(데이터, 인식, 점수 함수, 함수 시험): 약 1일</li>
+    <li>P2(청년 화면, 기업 '현상금' 탭): 약 1~2일</li>
+    <li>P3(운영, 가게 정산): 약 1~2일</li>
+    <li>새 깨비 그림은 만들지 않음(호패는 CSS 부품). 본가 로고는 지금 <code>app/public/partners/</code>의 것을 씀</li>
+  </ul>
+</section>
+
+<!-- 15 -->
+<section id="decide" class="devsec">
+  <h2><span class="n">15</span>착수 전에 정할 것 (사용자 결정)</h2>
+  <ol>
+    <li><b>언제 시작하나</b>: ① 본선이 끝난 뒤(12.19. 오후, 추천) ② 지금부터 로컬 브랜치에서만(push는 본선 뒤). 오늘 밤 07:00 전에 운영에 넣는 것은 권하지 않음</li>
+    <li><b>이름</b>(정함, 12.18.): 청년 화면은 본가 방, 사례금, 호패, 본가 족보. 기업 화면은 자사 쓰레기 회수 후원</li>
+    <li><b>사례금 단위</b>: 점수로 줄지(+15P), 원으로 보여 줄지. 지금 앱은 1P = 20원</li>
+    <li><b>브랜드 확신 기준</b>: 0.8 아래는 현상금 없음으로 할지, '보류' 후 사람이 볼지</li>
+    <li><b>이의가 받아들여졌을 때</b>: 이미 쿠폰으로 쓴 점수는 회수하지 않고 운영 손실로 둘지</li>
+    <li><b>캠페인 설정</b>: 운영자만 만들지, 기업이 직접 만들지(처음엔 운영자만 추천)</li>
+    <li><b>공동비 나누는 법</b>: 똑같이 나눌지, 기준 기간 회수 비중대로 나눌지</li>
+    <li><b>담배, 주류 표시 범위</b>: 담배는 회사 이름만. 주류는 브랜드 이름까지 보여 줄지</li>
+  </ol>
+</section>
+
+</div>
+</body>
+</html>

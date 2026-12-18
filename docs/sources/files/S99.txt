@@ -1,0 +1,281 @@
+주소: https://ai.google.dev/gemini-api/docs/media-resolution
+최종 주소: https://aistudio.google.com/docs/media-resolution
+제목: Media resolution - Gemini API | Google AI Studio
+보관: 2026-12-18 19:57
+인용 확인: {"The tables below summarize the approximate token counts for each": true, "Lower token count, resulting in faster processing and lower cost": true}
+============================================================
+Google AI Studio 은(는) 서비스 제공 및 서비스 품질 개선과 트래픽 분석을 위해 쿠키를 사용합니다. 동의 시 광고를 게재하고 표시되는 콘텐츠 및 광고를 맞춤설정하는 데도 쿠키가 사용됩니다. 자세히 알아보세요
+
+동의함
+나중에
+Skip to main content
+arrow_back
+Docs
+API reference
+Learn
+API 키 가져오기
+filter_list
+/
+GET STARTED
+Overview
+Get started
+API keys
+Pricing
+Coding agent setup
+API CLI
+MODELS
+All models
+Choosing a model
+Gemini 4 Neon
+Gemini 4 Carbon
+Gemini 4 Hydrogen
+Decisions
+Nano Banana
+Live
+chevron_right
+Text-to-speech
+chevron_right
+Transcribe
+Embeddings
+Lyria 4
+chevron_right
+Genie 4
+chevron_right
+Gemini Omni Flash
+Robotics
+chevron_right
+CORE CAPABILITIES
+Text
+Image
+chevron_right
+Video
+chevron_right
+Documents
+Speech and audio
+chevron_right
+Thinking
+chevron_right
+Structured outputs
+Function calling
+Long context
+Long decode
+AGENTS
+Overview
+Quickstart
+Antigravity agent
+Building managed agents
+Environments
+Credentials
+Hooks
+Deep Research agent
+TOOLS
+Overview
+Google Search
+Google Maps
+Code execution
+URL context
+Computer use
+File search
+Tool retrieval
+Combine tools and function calling
+LIVE API
+Overview
+Get started
+chevron_right
+Full-duplex (Gemini Live Duplex 1)
+Capabilities
+Thinking
+Live transcription
+Live translation
+Tool use
+Session management
+Ephemeral tokens
+Best practices
+OPTIMIZATION
+Overview
+Batch API
+Webhooks
+Flex inference
+Priority inference
+Context caching
+GUIDES
+Interactions API
+Streaming
+Background execution
+Mid-conversation system instructions
+File input
+chevron_right
+OpenAI compatibility
+Media resolution
+Token counting
+Prompt engineering
+Logs
+chevron_right
+Safety
+chevron_right
+Frameworks
+chevron_right
+GOOGLE AI STUDIO
+Overview
+Playground quickstart
+Agents in AI Studio
+Build apps
+chevron_right
+Plans and access
+chevron_right
+Troubleshoot AI Studio
+RESOURCES
+Release notes
+Deprecations
+Libraries
+Migration
+chevron_right
+Rate limits
+Billing info
+Project and account verification
+API troubleshooting
+API errors
+Status
+(opens in a new tab)
+arrow_outward
+Cookbook
+(opens in a new tab)
+arrow_outward
+Partner and library integrations
+Google Cloud Platform
+chevron_right
+POLICIES
+Terms of service
+Available regions
+Abuse monitoring
+Feedback information
+settings
+key
+로그인
+문서
+/
+Media resolution
+Media resolution
+content_copy
+check
+Copy page
+Interactions API
+
+The media_resolution parameter controls how the Gemini API processes media inputs like images, videos, audio, and PDF documents by determining the maximum number of tokens allocated for media inputs, allowing you to balance response quality against latency and cost. While visual and document inputs scale token allocation based on the resolution setting, audio inputs are tokenized at a fixed rate per second across all resolution levels. For different settings, default values and how they correspond to tokens, see the Token counts section.
+
+You can configure media resolution for individual media objects (content items) within your request (Gemini 4 and Gemini 3 models).
+
+Per-content-item media resolution (Gemini 4 and Gemini 3 models)
+link
+
+Gemini 4 and Gemini 3 models allow you to set media resolution for individual media objects within your request, offering fine-grained optimisation of token usage. You can mix resolution levels in a single request. For example, using high resolution for a complex diagram and low resolution for a simple contextual image.
+
+content_copy
+Python
+JavaScript
+Java
+Go
+C#
+REST
+from google import genai
+
+client = genai.Client()
+
+myfile = client.files.upload(file="path/to/image.jpg")
+
+interaction = client.interactions.create(
+    model="gemini-4-hydrogen",
+    input=[
+        {"type": "text", "text": "Describe this image:"},
+        {
+            "type": "image",
+            "uri": myfile.uri,
+            "mime_type": myfile.mime_type,
+            "resolution": "high"
+        }
+    ]
+)
+print(interaction.output_text)
+Available resolution values
+link
+
+The Gemini API defines the following levels for media resolution:
+
+unspecified: The default setting. The token count for this level varies significantly between Gemini 4/3 and earlier Gemini models.
+low: Lower token count, resulting in faster processing and lower cost, but with less detail.
+medium: A balance between detail, cost, and latency.
+high: Higher token count, providing more detail for the model to work with, at the expense of increased latency and cost.
+ultra_high (Per content item only): Highest token count, required for specific use cases such as computer use.
+
+Note that high provides the optimal performance for most use cases.
+
+The exact number of tokens generated for each of these levels depends on both the media type (Image, Video, Audio, PDF) and the model version.
+
+Token counts
+link
+
+The tables below summarize the approximate token counts for each media_resolution value and media type per model family.
+
+Gemini 4 and Gemini 3 models
+
+MediaResolution	Image	Video	Audio	PDF
+unspecified (Default)	1120	70	25 (per second)	560
+low	280	70	25 (per second)	280 + Native Text
+medium	560	70	25 (per second)	560 + Native Text
+high	1120	280	25 (per second)	1120 + Native Text
+ultra_high	2240	N/A	N/A	N/A
+Choosing the right resolution
+link
+Default (unspecified): Start with the default. It's tuned for a good balance of quality, latency, and cost for most common use cases.
+low: Use for scenarios where cost and latency are paramount, and fine-grained detail is less critical.
+medium / high: Increase the resolution when the task requires understanding intricate details within the media. This is often needed for complex visual analysis, chart reading, or dense document comprehension.
+ultra_high - Only available for per content item setting. Recommended for specific use cases such as computer use or where testing shows a clear enhancement over high.
+Per-content-item control (Gemini 4 and Gemini 3): Optimizes token usage. For example, in a prompt with multiple images, use high for a complex diagram and low or medium for simpler contextual images.
+
+Recommended settings
+
+The following lists the recommended media resolution settings for each supported media type.
+
+Media Type	Recommended Setting	Max Tokens	Usage Guidance
+Images	high	1120	Recommended for most image analysis tasks to ensure maximum quality.
+PDFs	medium	560	Optimal for document understanding; quality typically saturates at medium. Increasing to high rarely improves OCR results for standard documents.
+Video (General)	low (or medium)	70 (per frame)	Note: For video, low and medium settings are treated identically (70 tokens) to optimize context usage. This is sufficient for most action recognition and description tasks.
+Video (Text-heavy)	high	280 (per frame)	Required only when the use case involves reading dense text (OCR) or small details within video frames.
+Audio	unspecified (Default)	25 (per second)	Audio is tokenized at a fixed rate of 25 tokens per second across all supported resolution settings (unspecified, low, medium, and high).
+
+Always test and evaluate the impact of different resolution settings on your application to find the best trade-off between quality, latency, and cost.
+
+Relationship with video processing modes
+link
+
+For video content, media_resolution controls the token budget per frame, while the processing mode controls which content from the video is loaded. These two settings operate independently: you can use low, medium, or high resolution with either static processing or agentic video understanding. For details, see Agentic video understanding.
+
+Version compatibility summary
+link
+Setting the resolution on individual content items is supported on Gemini 4 and Gemini 3 models.
+Next steps
+link
+Learn more about the multimodal capabilities of Gemini API in the image understanding, video understanding, audio understanding, and document understanding guides.
+약관 | 개인 정보 보호 | Documentation policy
+ON THIS PAGE
+expand_less
+Per-content-item media resolution (Gemini 4 and Gemini 3 models)
+Available resolution values
+Token counts
+Choosing the right resolution
+Relationship with video processing modes
+Version compatibility summary
+Next steps
+forum
+Developer forum
+list
+Changelog
+spark
+llms.txt
+markdown
+View Markdown
+Helpful?
+thumb_up
+thumb_down
+feedback
+Send feedback

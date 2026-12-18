@@ -1,0 +1,2178 @@
+주소: https://cloud.google.com/products/compute/pricing/accelerator-optimized
+최종 주소: https://cloud.google.com/products/compute/pricing/accelerator-optimized
+제목: 가속기 최적화 VM 가격 책정 | Google Cloud
+보관: 2026-12-18 19:58
+인용 확인: {"g2-standard-4": true, "$0.706832276 / 1 hour": true}
+============================================================
+가속기 최적화 가격 책정
+GPU 가속 머신 가격 책정
+GPU 연결 가격 책정
+NVIDIA RTX 가상 워크스테이션
+시뮬레이션된 유지관리 이벤트 가격 책정
+일시정지된 VM 인스턴스
+프리미엄 이미지
+디스크 가격 책정
+머신 이미지 가격 책정
+가격 책정 방식
+가속기 최적화 가격 책정
+
+이 페이지는 편의상 가속기 최적화 머신 유형 계열의 모든 가격 정보를 한곳에 보여줍니다. 이 페이지는 참조용입니다. 가격 책정에 대한 자세한 내용은 가격 책정 방식 섹션에서 확인할 수 있습니다.
+
+참고: 이 페이지에서는 자세한 가격 설명을 제공하지 않습니다.
+
+Compute Engine은 다음 가격표에 따라 사용량에 대한 요금을 청구합니다. 결제 주기가 끝날 때마다 Google Cloud 청구 총액이 합산된 청구서가 발송됩니다. 이 페이지의 가격은 미국 달러(USD)로 표기됩니다.
+
+Compute Engine에서 디스크 크기, 머신 유형 메모리, 네트워크 사용량은 JEDEC 바이너리 기가바이트(GB) 또는 기비바이트(GiB) 단위로 계산되며, 1GiB는 230바이트입니다. 이와 유사하게 1TiB는 240바이트, 즉 1024JEDEC GB입니다.
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+이 페이지에서는 GPU 머신 유형의 가격 책정 정보를 제공합니다. TPU 가격 책정은 Cloud TPU 가격 책정을 참조하세요.
+
+GPU 가속 머신 가격 책정
+
+GPU가 사전 연결된 가속기 최적화 VM은 머신러닝(ML) 및 고성능 컴퓨팅(HPC)과 같은 동시에 로드되는 대규모 CUDA 컴퓨팅 워크로드에 최적화되어 있습니다.
+
+GPU 가속 머신은 연결된 GPU, 사전 정의된 vCPU, 메모리, 번들 로컬 SSD 스토리지(해당하는 경우)에 대한 요금이 청구됩니다.
+
+각 GPU 가속 머신 유형을 실행하는 데 드는 총 비용은 다음 표에 나와 있습니다. 커스텀 메모리 옵션을 사용할 수 있는 VM의 경우 계산에 기본 메모리 값이 사용됩니다. 이러한 머신 유형에는 지속 사용 할인 또는 가변형 약정 사용 할인이 적용되지 않습니다.
+
+DWS 가격은 변동될 수 있지만 자주 업데이트되지는 않습니다. 인스턴스가 실행될 때 적용되는 가격을 지불합니다. 자세한 내용은 Flex-start 문서와 캘린더 모드 문서를 참조하세요.
+
+할인 옵션 표시
+매시간
+매월
+
+머신 유형
+
+	
+
+GPU
+
+	
+
+구성요소
+
+	
+
+가격(USD)
+
+*
+info
+	
+
+DWS Flex-start 가격(USD)
+
+	
+
+DWS 캘린더 모드 가격(USD)
+
+	
+
+현재 스팟 가격 책정(USD)
+
+	
+
+Compute 리소스 CUD - 1년(USD)
+
+	
+
+Compute 리소스 CUD - 3년(USD)
+
+
+
+
+A4 High
+
+								
+
+
+a4-highgpu-8g
+
+	
+
+Nvidia B200
+
+	
+
+GPU: 8
+
+vCPU: 224
+
+메모리: 3,968GB
+
+SSD: 12,000GiB
+
+	
+
+해당 사항 없음
+
+	
+
+$64.4400 / 1시간
+
+	
+
+$90.22 / 1시간
+
+	US$43.5968 / 1 hour	US$88.9272 / 1 hour	US$56.7072 / 1 hour
+
+
+A3 Ultra
+
+								
+
+
+a3-ultragpu-8g
+
+	
+
+Nvidia H200
+
+	
+
+GPU: 8
+
+vCPU: 224
+
+메모리: 2,952GB
+
+SSD: 12,000GiB
+
+	US$84.806908493 / 1 hour	
+
+$42.4000/ 1시간
+
+	
+
+$59.3600 / 1시간
+
+	US$50.871161425 / 1 hour	US$58.471933151 / 1 hour	US$37.208420822 / 1 hour
+
+
+A3 Mega
+
+								
+
+
+a3-megagpu-8g
+
+	
+
+Nvidia H100
+
+	
+
+GPU: 8
+
+vCPU: 208개
+
+메모리: 1,872GB
+
+SSD: 6,000 GiB
+
+	US$93.400712807 / 1 hour	
+
+$40.3200 / 1시간
+
+	
+
+$44.0000 / 1시간
+
+	US$52.595068712 / 1 hour	US$64.206558727 / 1 hour	US$40.650103355 / 1 hour
+
+
+A3 High
+
+								
+
+
+a3-highgpu-8g
+
+	
+
+Nvidia H100
+
+	
+
+GPU: 8
+
+vCPU: 208
+
+메모리: 1,871GB
+
+SSD: 6,000GiB
+
+	US$88.490000119 / 1 hour	
+
+$38.3200/ 1시간
+
+	
+
+$41.6000 / 1시간
+
+	US$52.700460712 / 1 hour	US$61.383674231 / 1 hour	US$38.864383195 / 1 hour
+
+
+A2 Ultra
+
+								
+
+
+a2-ultragpu-1g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 1
+
+vCPU: 12
+
+메모리: 170GB
+
+SSD: 275GiB
+
+	US$5.06879789 / 1 hour	
+
+$2.4000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$3.041134795 / 1 hour	US$4.199690411 / 1 hour	US$3.499997559 / 1 hour
+
+
+a2-ultragpu-2g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 2
+
+vCPU: 24
+
+메모리: 340GB
+
+SSD: 750GiB
+
+	US$10.137595781 / 1 hour	
+
+$4.8000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$6.082269589 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+
+
+
+a2-ultragpu-4g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 4
+
+vCPU:48
+
+메모리: 680GB
+
+SSD: 1,500 GiB
+
+	US$20.275191562 / 1 hour	
+
+$9.6000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$12.164539178 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+
+
+
+a2-ultragpu-8g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 8
+
+vCPU: 96
+
+메모리: 1,360GB
+
+SSD: 3,000GiB
+
+	US$40.550383123 / 1 hour	
+
+$19.2000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$24.329078356 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+
+
+
+
+
+
+A2 표준
+
+								
+
+
+a2-highgpu-1g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 1
+
+vCPU: 12
+
+메모리: 85GiB
+
+	US$3.673385 / 1 hour	
+
+$2 .0000/ 1시간
+
+	
+
+해당 사항 없음
+
+	US$2.20401 / 1 hour	US$2.31420704 / 1 hour	US$1.285708338 / 1 hour
+
+
+a2-highgpu-2g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 2
+
+vCPU: 24
+
+메모리: 170GiB
+
+	US$7.34677 / 1 hour	
+
+$4.0000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$4.40802 / 1 hour	US$4.62841408 / 1 hour	US$2.571416676 / 1 hour
+
+
+a2-highgpu-4g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 4
+
+vCPU: 48
+
+메모리: 340GiB
+
+	US$14.69354 / 1 hour	
+
+$8.0000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$8.81604 / 1 hour	US$9.25682816 / 1 hour	US$5.142833352 / 1 hour
+
+
+a2-highgpu-8g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 8
+
+vCPU: 96
+
+메모리: 680GiB
+
+	US$29.38708 / 1 hour	
+
+$16.0000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$17.63208 / 1 hour	US$18.51365632 / 1 hour	US$10.285666704 / 1 hour
+
+
+a2-megagpu-16g
+
+	
+
+NVIDIA A100
+
+	
+
+GPU: 16
+
+vCPU: 96
+
+메모리:1,360GiB
+
+	US$55.739504 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$33.44304 / 1 hour	US$35.11547264 / 1 hour	US$19.509200064 / 1 hour
+* 각 소비 모델에는 고유 ID가 있습니다. 소비 모델 할인을 받으려면 선택해야 할 수 있습니다. 자세히 알아보려면 여기를 클릭하세요.
+Iowa (us-central1)
+할인 옵션 표시
+매시간
+매월
+
+머신 유형
+
+	
+
+GPU
+
+	
+
+구성요소
+
+	
+
+가격(USD)
+
+*
+info
+	
+Compute Flexible CUD - 1 Year* (USD)
+info
+	
+Compute Flexible CUD - 3 Year* (USD)
+info
+	
+
+DWS Flex-start 가격(USD)
+
+	
+
+DWS 캘린더 모드 가격(USD)
+
+	
+
+현재 스팟 가격 책정(USD)
+
+	
+
+Compute 리소스 CUD - 1년(USD)
+
+	
+
+Compute 리소스 CUD - 3년(USD)
+
+
+
+
+G4 Standard
+
+				-	-					
+
+
+g4-standard-6
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 1/8
+
+vCPU: 6개
+
+메모리: 22GiB
+
+	US$0.64688 / 1 hour	US$0.5433792 / 1 hour	US$0.3751904 / 1 hour	US$0.355784 / 1 hour	-	US$0.2565 / 1 hour	US$0.44634 / 1 hour	US$0.28463 / 1 hour
+
+
+g4-standard-12
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 1/4
+
+vCPU: 12
+
+메모리: 45GiB
+
+	US$1.29376 / 1 hour	US$1.0867584 / 1 hour	US$0.7503808 / 1 hour	US$0.711568 / 1 hour	-	US$0.513 / 1 hour	US$0.89268 / 1 hour	US$0.56926 / 1 hour
+
+
+g4-standard-24
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 1/2
+
+vCPU: 24
+
+메모리: 90GiB
+
+	US$2.58752 / 1 hour	US$2.1735168 / 1 hour	US$1.5007616 / 1 hour	US$1.423136 / 1 hour	-	US$1.026 / 1 hour	US$1.78536 / 1 hour	US$1.13852 / 1 hour
+
+
+g4-standard-48
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 1
+
+vCPU: 48
+
+메모리: 180GiB
+
+	US$4.49993 / 1 hour	US$3.7799412 / 1 hour	US$2.6099594 / 1 hour	
+
+$2.2500 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$1.78458 / 1 hour	US$3.105 / 1 hour	US$1.97945 / 1 hour
+
+
+g4-standard-96
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 2
+
+vCPU: 96
+
+메모리: 360GiB
+
+	US$8.99986 / 1 hour	US$7.5598824 / 1 hour	US$5.2199188 / 1 hour	
+
+$4.500 / 1시간
+
+	
+
+해당 사항 없음
+
+
+
+
+	US$3.56916 / 1 hour	US$6.21 / 1 hour	US$3.9589 / 1 hour
+
+
+g4-standard-192
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 4
+
+vCPU: 192
+
+메모리: 720GiB
+
+	US$17.99972 / 1 hour	US$15.1197648 / 1 hour	US$10.4398376 / 1 hour	
+
+$9 .0000/ 1시간
+
+	
+
+해당 사항 없음
+
+	US$7.13832 / 1 hour	US$12.42 / 1 hour	US$7.9178 / 1 hour
+
+
+g4-standard-384
+
+	
+
+NVIDIA RTX PRO 6000
+
+	
+
+GPU: 8
+
+vCPU: 384
+
+메모리: 1440GiB
+
+	US$35.99944 / 1 hour	US$30.2395296 / 1 hour	US$20.8796752 / 1 hour	
+
+$18.0000 / 1시간
+
+	
+
+해당 사항 없음
+
+	US$14.27664 / 1 hour	US$24.84 / 1 hour	US$15.8356 / 1 hour
+
+
+G2 Standard
+
+				-	-					
+
+
+g2-standard-4
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 1
+
+vCPU: 4
+
+메모리: 16GiB
+
+	US$0.706832276 / 1 hour	US$0.558397485 / 1 hour	US$0.402894397 / 1 hour	
+
+해당 사항 없음
+
+
+
+
+	
+
+해당 사항 없음
+
+	US$0.423016 / 1 hour	US$0.445304335 / 1 hour	US$0.318074524 / 1 hour
+
+
+g2-standard-8
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 1
+
+vCPU: 8
+
+메모리: 32GiB
+
+	US$0.853624312 / 1 hour	US$0.674363181 / 1 hour	US$0.486565857 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$0.510832 / 1 hour	US$0.537783319 / 1 hour	US$0.38413094 / 1 hour
+
+
+g2-standard-12
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 1
+
+vCPU: 12
+
+메모리: 48GiB
+
+	US$1.000416348 / 1 hour	US$0.790328877 / 1 hour	US$0.570237317 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$0.598648 / 1 hour	US$0.630262303 / 1 hour	US$0.450187356 / 1 hour
+
+
+g2-standard-16
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 1
+
+vCPU: 16
+
+메모리: 64GiB
+
+	US$1.147208384 / 1 hour	US$0.906294573 / 1 hour	US$0.653908777 / 1 hour	
+
+해당 사항 없음
+
+
+
+
+
+
+
+	
+
+해당 사항 없음
+
+	US$0.686464 / 1 hour	US$0.722741287 / 1 hour	US$0.516243772 / 1 hour
+
+
+g2-standard-24
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 2
+
+vCPU: 24
+
+메모리: 96GiB
+
+	US$2.000832696 / 1 hour	US$1.580657754 / 1 hour	US$1.140474634 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	
+
+g2-standard-24-spot
+
+	US$1.260524606 / 1 hour	US$0.900374712 / 1 hour
+
+
+g2-standard-32
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 1
+
+vCPU: 32
+
+메모리: 128GiB
+
+	US$1.734376528 / 1 hour	US$1.370157357 / 1 hour	US$0.988594617 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$1.037728 / 1 hour	US$1.092657223 / 1 hour	US$0.780469436 / 1 hour
+
+
+g2-standard-48
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 4
+
+vCPU: 48
+
+메모리: 192GiB
+
+	US$4.001665392 / 1 hour	US$3.161315508 / 1 hour	US$2.280949268 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$2.394592 / 1 hour	US$2.521049212 / 1 hour	US$1.800749424 / 1 hour
+
+
+g2-standard-96
+
+	
+
+NVIDIA L4
+
+	
+
+GPU: 8
+
+vCPU: 96개
+
+메모리: 384GiB
+
+	US$8.003330784 / 1 hour	US$6.322631016 / 1 hour	US$4.561898536 / 1 hour	
+
+해당 사항 없음
+
+	
+
+해당 사항 없음
+
+	US$4.789184 / 1 hour	US$5.042098424 / 1 hour	US$3.601498848 / 1 hour
+* 각 소비 모델에는 고유 ID가 있습니다. 소비 모델 할인을 받으려면 선택해야 할 수 있습니다. 자세히 알아보려면 여기를 클릭하세요.
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+스팟 가격은 가변적이며 매일 최대 한 번 변경될 수 있지만 많은 머신 유형, GPU, TPU, 로컬 SSD에 대해 해당 기본 가격의 최대 91% 할인된 가격으로 제공됩니다.
+
+DWS 가격은 변동될 수 있지만 자주 업데이트되지는 않습니다. 인스턴스가 실행될 때 적용되는 가격을 지불합니다. 자세한 내용은 Flex-start 문서와 Calendar 모드 문서를 참조하세요.
+
+GPU 연결 가격 책정
+
+1개 이상의 GPU를 가상 머신(VM) 인스턴스에 연결하여 특정 워크로드의 속도를 높이거나 vCPU의 작업을 오프로드할 수 있습니다. GPU를 하나씩 추가할 때마다 머신 유형 가격과 별도로 인스턴스에 비용이 추가됩니다. GPU에는 vCPU 및 메모리와 동일한 청구 정책이 적용됩니다.
+
+Compute Engine은 다음 가격표에 따라 사용량에 대한 요금을 청구합니다. 결제 주기가 끝날 때마다 Google Cloud 청구 총액이 합산된 청구서가 발송됩니다. 이 페이지의 가격은 미국 달러(USD)로 표기됩니다. Compute Engine에서 디스크 크기, 머신 유형 메모리, 네트워크 사용량은 JEDEC 바이너리 기가바이트(GB) 또는 IEC 기가바이트(GiB) 단위로 계산되며, 1GiB는 230바이트입니다. 이와 유사하게 1TiB는 240바이트, 즉 1024JEDEC GB입니다. USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+Iowa (us-central1)
+매시간
+매월
+
+모델
+
+	
+
+GPU
+
+	
+
+GPU 메모리
+
+	
+
+GPU 가격(USD)
+
+	
+
+1년 약정 가격**(USD)
+
+	
+
+3년 약정 가격**(USD)
+
+
+
+
+NVIDIA T4
+
+	
+
+GPU 1개
+
+	
+
+GDDR6 16GB
+
+	US$0.35 / 1 hour	US$0.22 / 1 hour	US$0.16 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR6 32GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR6 64GB
+
+
+
+
+NVIDIA P4
+
+	
+
+GPU 1개
+
+	
+
+GDDR5 8GB
+
+	US$0.60 / 1 hour	US$0.378 / 1 hour	US$0.27 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR5 16GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR5 32GB
+
+
+
+
+NVIDIA V100
+
+	
+
+GPU 1개
+
+	
+
+HBM2 16GB
+
+	US$2.48 / 1 hour	US$1.562 / 1 hour	US$1.116 / 1 hour
+
+
+GPU 2개
+
+	
+
+HBM2 32GB
+
+
+
+
+GPU 4개
+
+	
+
+HBM2 64GB
+
+
+
+
+GPU 8개
+
+	
+
+HBM2 128GB
+
+
+
+
+NVIDIA P100
+
+	
+
+GPU 1개
+
+	
+
+HBM2 16GB
+
+	US$1.46 / 1 hour	US$0.919 / 1 hour	US$0.657 / 1 hour
+
+
+GPU 2개
+
+	
+
+HBM2 32GB
+
+
+
+
+GPU 4개
+
+	
+
+HBM2 64GB
+
+**A2 Ultra 머신 시리즈의 약정 사용 할인 가격은 영업팀에 문의하세요.
+
+스팟 가격은 가변적이며 매일 최대 한 번 변경될 수 있지만 많은 머신 유형, GPU, TPU, 로컬 SSD에 대해 해당 기본 가격의 최대 91% 할인된 가격으로 제공됩니다.
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+NVIDIA RTX 가상 워크스테이션
+
+이전 명칭: NVIDIA GRID
+
+Iowa (us-central1)
+할인 옵션 표시
+매시간
+매월
+
+모델
+
+	
+
+GPU
+
+	
+
+GPU 메모리
+
+	
+
+GPU 가격(USD)
+
+*
+info
+	
+Compute Flexible CUD - 1 Year* (USD)
+info
+	
+Compute Flexible CUD - 3 Year* (USD)
+info
+	
+
+1년 약정 가격**(USD)
+
+	
+
+3년 약정 가격**(USD)
+
+
+
+
+NVIDIA T4 가상 워크스테이션
+
+	
+
+GPU 1개
+
+	
+
+GDDR6 16GB
+
+	US$0.55 / 1 hour	-	-	US$0.42 / 1 hour	US$0.36 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR6 32GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR6 64GB
+
+
+
+
+NVIDIA P4 가상 워크스테이션
+
+	
+
+GPU 1개
+
+	
+
+GDDR5 8GB
+
+	US$0.80 / 1 hour	-	-	US$0.578 / 1 hour	US$0.47 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR5 16GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR5 32GB
+
+
+
+
+NVIDIA P100 가상 워크스테이션
+
+	
+
+GPU 1개
+
+	
+
+HBM2 16GB
+
+	US$1.66 / 1 hour	-	-	US$1.119 / 1 hour	US$0.857 / 1 hour
+
+
+GPU 2개
+
+	
+
+HBM2 32GB
+
+
+
+
+GPU 4개
+
+	
+
+HBM2 64GB
+
+
+
+
+NVIDIA RTX PRO 6000 가상 워크스테이션
+
+	
+
+GPU 1개
+
+	
+
+96 GB GDDR7
+
+	US$1.09565 / 1 hour	US$0.920346 / 1 hour	US$0.635477 / 1 hour	US$0.756 / 1 hour	US$0.48209 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR7 192GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR7 384GB
+
+
+
+
+GPU 8개
+
+	
+
+GDDR7 768GB
+
+
+
+
+NVIDIA L4 가상 워크스테이션
+
+	
+
+GPU 1개
+
+	
+
+GDDR6 24GB
+
+	US$0.56004024 / 1 hour	US$0.442431789 / 1 hour	US$0.319222937 / 1 hour	US$0.352825351 / 1 hour	US$0.252018108 / 1 hour
+
+
+GPU 2개
+
+	
+
+GDDR6 48GB
+
+
+
+
+GPU 4개
+
+	
+
+GDDR6 96GB
+
+
+
+
+GPU 8개
+
+	
+
+GDDR6 192GB
+
+* 각 소비 모델에는 고유 ID가 있습니다. 소비 모델 할인을 받으려면 선택해야 할 수 있습니다. 자세히 알아보려면 여기를 클릭하세요.
+
+**A2 Ultra 머신 시리즈의 약정 사용 할인 가격은 영업 계정팀에 문의하세요.USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+일반적으로 가장 큰 할인(해당 주문형 가격의 최대 91% 할인)을 제공하는 스팟 가격은 스팟 VM 가격 책정 페이지에 별도로 나와 있습니다.
+
+시뮬레이션된 유지관리 이벤트 가격 책정
+
+2020년 2월 10일부터 시뮬레이션된 유지보수 이벤트를 실행하는 데는 비용이 들지 않습니다.
+
+참고: 머신 유형 및 프리미엄 이미지에 대한 일반적인 최소 1분 사용 요금은 시뮬레이션된 유지보수 이벤트 도중에 중지한 인스턴트나 스팟 VM(또는 선점형 VM)에도 적용됩니다. 자세한 내용은 머신 유형 청구 모델 및 프리미엄 이미지 가격 책정을 참조하세요.
+
+이 날짜 이전에는 다음과 같은 요금이 적용됩니다.
+
+라이브 마이그레이션을 위해 구성된 인스턴스의 시뮬레이션된 유지보수에서는 인스턴스 리소스별로 다음과 같은 비용이 발생합니다.
+인스턴스의 vCPU당 가격(f1-micro 및 g1-small은 각각 vCPU 1개와 동등): $0.040
+메모리 1GB당 가격: $0.010
+로컬 SSD 공간 1GB당 가격: $0.001
+스팟 VM(및 선점형 VM)의 시뮬레이션된 유지보수: 무료
+중지 및 재시작으로 구성된 인스턴스의 시뮬레이션된 유지보수: 무료
+일시정지된 VM 인스턴스
+
+인스턴스를 일시정지하면 Compute Engine에서 메모리 및 기기 상태를 보존합니다. 실행 중인 VM 인스턴스에 대한 요금은 청구되지 않지만, 일시정지된 인스턴스에는 다음과 같은 요금이 청구됩니다.
+
+일시정지된 인스턴스 메모리 및 기기 상태
+일시정지된 로컬 SSD 데이터 및 메타데이터
+모든 Persistent Disk 사용량
+VM 인스턴스에 연결된 모든 고정 IP
+
+참고: 일시정지된 인스턴스 및 로컬 SSD 상태는 Persistent Disk 볼륨에 저장되므로 Persistent Disk 가격 책정이 적용됩니다. 이 섹션의 보존 상태 요금은 모두 초 단위로 일할 계산됩니다. 예를 들어 0.5개월 동안 1GB의 공간을 일시정지했다면 0.5개월의 기간에 대해서만 요금이 청구됩니다.
+
+Iowa (us-central1)
+매시간
+매월
+
+유형
+
+	
+
+기본값*(USD)
+
+
+
+
+인스턴스 메모리 및 기기 상태
+
+	US$0.000232877 / 1 gibibyte hour
+
+* Compute Engine의 기본 가격 모델은 '주문형'입니다.
+
+프리미엄 이미지
+
+Red Hat Enterprise Linux(RHEL) 및 RHEL for SAP 이미지
+
+2024년 7월 1일부터 가격 모델 업데이트
+
+Red Hat은 Google Cloud를 포함한 모든 클라우드 제공업체에 RHEL 및 RHEL for SAP의 가격 모델 업데이트를 발표했습니다. 2024년 7월 1일부터 RHEL, RHEL for SAP, 새로운 RHEL 7 ELS 라이선스는 코어-시간 모델로 청구됩니다.
+
+2024년 7월 1일 이전 가격 책정
+
+RHEL 이미지:
+
+vCPU가 4개 이하인 인스턴스: $0.06 USD/시간
+vCPU가 5개 이상인 인스턴스: $0.13 USD/시간
+
+RHEL 6 ELS 이미지:
+
+vCPU가 4개 이하인 인스턴스: $0.02 USD/시간
+vCPU가 5개 이상인 인스턴스: $0.05 USD/시간
+
+RHEL for SAP with HA and Update Services 이미지:
+
+vCPU가 4개 이하인 인스턴스: $0.10 USD/시간
+vCPU가 5개 이상인 인스턴스: $0.225 USD/시간
+
+2024년 7월 1일부터 새로운 가격 책정 적용
+
+RHEL:
+
+vCPU가 8개 이하인 인스턴스: 코어당 $0.0144 USD/시간
+vCPU가 9~127개인 인스턴스: 코어당 $0.0108 USD/시간
+vCPU가 128개 이상인 인스턴스: 코어당 $0.0096 USD/시간
+
+RHEL for SAP:
+
+vCPU가 1~8개인 인스턴스: 코어당 $0.0225 USD/시간
+vCPU가 9~127개인 인스턴스: 코어당 $0.01625 USD/시간
+vCPU가 128개 이상인 인스턴스: 코어당 $0.01500 USD/시간
+
+RHEL 7 ELS 부가기능:
+
+vCPU가 1~8개인 인스턴스: 코어당 $0.0084 USD/시간
+vCPU가 9~127개인 인스턴스: 코어당 $0.0060 USD/시간
+vCPU가 128개 이상인 인스턴스: 코어당 $0.0050 USD/시간
+
+비용 계산
+
+아래 예시를 통해 새로운 가격 책정 모델에서 소프트웨어 비용을 계산하는 방법을 알아보세요.
+
+
+
+
+Red Hat Enterprise Linux 소프트웨어 비용 계산
+
+인스턴스 크기
+
+	
+
+[현재]
+
+인스턴스 시간 가격 모델
+
+	
+
+[신규]
+
+코어 시간 가격 책정 모델(2024년 7월 1일부터 적용)
+
+
+
+
+2 vCPUs
+
+	
+
+
+
+
+$0.06/시간 * 730시간/월
+
+= $43.8/월
+
+	
+
+$0.0144/시간 * 730시간/월 * 코어 2개
+
+= $21.02/월
+
+
+
+
+vCPU 4개
+
+	
+
+$0.06/시간 * 730시간/월
+
+= $43.8/월
+
+	
+
+$0.0144/시간 * 730시간/월 * 코어 4개
+
+= $42.05/월
+
+
+
+
+vCPU 16개
+
+	
+
+$0.13/시간 * 730시간/월
+
+= $94.9/월
+
+	
+
+$0.0108/시간 * 730시간/월 * 코어 16개
+
+= $126.14/월
+
+
+
+
+vCPU 128개
+
+	
+
+$0.13/시간 * 730시간/월
+
+= $94.9/월
+
+	
+
+$0.0096/시간 * 730시간/월 * 코어 128개
+
+= $897.02/월
+
+Red Hat Enterprise Linux for SAP 소프트웨어 비용 계산
+
+인스턴스 크기
+
+	
+
+[현재]
+
+인스턴스 시간 가격 모델
+
+	
+
+[신규]
+
+코어 시간 가격 책정 모델(2024년 7월 1일부터 적용)
+
+
+
+
+2 vCPUs
+
+	
+
+$0.100/시간 * 730시간/월
+
+= $73.00/월
+
+	
+
+$0.02250/시간 * 730시간/월 * 코어 2개
+
+= $32.85/월
+
+
+
+
+vCPU 4개
+
+	
+
+$0.100/시간 * 730시간/월
+
+= $73.00/월
+
+	
+
+$0.02250/시간 * 730시간/월 * 코어 4개
+
+= $65.70/월
+
+
+
+
+vCPU 16개
+
+	
+
+$0.225/시간 * 730시간/월
+
+= $164.25/월
+
+	
+
+$0.01625/시간 * 730시간/월 * 코어 16개
+
+= $189.80/월
+
+
+
+
+vCPU 128개
+
+	
+
+$0.225/시간 * 730시간/월
+
+= $164.25/월
+
+	
+
+$0.01500/시간 * 730시간/월 * 코어 128개
+
+= $1,401.60/월
+
+이번 가격 업데이트로 RHEL 및 RHEL for SAP 구독 비용이 머신 크기에 비례하여 증가합니다. vCPU가 12개 이하인 인스턴스의 경우 비용이 동일하거나 감소할 것으로 예상되며, vCPU가 12개를 초과하는 인스턴스의 경우 비용이 증가할 것으로 예상됩니다. 아래 표를 참고하여 이번 변경사항이 RHEL 및 RHEL for SAP 비용에 미치는 영향을 예측해 보세요.
+
+Red Hat Enterprise Linux
+
+매시간
+매월
+
+인스턴스 vCPU 수
+
+	
+
+코어당 가격
+
+
+
+
+1, 2, 4, 8
+
+	US$0.0144 / 1 hour
+
+
+12, 16, 32, 64
+
+	US$0.0108 / 1 hour
+
+
+128, 256, 512
+
+	US$0.0096 / 1 hour
+
+Red Hat Enterprise Linux for SAP
+
+매시간
+매월
+
+인스턴스 vCPU 수
+
+	
+
+코어당 가격
+
+
+
+
+1, 2, 4, 8
+
+	US$0.0225 / 1 hour
+
+
+12, 16, 32, 64
+
+	US$0.01625 / 1 hour
+
+
+128, 256, 512
+
+	US$0.015 / 1 hour
+
+이 표의 가격은 RHEL 가격 책정 업데이트 영향에 대한 예상치입니다.
+
+모든 RHEL 및 RHEL for SAP 이미지의 최소 요금은 1분부터 시작됩니다. 1분 후에는 1초 단위로 RHEL 이미지 요금이 청구됩니다.
+
+RHEL 및 RHEL for SAP 소프트웨어 비용에 대해 궁금한 점이 있으면 Google Cloud 계정 담당자에게 문의하세요.
+
+SLES 및 SLES for SAP 이미지
+
+SLES 이미지:
+
+f1-micro 및 g1- small 머신 유형은 시간당 $0.02(USD)가 청구됩니다.
+그 밖의 모든 머신 유형은 시간당 $0.11(USD)가 청구됩니다.
+
+SLES for SAP 이미지:
+
+vCPU가 3~4개인 인스턴스는 시간당 $0.34(USD)가 청구됩니다.
+vCPU가 3~4개인 인스턴스는 시간당 $0.34(USD)가 청구됩니다.
+vCPU가 5개 이상인 인스턴스는 시간당 $0.41(USD)가 청구됩니다.
+
+모든 SLES 이미지의 최소 요금은 1분부터 시작됩니다. 1분 후에는 1초 단위로 SLES 이미지 요금이 청구됩니다.
+
+SUSE Linux Enterprise Server(SLES) 및 SLES for SAP 라이선스에 대한 약정을 구매하고 약정 사용 할인(CUD)을 받을 수 있습니다. 라이선스 약정 구매 시 최소 리소스 사용량을 약정하기 때문에 리소스 사용량이 최소 수준보다 적더라도 해당 약정 기간 동안 합의된 가격을 지불해야 합니다. 따라서 CUD의 이점을 극대화하려면 100% 약정 기간 동안 약정된 라이선스를 모두 사용하고 해당 라이선스로 VM을 실행해야 합니다. 라이선스 CUD 및 약정 구매 방법에 대해 자세히 알아보려면 라이선스 약정 구매를 참조하세요.
+
+Ubuntu Pro 이미지
+
+다음 섹션에서는 Compute Engine에서 Ubuntu Pro 이미지를 사용하기 위한 라이선스 비용을 간략하게 설명합니다.
+
+메모리
+
+메모리의 라이선스 비용은 GB당 시간당 $0.000127의 고정 요금이 청구됩니다.
+
+vCPU
+
+vCPU의 라이선스 비용은 Ubuntu Pro VM이 보유한 vCPU 수에 따라 다릅니다. 다음 표에는 시간당 라이선스 비용(USD)이 요약되어 있습니다.
+
+매시간
+매월
+
+vCPU 수
+
+	
+
+시간당 라이선스 비용(USD)
+
+
+
+
+1
+
+	US$0.00166 / 1 hour
+
+
+2
+
+	US$0.002971 / 1 hour
+
+
+4
+
+	US$0.005545 / 1 hour
+
+
+6-8
+
+	US$0.00997 / 1 hour
+
+
+10-16
+
+	US$0.018063 / 1 hour
+
+
+18-48
+
+	US$0.033378 / 1 hour
+
+
+50-78
+
+	US$0.060548 / 1 hour
+
+
+80-96
+
+	US$0.077871 / 1 hour
+
+
+98-222
+
+	US$0.102401 / 1 hour
+
+
+>222
+
+	US$0.122063 / 1 hour
+
+예시
+
+예를 들어 Ubuntu Pro VM에 64GB RAM과 16개의 vCPU가 있으면 라이선스 비용이 다음과 같이 계산됩니다.
+
+VM당 시간당 라이선스 비용 = (0.000127 * 64) + (0.018063) = $0.026191
+
+VM당 월별 라이선스 비용 (31일의 달) = 0.026191 * 744 = $19.486104
+
+Ubuntu Pro GPU 라이선스
+
+연결된 GPU가 있는 Ubuntu Pro 이미지를 사용하는 VM을 실행하면 프리미엄 이미지 및 GPU 라이선스의 라이선스 비용뿐만 아니라 일반적인 VM 실행 비용과 GPU 연결 비용이 발생합니다.
+
+다음 표에는 Ubuntu Pro VM의 GPU당 월별 GPU 라이선스 요금이 미국 달러(USD)로 요약되어 있습니다. 라이선스 요금은 VM에 연결된 GPU 수에 따라 다르지만 Compute Engine에서 사용 가능한 모든 GPU 모델에는 동일합니다.
+
+매시간
+매월
+
+GPU 수
+
+	
+
+라이선스 비용(USD)
+
+
+
+
+1
+
+	US$0.035 / 1 hour
+
+
+2
+
+	US$0.066 / 1 hour
+
+
+4
+
+	US$0.12 / 1 hour
+
+
+8
+
+	US$0.208 / 1 hour
+
+
+>8
+
+	US$0.30 / 1 hour
+
+
+
+Windows Server 이미지
+
+Compute Engine Windows Server 이미지를 사용하거나 사용자 라이선스를 사용하지 않고 Windows Server 이미지를 가져오는 경우 다음과 같이 사용하는 머신 유형에 따라 요금이 청구됩니다.
+
+f1-micro 및 g1-small 머신 유형: $0.023 USD/시간
+그 밖의 모든 머신 유형: 가시적 vCPU당 $0.046 USD/시간. 예를 들어 n2-highcpu-4, n2-highmem-4는 vCPU가 4개이므로 $0.184 USD/시간(4 x $0.046 USD/시간)이 청구됩니다.
+
+Windows Server 이미지의 최소 요금은 1분부터 시작됩니다. 1분 후에는 1초 단위로 Windows 이미지 요금이 청구됩니다.
+
+Windows Server 이미지 라이선스에 대해 자세히 알아보려면 Microsoft 라이선스를 참조하세요.
+
+SQL Server 이미지
+
+Windows Server 이미지 비용과 선택한 머신 유형의 비용에 추가로 SQL 서버 이미지 비용이 발생합니다.
+
+SQL 서버 Enterprise: 코어/시간당 $0.399 USD
+SQL 서버 Standard: 코어/시간당 $0.1200 USD
+SQL 서버 Web: 코어/시간당 $0.011 USD
+SQL Server Express는 추가 요금이 청구되지 않습니다.
+
+Microsoft SQL 서버 라이선스에 따라 가상 머신 인스턴스의 가상 CPU마다 하나씩 코어 라이선스가 할당되어야 하며, 인스턴스당 최소 4개의 코어 라이선스가 할당되어야 합니다. vCPU가 4개 미만인 인스턴스의 경우 이 요구사항을 충족하기 위해 4개의 vCPU에 대한 요금이 부과됩니다.
+
+Microsoft의 하드웨어 및 소프트웨어 최소 권장사항에 따라 f1-micro 또는 g1-small 머신 유형에서는 SQL 서버 이미지를 사용하지 않는 것이 좋습니다.
+
+SQL 서버 이미지의 최소 요금은 1분부터 시작됩니다. 1분 후에는 1초 단위로 SQL 서버 이미지 요금이 청구됩니다.
+
+SQL 서버 OS 이미지 라이선스에 대해 자세히 알아보려면 Microsoft 라이선스를 참조하세요.
+
+디스크 가격 책정
+
+여기에 포함된 정보에는 모든 Persistent Disk 기능이 포함되어 있지 않습니다. 기본 디스크 가격 책정 정보는 편의를 위해 여기에 포함되어 있으며 참조용입니다. 자세한 가격 책정 정보와 디스크 가격 책정 방식에 대한 설명은 디스크 및 이미지 가격 책정 페이지를 참조하세요.
+
+영구 디스크 공간 가격 책정
+
+Iowa (us-central1)
+매시간
+매월
+항목
+	
+
+기본값*(USD)
+
+
+
+
+프로비저닝된 표준 공간
+
+	US$0.000054795 / 1 gibibyte hour
+
+
+프로비저닝된 SSD 공간
+
+	US$0.000232877 / 1 gibibyte hour
+
+
+프로비저닝된 균형 공간
+
+	US$0.000136986 / 1 gibibyte hour
+
+
+과도하게 프로비저닝된 공간
+
+	US$0.000171233 / 1 gibibyte hour
+
+
+과도하게 프로비저닝된 IOPS
+
+	US$0.000089041 / 1 hour
+
+
+프로비저닝된 리전 표준 공간
+
+	US$0.000109589 / 1 gibibyte hour
+
+
+프로비저닝된 리전 SSD 공간
+
+	US$0.000465753 / 1 gibibyte hour
+
+
+프로비저닝된 리전 균형 공간
+
+	US$0.000273973 / 1 gibibyte hour
+
+
+Hyperdisk 익스트림 프로비저닝된 공간
+
+	US$0.000171233 / 1 gibibyte hour
+
+
+Hyperdisk 익스트림 프로비저닝된 IOPS
+
+	US$0.000043836 / 1 hour
+
+
+Hyperdisk 처리량 프로비저닝된 공간
+
+	US$0.000006849 / 1 gibibyte hour
+
+
+Hyperdisk 처리량 프로비저닝된 처리량
+
+	US$0.000342466 / 1 hour
+
+
+Hyperdisk 균형 프로비저닝된 공간
+
+	US$0.000109589 / 1 gibibyte hour
+
+
+Hyperdisk 균형 프로비저닝된 IOPS
+
+	US$0.000006849 / 1 hour
+
+
+Hyperdisk 균형 프로비저닝된 처리량
+
+	US$0.000054795 / 1 hour
+
+
+Hyperdisk 균형 고가용성 프로비저닝된 공간
+
+	US$0.000219178 / 1 gibibyte hour
+
+
+Hyperdisk 균형 고가용성 프로비저닝된 IOPS
+
+	US$0.000013699 / 1 hour
+
+
+Hyperdisk 균형 고가용성 프로비저닝된 처리량
+
+	US$0.000109589 / 1 hour
+
+
+Hyperdisk 스토리지 풀 처리량 프로비저닝된 공간 표준
+
+	US$0.000006849 / 1 gibibyte hour
+
+
+Hyperdisk 스토리지 풀 처리량 프로비저닝된 공간 고급
+
+	US$0.000012329 / 1 gibibyte hour
+
+
+Hyperdisk 스토리지 풀 처리량 프로비저닝된 처리량 표준
+
+	US$0.000342466 / 1 hour
+
+
+Hyperdisk 스토리지 풀 처리량 프로비저닝된 처리량 고급
+
+	US$0.000650685 / 1 hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 공간 표준
+
+	US$0.000109589 / 1 gibibyte hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 공간 고급
+
+	US$0.000191781 / 1 gibibyte hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 IOPS 표준
+
+	US$0.000006849 / 1 hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 IOPS 고급
+
+	US$0.000012329 / 1 gibibyte hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 처리량 표준
+
+	US$0.000054795 / 1 hour
+
+
+Hyperdisk 스토리지 풀 균형 프로비저닝된 처리량 고급
+
+	US$0.00010411 / 1 hour
+
+
+Hyperdisk ML 프로비저닝된 공간
+
+	US$0.000109589 / 1 gibibyte hour
+
+
+Hyperdisk ML 프로비저닝된 처리량
+
+	US$0.000164384 / 1 hour
+
+* Compute Engine의 기본 가격 모델은 '주문형'입니다.
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+로컬 SSD 가격 책정
+
+Iowa (us-central1)
+할인 옵션 표시
+매시간
+매월
+
+유형
+
+	
+
+기본값*(USD)
+
+info
+	
+Compute Flexible CUD - 1 Year* (USD)
+info
+	
+Compute Flexible CUD - 3 Year* (USD)
+info
+	
+
+Compute 리소스 CUD - 1년(USD)
+
+	
+
+Compute 리소스 CUD - 3년(USD)
+
+
+
+
+프로비저닝된 로컬 SSD 공간
+
+	US$0.000109589 / 1 gibibyte hour	US$0.000078904 / 1 gibibyte hour	US$0.000059178 / 1 gibibyte hour	US$0.000069041 / 1 gibibyte hour	US$0.000049315 / 1 gibibyte hour
+* 각 소비 모델에는 고유 ID가 있습니다. 소비 모델 할인을 받으려면 선택해야 할 수 있습니다. 자세히 알아보려면 여기를 클릭하세요.
+
+* Compute Engine의 기본 가격 모델은 '주문형'입니다.
+
+* 가격은 1GB당 월별 가격(USD)입니다.
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+일반적으로 가장 큰 할인(해당 주문형 가격의 최대 91% 할인)을 제공하는 스팟 가격은 스팟 VM 가격 책정 페이지에 별도로 나와 있습니다.
+
+커스텀 이미지 스토리지 가격 책정
+
+Compute Engine에서 커스텀 이미지를 가져오거나 만드는 경우 이러한 이미지에는 스토리지 비용이 부과됩니다. 이러한 커스텀 이미지 비용은 이미지를 저장하는 위치에 따라 다릅니다.
+
+Iowa (us-central1)
+매시간
+매월
+
+유형
+
+	
+
+가격(USD)
+
+
+
+
+이미지 저장소
+
+	US$0.000068493 / 1 gibibyte hour
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+머신 이미지 가격 책정
+Iowa (us-central1)
+매시간
+매월
+
+유형
+
+	
+
+가격(USD)
+
+
+
+
+머신 이미지
+
+	US$0.000068493 / 1 gibibyte hour
+
+USD 외의 통화로 지불하는 경우 Cloud Platform SKU에 해당 통화로 표기된 가격이 적용됩니다.
+
+가격 책정 방식
+
+설명은 다음 페이지를 참조하세요.
+
+스팟 VM 인스턴스 가격 책정
+네트워킹 가격 책정
+단독 테넌트 노드 가격 책정
+GPU 가격 책정
+디스크 및 이미지 가격 책정
+컨피덴셜 VM 가격 책정
+VM Manager 가격 책정
+TPU 가격 책정
+
+다음 옵션을 사용하여 가격 정보를 확인할 수도 있습니다.
+
+Google Cloud 콘솔에서 인스턴스 및 Compute Engine 리소스를 만들 때의 예상 비용을 확인합니다.
+Google Cloud 가격 계산기를 사용해 총 프로젝트 비용을 추정합니다.
+Google Cloud 콘솔의 가격표에서 가격을 보고 다운로드합니다.
+Cloud Billing 보고서에서 비용 및 사용량에 대한 자세한 정보를 확인합니다.
+SKU 정보에 프로그래매틱 방식으로 액세스하려면 Cloud Billing Catalog API를 사용합니다.
+추가 리소스
+Compute Engine 문서 읽어보기
+Compute Engine 시작하기
+가격 계산기 사용해 보기
+Compute Engine 솔루션 및 사용 사례 알아보기
+커스텀 견적 요청
+Google Cloud의 사용한 만큼만 지불하는 가격 책정 방식을 사용하면 사용한 서비스에 대한 요금만 지불하면 됩니다. 영업팀에 문의하여 조직에 대한 커스텀 견적을 받아 보세요.
+영업팀에 문의
+개요
+솔루션
+제품
+가격 책정
+리소스
+Docs
+지원
+로그인
+Virtual machines pricing
+범용 가격 책정
+컴퓨팅 최적화 가격 책정
+메모리 최적화 가격 책정
+네트워크에 최적화된 가격 책정
+스토리지 최적화 가격 책정
+가속기 최적화 가격 책정
+무료로 시작하기
+문의하기
+Google을 선택해야 하는 이유
+Google Cloud 선택
+신뢰 및 보안
+최신 인프라 클라우드
+멀티 클라우드
+글로벌 인프라
+위치
+고객 및 우수사례
+애널리스트 보고서
+백서
+블로그
+제품 및 가격 책정
+Google Cloud 가격 책정
+Google Workspace 가격 책정
+모든 제품 보기
+솔루션
+인프라 현대화
+데이터베이스
+애플리케이션 현대화
+스마트 분석
+인공지능
+보안
+생산성 및 작업 방식의 혁신
+업종별 솔루션
+DevOps 솔루션
+중소기업용 솔루션
+모든 솔루션 보기
+리소스
+Google Cloud 제휴 프로그램
+Google Cloud 문서
+Google Cloud 빠른 시작
+Google Cloud Marketplace
+클라우드 컴퓨팅 알아보기
+지원
+코드 샘플
+클라우드 아키텍처 센터
+학습
+빌더 허브
+인증
+Google Developers
+Google Cloud for Startups
+시스템 상태
+출시 노트
+참여
+영업팀에 문의
+파트너 찾기
+파트너 되기
+이벤트
+팟캐스트
+Developer Center
+보도자료 코너
+Google Cloud의 YouTube 채널
+Google Cloud Tech의 YouTube 채널
+Twitter 팔로우
+사용자 연구 참여
+Google Cloud 채용 정보
+Google Cloud 커뮤니티
+Google 정보
+개인정보처리방침
+사이트 약관
+Google Cloud 약관
+Google의 기후 행동 30년: 동참하기
+Google Cloud 뉴스레터 구독하기
+구독
+language
+‪한국어‬
+
+
+
