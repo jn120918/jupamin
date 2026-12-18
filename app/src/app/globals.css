@@ -265,6 +265,22 @@ input[type="range"].hour-range::-moz-range-thumb {
   }
 }
 
+/* 반딧불 맵 첫 안내 알약: 둘레 연두 물결 + 손가락 톡톡(움직임 줄이기 설정이면 멈춤) */
+@keyframes map-hint-glow {
+  0% { box-shadow: 0 8px 20px rgba(4, 7, 14, 0.5), 0 0 0 0 rgba(210, 245, 74, 0.65); }
+  70%, 100% { box-shadow: 0 8px 20px rgba(4, 7, 14, 0.5), 0 0 0 14px rgba(210, 245, 74, 0); }
+}
+@keyframes map-hint-tap {
+  0%, 50%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(3px) scale(0.86); }
+}
+.map-hint { box-shadow: 0 8px 20px rgba(4, 7, 14, 0.5); animation: map-hint-glow 1.8s ease-out infinite; }
+.map-hint-tap { animation: map-hint-tap 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .map-hint,
+  .map-hint-tap { animation: none; }
+}
+
 /* 종료 임박: 남은 시간 깜빡임 */
 @keyframes hurry {
   50% { opacity: 0.55; }

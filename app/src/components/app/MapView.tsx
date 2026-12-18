@@ -4,9 +4,10 @@
 // 그 옆 '참여 기업 (N)'은 본가 방 창을 연다(CellActions, 열린 본가 방이 없으면 수배서 단추 하나만).
 // 퀘스트의 '제일 지저분한 골목'과 소굴 서열은 같은 줄(densOf: 아직 안 치운 소굴)을 쓴다 — 퀘스트 골목을 누르면 '제일 큰 소굴'.
 // 왼쪽 아래 알약(내 순위)을 누르면 리그(10등까지)가 아래에서 올라온다.
+// 처음 온 사람에게는 지도 아래쪽 가운데에 연두 알약 '칸을 눌러 깨비 소문 듣기'(누르면 제일 지저분한 칸)를 띄운다. 칸을 한 번 열면 이 휴대폰에서는 다시 띄우지 않음.
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronUp, Flag, Pointer, Swords, Timer, Trophy, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import CellActions from "@/components/app/CellActions";
@@ -29,6 +30,30 @@ const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false 
 const BOTTOM_PAD = 72;
 const DEFAULT_PAD = { top: 320, bottom: BOTTOM_PAD, left: 24, right: 24 };
 const MIN_MAP = 140; // 위 카드 아래로 지도가 적어도 이만큼은 보이게
+// 칸을 한 번이라도 열었는가(이 휴대폰). 열었으면 지도 위 안내 알약을 다시 띄우지 않는다
+const TAP_KEY = "jp_cell_tapped";
+const TAP_EVENT = "jp-cell-tapped";
+const tapSub = (cb: () => void) => {
+  addEventListener(TAP_EVENT, cb);
+  addEventListener("storage", cb);
+  return () => {
+    removeEventListener(TAP_EVENT, cb);
+    removeEventListener("storage", cb);
+  };
+};
+const readTapped = () => {
+  try {
+    return localStorage.getItem(TAP_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const markTapped = () => {
+  try {
+    localStorage.setItem(TAP_KEY, "1");
+  } catch {}
+  dispatchEvent(new Event(TAP_EVENT));
+};
 
 /** 19~23시는 밤, 0~5시는 새벽 */
 const nightHourLabel = (h: number) => (h >= 18 ? `밤 ${h - 12}시` : `새벽 ${h || 12}시`);
@@ -137,6 +162,10 @@ export default function MapView() {
   const mult = liveK ? CROWD_MULT[liveK.now.level] : 1;
   const rewards = useRewards(); // 지금 점수를 주는 때인가
   const { list: houses } = useHouses(); // 열린 본가 방 → 칸 창의 '참여 기업 (N)'
+  const tapped = useSyncExternalStore(tapSub, readTapped, () => true); // 서버 그림에서는 알약을 그리지 않음
+  useEffect(() => {
+    if (sel && !readTapped()) markTapped();
+  }, [sel]);
   // 위 카드의 실제 높이 → 지도 여백
   const wrapRef = useRef<HTMLDivElement>(null);
   const questRef = useRef<HTMLElement>(null);
@@ -371,14 +400,6 @@ export default function MapView() {
             </div>
           )}
           <GoldLine />
-          <button
-            type="button"
-            onClick={() => top && pick(top.properties.id)}
-            className="mt-2.5 -mb-4 flex w-full items-center gap-1.5 border-t border-white/10 pt-2.5 pb-4 text-left text-[13px] font-bold text-on-dark2"
-            data-testid="map-hint"
-          >
-            <Pointer className="h-4 w-4 flex-none text-lime" aria-hidden /> 지도 칸을 눌러 깨비 소문을 들어 보세요
-          </button>
         </div>
         {!cell && <HouseBanner />}
         {pulseId && !cell && (
@@ -433,6 +454,21 @@ export default function MapView() {
           <span className="min-w-0 truncate">{pillText}</span>
           <ChevronUp className="h-4 w-4 flex-none text-on-dark2" aria-hidden />
         </button>
+      )}
+
+      {/* 처음 온 사람에게: 지도 아래쪽 가운데 연두 알약(순위 알약 위). 누르면 제일 지저분한 칸. 칸을 한 번 열면 다시 띄우지 않음 */}
+      {!cell && !sheet && ready && top && !tapped && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-[68px] z-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => pick(top.properties.id)}
+            className="map-hint pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full bg-lime pr-5 pl-4 text-[15px] font-extrabold whitespace-nowrap text-ink transition hover:bg-[#e2ff6e] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink focus-visible:outline-none active:scale-[0.97]"
+            data-testid="map-hint"
+          >
+            <Pointer className="map-hint-tap h-5 w-5 flex-none" aria-hidden />
+            칸을 눌러 깨비 소문 듣기
+          </button>
+        </div>
       )}
 
       {sheet === "league" && <LeagueSheet board={board} myRank={myRank} me={me} inRaid={inRaid} gap={gap} onClose={() => setSheet(null)} />}

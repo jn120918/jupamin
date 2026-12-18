@@ -92,7 +92,7 @@ export function HouseBanner() {
       {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
       {g && <img src={kkaebiSrc(g, false)} alt="" className="h-10 w-10 flex-none object-contain" />}
       <p className="min-w-0 flex-1 text-[13.5px] leading-snug font-extrabold text-[#f2c14e]">{text}</p>
-      <button type="button" onClick={openHouseBoard} className="relative flex h-9 flex-none items-center rounded-[10px] bg-[#f2c14e] px-3 text-[13.5px] font-extrabold text-ink after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']" data-testid="house-banner-open">
+      <button type="button" onClick={openHouseBoard} className="relative flex h-9 flex-none items-center rounded-[10px] bg-[#f2c14e] px-3 text-[13.5px] font-extrabold text-ink transition after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:bg-[#ffd772] active:scale-[0.97]" data-testid="house-banner-open">
         보기
       </button>
       <button

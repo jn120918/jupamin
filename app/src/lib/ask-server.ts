@@ -124,7 +124,7 @@ export function remember(key: string, v: { answer: AskAnswer; model: string; ms:
 }
 
 const WINDOW_MS = 10 * 60_000;
-const PER_WHO = 20; // 한 사람(계정+주소) 10분에 20번
+const PER_WHO = 60; // 한 사람(계정+주소) 10분에 60번. 시연 계정 하나를 현장 와이파이(같은 주소)에서 심사위원 여럿이 같이 쓰므로 넉넉히(12.19.)
 const PER_ALL = 300; // 서버 한 대 10분에 300번
 const hits = new Map<string, number[]>();
 /** 횟수 안이면 세고 true */
