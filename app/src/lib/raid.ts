@@ -51,7 +51,9 @@ export function remainingMs(r: Raid | null, now: number) {
 
 export function fmtClock(ms: number) {
   const s = Math.ceil(ms / 1000);
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const mmss = `${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  // 1시간 넘는 레이드(본선 24시간 레이드)는 '시:분:초'
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${mmss}` : `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /** 서버 시각과 기기 시각 차이를 한 번 재서, 매 tick 마다 서버 기준 '지금'을 준다 */

@@ -4,7 +4,7 @@ import { startRaid } from "@/lib/raid-admin";
 import { json, supabaseAdmin } from "@/lib/supabase/server";
 
 const AREA = "kondae";
-const MINUTES = new Set([5, 10, 30]);
+const MINUTES = new Set([5, 10, 30, 1440]); // 1440 = 본선 24시간 레이드(콘솔 단추는 5·10·30, 24시간은 API로만)
 
 export async function GET(req: Request) {
   if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!isAdmin(req)) return json({ code: "forbidden", message: "운영 암호가 맞지 않아요" }, 401);
   const body = (await req.json().catch(() => null)) as { name?: string; minutes?: number; start?: boolean } | null;
   const minutes = Number(body?.minutes);
-  if (!MINUTES.has(minutes)) return json({ code: "bad_minutes", message: "레이드 길이는 5·10·30분 중 하나예요" }, 400);
+  if (!MINUTES.has(minutes)) return json({ code: "bad_minutes", message: "레이드 길이는 5·10·30분 또는 24시간(1,440분) 중 하나예요" }, 400);
   const name = (body?.name || "").trim().slice(0, 40) || "본선 미니 레이드";
   const db = supabaseAdmin();
   // 목표 칸 = 시연 수거함들이 연결된 건대 골목 칸
