@@ -79,7 +79,16 @@ export async function POST(req: Request) {
   if (alike) return dup(alike);
 
   const item = CATALOG_BY_ID[r.item];
-  const bKey = r.brand ? brandKey(r.brand) || null : null; // 본가 방을 찾는 열쇠(brands.ts 와 같은 규칙)
+  let bKey = r.brand ? brandKey(r.brand) || null : null; // 본가 방을 찾는 열쇠(brands.ts 와 같은 규칙)
+  if (bKey) {
+    // 본가 사례금은 기업 돈이라 다른 사람 사진과도 견준다: 거의 같은 파일이면 호패를 달지 않는다(기본 점수는 그대로)
+    const { data: others } = await db.from("pickups").select("photo_hash").eq("brand_key", bKey).neq("user_id", user.id).not("photo_hash", "is", null)
+      .gte("created_at", new Date(Date.now() - DUP_WINDOW_MS).toISOString()).order("created_at", { ascending: false }).limit(500);
+    if ((others ?? []).some((o) => hashDistance(o.photo_hash as string, hash) <= SAME_FILE)) {
+      await db.from("api_calls").insert({ user_id: user.id, kind: "dup_brand" }); // 운영 콘솔 살펴볼 기록
+      bKey = null;
+    }
+  }
   const { data: pickup, error } = await db.from("pickups").insert({
     user_id: user.id, crew_id: crewId, item: item.id, material: r.material, brand: r.brand, brand_key: bKey, brand_conf: r.brand_confidence,
     confidence: r.confidence, rarity: item.rarity, status: "pending", photo_hash: hash,

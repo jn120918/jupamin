@@ -76,7 +76,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
     );
   }
   // 본가 방: 점수를 받은 줍기 중 본가가 사례금을 건 것에 사례금(DB apply_bounties — 예산 잠금·한 번만). 실패해도 점수는 그대로
-  const bounties = await homecoming(db, user.id, rows).catch((e) => {
+  const bounties = await homecoming(db, user.id, rows, trial).catch((e) => {
     console.error("apply_bounties", e);
     return {} as Record<string, Bounty>;
   });
@@ -161,9 +161,10 @@ function areaOfCell(cell: string | null): AreaKey | null {
 }
 
 /** 본가로 귀가: 이번에 넣은 줍기에 사례금을 붙이고(새로 붙은 것), 다시 보내기면 이미 붙은 것을 읽어 온다. pickup_id → 사례금 */
-async function homecoming(db: ReturnType<typeof supabaseAdmin>, userId: string, rows: Collected[]): Promise<Record<string, Bounty>> {
+async function homecoming(db: ReturnType<typeof supabaseAdmin>, userId: string, rows: Collected[], trial: boolean): Promise<Record<string, Bounty>> {
   const ids = rows.map((r) => r.pickup_id);
-  const { error } = await db.rpc("apply_bounties", { p_user: userId, p_ids: ids });
+  // 체험 수거함(QR 없이): 호패와 사례금은 보여 주되 기업 궤짝에서 빼지 않고 청구하지 않는다(via 'try')
+  const { error } = await db.rpc("apply_bounties", { p_user: userId, p_ids: ids, p_via: trial ? "try" : "qr" });
   if (error) throw error;
   const { data, error: e2 } = await db.from("pickups").select("id, brand, bounty, bounty_campaign").in("id", ids).gt("bounty", 0);
   if (e2) throw e2;

@@ -834,16 +834,16 @@ function BountyNote({ b, closed }: { b: Bounty; closed: boolean }) {
     >
       {b.blurry ? (
         <>
-          <p className="text-[14.5px] font-extrabold text-[#f2c14e]">호패가 흐려서 어느 집 깨비인지 모르겠어</p>
-          <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">상표가 잘 보이게 다시 찍으면 {b.house} 본가 사례금을 받을 수 있어요</p>
+          <p className="text-[14.5px] font-extrabold text-[#f2c14e]">호패 글씨가 흐려서 어느 집인지 못 읽었어요</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">기본 점수는 그대로예요. 다음 깨비는 상표가 보이게 찍어 주세요</p>
         </>
       ) : (
         <>
           <p className="text-[14.5px] font-extrabold text-[#f2c14e]">
-            {b.hopae !== b.house ? `${b.hopae} 호패를 찬 ${b.house} 집 깨비예요!` : `${b.house} 집 깨비예요!`}
+            {b.hopae !== b.house ? `${b.hopae} 호패! ${b.house} 집 깨비예요` : `${b.house} 집 깨비예요!`}
           </p>
           <p className="mt-0.5 text-[12.5px] leading-snug text-on-dark2">
-            {closed ? "지금은 보상 시간이 아니라 사례금이 없어요" : <>수거함에 넣어 본가로 돌려보내면 사례금 <b className="text-[#f2c14e]">+{b.points}P</b></>}
+            {closed ? "지금은 보상 시간이 아니라 사례금이 없어요" : <>{b.house} 본가가 사례금을 걸었어요. 수거함에 넣으면 <b className="text-[#f2c14e]">+{b.points}P</b></>}
           </p>
         </>
       )}

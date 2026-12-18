@@ -166,8 +166,8 @@ export function normalize(r: Partial<Recognition>): Recognition {
     item,
     material: r.material && (MATERIALS as string[]).includes(r.material) ? r.material : CATALOG_BY_ID[item].material,
     brand: canonBrand(r.brand == null ? null : String(r.brand)), // 표기 맞춤(Cass → 카스)
-    // 브랜드 확신: 모델이 안 주면 품목 확신으로 대신(브랜드가 없으면 null)
-    brand_confidence: r.brand == null ? null : clamp(r.brand_confidence ?? r.confidence),
+    // 브랜드 확신: 모델이 안 주면 0(호패가 흐림, 사례금 없음). 브랜드가 없으면 null
+    brand_confidence: r.brand == null ? null : clamp(r.brand_confidence ?? 0),
     confidence: clamp(r.confidence),
     candidates: cands,
     household: r.item === HOUSEHOLD,

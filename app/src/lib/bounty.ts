@@ -13,8 +13,30 @@ export type BountyCampaign = {
 
 export const partnerOf = (id: string): Partner | undefined => PARTNERS.find((p) => p.id === id);
 
-/** 호패에 쓸 이름: 담배 본가는 회사 이름만(행사 후원 때 후원자 명칭 외 제품광고 금지, docs/22 11장) */
-export const hopaeLabel = (c: { house: string; hopaeBrand: boolean }, brand: string | null) => (c.hopaeBrand && brand ? brand : c.house);
+/** 호패에 쓸 이름: 읽은 브랜드(5자 이하, 띄어쓰기 없음)가 아니면 본가 이름. 담배 본가는 늘 회사 이름만(후원자 명칭 외 제품광고 금지, docs/22 11장) */
+export const hopaeLabel = (c: { house: string; hopaeBrand: boolean }, brand: string | null) =>
+  c.hopaeBrand && brand && brand.length <= 5 && !/\s/.test(brand) ? brand : c.house;
+
+/** 술·담배 본가: 목록 맨 뒤, 빨간 점·띠로 알리지 않고, 담배는 족보에도 넣지 않는다(밤에 청년에게 먼저 띄우지 않게) */
+const quietRank = (partnerId: string) => {
+  const s = partnerOf(partnerId)?.sector ?? "";
+  return s.includes("담배") ? 2 : s === "주류" ? 1 : 0;
+};
+export const isQuietHouse = (c: { partnerId: string }) => quietRank(c.partnerId) > 0;
+
+/** 새 본가 방 알림(DB 없이 이 휴대폰에만): 열어 본 방 id 를 담아 두고, 없는 id 가 새 방 */
+export const SEEN_KEY = "jupamin.seenHouses";
+export const SEEN_EVENT = "jupamin:houses-seen";
+export const BOARD_EVENT = "jupamin:house-board"; // 본가 방 창 열기(종 · 지도 띠 · 수배서 한 줄)
+export const seenHouses = (raw: string | null) => new Set<string>((raw ?? "").split(",").filter(Boolean));
+export function markHousesSeen(ids: string[]) {
+  try {
+    const all = seenHouses(localStorage.getItem(SEEN_KEY));
+    ids.forEach((id) => all.add(id));
+    localStorage.setItem(SEEN_KEY, [...all].join(","));
+  } catch {}
+  dispatchEvent(new Event(SEEN_EVENT));
+}
 
 let cache: { at: number; p: Promise<BountyCampaign[]> } | null = null;
 /** 열린 본가 방 목록(화면용, 1분 동안 다시 쓰기). 못 읽으면 빈 목록 — 본가 방이 없어도 나머지 화면은 그대로 */
@@ -22,7 +44,7 @@ export function loadCampaigns(): Promise<BountyCampaign[]> {
   if (cache && Date.now() - cache.at < 60_000) return cache.p;
   const p = fetch("/api/bounty")
     .then((r) => (r.ok ? r.json() : { campaigns: [] }))
-    .then((d: { campaigns?: BountyCampaign[] }) => d.campaigns ?? [])
+    .then((d: { campaigns?: BountyCampaign[] }) => (d.campaigns ?? []).sort((a, b) => quietRank(a.partnerId) - quietRank(b.partnerId)))
     .catch(() => {
       cache = null;
       return [] as BountyCampaign[];

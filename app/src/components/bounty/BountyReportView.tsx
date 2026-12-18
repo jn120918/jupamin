@@ -1,6 +1,6 @@
 "use client";
 // 자사 쓰레기 회수 후원 리포트(기업 화면, docs/22 '브랜드 현상금') — 기업이 보는 말은 담백하게: 확인된 회수, 후원 효과, 청구 내역.
-// 참가자 화면의 '본가 방·사례금·호패'와 같은 기록이다. 1건 = 사진 인식 + 수거함 QR 인증을 지난 자사 포장재 1개.
+// 참가자 화면의 '본가 방·사례금·호패'와 같은 기록이다. 1건 = 사진 인식 + 수거함 QR 로 넣은 자사 포장재 1개(체험 수거함은 따로 세고 청구하지 않음).
 // 들어가는 길: 기업·구청 화면(/partner)의 시연 계정(?demo=기업) 또는 운영 콘솔 암호(이 탭에 저장된 값). 10초마다 다시 읽는다.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,24 +21,24 @@ type Data = {
     startsAt: string; endsAt: string; status: string; brands: number;
   };
   count: number;
+  trial: number;
   people: number;
   repeat: number;
   won: number;
   fee: number;
   total: number;
   blurry: number;
-  lift: { beforeDays: number; duringDays: number; ours: Side; others: Side };
+  lift: { beforeDays: number; duringDays: number; fair: boolean; fairDays: number; fairN: number; ours: Side; others: Side };
   byRoad: { k: string; n: number }[];
   byItem: { k: string; n: number }[];
-  recent: { at: string; item: string; brand: string | null; road: string | null; won: number; id: string }[];
+  recent: { at: string; item: string; brand: string | null; road: string | null; won: number; trial: boolean; id: string }[];
 };
-type Side = { before: number; during: number; n: { before: number; during: number } };
+type Side = { before: number; during: number; ratio: number | null; n: { before: number; during: number } };
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 const kst = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", ...o }).format(new Date(iso));
 const day = (iso: string) => kst(iso, { year: "numeric", month: "numeric", day: "numeric" });
-const times = (a: number, b: number) => (a > 0 ? `${(Math.round((b / a) * 10) / 10).toLocaleString("ko-KR")}배` : b > 0 ? "새로 생김" : "변화 없음");
-const FAIR_DAYS = 1; // 후원이 하루도 안 됐으면 배수를 보이지 않는다(몇 시간 숫자로 부풀리지 않게)
+const times = (s: Side) => (s.ratio !== null ? `${s.ratio.toLocaleString("ko-KR")}배` : s.n.during > 0 ? "새로 생김" : "변화 없음");
 
 export default function BountyReportView() {
   const sp = useSearchParams();
@@ -122,7 +122,10 @@ export default function BountyReportView() {
   const left = cp ? Math.max(0, cp.budgetWon - cp.spentWon) : 0;
   const csv = () => {
     if (!data) return;
-    const rows = [["시각", "품목", "읽은 상표", "골목", "사례금(원)", "기록 번호"], ...data.recent.map((r) => [kst(r.at, { dateStyle: "short", timeStyle: "short" }), r.item, r.brand ?? "", r.road ?? "", String(r.won), r.id])];
+    const rows = [
+      ["시각", "품목", "읽은 상표", "골목", "넣은 곳", "청구(원)", "기록 번호"],
+      ...data.recent.map((r) => [kst(r.at, { dateStyle: "short", timeStyle: "short" }), r.item, r.brand ?? "", r.road ?? "", r.trial ? "체험 수거함(청구 안 함)" : "수거함 QR", String(r.won), r.id]),
+    ];;
     const blob = new Blob(["\ufeff" + rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -183,19 +186,27 @@ export default function BountyReportView() {
                   {day(cp.startsAt)}~{day(new Date(Date.parse(cp.endsAt) - 1).toISOString())} · 건대 골목 · 대상 {cp.items.map((i) => i.name).join(", ")}
                 </p>
               </div>
-              <span className={`chip ml-auto h-7 text-[12.5px] ${cp.status === "live" ? "chip-lime" : "chip-od"}`}>{cp.status === "live" ? "진행 중" : "끝남"}</span>
+              <span className="ml-auto flex flex-wrap gap-1.5">
+                <span className="chip chip-coral h-7 text-[12.5px]" data-testid="bounty-example">예시, 실제 제휴 아님</span>
+                <span className={`chip h-7 text-[12.5px] ${cp.status === "live" ? "chip-lime" : "chip-od"}`}>{cp.status === "live" ? "시연 중" : "끝남"}</span>
+              </span>
             </header>
 
             <section className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4" data-testid="bounty-kpi">
-              <Kpi label="확인된 회수" value={`${data.count.toLocaleString("ko-KR")}개`} note="사진 인식과 수거함 QR로 1개씩 확인" test="bounty-count" />
+              <Kpi
+                label="확인된 회수"
+                value={`${data.count.toLocaleString("ko-KR")}개`}
+                note={`사진은 1개씩 인식, 수거함 QR로 넣은 것만 셈${data.trial ? `. 체험 수거함 ${data.trial}개는 따로(청구 안 함)` : ""}`}
+                test="bounty-count"
+              />
               <Kpi label="참여한 청년" value={`${data.people.toLocaleString("ko-KR")}명`} note={`다른 밤에 다시 온 사람 ${data.repeat}명`} />
               <Kpi
-                label="후원 효과(하루 평균)"
-                value={data.lift.duringDays >= FAIR_DAYS ? times(data.lift.ours.before, data.lift.ours.during) : "모으는 중"}
+                label="후원 효과(어림)"
+                value={data.lift.fair ? times(data.lift.ours) : "모으는 중"}
                 note={
-                  data.lift.duringDays >= FAIR_DAYS
-                    ? `후원 전 ${data.lift.ours.before}개 → 후원 중 ${data.lift.ours.during}개`
-                    : `후원 하루가 지나면 비교해요(지금 후원 중 ${data.lift.ours.n.during}개)`
+                  data.lift.fair
+                    ? `하루 평균 후원 전 ${data.lift.ours.before}개 → 후원 중 ${data.lift.ours.during}개`
+                    : `후원 ${data.lift.fairDays}일, 양쪽 ${data.lift.fairN}개씩 모이면 계산해요`
                 }
                 test="bounty-lift"
               />
@@ -206,12 +217,14 @@ export default function BountyReportView() {
               <section className="rounded-[18px] border border-white/10 bg-ink p-4" data-testid="bounty-compare">
                 <h2 className="text-[16px] font-extrabold text-white">후원 효과 비교</h2>
                 <p className="mt-0.5 text-[13px] text-on-dark2">
-                  같은 품목을 두 묶음으로 나눠 하루 평균 회수 개수를 봐요. 후원 전 {data.lift.beforeDays}일, 후원 중 {data.lift.duringDays}일.
+                  상표가 읽힌 줍기를 두 묶음으로 나눠 봐요. 후원 전 {data.lift.beforeDays}일, 후원 중 {data.lift.duringDays >= 1 ? `${data.lift.duringDays}일` : "하루 안 됨"}.
+                  {!data.lift.fair && ` 후원 ${data.lift.fairDays}일, 양쪽 ${data.lift.fairN}개씩 모이기 전에는 개수만 보여요.`}
                 </p>
-                <Compare title={`${cp.house} 제품`} s={data.lift.ours} fair={data.lift.duringDays >= FAIR_DAYS} hi />
-                <Compare title="같은 품목, 다른 회사 제품(후원 안 함)" s={data.lift.others} fair={data.lift.duringDays >= FAIR_DAYS} />
+                <Compare title={`${cp.house} 제품`} s={data.lift.ours} fair={data.lift.fair} hi />
+                <Compare title="같은 품목, 후원하지 않은 다른 회사 제품" s={data.lift.others} fair={data.lift.fair} />
                 <p className="mt-3 text-[12.5px] leading-snug text-on-dark3">
-                  다른 회사 제품도 똑같이 늘었다면 날씨나 인파 때문이에요. 우리 제품만 더 늘어난 만큼이 후원 효과예요. 지금 숫자는 시연 기록이라 기간이 짧아요.
+                  다른 회사 제품도 똑같이 늘었다면 날씨나 인파 때문이에요. 우리 제품만 더 늘어난 만큼을 후원 효과로 어림해요. 사례금 때문에 상표가 보이게 찍는 사람이 늘어난
+                  영향도 섞여 있어요. 지금 숫자는 시연 기록이에요.
                 </p>
               </section>
               <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -223,7 +236,11 @@ export default function BountyReportView() {
             <section className="mt-3 rounded-[18px] border border-white/10 bg-ink p-4" data-testid="bounty-invoice">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[16px] font-extrabold text-white">청구 내역</h2>
-                <span className="text-[13px] text-on-dark2">1건 = 확인된 회수 1개 · 1개당 {won(cp.points * cp.wonPerPoint)}</span>
+                <span className="text-[12px] text-on-dark3">표는 최근 12건, CSV는 전체</span>
+                <span className="text-[13px] text-on-dark2">
+                  1건 = 확인된 회수 1개. 1개당 {won(Math.round(cp.points * cp.wonPerPoint * 1.2))}(사례금 {won(cp.points * cp.wonPerPoint)}, 확인 수수료{" "}
+                  {won(Math.round(cp.points * cp.wonPerPoint * 0.2))})
+                </span>
                 <button onClick={csv} className="no-print ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2" data-testid="bounty-csv">
                   <Download className="h-4 w-4" /> CSV
                 </button>
@@ -231,10 +248,11 @@ export default function BountyReportView() {
               <dl className="mt-3 grid gap-1.5 text-[14.5px] sm:max-w-md">
                 <Line k={`사례금(청년 보상, ${data.count}개)`} v={won(data.won)} />
                 <Line k="확인 수수료(20%)" v={won(data.fee)} />
-                <Line k="이번 청구액" v={won(data.total)} strong />
+                <Line k={`${day(cp.startsAt)}부터 지금까지 청구 예정액`} v={won(data.total)} strong />
               </dl>
               <p className="mt-2 text-[12.5px] leading-snug text-on-dark3">
-                사례금은 청년에게 포인트로 가고, 포인트는 같은 골목 가게 쿠폰으로 쓰여요. 골목 공동비(거점, AI, 보험)는 계약서 기준으로 따로 청구해요.
+                사례금은 청년에게 포인트로 가요. 포인트는 건대 골목 가게 쿠폰으로 바꿀 수 있어요. 골목 참여비(거점, 기본 보상, AI, 보험)는 계약서 기준으로 따로 청구해요.
+                {data.trial > 0 && ` 체험 수거함(행사장, QR 없이)으로 넣은 ${data.trial}개는 청구하지 않아요.`}
                 {data.blurry > 0 && ` 상표가 흐려 확신이 낮았던 ${data.blurry}개는 청구에서 뺐어요.`}
               </p>
               <div className="mt-3 overflow-x-auto">
@@ -245,7 +263,7 @@ export default function BountyReportView() {
                       <th className="font-bold">품목</th>
                       <th className="font-bold">읽은 상표</th>
                       <th className="font-bold">골목</th>
-                      <th className="text-right font-bold">금액</th>
+                      <th className="text-right font-bold">청구</th>
                     </tr>
                   </thead>
                   <tbody data-testid="bounty-rows">
@@ -255,7 +273,7 @@ export default function BountyReportView() {
                         <td>{r.item}</td>
                         <td>{r.brand ?? "-"}</td>
                         <td>{r.road ?? "-"}</td>
-                        <td className="text-right font-bold">{won(r.won)}</td>
+                        <td className="text-right font-bold">{r.trial ? <span className="font-semibold text-on-dark3">체험, 청구 안 함</span> : won(r.won)}</td>
                       </tr>
                     ))}
                     {!data.recent.length && (
@@ -294,10 +312,20 @@ function Kpi({ label, value, note, bar, test }: { label: string; value: string; 
 
 function Compare({ title, s, fair, hi = false }: { title: string; s: Side; fair: boolean; hi?: boolean }) {
   const max = Math.max(s.before, s.during, 0.1);
+  if (!fair)
+    // 기간·개수가 모자라면 하루 평균·막대 없이 개수만(몇 시간 숫자로 부풀리지 않게)
+    return (
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px]" data-testid="bounty-compare-row">
+        <span className={`font-extrabold ${hi ? "text-lime" : "text-on-dark"}`}>{title}</span>
+        <span className="text-on-dark2">
+          후원 전 <b className="text-on-dark">{s.n.before}개</b>, 후원 중 <b className="text-on-dark">{s.n.during}개</b>
+        </span>
+      </div>
+    );
   return (
     <div className="mt-3">
       <p className={`text-[13.5px] font-extrabold ${hi ? "text-lime" : "text-on-dark"}`}>
-        {title} {fair && <span className="font-bold text-on-dark3">{times(s.before, s.during)}</span>}
+        {title} {fair && <span className="font-bold text-on-dark3">{times(s)}</span>}
       </p>
       {(
         [

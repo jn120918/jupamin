@@ -154,7 +154,7 @@ export default function DexView() {
         )}
 
         {tab === "house" && houses.length > 0 ? (
-          <Lineage list={houses} rows={rows ?? []} />
+          <Lineage list={houses.filter((c) => c.hopaeBrand)} rows={rows ?? []} />
         ) : (
           <>
         {GROUPS.map((g) => {
@@ -399,7 +399,7 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
                       {r.brand && (
                         <p className="mt-0.5 text-on-dark2">
                           <b className="text-lime">{r.brand}</b>
-                          {!!r.bounty && <span className="ml-1.5 text-[12px] font-bold text-[#f2c14e]">본가로 귀가 · 사례금 +{r.bounty}</span>}
+                          {!!r.bounty && <span className="ml-1.5 text-[12px] font-bold text-[#f2c14e]">본가로 귀가, 사례금 +{r.bounty}P</span>}
                         </p>
                       )}
                       {!!r.blurred && <p className="mt-0.5 text-[12px] text-on-dark3">얼굴·번호판 {r.blurred}곳 가림</p>}
@@ -450,7 +450,6 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
       {list.map((c) => {
         const mine = rows.filter((r) => r.status === "collected" && r.bounty_campaign === c.id);
         const slots = c.items.filter((id) => id in KKAEBI);
-        const brandOf = (id: string) => mine.find((r) => r.item === id)?.brand ?? null;
         const got = slots.filter((id) => mine.some((r) => r.item === id)).length;
         const logo = partnerOf(c.partnerId)?.logo;
         const face = slots.find((id) => mine.some((r) => r.item === id)) ?? slots[0];
@@ -476,7 +475,6 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
             <ul className="mt-2 grid grid-cols-5 gap-1.5">
               {slots.map((id) => {
                 const has = mine.some((r) => r.item === id);
-                const b = brandOf(id);
                 return (
                   <li
                     key={id}
@@ -487,14 +485,14 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
                   >
                     <Kkaebi id={id} look={has ? "pure" : "shadow"} className="h-[50px] w-[50px]" />
                     <span className={`mt-0.5 text-[10.5px] leading-tight font-bold ${has ? "text-white" : "text-on-dark2/80"}`}>{KKAEBI[id].name}</span>
-                    {has && <Hopae label={c.hopaeBrand && b ? b : c.house} size="sm" className="top-[20px] right-[1px]" testId="dex-house-hopae" />}
+                    {has && <Hopae label={c.house} size="sm" className="top-[20px] right-[1px]" testId="dex-house-hopae" />}
                   </li>
                 );
               })}
             </ul>
             {c.line && face && (
               <div className="mt-3 flex items-center gap-2.5 rounded-[12px] bg-[#f4e9d2] px-3 py-2.5 text-[#2b1d10]" data-testid="dex-house-line">
-                <Kkaebi id={face} look="pure" className="h-12 w-12 flex-none" />
+                <Kkaebi id={face} look={got ? "pure" : "shadow"} className="h-12 w-12 flex-none" />
                 <p className="text-[13px] leading-snug font-extrabold">
                   &ldquo;{c.line}&rdquo;
                   <span className="mt-0.5 block text-[11px] font-bold opacity-60">{c.house} 본가가 전하는 말</span>
@@ -504,7 +502,7 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
           </section>
         );
       })}
-      <p className="mt-3 text-[11.5px] text-on-dark3">본가 방은 시연용 예시이고 실제 제휴가 아니에요.</p>
+      <p className="mt-3 text-[11.5px] text-on-dark3">본가와 사례금은 시연용 예시예요. 실제 제휴가 아니에요.</p>
     </div>
   );
 }

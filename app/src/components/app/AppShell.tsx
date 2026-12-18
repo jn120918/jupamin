@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Camera, Map, QrCode, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
+import { HouseBell } from "@/components/app/HouseBoard";
 import type { Me } from "@/lib/me";
 import { usePending } from "@/lib/pending";
 
@@ -64,12 +65,15 @@ export default function AppShell({ me, points, children, overlay = false }: { me
             })}
           </nav>
         ) : (
-          me?.crew && (
-            <span className="chip chip-od pointer-events-auto ml-auto max-w-[60%] truncate" data-testid="crew-name">
-              {me.crew.name}
-              {typeof points === "number" && <b className="font-num ml-1 text-lime">{points.toLocaleString()}P</b>}
-            </span>
-          )
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <HouseBell />
+            {me?.crew && (
+              <span className="chip chip-od pointer-events-auto max-w-[55vw] truncate" data-testid="crew-name">
+                {me.crew.name}
+                {typeof points === "number" && <b className="font-num ml-1 text-lime">{points.toLocaleString()}P</b>}
+              </span>
+            )}
+          </div>
         )}
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>

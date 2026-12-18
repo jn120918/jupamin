@@ -10,6 +10,7 @@ import { ChevronUp, Flag, Pointer, ScrollText, Swords, Timer, Trophy, X } from "
 import AppShell from "@/components/app/AppShell";
 import InfoTip from "@/components/InfoTip";
 import Sheet from "@/components/app/Sheet";
+import { HouseBanner } from "@/components/app/HouseBoard";
 import WantedSheet, { Flames, denText, densOf, flamesOf } from "@/components/app/WantedSheet";
 import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/lib/live";
 import { hhOf } from "@/lib/rules";
@@ -362,6 +363,7 @@ export default function MapView() {
             <Pointer className="h-4 w-4 flex-none text-lime" aria-hidden /> 지도 칸을 눌러 깨비 소문을 들어 보세요
           </button>
         </div>
+        {!cell && <HouseBanner />}
         {pulseId && !cell && (
           <p className="chip chip-lime pointer-events-auto mx-auto mt-2 w-fit animate-pulse" data-testid="lit-toast">
             {pulseRoad ?? "골목"} 칸이 반딧불처럼 켜졌어요!

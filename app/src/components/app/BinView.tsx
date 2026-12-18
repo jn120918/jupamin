@@ -331,7 +331,7 @@ function BinItem({ it, i, single, go }: { it: Got; i: number; single: boolean; g
         ) : (
           <ItemIcon name={it.icon} className="h-7 w-7 text-lime" />
         )}
-        {it.bounty && <Hopae label={it.bounty.hopae} size="sm" glow={phase > 0} className="-right-[7px] -bottom-[6px]" testId="bin-hopae" />}
+        {it.bounty && <Hopae label={it.bounty.house} size="sm" glow={phase > 0} className="-right-[7px] -bottom-[6px]" testId="bin-hopae" />}
       </span>
       <div className="min-w-0">
         <p className="truncate text-[13px] text-on-dark2">
@@ -390,10 +390,10 @@ function Homecoming({ items, go }: { items: Got[]; go: boolean }) {
       data-count={n}
     >
       <p className="flex items-center text-[15.5px] font-extrabold text-[#f2c14e]">
-        {n}마리는 본가로 귀가!
+        {n === 1 ? "본가에서 사례금이 왔어요!" : `${n}마리가 본가로 돌아갔어요!`}
         <b className="font-num ml-auto text-[22px]">+{pts}P</b>
       </p>
-      <p className="mt-1 text-[12.5px] leading-snug text-on-dark2">길 잃은 깨비를 데려다줘서 본가에서 사례금을 보냈어요</p>
+      <p className="mt-1 text-[12.5px] leading-snug text-on-dark2">길 잃은 깨비를 데려다줘서 고맙대요</p>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {list.map((h) => {
           const logo = partnerOf(h.partnerId)?.logo;

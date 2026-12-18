@@ -37,7 +37,7 @@ export default function PartnerView() {
         </Link>
 
         <h2 className="mt-7 text-[15px] font-extrabold text-white">자사 쓰레기 회수 후원</h2>
-        <p className="mt-0.5 text-[13.5px] text-on-dark2">자사 제품 쓰레기가 1개 회수될 때마다 내는 후원이에요. 확인된 회수, 후원 전후 비교, 청구 내역을 봐요.</p>
+        <p className="mt-0.5 text-[13.5px] text-on-dark2">골목 참여비에 더해, 자사 제품이 1개 회수될 때마다 사례금을 내는 후원이에요. 확인된 회수, 후원 전후 비교, 청구 내역을 봐요.</p>
         <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-testid="partner-bounty">
           {BOUNTY_HOUSES.map((id) => {
             const p = DEMO_COMPANIES.find((x) => x.id === id);
