@@ -46,15 +46,20 @@ export default function InfoTip({ children, label = "자세히 보기", title, c
       const t = e.target as Node;
       if (!btn.current?.contains(t) && !pop.current?.contains(t)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // Esc 는 말풍선만 닫는다: 먼저 받아(capture) 표시해 두면 바깥 창(Sheet, 맵 골목 카드)은 이 Esc 로 닫히지 않는다
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+    };
     const onMove = () => place();
     document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     window.addEventListener("scroll", onMove, true);
     window.addEventListener("resize", onMove);
     return () => {
       document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
     };

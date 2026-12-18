@@ -4,10 +4,11 @@
 // 도깨비 대장을 톡 누르면(안 눌러도 2.2초 뒤 저절로) '뚝딱!' — 흑백 줍깨비가 컬러로 정화되고, 같은 품목 EVOLVE_AT 번째면 번쩍이며 진화(+EVO_BONUS)
 // 어뷰징 대책: 보상 시간 밖 · 하룻밤 상한 · 다 치운 칸이면 점수만 0(기록·도감·정화는 그대로) — 이유를 바로 보여 준다(rules.ts)
 // 지금 붐비면 인파 보너스(계열 점수 ×1.5·×2, 서울시 실시간 도시데이터) · 마지막은 손 씻기: 밤에 연 가장 가까운 공중화장실(OA-22586)
+// /bin/try = 체험 수거함(QR 카드 없이, 행사 중에만 — 서버가 덜 치운 골목 수거함을 고름). ?t= 는 다시 열 때마다 새로 보내게 붙인 시각일 뿐
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Droplets, MapPinned, MoonStar, Navigation, RotateCcw, Sparkles, Ticket, Users } from "lucide-react";
+import { Camera, Droplets, MapPinned, MoonStar, Navigation, QrCode, RotateCcw, Sparkles, Ticket, Users } from "lucide-react";
 import AlleyPhoto from "@/components/app/AlleyPhoto";
 import ItemIcon from "@/components/app/ItemIcon";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
@@ -46,10 +47,19 @@ type Ok = {
   alleys: { scope: "raid" | "night"; list: AlleyState[] } | null;
   crowd?: Crowd;
   cell?: { n: number; target: number };
+  trial?: boolean; // 체험 수거함으로 넣음
 };
 type Fail = { code: string; message: string; bin?: { label: string }; fresh?: boolean; stale?: boolean };
 
+// 수거함 QR 을 새로 찍을 때마다 화면을 새로 만든다(앱 안 QR 찍기는 주소에 &n=시각을 붙임). Next 가 지난 수거함 화면을 남겨 두었다
+// 되살려도(cacheComponents) 지난 결과를 보여 주거나 인증을 건너뛰지 않게. 같은 주소로 '뒤로' 돌아오면 그대로 둔다(다시 보내지 않음)
 export default function BinView() {
+  const { id } = useParams<{ id: string }>();
+  const q = useSearchParams();
+  return <BinScreen key={`${id}|${q.get("t") ?? ""}|${q.get("n") ?? ""}`} />;
+}
+
+function BinScreen() {
   const { id } = useParams<{ id: string }>();
   const t = useSearchParams().get("t");
   const [ok, setOk] = useState<Ok | null>(null);
@@ -103,7 +113,7 @@ export default function BinView() {
     vib([18, 50, 30]);
     setBonk(true);
   }
-  const canRetry = !!fail && !["no_pending", "bad_qr", "unauthorized"].includes(fail.code);
+  const canRetry = !!fail && !["no_pending", "bad_qr", "unauthorized", "try_closed"].includes(fail.code);
 
   return (
     <main className="relative flex min-h-dvh flex-col justify-center overflow-hidden bg-ink px-5" data-testid="bin-page" data-state={ok ? "ok" : fail ? fail.code : "busy"}>
@@ -113,6 +123,11 @@ export default function BinView() {
       {ok && (
         <section className="relative text-center" data-testid="bin-success">
           <p className="chip chip-od mx-auto">수거함 {ok.bin.id} · {ok.bin.label}</p>
+          {ok.trial && (
+            <p className="mx-auto mt-2 max-w-sm text-[13px] leading-snug text-on-dark2" data-testid="bin-trial">
+              <b className="text-lime">체험 수거함</b>이라 QR 없이 넣었어요. 골목에선 수거함 QR을 찍어야 해요
+            </p>
+          )}
           <h1 className="font-head mt-4 text-[46px] leading-none text-lime drop-shadow-[0_4px_0_#0F1522]">
             {ok.items.length > 1 ? `${ok.items.length}개 수집 완료!` : "수집 완료!"}
           </h1>
@@ -247,6 +262,10 @@ export default function BinView() {
             >
               <RotateCcw className="h-5 w-5" /> 다시 시도
             </button>
+          ) : fail.code === "try_closed" ? (
+            <Link href="/scan" className="mt-5 flex h-[52px] items-center justify-center gap-2 rounded-[12px] bg-lime text-[17px] font-extrabold text-ink" data-testid="bin-to-scan">
+              <QrCode className="h-5 w-5" /> 수거함 QR 찍기 →
+            </Link>
           ) : (
             <Link
               href={fail.fresh ? "/join?next=/capture" : "/capture"}

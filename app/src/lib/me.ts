@@ -51,10 +51,20 @@ export async function loadScores(): Promise<CrewScore[]> {
   return (data as CrewScore[]) ?? [];
 }
 
-export async function loadLitCells(): Promise<string[]> {
+export type LitCell = { cell_id: string; pickups: number; last_at: string };
+/** 켜진 칸과 칸마다 줍기 수 · 마지막 시각(반딧불 맵에서 칸을 누르면 보여 줌) */
+export async function loadLitInfo(): Promise<LitCell[]> {
   const { data, error } = await supabase().rpc("lit_cells", { p_raid: null });
   if (error) throw error;
-  return ((data as { cell_id: string }[]) ?? []).map((r) => r.cell_id);
+  return ((data as LitCell[]) ?? []).map((r) => ({ cell_id: r.cell_id, pickups: Number(r.pickups), last_at: r.last_at }));
+}
+
+export type CellItem = { item: string; n: number };
+/** 칸에서 수거함에 넣은 품목별 개수(많은 것부터 8개) — 골목 수배서의 '대장 깨비'·'출몰 깨비'. 누가 넣었는지는 안 줌 */
+export async function loadCellItems(cell: string): Promise<CellItem[]> {
+  const { data, error } = await supabase().rpc("cell_items", { p_cell: cell });
+  if (error) throw error;
+  return ((data as CellItem[]) ?? []).map((r) => ({ item: r.item, n: Number(r.n) }));
 }
 
 /** 화면에서 쓰는 훅: 멤버가 없으면 /join 으로 보낸다 */

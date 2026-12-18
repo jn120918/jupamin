@@ -9,6 +9,7 @@ import InfoTip from "@/components/InfoTip";
 import { adminCall as call } from "@/lib/admin-call";
 import { audioOn, sfx, unlock } from "@/lib/sfx";
 import { SHOPS, SHOP_BY_ID, shopThumb, won, type ShopStats } from "@/lib/shops";
+import { FOOD_AT } from "@/lib/sources";
 
 const KEY = "jupamin-admin";
 const POLL_MS = 5000;
@@ -170,7 +171,7 @@ export default function ShopView() {
             </div>
             <span className="chip chip-od ml-auto h-6 flex-none text-[11.5px]">가상 가게</span>
             <InfoTip label="가상 가게 안내" test="shop-info">
-              시연용으로 지어낸 가게 이름이에요. 골목·업종·위치는 건대맛의거리 실제 음식점 인허가 데이터를 따랐어요. 실제 서비스에선 가게마다 따로 로그인해요.
+              시연용으로 지어낸 가게 이름이에요. 골목과 업종, 위치는 {FOOD_AT}에 내려받은 건대맛의거리 실제 음식점 인허가 데이터를 따랐어요. 실제 서비스에선 가게마다 따로 로그인해요.
             </InfoTip>
           </div>
 

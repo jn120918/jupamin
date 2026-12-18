@@ -6,6 +6,7 @@ import InfoTip from "@/components/InfoTip";
 import { LiveBars, LiveSummary } from "@/components/live/Live";
 import { useLive } from "@/lib/use-live";
 import { cellCenter, nearestToilet, type ToiletCollection } from "@/lib/toilets";
+import { SRC } from "@/lib/sources";
 import {
   AREAS,
   DEFAULT_HOUR,
@@ -242,12 +243,14 @@ export default function RiskView() {
           {toilets && <span className="mr-1.5 inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full border border-ink bg-on-dark" /> 밤에 여는 화장실</span>}
           출처: 서울 열린데이터광장
           <InfoTip label="데이터 출처" title="데이터 출처" test="risk-src">
-            <span className="block">음식점 인허가(OA-23056·23059)</span>
-            <span className="block">생활인구(OA-23016) 출처: 서울특별시·KT, 서울시 통신데이터</span>
-            <span className="block">S-DoT 유동인구(OA-15964)</span>
-            <span className="block">가로휴지통(OA-15069)</span>
-            {liveArea && <span className="block">실시간 도시데이터(OA-21285) · 문화행사(OA-15486)</span>}
-            {toilets && <span className="block">공중화장실(OA-22586)</span>}
+            {/* 미리 받은 데이터는 수집 기간까지(본선 규칙), 실시간은 화면을 열 때 받음 */}
+            {[SRC.food, SRC.pop, SRC.sdot, SRC.bins, SRC.dong, SRC.park].map((s) => (
+              <span key={s} className="block">
+                {s}
+              </span>
+            ))}
+            {liveArea && <span className="block">실시간 도시데이터(OA-21285), 문화행사(OA-15486): 화면을 열 때 받아 옴</span>}
+            {toilets && <span className="block">{SRC.toilet}</span>}
           </InfoTip>
         </p>
       </section>

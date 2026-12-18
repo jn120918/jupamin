@@ -3,6 +3,7 @@
 // 쓰임: ① 줍기 → 수거함 → 손 씻기(수거함 인증 화면에서 밤에 연 가장 가까운 화장실) ② '화장실 공백 칸'(밤에 연 화장실이 멀리 있는 위험 칸) — 노상방뇨가
 // 생기기 쉬운 곳, 상가 개방화장실 지정 같은 제안의 근거. 위험 지수 공식에는 넣지 않음(가중치 근거가 없어서 — docs/11).
 import type { AreaKey, RiskFeature } from "@/lib/risk";
+import { SRC } from "@/lib/sources";
 
 /** 24h 상시 · late 자정 넘어서까지 · evening 22~24시 전에 닫음 · day 그보다 일찍 · station 지하철 운영 시간 · biz 가게 영업 시간 · unknown 적힌 게 없음 */
 export type ToiletOpen = "24h" | "late" | "evening" | "day" | "station" | "biz" | "unknown";
@@ -23,7 +24,7 @@ export type ToiletCollection = {
   features: ToiletFeature[];
 };
 
-export const TOILET_SOURCE = "서울시 공중화장실 위치정보(OA-22586)";
+export const TOILET_SOURCE = `서울시 ${SRC.toilet}`; // 수집 기간 포함(lib/sources.ts)
 /** 밤(21~02시)에 열려 있는 곳으로 치는 것 */
 export const NIGHT_OPEN: ReadonlySet<ToiletOpen> = new Set(["24h", "late"]);
 /** 화장실 공백 기준: 밤에 연 화장실까지 200m 넘으면(걸어서 3분 남짓 — 줍파민이 정한 기준, 법정 기준 아님) */

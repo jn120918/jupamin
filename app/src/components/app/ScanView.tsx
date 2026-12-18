@@ -4,12 +4,14 @@
 // 읽기: 기기에 QR 읽기 기능이 있으면(BarcodeDetector — 안드로이드 크롬 등) 그것으로, 없으면 jsQR(아이폰 사파리 등 · 이 화면에서만 불러옴).
 // 연출: 육각 조준창 + 훑는 빛 → 찾으면 육각이 QR 에 달라붙고 번쩍 '찾았다!' → 정화 화면. 아래엔 수거함을 기다리는 흑백 줍깨비가 통통.
 // 입장 QR·다른 QR 은 알려만 주고 계속 찾는다. 어두운 골목은 손전등(되는 기기만). 화면 속 카메라를 못 쓰면 '사진으로 읽기'.
+// 행사 중(운영자가 보상 시간을 열었거나 레이드 중)에 기다리는 줍기가 있으면 '체험 수거함에 넣기'(/bin/try) — QR 카드 없이 시연 주소로만 들어온 사람용.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Flashlight, FlashlightOff, ImagePlus } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
+import InfoTip from "@/components/InfoTip";
 import Kkaebi from "@/components/app/Kkaebi";
 import { binPath, readBinQr } from "@/lib/bin-qr";
 import { CATALOG_BY_ID } from "@/lib/catalog";
@@ -134,7 +136,8 @@ export default function ScanView() {
     setWarn("");
     sfx.lock();
     vib([14, 30, 20]);
-    const go = () => alive.current && router.replace(binPath(q));
+    // &n=시각: 같은 수거함을 또 찍어도 수거함 화면이 새로 인증하게(BinView 가 주소마다 화면을 새로 만듦)
+    const go = () => alive.current && router.replace(`${binPath(q)}&n=${Date.now()}`);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) go();
     else setTimeout(go, GO_MS);
   }
@@ -186,8 +189,12 @@ export default function ScanView() {
       if (timer) clearTimeout(timer);
       stream.current?.getTracks().forEach((t) => t.stop());
       stream.current = null;
+      // Next 가 이 화면을 지우지 않고 숨겨 두었다가(cacheComponents) 다시 보여 준다 — 그때 '찾았음'에 멈춰 있지 않고 처음부터 읽게
+      done.current = false;
+      setFound(null);
+      setLock(null);
     };
-  }, []); // 한 번만 켠다(읽은 뒤 처리는 onFound 로 늘 최신)
+  }, []); // 화면이 보일 때마다 켜고, 가려지면 끈다(읽은 뒤 처리는 onFound 로 늘 최신)
 
   async function toggleTorch() {
     const tr = stream.current?.getVideoTracks()[0];
@@ -228,6 +235,31 @@ export default function ScanView() {
 
   const n = pending?.count ?? 0;
   const faces = (pending?.items ?? []).slice(0, 5);
+  // 체험 수거함(시연용)이 열려 있나 — 기다리는 줍기가 있는 동안 묻고, 화면에 돌아올 때와 1분마다 다시 묻는다(운영자가 행사 시간을 열고 닫으면 따라감)
+  const [trial, setTrial] = useState(false);
+  const has = n > 0;
+  useEffect(() => {
+    if (!has) return;
+    let on = true;
+    const ask = () =>
+      fetch("/api/bins/try/verify", { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<{ open?: boolean }>) : null))
+        .then((d) => {
+          if (on && d) setTrial(!!d.open);
+        })
+        .catch(() => {}); // 못 물으면 마지막 값 그대로
+    ask();
+    const back = () => {
+      if (document.visibilityState === "visible") ask();
+    };
+    document.addEventListener("visibilitychange", back);
+    const t = setInterval(ask, 60_000);
+    return () => {
+      on = false;
+      document.removeEventListener("visibilitychange", back);
+      clearInterval(t);
+    };
+  }, [has]);
   const frame = lock
     ? { left: lock.x, top: lock.y, width: lock.s, height: lock.s * 0.9 }
     : { left: "50%", top: "42%", width: FRAME_W, height: `calc(${FRAME_W} * 0.9)` };
@@ -381,6 +413,27 @@ export default function ScanView() {
             <button onClick={pickPhoto} disabled={reading} className="mt-2.5 flex w-full items-center justify-center gap-1.5 border-t border-white/10 pt-2.5 text-[13px] font-bold text-on-dark2" data-testid="scan-photo-small">
               <ImagePlus className="h-4 w-4" /> {reading ? "읽는 중…" : "안 읽히면 사진으로 찍어 읽기"}
             </button>
+          )}
+          {trial && n > 0 && !found && (
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <button
+                onClick={() => {
+                  done.current = true; // 더 읽지 않음
+                  router.push(`/bin/try?t=${Date.now()}`);
+                }}
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] border-[1.5px] border-lime text-[14px] font-extrabold text-lime"
+                data-testid="scan-trial"
+              >
+                QR 카드가 없나요? 체험 수거함에 넣기
+              </button>
+              <InfoTip label="체험 수거함 안내" title="시연용 체험 수거함이에요" className="mx-1.5 text-lime/80" size={18} test="scan-trial-info">
+                심사위원처럼 시연 주소로만 들어와 골목 수거함의 QR 카드를 찍을 수 없는 분도 줍기부터 수거함에 넣어 골목 칸이 켜지는 것까지 해 볼 수 있게 둔
+                시연용 단추예요. 운영자가 행사 시간을 열어 둔 동안만 보여요.
+                <span className="mt-1.5 block">
+                  넣은 줍깨비는 건대 골목 수거함 4곳 중 덜 치운 곳으로 들어가요. 실제 골목에서는 수거함에 붙은 QR을 찍어야 인증돼요.
+                </span>
+              </InfoTip>
+            </div>
           )}
         </div>
 

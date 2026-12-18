@@ -50,6 +50,9 @@ type Props = {
   refitOnPadding?: boolean;
   /** 오른쪽 아래 출처(ⓘ) 단추를 바닥에서 이만큼 올림(아래 카드에 가리지 않게) */
   ctrlBottom?: number;
+  /** 이 칸이 정해지면(바뀔 때마다) 위 여백이나 아래 revealBottom(px) 카드에 가리지 않게 지도를 위아래로만 옮김(참여자 맵: 누른 칸 아래 골목 줄) */
+  revealId?: string | null;
+  revealBottom?: number;
 };
 
 const EMPTY = { type: "FeatureCollection", features: [] } as never;
@@ -83,16 +86,18 @@ export default function RiskMap({
   toilets = null,
   refitOnPadding = false,
   ctrlBottom,
+  revealId = null,
+  revealBottom = 0,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const loaded = useRef(false);
   const markers = useRef(new Map<string, Marker>());
   const moved = useRef(false); // 손으로 움직였거나 켜진 칸으로 옮겨 감 → padding 이 바뀌어도 다시 맞추지 않음
-  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds });
+  const latest = useRef({ area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds, revealBottom });
   // 지도 이벤트 안에서 쓸 최신 값(렌더가 끝난 뒤 맞춤)
   useEffect(() => {
-    latest.current = { area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds };
+    latest.current = { area, hour, focusId, padding, onSelect, onReady, litIds, pulseId, pulseMove, targetIds, labels, dimRisk, fitIds, revealBottom };
   });
 
   // 처음 보일 범위: fitIds 칸들(있으면) 또는 구역 전체
@@ -353,6 +358,21 @@ export default function RiskMap({
     if (!m || !loaded.current) return;
     m.setFilter("risk-focus", ["==", ["get", "id"], focusId ?? ""]);
   }, [focusId]);
+
+  // 누른 칸이 위 카드나 아래 카드 뒤에 있으면 두 카드 사이 가운데로 옮김
+  useEffect(() => {
+    const m = map.current;
+    const f = revealId ? data.features.find((x) => x.properties.id === revealId) : undefined;
+    if (!m || !loaded.current || !f) return;
+    const y = m.project(centroidOf(f)).y;
+    const top = latest.current.padding.top;
+    const bottom = m.getContainer().clientHeight - (latest.current.revealBottom ?? 0);
+    if (y > bottom - 28 || y < top + 12) {
+      moved.current = true;
+      m.panBy([0, y - (top + bottom) / 2], { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealId]);
 
   // 치운 칸·목표 칸 목록이 바뀌면 다시 그림
   const litKey = litIds.join(",");

@@ -2,6 +2,8 @@
 // 점수 = 계열 점수 + 도감 새 칸 +20 + 계열을 다 모으면 +50 + 같은 품목 EVOLVE_AT 번째면 줍깨비 진화 +30 — 규칙은 catalog.ts(scoreRules) 하나에서 넘긴다
 // 어뷰징 대책: 보상 시간(밤 21~03시·레이드·행사 시간) · 하룻밤 상한 · 칸 몫 — 막히면 점수만 0, 기록은 남음(rules.ts, 이유는 gate)
 // 인파 보너스: 지금 그 구역 혼잡도(서울시 실시간 도시데이터)로 계열 점수 ×1.5·×2(live.ts CROWD_MULT) — 배수는 여기(서버)서만 정해 넘긴다
+// 체험 수거함(id = "try"): 시연 주소로만 들어와 QR 카드가 없는 사람(본선 1차 투표 심사위원 등)도 끝까지 해 보게, 운영자가 행사 보상 시간을
+//   열어 두었거나 레이드 중일 때만 QR 없이 넣어 준다. 넣는 곳은 골목 수거함 4곳 중 지금 덜 치운 곳. 평소 밤에는 닫혀 있어 QR 인증이 그대로 지켜진다.
 import { nightStart } from "@/lib/alleys";
 import { verifyBinToken } from "@/lib/bin-token";
 import { CATALOG_BY_ID, GROUP_BY_ID, NEW_BONUS, SET_BONUS, groupItems, scoreRules } from "@/lib/catalog";
@@ -29,9 +31,21 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
       () => false,
     );
 
-  const { data: bin } = await db.from("bins").select("id, label, cell_id, secret").eq("id", id).maybeSingle();
-  if (!bin || !verifyBinToken(bin.secret, bin.id, body?.t)) {
-    return json({ code: "bad_qr", message: "수거함 QR이 맞지 않아요" }, 403);
+  const trial = id === TRIAL;
+  let bin: { id: string; label: string; cell_id: string } | null = null;
+  if (trial) {
+    if (!(await trialOpen(db))) return json({ code: "try_closed", message: "체험 수거함은 행사 중에만 열려요. 골목 수거함의 QR을 찍어 주세요" }, 403);
+    bin = await trialBin(db, user.id, body?.retry === true).catch((e) => {
+      console.error("trialBin", e);
+      return null;
+    });
+    if (!bin) return json({ code: "db_error", message: "인증하지 못했어요" }, 500);
+  } else {
+    const { data } = await db.from("bins").select("id, label, cell_id, secret").eq("id", id).maybeSingle();
+    if (!data || !verifyBinToken(data.secret, data.id, body?.t)) {
+      return json({ code: "bad_qr", message: "수거함 QR이 맞지 않아요" }, 403);
+    }
+    bin = data;
   }
 
   const area = areaOfCell(bin.cell_id);
@@ -85,10 +99,54 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bins/[id]/verif
     cellId: rows[0].cell_id,
     road: rows[0].road ?? bin.label,
     bin: { id: bin.id, label: bin.label },
+    trial, // 체험 수거함으로 넣음(QR 없이)
     alleys,
     crowd,
     cell: last.cell_target ? { n: last.cell_n, target: last.cell_target } : undefined, // 이 칸 오늘 밤 점수 준 수 · 몫
   });
+}
+
+/** 체험 수거함이 지금 열려 있나(QR 찍기 화면이 단추를 보일지 묻는다) — 열린 동안만 { open: true } */
+export async function GET(_req: Request, ctx: RouteContext<"/api/bins/[id]/verify">) {
+  const { id } = await ctx.params;
+  if (id !== TRIAL) return json({ code: "not_found", message: "없는 수거함이에요" }, 404);
+  const open = await trialOpen(supabaseAdmin()).catch(() => false);
+  return Response.json({ open }, { headers: { "cache-control": "no-store" } });
+}
+
+const TRIAL = "try";
+
+/** 운영자가 연 행사 보상 시간(1·2·4·24시간 단추) 안이거나 레이드 중 — 평소 밤(21~03시)만으로는 열리지 않는다 */
+async function trialOpen(db: ReturnType<typeof supabaseAdmin>) {
+  const now = new Date().toISOString();
+  const [rule, raid] = await Promise.all([
+    db.from("play_rules").select("open_until").eq("id", 1).maybeSingle(),
+    db.from("raids").select("id").eq("status", "live").lte("starts_at", now).gt("ends_at", now).limit(1),
+  ]);
+  if (rule.error || raid.error) throw rule.error ?? raid.error;
+  const until = rule.data?.open_until ? Date.parse(rule.data.open_until) : 0;
+  return until > Date.now() || (raid.data?.length ?? 0) > 0;
+}
+
+/** 체험으로 넣을 수거함: 지금(레이드면 그 레이드, 아니면 오늘 밤) 가장 덜 치운 골목 — 같으면 아무거나. 골목 사진이 고루 밝아진다.
+ *  다시 보내기(retry)면 방금(3분 안) 넣은 수거함을 그대로 써서 lastBatch 가 그 결과를 찾게 한다 */
+async function trialBin(db: ReturnType<typeof supabaseAdmin>, userId: string, retry: boolean) {
+  let pick: string | undefined;
+  if (retry) {
+    const { data } = await db.from("pickups").select("bin_id").eq("user_id", userId).eq("status", "collected")
+      .gte("collected_at", new Date(Date.now() - 3 * 60_000).toISOString()).order("collected_at", { ascending: false }).limit(1);
+    pick = data?.[0]?.bin_id ?? undefined;
+  }
+  if (!pick) {
+    const { list } = await alleyStates(db);
+    const least = Math.min(...list.map((a) => a.count));
+    const open = list.filter((a) => a.count === least);
+    pick = open[Math.floor(Math.random() * open.length)]?.bin;
+  }
+  if (!pick) return null;
+  const { data, error } = await db.from("bins").select("id, label, cell_id").eq("id", pick).maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 /** 칸 번호 앞 글자로 구역: K = 건대맛의거리, T = 뚝섬(본선장 칸 등은 실시간 장소가 없어 보너스 없음) */

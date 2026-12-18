@@ -4,6 +4,7 @@
     python -I pipeline/db.py migrate      supabase/migrations/*.sql 중 아직 안 넣은 것 적용
     python -I pipeline/db.py seed-cells   app/public/data/risk.geojson → public.cells (있으면 갱신)
     python -I pipeline/db.py seed-bins    시연용 수거함 4개(건대 핵심 골목 칸) 넣기
+    python -I pipeline/db.py rotate-bins  수거함 비밀값 새로 뽑기(예전 수거함 QR 무효) → make_qr.py → pnpm print:qr
     python -I pipeline/db.py status       테이블·정책·행 수 확인
     python -I pipeline/db.py reset-play   테스트·연습 기록 지우기 — 기본은 '얼마나 지울지'만 보여 줌
         --apply                    실제로 지움('지우기' 입력 확인)
@@ -108,6 +109,15 @@ def seed_bins():
             print("  수거함", r)
 
 
+def rotate_bins():
+    """수거함 비밀값을 새로 뽑는다 — 예전에 찍힌 수거함 QR 은 더 이상 통하지 않는다. 다음에 make_qr.py → pnpm print:qr."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("update public.bins set secret = encode(extensions.gen_random_bytes(16), 'hex')")
+        n = cur.rowcount
+        conn.commit()
+        print(f"  수거함 비밀값 {n}개를 새로 뽑음(값은 출력하지 않음)")
+
+
 def status():
     with connect() as conn, conn.cursor() as cur:
         cur.execute("""select c.relname, c.relrowsecurity,
@@ -188,5 +198,5 @@ def reset_play():
 
 
 if __name__ == "__main__":
-    {"migrate": migrate, "seed-cells": seed_cells, "seed-bins": seed_bins, "status": status,
+    {"migrate": migrate, "seed-cells": seed_cells, "seed-bins": seed_bins, "rotate-bins": rotate_bins, "status": status,
      "reset-play": reset_play}[sys.argv[1]]()

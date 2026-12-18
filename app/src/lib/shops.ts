@@ -38,6 +38,24 @@ const CELL_AT = byId({
   K105_84: [127.072079, 37.547355],
   K101_82: [127.069361, 37.544859],
 }) as Record<string, [number, number] | undefined>;
+/** 시연 수거함 4곳(pipeline/db.py DEMO_BINS — 골목마다 가장 지저분한 칸). 줍기는 넣은 수거함의 칸에 기록된다 */
+export const BINS = [
+  { id: "B01", cell: "K99_78", road: "동일로22길" },
+  { id: "B02", cell: "K103_76", road: "아차산로33길" },
+  { id: "B03", cell: "K105_84", road: "능동로19길" },
+  { id: "B04", cell: "K101_82", road: "능동로13길" },
+] as const;
+export type DemoBin = (typeof BINS)[number];
+/** [경도, 위도]에서 걷는 분(어림): 곧은 거리 × 1.3 ÷ 분당 67m */
+export const walkMinAt = (at: [number, number], lat: number, lng: number) => Math.max(1, Math.round((meters(at[1], at[0], lat, lng) * 1.3) / 67));
+/** [경도, 위도]에서 가장 가까운 시연 수거함과 걷는 분 */
+export function nearestBin(at: [number, number]): { bin: DemoBin; min: number } {
+  const all = BINS.map((bin) => {
+    const c = CELL_AT[bin.cell]!;
+    return { bin, min: walkMinAt(at, c[1], c[0]) };
+  });
+  return all.reduce((a, b) => (b.min < a.min ? b : a));
+}
 /** 수거함 칸에서 가게까지 걷는 분(어림): 곧은 거리 × 1.3(골목을 도는 만큼) ÷ 분당 67m. 모르는 칸이면 null */
 export function walkMin(cell: string | undefined, s: Shop): number | null {
   const at = cell ? CELL_AT[cell] : undefined;

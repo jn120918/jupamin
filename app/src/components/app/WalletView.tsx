@@ -11,6 +11,7 @@ import { useMe } from "@/lib/me";
 import { COST, SHOPS, SHOP_BY_ID, SHOP_ROADS, shopPhoto, shopThumb, shopWalkUrl, walkMin, type Coupon, type Shop, type Wallet } from "@/lib/shops";
 import { audioOn, sfx, unlock } from "@/lib/sfx";
 import { api } from "@/lib/supabase/browser";
+import { FOOD_AT } from "@/lib/sources";
 
 const POLL_MS = 4000;
 const uuid = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
@@ -147,7 +148,7 @@ export default function WalletView() {
               <h2 className="text-[16px] font-extrabold text-white">달빛야장 골목 가게</h2>
               <span className="chip chip-od h-6 text-[11.5px]">가상 가게</span>
               <InfoTip label="가상 가게 안내" test="wallet-shops-info">
-                시연용으로 지어낸 가게예요. 골목과 업종, 위치는 건대맛의거리 실제 음식점 인허가 데이터를 따랐어요. 걷는 시간은 내가 마지막으로 쓴 수거함 골목에서 잰 어림값이에요.
+                시연용으로 지어낸 가게예요. 골목과 업종, 위치는 {FOOD_AT}에 내려받은 건대맛의거리 실제 음식점 인허가 데이터를 따랐어요. 걷는 시간은 내가 마지막으로 쓴 수거함 골목에서 잰 어림값이에요.
               </InfoTip>
             </div>
             <p className="mt-1 text-[13.5px] text-on-dark2">

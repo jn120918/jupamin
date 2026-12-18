@@ -6,8 +6,8 @@ import { json } from "@/lib/supabase/server";
 export async function GET() {
   await connection();
   try {
-    const { now, open, why, until, next } = await getRewards();
-    return json({ now, open, why, until, next });
+    const { now, open, why, until, next, day } = await getRewards();
+    return json({ now, open, why, until, next, day });
   } catch (e) {
     console.error("rewards", e);
     return json({ code: "db_error", message: "보상 시간을 읽지 못했어요" }, 500);

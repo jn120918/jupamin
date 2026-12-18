@@ -65,7 +65,7 @@ export function nextKst(ms: number, h: number) {
 }
 
 /** 지금 점수를 주는 때인가 — raidUntil: 진행 중 레이드 끝, eventUntil: 운영자가 연 시간 끝(지났으면 무시) */
-export type Rewards = { now: number; open: boolean; why: "night" | "raid" | "event" | null; until: number | null; next: number | null };
+export type Rewards = { now: number; open: boolean; why: "night" | "raid" | "event" | null; until: number | null; next: number | null; day?: boolean }; // day: 하루 내내 연 행사(칸 몫 EVENT_CELL)
 export function rewardsAt(now: number, raidUntil: number | null, eventUntil: number | null): Rewards {
   const raid = raidUntil && raidUntil > now ? raidUntil : 0;
   const event = eventUntil && eventUntil > now ? eventUntil : 0;

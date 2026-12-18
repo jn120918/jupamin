@@ -16,6 +16,7 @@ import { CONGEST_COLOR, LIVE_SOURCE, fmtCount, hhmm, hourOf } from "@/lib/live";
 import { NIGHT_BARS, fmtWeight, pct } from "@/lib/report";
 import { AREAS, riskAt, type AreaKey, type RiskCollection } from "@/lib/risk";
 import { TOILET_SOURCE, OPEN_LABEL, type ToiletCollection } from "@/lib/toilets";
+import { SRC, ymDot } from "@/lib/sources";
 import { useLive } from "@/lib/use-live";
 
 const KEY = "jupamin-admin";
@@ -448,7 +449,9 @@ function Body({
                 서울 청소 민원(월별)
                 <InfoTip label="민원 자료 안내" className="text-muted" test="gu-baseline-info">
                   서울 전체 &lsquo;청소&rsquo; 분야 불편신고예요. 공개 자료는 구·분야 단위까지만 있어서, 골목 단위 민원은 광진구 자료를 받아 실증 전후로 비교해요.
-                  <span className="mt-1.5 block text-[11.5px] text-on-dark3">출처: {ctx.cleanSource}</span>
+                  <span className="mt-1.5 block text-[11.5px] text-on-dark3">
+                    출처: {ctx.cleanSource}, {ymDot(ctx.cleanComplaints[0].ym)}~{ymDot(ctx.cleanComplaints[ctx.cleanComplaints.length - 1].ym)}
+                  </span>
                 </InfoTip>
               </p>
               <Bars label="" values={ctx.cleanComplaints.map((x) => x.n)} fmt={(n) => `${n.toLocaleString()}건`} color="#8791A4" titles={ctx.cleanComplaints.map((x) => x.ym)} />
@@ -474,7 +477,12 @@ function Body({
         출처: 서울 열린데이터광장, 줍파민 수거 기록
         <InfoTip label="데이터 출처와 계산" title="데이터 출처와 계산" className="text-muted" test="gu-src">
           <span className="block">수거: 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함)</span>
-          <span className="block">위험: 음식점 인허가(OA-23056·23059) · 생활인구(OA-23016, 출처: 서울특별시·KT, 서울시 통신데이터) · S-DoT(OA-15964)</span>
+          <span className="block">위험 지수:</span>
+          {[SRC.food, SRC.pop, SRC.sdot].map((s) => (
+            <span key={s} className="block pl-2">
+              {s}
+            </span>
+          ))}
           <span className="block">{ctx?.binsSource ?? "가로휴지통(OA-15069)"}</span>
           <span className="block">{TOILET_SOURCE}</span>
           <span className="block">해산: {LIVE_SOURCE}</span>
@@ -484,8 +492,8 @@ function Body({
         </InfoTip>
       </p>
       <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
-        수거는 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함), 위험은 음식점 인허가·생활인구(출처: 서울특별시·KT, 서울시 통신데이터)·S-DoT, 휴지통은 OA-15069(주소 근사), 화장실은 OA-22586, 해산은
-        서울시 실시간 도시데이터예요. 동선은 남은 위험 칸을 가장 위험한 칸부터 가까운 칸으로 이었어요.
+        수거는 수거함 QR 인증까지 끝난 줍기(시연·테스트 기록 포함), 위험은 {SRC.food}, {SRC.pop}, {SRC.sdot}로 만들었어요. 휴지통은 {SRC.bins}(주소 근사), 화장실은 {SRC.toilet},
+        해산은 서울시 실시간 도시데이터예요. 동선은 남은 위험 칸을 가장 위험한 칸부터 가까운 칸으로 이었어요.
       </p>
     </div>
   );
@@ -587,6 +595,7 @@ function csv(d: GuData, area: AreaKey, plan: Plan, disp: { from: string; to: str
     ...d.hours.map((n, h) => [h, n]),
     [],
     ["근거", "수거 = 수거함 QR 인증까지 끝난 줍기 · 위험 = 열린데이터 인허가·생활인구·S-DoT로 만든 칸별 지수(금·토 22시) · 휴지통 = OA-15069(주소 근사) · 화장실 = OA-22586 · 해산 = OA-21285"],
+    ["데이터 수집 기간", [SRC.food, SRC.pop, SRC.sdot, SRC.bins, SRC.toilet].join(" / ")],
     ["알림", "시연용 — 운영 DB 기록에 시연·테스트가 섞여 있음"],
   ];
   return "﻿" + rows.map((x) => x.map(q).join(",")).join("\r\n");

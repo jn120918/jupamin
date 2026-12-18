@@ -76,7 +76,7 @@ test("운영 API 는 암호가 있어야 하고 값 검사를 한다", async ({ 
   for (const p of ["/api/admin/rules", "/api/admin/watch"]) expect((await request.get(p)).status(), p).toBe(401);
   expect((await request.post("/api/admin/rules", { data: { minutes: 60 } })).status()).toBe(401);
   const pub = await (await request.get("/api/rewards")).json();
-  expect(Object.keys(pub).sort()).toEqual(["next", "now", "open", "until", "why"]);
+  expect(Object.keys(pub).sort()).toEqual(["day", "next", "now", "open", "until", "why"]); // day = 행사 날(골목 수배서 칸 몫)
   test.skip(!ADMIN, "ADMIN_PASSCODE 없음");
   const headers = { "x-admin-key": ADMIN };
   for (const minutes of [5, -60, "60", 99999, 2880, null]) {

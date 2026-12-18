@@ -436,6 +436,23 @@ input[type="range"].hour-range::-moz-range-thumb {
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-7deg); }
 }
 .stamp-in { animation: stamp-in 0.4s ease-out both; }
+/* 골목 수배서(맵): 그림자 깨비 둥실 · 정화 도장 쾅 · 도장이 닿을 때 종이가 살짝 눌림 */
+@keyframes wanted-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.wanted-bob { animation: wanted-bob 2.4s ease-in-out infinite; }
+@keyframes wanted-stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-26deg); }
+  60% { opacity: 1; transform: scale(0.9) rotate(-10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+.wanted-stamp { animation: wanted-stamp 0.38s cubic-bezier(0.3, 1.4, 0.5, 1) 0.32s both; }
+@keyframes wanted-thud {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(2px) scale(0.995); }
+}
+.wanted-thud { animation: wanted-thud 0.24s ease-out 0.6s both; }
 @keyframes float-up {
   0% { opacity: 0; transform: translate(-50%, 8px); }
   20% { opacity: 1; }

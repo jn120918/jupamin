@@ -18,6 +18,7 @@ import { accountName, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
 import { NIGHT_BARS, WEEKDAYS, fmtWeight, pct, type Report, type ReportCompanyChip, type ReportData } from "@/lib/report";
 import { AREAS, type AreaKey } from "@/lib/risk";
+import { FOOD_AT } from "@/lib/sources";
 
 const KEY = "jupamin-admin";
 const POLL_MS = 5000;
@@ -67,7 +68,7 @@ function csv(d: ReportData, r: Report) {
     [],
     ...(c.facts.length ? [[], ["공개된 기업 활동", "시기", "출처"], ...c.facts.map((f) => [`[${f.kind}] ${f.t}`, f.when, `${f.src} ${f.url}`])] : []),
     [],
-    ["근거", "회수 = 수거함 QR 인증까지 끝난 줍기 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 칸 = 건대 일대 음식점 인허가 데이터로 만든 한 변 40m 육각 칸"],
+    ["근거", "회수 = 수거함 QR 인증까지 끝난 줍기 · 무게 = 품목별 빈 용기 평균 무게 추정 · 브랜드 = AI 가 상표 글자·로고를 읽은 것(국내 제조·수입·유통사 기준으로 기업에 묶음) · 칸 = 건대 일대 음식점 인허가 데이터(OA-23056·23059, " + FOOD_AT + " 내려받음)로 만든 한 변 40m 육각 칸"],
     ["공개 범위", "기업별 수치는 참여 기업에만 비공개 제공 · 개인 위치는 칸 단위 · 사진·개인 정보는 포함하지 않음"],
     ["알림", "시연용 리포트 — 표시된 기업과 제휴 관계가 아님"],
   ];
@@ -650,11 +651,11 @@ function ReportBody({ d, r, live, now, flash, logos }: { d: ReportData; r: Repor
           <span className="block">회수: 수거함 QR 인증까지 끝난 줍기</span>
           <span className="block">브랜드: AI가 상표 글자·로고를 읽은 것. 길거리 쓰레기는 절반 정도 브랜드를 알아볼 수 없어요. 국내 제조·수입·유통사 기준으로 기업에 묶어요.</span>
           <span className="block">무게: 품목별 빈 용기 평균 무게로 추정</span>
-          <span className="block">칸: 음식점 인허가 데이터로 만든 한 변 40m 육각 칸</span>
+          <span className="block">칸: 음식점 인허가(OA-23056, OA-23059, {FOOD_AT} 내려받음)로 만든 한 변 40m 육각 칸</span>
         </InfoTip>
       </p>
       <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
-        회수는 수거함 QR 인증까지 끝난 줍기, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 칸은 한 변 40m 육각 칸이에요.
+        회수는 수거함 QR 인증까지 끝난 줍기, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 칸은 음식점 인허가({FOOD_AT} 내려받음)로 만든 한 변 40m 육각 칸이에요.
       </p>
     </>
   );
