@@ -70,18 +70,17 @@ export default function AskPanel({
           <Sparkles className="h-4 w-4" /> AI 브리핑
         </p>
         <p className="text-[12.5px] text-on-dark3">
-          {kind === "gu" ? "이 대시보드의 숫자로 보고서 초안을 쓰고 질문에 답해요." : "이 리포트의 숫자로 ESG 문단 초안을 쓰고 질문에 답해요."} 화면에 없는 숫자는 만들지 않고, 사진·개인
-          위치는 AI에 보내지 않아요.
+          {kind === "gu" ? "보고서 초안과 출동 계획을 이 대시보드 숫자로 써 드려요." : "ESG 문단과 임원 보고를 이 리포트 숫자로 써 드려요."} 사진·개인 위치는 보내지 않아요.
         </p>
       </div>
 
-      <div className="no-print mt-2.5 flex flex-wrap gap-1.5" data-testid="ask-presets">
+      <div className="no-print -mx-4 mt-2.5 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" data-testid="ask-presets">
         {presets.map((p) => (
           <button
             key={p.id}
             onClick={() => ask(p.id)}
             disabled={!!busy}
-            className={`h-9 rounded-full border px-3 text-[13.5px] font-bold transition disabled:opacity-60 ${
+            className={`h-9 flex-none rounded-full border px-3 text-[13.5px] font-bold whitespace-nowrap transition disabled:opacity-60 ${
               busy === p.id ? "border-lime bg-lime text-ink" : "border-white/25 text-white hover:border-lime"
             }`}
             data-testid={`ask-preset-${p.id}`}
@@ -163,7 +162,7 @@ export default function AskPanel({
           )}
           {shown.a.caution && <p className="mt-2 text-[12.5px] text-on-dark3">※ {shown.a.caution}</p>}
           <div className="no-print mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2 text-[11.5px] text-on-dark3">
-            <span>{shown.how === "ai" ? "AI가 쓴 글이에요. 보고서에 옮기기 전에 숫자를 위 화면과 맞춰 보세요." : "AI가 응답하지 않아, 화면 숫자로 자동 작성한 기본 요약이에요."}</span>
+            <span>{shown.how === "ai" ? "AI가 쓴 글이에요. 숫자는 화면과 맞춰 보고 쓰세요." : "AI가 응답하지 않아, 화면 숫자로 자동 작성한 기본 요약이에요."}</span>
             <span className="text-on-dark3/80">{shown.meta}</span>
             <button onClick={() => copy(shown.a)} className="ml-auto flex h-7 items-center gap-1 rounded-[8px] border border-white/20 px-2 text-[12.5px] font-bold text-white" data-testid="ask-copy">
               {copied ? <Check className="h-3.5 w-3.5 text-lime" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "복사했어요" : shown.a.draft ? "초안 복사" : "복사"}

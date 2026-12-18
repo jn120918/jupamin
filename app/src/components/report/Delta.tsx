@@ -18,6 +18,13 @@ export default function Delta({
   const d = now - before;
   const good = d === 0 ? null : d > 0 !== !!lowerIsBetter;
   const rate = before > 0 && d !== 0 ? ` (${Math.round((Math.abs(d) / before) * 100)}%)` : "";
+  // 비교 기간이 0이면 늘었다고 표시하지 않고 그때 값만 회색으로(처음 기록이라 증감률이 뜻이 없음)
+  if (!before)
+    return (
+      <p className="mt-0.5 truncate text-[11.5px] font-bold text-muted" data-testid={test} data-delta={d}>
+        {short} {fmt(0)}
+      </p>
+    );
   return (
     <p
       className={`mt-0.5 truncate text-[11.5px] font-bold ${good === null ? "text-muted" : good ? "text-lime-d" : "text-coral-d"}`}

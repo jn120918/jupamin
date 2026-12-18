@@ -5,11 +5,12 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Send, Trash2, Truck, UserRound } from "lucide-react";
+import { ArrowLeft, Check, Clock, Download, Droplets, Lock, LogOut, Printer, Route, Send, Trash2, Truck, UserRound } from "lucide-react";
 import GuMap, { GuLegend } from "@/components/gu/GuMap";
 import InfoTip from "@/components/InfoTip";
 import AskPanel from "@/components/report/AskPanel";
 import Delta from "@/components/report/Delta";
+import Tabs, { TabPanel } from "@/components/report/Tabs";
 import DemoWait from "@/components/report/DemoWait";
 import { GU_ACCOUNT, accountName, demoHref, demoKey } from "@/lib/accounts";
 import { adminCall as call } from "@/lib/admin-call";
@@ -246,6 +247,7 @@ function Body({
   live: LiveA | null;
   code: string;
 }) {
+  const [tab, setTab] = useState<"plan" | "stats">("plan");
   const t = d.totals;
   const w = fmtWeight(t.grams);
   const cleanedWatch = plan.watch.filter((c) => counts.get(c.properties.id)).length;
@@ -333,8 +335,19 @@ function Body({
         <Tile k="골목 가게 쿠폰" v={String(area === "kondae" ? t.coupons : 0)} u="장" sub={area === "kondae" ? `가게 매출 ${t.couponWon.toLocaleString("ko-KR")}원` : "건대 골목 가게만 해당"} test="gu-tile-coupons" delta={pv && area === "kondae" && <Delta now={t.coupons} before={pv.coupons} short={pv.short} fmt={(n) => `${n}장`} />} />
       </div>
 
-      <AskPanel kind="gu" code={code} facts={guFacts(askIn)} fallback={(p) => guFallback(p, askIn)} hint="예: 뚝섬은 몇 시에 나가면 돼요?" />
+      <AskPanel key={`${d.period.key}-${area}`} kind="gu" code={code} facts={guFacts(askIn)} fallback={(p) => guFallback(p, askIn)} hint="예: 뚝섬은 몇 시에 나가면 돼요?" />
 
+      <Tabs
+        items={[
+          { k: "plan", label: "출동 계획", badge: plan.route.length ? `${plan.route.length}곳` : undefined },
+          { k: "stats", label: "분석·효과" },
+        ]}
+        on={tab}
+        onPick={setTab}
+        test="gu-tab"
+      />
+
+      <TabPanel show={tab === "plan"} test="gu-panel-plan">
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr] print:grid-cols-[1.2fr_1fr]">
         {/* 지도 */}
         <section className="rounded-[16px] bg-white p-3.5">
@@ -428,7 +441,7 @@ function Body({
           </h3>
           <p className="mt-0.5 text-[12.5px] text-muted" data-testid="gu-wash-summary">
             {plan.highNear === plan.high.length ? `고위험 구역 ${plan.high.length}곳 모두` : `고위험 구역 ${plan.high.length}곳 중 ${plan.highNear}곳은`} {WASH_NEAR_M}m 안에 밤에 여는
-            화장실이 있어요. 새로 짓기보다 안내 표지부터 붙이면 돼요.
+            화장실이 있어요. 안내 표지부터 붙이면 돼요.
           </p>
           <ul className="mt-1.5 space-y-1" data-testid="gu-wash">
             {plan.wash.slice(0, 4).map((x) => (
@@ -445,7 +458,9 @@ function Body({
           </ul>
         </section>
       </div>
+      </TabPanel>
 
+      <TabPanel show={tab === "stats"} test="gu-panel-stats">
       <div className="mt-4 grid gap-4 lg:grid-cols-3 print:grid-cols-3">
         <section className="rounded-[16px] bg-white p-3.5" data-testid="gu-hours">
           <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold">
@@ -454,7 +469,7 @@ function Body({
               두 그래프 모두 가장 높은 시각을 꽉 차게 그려 모양만 비교해요. 예측은 생활인구와 S-DoT 유동인구로 계산한 금·토 시간대별 지수, 실제는 이 기간 청년이 주운 시각이에요.
             </InfoTip>
           </h2>
-          <Bars label="실제로 주운 양" values={NIGHT_BARS.map((h) => d.hours[h])} fmt={(n) => `${n}개`} color="#5E8A12" test="gu-hours-actual" />
+          <Bars label="실제로 주운 양" values={NIGHT_BARS.map((h) => d.hours[h])} fmt={(n) => `${n}개`} color="#5E8A12" test="gu-hours-actual" empty="이 기간 밤(18시~새벽 5시)에 주운 기록이 없어요" />
           <Bars label="예측(유동인구 기준)" values={NIGHT_BARS.map((h) => meta?.hourly_factor[area]?.[h] ?? 0)} fmt={(n) => `예측 지수 ${n.toFixed(2)}`} color="#E2754F" />
           <div className="font-num mt-1 flex text-[11px] text-muted">
             {NIGHT_BARS.map((h) => (
@@ -518,6 +533,7 @@ function Body({
           </ul>
         </section>
       </div>
+      </TabPanel>
 
       <p className="mt-4 flex items-center gap-1 text-[11.5px] text-muted">
         출처: 서울 열린데이터광장, 줍파민 수거 기록
@@ -566,7 +582,7 @@ function Seg({ label, items, on, onPick, test }: { label: string; items: string[
 
 /** 동선을 기동대에 보내기 — 휴대폰이면 공유 창, 컴퓨터면 글 복사(카톡·문자에 붙여 넣기) */
 function SendRoute({ text }: { text: () => string }) {
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<"ok" | "fail" | null>(null);
   async function send() {
     const body = text();
     try {
@@ -575,23 +591,24 @@ function SendRoute({ text }: { text: () => string }) {
         return;
       }
       await navigator.clipboard.writeText(body);
-      setDone("복사했어요. 카톡이나 문자에 붙여 넣으세요");
+      setDone("ok");
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setDone("보내지 못했어요. 다시 눌러 주세요");
+      if ((e as Error).name !== "AbortError") setDone("fail");
     }
-    setTimeout(() => setDone(null), 4000);
+    setTimeout(() => setDone(null), 2500);
   }
   return (
-    <span className="no-print ml-auto flex items-center gap-1.5">
-      {done && (
-        <span className="text-[12px] font-bold text-lime-d" role="status" data-testid="gu-send-done">
-          {done}
-        </span>
-      )}
-      <button onClick={send} className="flex h-8 items-center gap-1 whitespace-nowrap rounded-[8px] bg-ink px-2.5 text-[12.5px] font-extrabold text-white" data-testid="gu-send">
-        <Send className="h-3.5 w-3.5 text-lime" /> 기동대에 보내기
-      </button>
-    </span>
+    <button
+      onClick={send}
+      className={`no-print ml-auto flex h-8 min-w-[132px] items-center justify-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-extrabold whitespace-nowrap text-white ${done === "fail" ? "bg-coral-d" : "bg-ink"}`}
+      title="출동 시각과 동선을 카톡·문자에 붙일 글로 복사해요"
+      data-testid="gu-send"
+    >
+      {done === "ok" ? <Check className="h-3.5 w-3.5 text-lime" /> : <Send className="h-3.5 w-3.5 text-lime" />}
+      <span role="status" data-testid={done ? "gu-send-done" : undefined}>
+        {done === "ok" ? "복사했어요" : done === "fail" ? "다시 눌러 주세요" : "기동대에 보내기"}
+      </span>
+    </button>
   );
 }
 
@@ -610,12 +627,13 @@ function Tile({ k, v, u, sub, coral, test, delta }: { k: string; v: string; u: s
 }
 
 /** 막대 하나 줄(가장 큰 값 = 100) — 마우스를 올리면 값 */
-function Bars({ label, values, fmt, color, titles, test }: { label: string; values: number[]; fmt: (n: number) => string; color: string; titles?: string[]; test?: string }) {
+function Bars({ label, values, fmt, color, titles, test, empty }: { label: string; values: number[]; fmt: (n: number) => string; color: string; titles?: string[]; test?: string; empty?: string }) {
   const max = Math.max(...values, 0);
   return (
     <div className="mt-2" data-testid={test} data-sum={values.reduce((s, n) => s + n, 0)}>
       {label && <p className="text-[11.5px] font-bold text-muted">{label}</p>}
       <div className="mt-0.5 flex h-[54px] items-end gap-[3px] border-b border-line">
+        {!max && empty && <p className="self-center text-[12px] text-muted">{empty}</p>}
         {values.map((n, i) => (
           <div key={i} className="flex h-full flex-1 items-end" title={`${titles?.[i] ?? `${NIGHT_BARS[i]}시`} · ${fmt(n)}`}>
             <span className="block w-full rounded-t-[3px]" style={{ height: max ? `${Math.max(n ? 4 : 0, (n / max) * 100)}%` : 0, background: color }} />

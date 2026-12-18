@@ -15,7 +15,7 @@ test("구청: 이번 달은 지난달과 비교하고, 동선을 기동대에 �
   const main = page.getByTestId("gu-page");
   await expect(main).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(page.getByTestId("gu-compare")).toContainText("지난달 같은 기간");
-  await expect(page.getByTestId("gu-delta-collected")).toContainText("지난달보다");
+  await expect(page.getByTestId("gu-delta-collected")).toContainText("지난달");
 
   const route = Number(await page.getByTestId("gu-map").getAttribute("data-route"));
   if (route) {
@@ -37,7 +37,7 @@ test("기업: 이번 달은 지난달과 비교하고, 참여 청년 수를 보�
   await page.goto("/report/brand?demo=coca-cola&p=month");
   await expect(page.getByTestId("report-users")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("report-compare")).toContainText("지난달 같은 기간");
-  await expect(page.getByTestId("report-delta-count")).toContainText("지난달보다");
+  await expect(page.getByTestId("report-delta-count")).toContainText("지난달");
 });
 
 test("휴대폰: 상단 줄은 한 줄로 두고 옆으로 민다", async ({ page }) => {
@@ -46,4 +46,21 @@ test("휴대폰: 상단 줄은 한 줄로 두고 옆으로 민다", async ({ pag
   await expect(page.getByTestId("gu-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   const h = await page.getByTestId("gu-period-all").evaluate((el) => (el.closest(".overflow-x-auto") as HTMLElement).getBoundingClientRect().height);
   expect(h).toBeLessThan(60); // 줄바꿈하면 4줄(약 170px)이 된다
+});
+
+test("탭: 구청은 출동 계획 · 분석·효과, 기업은 회수 현황 · 다음 캠페인", async ({ page }) => {
+  await page.goto("/report/gu?demo=gu&p=all");
+  await expect(page.getByTestId("gu-page")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.getByTestId("gu-plan")).toBeVisible();
+  await expect(page.getByTestId("gu-hours")).toBeHidden();
+  await page.getByTestId("gu-tab-stats").click();
+  await expect(page.getByTestId("gu-hours")).toBeVisible();
+  await expect(page.getByTestId("gu-plan")).toBeHidden();
+
+  await page.goto("/report/brand?demo=coca-cola&p=all");
+  await expect(page.getByTestId("report-recent")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("report-quest")).toBeHidden();
+  await page.getByTestId("report-tab-next").click();
+  await expect(page.getByTestId("report-quest")).toBeVisible();
+  await expect(page.getByTestId("report-partner")).toBeVisible();
 });
