@@ -53,7 +53,7 @@ export default function Home() {
         </div>
 
         <div className="lg:row-start-3 lg:mt-10">
-          <p className="text-[14px] leading-relaxed text-on-dark3 lg:text-[16px] lg:text-on-dark2">버리던 청년이 줍고, 포장재를 만든 기업이 치울 비용을 나눠요. 치운 골목은 반딧불처럼 켜져요.</p>
+          <p className="text-[14px] leading-relaxed text-on-dark3 lg:text-[16px] lg:text-on-dark2">버리던 청년이 줍고, 보상은 기업과 구청이 내요. 주운 만큼 골목 가게 쿠폰이 되고, 치운 골목은 반딧불처럼 켜져요.</p>
           <div className="mt-4 flex flex-col gap-3 lg:mt-7 lg:max-w-[420px]">
             <Link href="/join" className="flex h-[52px] items-center justify-center rounded-[12px] bg-lime text-[17px] font-extrabold text-ink">
               시작하기
