@@ -602,7 +602,7 @@ export default function CaptureView() {
           {!shown && stage !== "fail" && (
             <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
               {padLive && stage === "aim" && (
-                <p className="absolute top-[58px] left-1/2 -translate-x-1/2 max-[359px]:left-4 max-[359px]:translate-x-0 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
+                <p className="absolute top-[58px] left-1/2 -translate-x-1/2 max-[379px]:left-4 max-[379px]:translate-x-0 rounded-full bg-ink/75 px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap text-on-dark">
                   쓰레기를 비추고, 육각이 작을 때 던지면 <b className="text-[#FFDB75]">완벽해!</b>
                 </p>
               )}

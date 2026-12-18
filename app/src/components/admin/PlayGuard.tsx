@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Clock, ShieldAlert } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { adminCall as get } from "@/lib/admin-call";
-import { EVENT_MINUTES, NIGHT_CAP, REWARD_FROM, REWARD_TO, hhOf, type Rewards } from "@/lib/rules";
+import { EVENT_MINUTES, NIGHT_CAP, REWARD_FROM, REWARD_TO, whenOf, type Rewards } from "@/lib/rules";
 import { FLAG_LABEL, WATCH_AT, type WatchRow } from "@/lib/watch";
 
 type Rules = Rewards & { eventUntil: number | null };
@@ -66,9 +66,9 @@ export default function PlayGuard({ code }: { code: string }) {
           {rules && <span className={`chip ml-auto ${rules.open ? "chip-lime" : "chip-od"}`}>{rules.open ? "점수 주는 중" : "기록만"}</span>}
         </div>
         <p className="mt-3 text-[15px] text-on-dark2" data-testid="admin-rules-state">
-          {!rules ? "불러오는 중…" : rules.open ? `${WHY[rules.why!]}, ${hhOf(rules.until!)}까지` : `다음 보상 시간은 ${hhOf(rules.next!)}부터예요`}
+          {!rules ? "불러오는 중…" : rules.open ? `${WHY[rules.why!]}, ${whenOf(rules.until!)}까지` : `다음 보상 시간은 ${whenOf(rules.next!)}부터예요`}
         </p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {EVENT_MINUTES.map((m) => (
             <button
               key={m}
@@ -83,13 +83,13 @@ export default function PlayGuard({ code }: { code: string }) {
           <button
             disabled={busy || !rules?.eventUntil}
             onClick={() => open(0)}
-            className="h-11 rounded-[10px] border-[1.5px] border-coral text-[14px] font-extrabold text-coral disabled:opacity-40"
+            className="col-span-2 h-11 rounded-[10px] border-[1.5px] border-coral text-[14px] font-extrabold text-coral disabled:opacity-40 sm:col-span-4"
             data-testid="admin-open-0"
           >
             닫기
           </button>
         </div>
-        {rules?.eventUntil && rules.why !== "event" && <p className="mt-2 text-[13px] text-lime">행사 보상 시간 {hhOf(rules.eventUntil)}까지 열려 있어요</p>}
+        {rules?.eventUntil && rules.why !== "event" && <p className="mt-2 text-[13px] text-lime">행사 보상 시간 {whenOf(rules.eventUntil)}까지 열려 있어요</p>}
         {error && (
           <p className="mt-2 text-[13px] text-coral" role="alert">
             {error}

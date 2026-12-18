@@ -56,6 +56,13 @@ export function hhOf(ms: number) {
   return h >= 18 ? `밤 ${h - 12}시` : h < 6 ? `새벽 ${h || 12}시` : h < 12 ? `아침 ${h}시` : `낮 ${h === 12 ? 12 : h - 12}시`;
 }
 
+/** hhOf 에 날짜를 붙임: 오늘이 아니면 '내일'(운영 화면, 24시간 행사) */
+export function whenOf(ms: number, now = Date.now()) {
+  const day = (t: number) => Math.floor((t + KST) / 86_400_000);
+  const d = day(ms) - day(now);
+  return `${d === 1 ? "내일 " : d > 1 ? "모레 " : ""}${hhOf(ms)}`;
+}
+
 /** 다음 한국 시각 h 시 정각(ms) */
 export function nextKst(ms: number, h: number) {
   const d = new Date(ms + KST);

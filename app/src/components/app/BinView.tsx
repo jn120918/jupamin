@@ -241,9 +241,9 @@ function BinScreen() {
         <section className="relative" data-testid={fail.code === "no_pending" ? "bin-no-pending" : "bin-error"}>
           <div className="rounded-[18px] border-[1.5px] border-coral bg-coral/15 p-5">
             <p className="font-head text-[22px] text-white">{fail.code === "no_pending" ? "인증할 줍기가 없어요" : "인증하지 못했어요"}</p>
-            <p className="mt-2 text-[15px] leading-relaxed text-on-dark">{fail.message}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-on-dark">{fail.code === "no_pending" ? "먼저 쓰레기를 찍어 주세요." : fail.message}</p>
             {fail.bin && <p className="mt-2 text-[13px] text-on-dark2">수거함: {fail.bin.label}</p>}
-            {fail.code === "no_pending" && (fail.fresh || fail.stale) && (
+            {fail.code === "no_pending" && id !== "try" && (fail.fresh || fail.stale) && (
               <p className="mt-3 border-t border-white/15 pt-3 text-[13.5px] leading-relaxed text-on-dark2" data-testid="bin-help" data-why={fail.fresh ? "fresh" : "stale"}>
                 {fail.fresh ? (
                   <>

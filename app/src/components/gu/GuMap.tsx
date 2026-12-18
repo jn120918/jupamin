@@ -138,7 +138,9 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
       {routePts.map((p, i) => (
         <span
           key={p.f.properties.id}
-          className="font-num absolute grid h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-ink text-[12px] text-white shadow-[0_2px_6px_rgba(15,21,34,0.35)]"
+          className={`font-num absolute grid h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-[10.5px] text-white shadow-[0_2px_6px_rgba(15,21,34,0.35)] sm:h-[22px] sm:w-[22px] sm:text-[12px] ${
+            i === 0 ? "bg-coral-d" : "bg-ink"
+          }`}
           style={{ ...pct({ left: p.cx, top: p.cy }), zIndex: 20 - i }}
           title={`${i + 1}번 · ${p.f.properties.road ?? p.f.properties.id}`}
           data-testid="gu-map-stop"
@@ -150,8 +152,9 @@ export default function GuMap({ cells, counts, route, binCands, toilets, bins }:
   );
 }
 
-/** 지도 범례(색만으로 구분하지 않게 모양·무늬·글자를 같이) */
-export function GuLegend() {
+/** 지도 범례(색만으로 구분하지 않게 모양·무늬·글자를 같이) — 지도에 그린 것만 */
+type LegendHas = { clean: boolean; route: boolean; cands: boolean; bins: boolean; toilets: boolean };
+export function GuLegend({ has }: { has: LegendHas }) {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted" data-testid="gu-legend">
       <span className="flex items-center gap-1.5">
@@ -159,6 +162,7 @@ export function GuLegend() {
         <span className="h-2.5 w-16 rounded" style={{ background: `linear-gradient(90deg, ${riskFill(0.05)}, ${riskFill(0.3)}, ${riskFill(0.6)}, ${riskFill(1)})` }} />
         높음(금·토 {GU_HOUR}시)
       </span>
+      {has.clean && (
       <span className="flex items-center gap-1.5">
         <svg width="16" height="14" aria-hidden>
           <defs>
@@ -171,27 +175,36 @@ export function GuLegend() {
         </svg>
         이 기간 치운 구역
       </span>
+      )}
+      {has.route && (
       <span className="flex items-center gap-1.5">
-        <span className="font-num grid h-4 w-4 place-items-center rounded-full bg-ink text-[10px] text-white">1</span>
+        <span className="font-num grid h-4 w-4 place-items-center rounded-full bg-coral-d text-[10px] text-white">1</span>
         <svg width="22" height="6" aria-hidden>
           <line x1="1" y1="3" x2="21" y2="3" stroke="#141A26" strokeWidth="2" strokeDasharray="5 3" />
         </svg>
         청결기동대 동선
       </span>
+      )}
+      {has.cands && (
       <span className="flex items-center gap-1.5">
         <svg width="14" height="14" aria-hidden>
           <circle cx="7" cy="7" r="5.5" fill="none" stroke="#45700A" strokeWidth="2" strokeDasharray="3 2" />
         </svg>
         임시 휴지통 둘 곳
       </span>
+      )}
+      {has.bins && (
       <span className="flex items-center gap-1.5">
         <span className="h-3 w-3 rounded-[2px] border-2 border-white bg-ink outline outline-1 outline-line" />
         가로휴지통(주소 근사)
       </span>
+      )}
+      {has.toilets && (
       <span className="flex items-center gap-1.5">
         <span className="h-3 w-3 rounded-full border-2 border-ink bg-white" />
         밤에 여는 화장실
       </span>
+      )}
     </div>
   );
 }

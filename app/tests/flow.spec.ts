@@ -159,7 +159,8 @@ test("접속 → 촬영 → 인식 → 수거함 인증 → 칸 밝힘", async (
   await page.getByTestId("dex-cell-lighter").locator("button").click();
   await expect(page.getByTestId("dex-sheet-empty")).toContainText("희귀");
   await expect(page.getByTestId("dex-sheet")).not.toContainText("라이터");
-  await page.getByTestId("dex-sheet-close").click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("dex-sheet")).toBeHidden();
 });
 
 test("서명이 틀린 수거함 링크는 거절", async ({ page }, info) => {

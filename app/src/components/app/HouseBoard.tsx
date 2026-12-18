@@ -65,7 +65,7 @@ export function HouseBell() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pointer-events-auto relative grid h-9 w-9 flex-none place-items-center rounded-full border border-white/15 bg-ink/75 text-white backdrop-blur"
+        className="pointer-events-auto relative grid h-9 w-9 flex-none place-items-center rounded-full border border-white/15 bg-ink/75 text-white backdrop-blur after:absolute after:-inset-1 after:content-['']"
         aria-label={fresh.length ? "본가 사례금 새 소식" : "본가 사례금"}
         aria-haspopup="dialog"
         data-testid="house-bell"
@@ -92,13 +92,13 @@ export function HouseBanner() {
       {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
       {g && <img src={kkaebiSrc(g, false)} alt="" className="h-10 w-10 flex-none object-contain" />}
       <p className="min-w-0 flex-1 text-[13.5px] leading-snug font-extrabold text-[#f2c14e]">{text}</p>
-      <button type="button" onClick={openHouseBoard} className="flex h-9 flex-none items-center rounded-[10px] bg-[#f2c14e] px-3 text-[13.5px] font-extrabold text-ink" data-testid="house-banner-open">
+      <button type="button" onClick={openHouseBoard} className="relative flex h-9 flex-none items-center rounded-[10px] bg-[#f2c14e] px-3 text-[13.5px] font-extrabold text-ink after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']" data-testid="house-banner-open">
         보기
       </button>
       <button
         type="button"
         onClick={() => markHousesSeen(fresh.map((x) => x.id))}
-        className="grid h-9 w-8 flex-none place-items-center text-on-dark2"
+        className="relative grid h-9 w-8 flex-none place-items-center text-on-dark2 after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-['']"
         aria-label="본가 소식 닫기"
         data-testid="house-banner-close"
       >
@@ -158,7 +158,7 @@ function HouseBoardSheet({ list, onClose }: { list: BountyCampaign[]; onClose: (
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <b className="truncate text-[14.5px]">{c.house} 본가</b>
-                    {isNew && <span className="flex-none rounded-full bg-[#b3261e] px-1.5 py-px text-[10.5px] font-extrabold text-[#f6ead0]">새로</span>}
+                    {isNew && <span className="flex-none rounded-full bg-[#b3261e] px-1.5 py-px text-[12px] font-extrabold text-[#f6ead0]">새로</span>}
                   </span>
                   {c.hopaeBrand && (
                     <span className="mt-0.5 flex items-center gap-0.5">
@@ -177,7 +177,7 @@ function HouseBoardSheet({ list, onClose }: { list: BountyCampaign[]; onClose: (
                   <span className="mt-0.5 block h-1.5 w-16 overflow-hidden rounded-full bg-[#2b1d10]/15">
                     <span className="block h-full rounded-full bg-[#c98a1b]" style={{ width: `${Math.round(c.left * 100)}%` }} />
                   </span>
-                  <span className="block text-[11px] font-bold opacity-70">{chest(c.left)}</span>
+                  <span className="block text-[12px] font-bold">{chest(c.left)}</span>
                 </span>
               </div>
             );

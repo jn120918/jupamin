@@ -76,7 +76,7 @@ export default function JoinView() {
         <p className="mt-3 text-[15px] leading-relaxed text-on-dark2">줍고, 찍고, 수거함에 쏙! 그러면 골목이 반딧불처럼 켜져요.</p>
       </div>
 
-      <section className="glass relative mt-8 rounded-[22px] p-5" aria-live="polite">
+      <section className="glass relative mt-8 min-h-[138px] rounded-[22px] p-5" aria-live="polite">
         {!me && !error && <p className="text-[15px] text-on-dark2">입장 중…</p>}
         {error && (
           <div role="alert">

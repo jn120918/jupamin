@@ -4,7 +4,7 @@
 // 별 = 찾기 어려움(점수와 따로) · 점수는 계열마다 같음 · 새 칸 +20P · 계열을 다 모으면 +50P · 진화 +30P(서버가 계산)
 // 칸을 누르면 상세: 줍깨비 · 도깨비 대장 말풍선 · 진화까지 · 내가 찍은 사진 · 언제 · 어느 골목 · 수거함 · 인식된 브랜드 · 재질·버리는 법
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, MapPin, QrCode, X } from "lucide-react";
+import { BookOpen, Check, MapPin, QrCode } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import Hopae from "@/components/app/Hopae";
 import Kkaebi, { Guide } from "@/components/app/Kkaebi";
@@ -210,7 +210,7 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
       <button
         onClick={onOpen}
         aria-label={hidden ? "희귀 품목 — 아직 못 모음" : `${c.name} ${label === c.name ? "" : label} — ${st === "collected" ? `수집 ${got}회` : st === "pending" ? "인증 남음" : "아직 못 모음"}`}
-        className={`relative flex h-[112px] w-full flex-col items-center justify-center rounded-[12px] px-0.5 text-center ${
+        className={`relative flex h-[112px] w-full flex-col items-center justify-center rounded-[12px] px-1.5 text-center ${
           st === "collected"
             ? "border border-white/16 bg-white/[0.08]"
             : st === "pending"
@@ -231,7 +231,7 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
             testId="dex-cell-kkaebi"
           />
         )}
-        {!hidden && <span className={`mt-0.5 text-[11.5px] leading-tight font-bold ${st === "empty" ? "text-on-dark2/85" : "text-white"}`}>{label}</span>}
+        {!hidden && <span className={`mt-0.5 flex h-[29px] items-center text-[11.5px] leading-tight font-bold break-keep ${st === "empty" ? "text-on-dark2/85" : "text-white"}`}>{label}</span>}
         <span className={`mt-0.5 text-[11px] leading-none ${hidden ? "text-coral" : st === "empty" ? "text-lime/55" : "text-lime"}`}>{stars(c.rarity)}</span>
         {c.season && st === "empty" && <span className="absolute top-1 left-1.5 text-[10px] font-bold text-coral">{c.season}</span>}
         {st === "pending" && <span className="absolute top-1 right-1.5 text-[10px] font-bold text-lime">인증 남음</span>}
@@ -245,7 +245,7 @@ function Cell({ c, got, pending, onOpen }: { c: CatalogItem; got: number; pendin
 /** 칸 상세(아래에서 올라오는 창) */
 function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onClose: () => void }) {
   const [photos, setPhotos] = useState<Record<string, string>>({});
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLElement>(null);
   const got = rows.filter((r) => r.status === "collected").length;
   const pending = rows.filter((r) => r.status === "pending").length;
   const hidden = item.rarity === 3 && rows.length === 0;
@@ -274,9 +274,9 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
     };
   }, [rows]);
 
-  // Esc 로 닫기, 열리면 닫기 버튼에 초점
+  // Esc 로 닫기, 열리면 창에 초점
   useEffect(() => {
-    closeRef.current?.focus();
+    boxRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -289,7 +289,9 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
         role="dialog"
         aria-modal="true"
         aria-labelledby="dex-sheet-title"
-        className="feed-in relative max-h-[78dvh] overflow-y-auto rounded-t-[24px] border-t border-white/15 bg-ink2 px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))]"
+        ref={boxRef}
+        tabIndex={-1}
+        className="feed-in relative max-h-[78dvh] overflow-y-auto rounded-t-[24px] border-t border-white/15 bg-ink2 px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] outline-none"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" aria-hidden />
         <div className="flex items-start gap-3">
@@ -315,15 +317,6 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
               {item.season && <span className="chip h-6 border-[1.5px] border-coral text-[12px] text-coral">{item.season} 한정</span>}
             </div>
           </div>
-          <button
-            ref={closeRef}
-            onClick={onClose}
-            aria-label="닫기"
-            className="grid h-11 w-11 flex-none place-items-center rounded-full border border-white/20 text-on-dark2"
-            data-testid="dex-sheet-close"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
         {k && (
           <div className="mt-3 flex items-end gap-2" data-testid="dex-guide">
@@ -370,8 +363,8 @@ function DexSheet({ item, rows, onClose }: { item: CatalogItem; rows: Row[]; onC
         {rows.length === 0 ? (
           <p className="mt-4 rounded-[14px] border border-dashed border-white/20 px-4 py-4 text-[14.5px] leading-relaxed text-on-dark2" data-testid="dex-sheet-empty">
             {hidden
-              ? `정체를 숨긴 희귀 줍깨비! 밤 골목에서 찾아 찍으면 이름이 나오고 +${item.points + NEW_BONUS}P!`
-              : `아직 못 잡았어! 찍고 수거함에 넣으면 도감에 올라가요. 처음엔 +${item.points + NEW_BONUS}P!`}
+              ? `정체를 숨긴 희귀 줍깨비! 밤 골목에서 찾아 찍으면 이름이 나와요. 처음엔 +${item.points}P에 +${NEW_BONUS}P 더!`
+              : `아직 못 잡았어! 찍고 수거함에 넣으면 도감에 올라가요. 처음엔 +${item.points}P에 +${NEW_BONUS}P 더!`}
           </p>
         ) : (
           <>
@@ -485,7 +478,7 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
                     data-state={has ? "got" : "empty"}
                   >
                     <Kkaebi id={id} look={has ? "pure" : "shadow"} className="h-[50px] w-[50px]" />
-                    <span className={`mt-0.5 text-[10.5px] leading-tight font-bold ${has ? "text-white" : "text-on-dark2/80"}`}>{KKAEBI[id].name}</span>
+                    <span className={`mt-0.5 text-[12px] leading-tight font-bold ${has ? "text-white" : "text-on-dark2"}`}>{KKAEBI[id].name}</span>
                     {has && <Hopae label={c.house} size="sm" className="top-[20px] right-[1px]" testId="dex-house-hopae" />}
                   </li>
                 );
@@ -493,7 +486,7 @@ function Lineage({ list, rows }: { list: BountyCampaign[]; rows: Row[] }) {
             </ul>
             {c.line && face && (
               <div className="mt-3 flex items-center gap-2.5 rounded-[12px] bg-[#f4e9d2] px-3 py-2.5 text-[#2b1d10]" data-testid="dex-house-line">
-                <Kkaebi id={face} look={got ? "pure" : "shadow"} className="h-12 w-12 flex-none" />
+                <Kkaebi id={face} look={got ? "pure" : "lost"} className="h-12 w-12 flex-none" />
                 <p className="text-[13px] leading-snug font-extrabold">
                   &ldquo;{c.line}&rdquo;
                   <span className="mt-0.5 block text-[11px] font-bold opacity-60">{c.house} 본가가 전하는 말</span>

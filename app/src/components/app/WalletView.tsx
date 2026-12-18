@@ -161,10 +161,10 @@ export default function WalletView() {
                   role="radio"
                   aria-checked={on === id}
                   onClick={() => setFilter(id)}
-                  className={`h-9 flex-none rounded-full px-3.5 text-[13.5px] font-bold whitespace-nowrap ${on === id ? "bg-on-dark text-ink" : "border border-white/20 text-on-dark2"}`}
+                  className="flex h-11 flex-none items-center"
                   data-testid={`shop-filter-${id}`}
                 >
-                  {label}
+                  <span className={`flex h-9 items-center rounded-full px-3.5 text-[13.5px] font-bold whitespace-nowrap ${on === id ? "bg-on-dark text-ink" : "border border-white/20 text-on-dark2"}`}>{label}</span>
                 </button>
               ))}
             </div>
@@ -373,6 +373,7 @@ function OfferSheet({ shop, min, bal, busy, onTake, onClose }: { shop: Shop; min
           {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 webp */}
           <img src={shopPhoto(shop.id)} alt={shop.offers[1].label} className="h-full w-full object-cover" />
           <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink2 to-transparent" />
+          <span className="absolute top-2.5 left-1/2 h-1.5 w-11 -translate-x-1/2 rounded-full bg-white/70 shadow-[0_1px_4px_rgba(0,0,0,0.5)]" aria-hidden />
           <button onClick={onClose} className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-ink/70 text-white" aria-label="닫기" data-testid="wallet-sheet-close">
             <X className="h-5 w-5" />
           </button>

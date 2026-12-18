@@ -32,7 +32,7 @@ export default function Delta({
       data-delta={d}
       title={`${short} ${fmt(before)} → 지금 ${fmt(now)}`}
     >
-      {short}보다 {d === 0 ? "같음" : `${d > 0 ? "▲" : "▼"} ${fmt(Math.abs(d))}${rate}`}
+      {short}보다 {d === 0 ? "같음" : <span className="whitespace-nowrap">{`${d > 0 ? "▲" : "▼"} ${fmt(Math.abs(d))}${rate}`}</span>}
     </p>
   );
 }

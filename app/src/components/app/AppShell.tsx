@@ -54,7 +54,7 @@ export default function AppShell({ me, points, children, overlay = false }: { me
                   href={href}
                   replace
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-extrabold whitespace-nowrap transition-colors ${on ? "bg-lime text-ink" : "text-on-dark2"}`}
+                  className={`relative flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-extrabold whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] ${on ? "bg-lime text-ink" : "text-on-dark2"}`}
                   data-testid={`mode-${href.slice(1)}`}
                 >
                   <Icon className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />
@@ -89,11 +89,11 @@ export default function AppShell({ me, points, children, overlay = false }: { me
               data-testid={`tab-${href.slice(1)}`}
               aria-label={count > 0 ? `${label} — 수거함을 기다리는 줍기 ${count}개` : glow ? `${label} — 여기서 시작해요` : undefined}
               data-glow={glow ? "1" : undefined}
-              className={`relative flex h-[60px] flex-col items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap ${on || glow ? "text-lime" : count > 0 ? "text-white" : "text-on-dark3"}`}
+              className={`relative flex h-[60px] flex-col items-center justify-center gap-1 text-[12px] font-bold whitespace-nowrap ${on ? "text-lime" : glow || count > 0 ? "text-white" : "text-on-dark3"}`}
             >
               <span className="relative grid place-items-center">
                 {glow && <span className="scan-breathe absolute -inset-2.5 rounded-full bg-lime/25 blur-[6px]" aria-hidden />}
-                <Icon className={`relative h-[22px] w-[22px] ${glow ? "drop-shadow-[0_0_6px_rgba(210,245,74,0.9)]" : ""}`} strokeWidth={on || glow ? 2.6 : 2} aria-hidden />
+                <Icon className={`relative h-[22px] w-[22px] ${glow ? "drop-shadow-[0_0_6px_rgba(210,245,74,0.9)]" : ""}`} strokeWidth={on ? 2.6 : 2} aria-hidden />
               </span>
               {label}
               {count > 0 && <Badge n={count} id="tab-badge" className="absolute top-[5px] left-[calc(50%_+_5px)] shadow-[0_0_0_2px_#1a2333,0_0_12px_rgba(255,107,69,0.7)]" />}

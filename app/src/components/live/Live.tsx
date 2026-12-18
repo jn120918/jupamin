@@ -27,7 +27,7 @@ export function LiveBars({ live, hour, onPick }: { live: LiveArea | undefined; h
   const peak = Math.max(...pts.map((x) => x.p.max), 1);
   const disp = live.dispersal;
   return (
-    <div className="relative mt-1 h-[26px]" data-testid="live-bars" data-bars={pts.length}>
+    <div className="relative mx-[2%] mt-3 h-[26px]" data-testid="live-bars" data-bars={pts.length}>
       {pts.map(({ p, idx, now }) => {
         const h = hourOf(p.at);
         const isDisp = !!disp && p.at === disp.to;

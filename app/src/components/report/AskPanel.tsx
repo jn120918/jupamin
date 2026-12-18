@@ -105,8 +105,13 @@ export default function AskPanel({
           className="h-12 min-w-0 flex-1 rounded-[12px] border border-white/20 bg-ink2 px-4 text-[15.5px] text-white outline-none placeholder:text-on-dark3 focus:border-lime"
           data-testid="ask-input"
         />
-        <button disabled={!!busy || !q.trim()} className="flex h-12 items-center gap-1.5 rounded-[12px] bg-lime px-5 text-[15.5px] font-extrabold text-ink disabled:opacity-50" data-testid="ask-send">
-          <Send className="h-4 w-4" /> 묻기
+        <button
+          disabled={!!busy || !q.trim()}
+          className="flex h-12 flex-none items-center gap-1.5 rounded-[12px] bg-lime px-4 text-[15.5px] font-extrabold text-ink disabled:opacity-50 sm:px-5"
+          aria-label="묻기"
+          data-testid="ask-send"
+        >
+          <Send className="h-4 w-4" /> <span className="hidden sm:inline">묻기</span>
         </button>
       </form>
 

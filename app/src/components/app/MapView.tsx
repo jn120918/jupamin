@@ -6,7 +6,7 @@
 // 왼쪽 아래 알약(내 순위)을 누르면 리그(10등까지)가 아래에서 올라온다.
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronUp, Flag, Pointer, Swords, Timer, Trophy, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import CellActions from "@/components/app/CellActions";
@@ -87,9 +87,11 @@ function LeagueSheet({ board, myRank, me, inRaid, gap, onClose }: { board: Row[]
             </p>
           </div>
         )}
-        <div className="mt-4 flex items-center px-2 text-[12.5px] font-bold text-on-dark2">
-          순위<span className="ml-auto">칸 · 점수</span>
-        </div>
+        {top.length > 0 && (
+          <div className="mt-4 flex items-center px-2 text-[12.5px] font-bold text-on-dark2">
+            순위<span className="ml-auto">칸 · 점수</span>
+          </div>
+        )}
         <div className="mt-1" data-testid="league-rows">
           {top.length === 0 && <p className="px-2 py-3 text-[14px] text-on-dark3">아직 밝힌 칸이 없어요. 첫 칸을 켜 보세요!</p>}
           {top.map((s, i) => (
@@ -163,6 +165,14 @@ export default function MapView() {
     return () => ro.disconnect();
   }, []);
   const held = sel !== null || sheet !== null;
+  // 누른 칸 카드 높이: 지도 출처(ⓘ)를 카드 위로 올림
+  const [peekH, setPeekH] = useState(0);
+  const peekRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPeekH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useLayoutEffect(() => {
     hold.current = held;
     if (!held) remeasure.current();
@@ -258,7 +268,7 @@ export default function MapView() {
       : "리그";
 
   return (
-    <AppShell me={me} points={mine?.points ?? 0} overlay>
+    <AppShell me={me} overlay>
       <div ref={wrapRef} className="absolute inset-0" data-testid="map-page" data-ready={ready ? "1" : "0"} data-lit={lit.length} data-pad-top={pad.top} data-pad-bottom={pad.bottom}>
         {data && (
           <RiskMap
@@ -268,7 +278,7 @@ export default function MapView() {
             focusId={sel ?? top?.properties.id ?? null}
             padding={pad}
             refitOnPadding
-            ctrlBottom={14}
+            ctrlBottom={cell && peekH ? peekH + 14 : 14}
             revealId={sel}
             revealBottom={152}
             onSelect={pick}
@@ -283,7 +293,7 @@ export default function MapView() {
       </div>
 
       {/* 오늘의 퀘스트 */}
-      <section ref={questRef} className="pointer-events-none absolute inset-x-0 top-12 z-10 px-3">
+      <section ref={questRef} className="pointer-events-none absolute inset-x-0 top-14 z-10 px-3">
         {raid && phase === "live" && (
           <div
             className="pointer-events-auto mb-2 flex h-12 items-center gap-2 rounded-[14px] border-[1.5px] border-coral bg-ink/90 px-3"
@@ -291,12 +301,14 @@ export default function MapView() {
             data-phase="live"
           >
             <span className="h-2.5 w-2.5 flex-none rounded-full bg-coral shadow-[0_0_10px_rgba(255,107,69,0.9)]" />
-            <b className="truncate text-[14.5px] text-white">클린 레이드 진행 중</b>
+            <b className="truncate text-[14.5px] text-white">
+              클린 레이드<span className="max-[379px]:hidden"> 진행 중</span>
+            </b>
             <span className="chip chip-lime ml-auto h-7 text-[12.5px]">
               남은 칸 {Math.max(0, raid.target_cells.length - raidCleared)}/{raid.target_cells.length}
             </span>
-            <span className="font-num flex items-center gap-1 text-[22px] text-coral" data-testid="map-raid-clock">
-              <Timer className="h-4 w-4" />
+            <span className="font-num flex flex-none items-center gap-1 text-[22px] text-coral tabular-nums max-[379px]:text-[20px]" data-testid="map-raid-clock">
+              <Timer className="h-4 w-4 max-[379px]:hidden" />
               {fmtClock(remainingMs(raid, now))}
             </span>
           </div>
@@ -362,7 +374,7 @@ export default function MapView() {
           <button
             type="button"
             onClick={() => top && pick(top.properties.id)}
-            className="mt-2.5 flex w-full items-center gap-1.5 border-t border-white/10 pt-2.5 text-left text-[13px] font-bold text-on-dark2"
+            className="mt-2.5 -mb-4 flex w-full items-center gap-1.5 border-t border-white/10 pt-2.5 pb-4 text-left text-[13px] font-bold text-on-dark2"
             data-testid="map-hint"
           >
             <Pointer className="h-4 w-4 flex-none text-lime" aria-hidden /> 지도 칸을 눌러 깨비 소문을 들어 보세요
@@ -379,7 +391,7 @@ export default function MapView() {
       {/* 누른 칸: 골목 한 줄 → 수배서 펼치기 | 참여 기업 (N) */}
       {cell ? (
         <section className="pointer-events-none absolute inset-x-0 bottom-2 z-10 px-3">
-          <div className="glass pointer-events-auto rounded-[18px] p-3 pl-4" data-testid="cell-peek" data-cell={cell.f.properties.id} data-lit={cell.lit ? "1" : "0"}>
+          <div ref={peekRef} className="glass pointer-events-auto rounded-[18px] p-3 pl-4" data-testid="cell-peek" data-cell={cell.f.properties.id} data-lit={cell.lit ? "1" : "0"}>
             <div className="flex items-center gap-2">
               <span className={`h-2 w-2 flex-none rounded-full ${cell.lit ? "bg-lime" : "bg-coral"}`} />
               <b className="font-head min-w-0 truncate text-[18px] text-white" data-testid="cell-road">

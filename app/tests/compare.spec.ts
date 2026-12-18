@@ -77,5 +77,5 @@ test("탭: 구청은 출동 계획 · 분석·효과, 기업은 회수 현황 ·
   await expect(page.getByTestId("report-quest")).toBeHidden();
   await page.getByTestId("report-tab-next").click();
   await expect(page.getByTestId("report-quest")).toBeVisible();
-  await expect(page.getByTestId("report-partner")).toBeVisible();
+  await expect(page.getByTestId("report-partner")).toHaveCount(0); // 가상 기업이라 실제 기업 공개 활동 칸은 없음(12.19.)
 });

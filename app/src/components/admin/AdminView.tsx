@@ -2,7 +2,7 @@
 // 운영 콘솔 — 레이드 만들기·시작·종료, 진행 현황, 전광판 열기. 운영 암호는 이 탭(sessionStorage)에만 기억.
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, FileChartColumn, Landmark, LogOut, MonitorPlay, Play, Square, Store } from "lucide-react";
+import { ExternalLink, FileChartColumn, HandCoins, Landmark, LogOut, MonitorPlay, Play, Square, Store } from "lucide-react";
 import PlayGuard from "@/components/admin/PlayGuard";
 import RaidAdvisor from "@/components/admin/RaidAdvisor";
 import InfoTip from "@/components/InfoTip";
@@ -123,28 +123,28 @@ export default function AdminView() {
           <span className="chip chip-od">클린 레이드 · 건대맛의거리</span>
           <Link
             href="/report/brand"
-            className="ml-auto flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
+            className="ml-auto flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
             data-testid="admin-open-report"
           >
             <FileChartColumn className="h-4 w-4" /> 파트너 리포트
           </Link>
           <Link
             href="/report/bounty"
-            className="flex h-10 items-center gap-2 rounded-[10px] border border-[#f2c14e]/60 px-3 text-[14px] font-extrabold text-[#f2c14e]"
+            className="flex h-11 items-center gap-2 rounded-[10px] border border-[#f2c14e]/60 px-3 text-[14px] font-extrabold text-[#f2c14e]"
             data-testid="admin-open-bounty"
           >
-            회수 후원
+            <HandCoins className="h-4 w-4" /> 회수 후원
           </Link>
           <Link
             href="/report/gu"
-            className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
+            className="flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
             data-testid="admin-open-gu"
           >
             <Landmark className="h-4 w-4" /> 구청 대시보드
           </Link>
           <Link
             href="/shop"
-            className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
+            className="flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 text-[14px] font-extrabold text-ink"
             data-testid="admin-open-shop"
           >
             <Store className="h-4 w-4" /> 상인 화면
@@ -156,7 +156,7 @@ export default function AdminView() {
               setCode(null);
               setData(null);
             }}
-            className="flex h-10 items-center gap-2 rounded-[10px] border border-white/20 px-3 text-[14px] font-bold text-on-dark2"
+            className="flex h-11 items-center gap-2 rounded-[10px] border border-white/20 px-3 text-[14px] font-bold text-on-dark2"
           >
             <LogOut className="h-4 w-4" /> 잠그기
           </button>
@@ -169,7 +169,7 @@ export default function AdminView() {
 
         <div className="mt-5 grid gap-4 md:grid-cols-[1.4fr_1fr]">
           {/* 진행 중 */}
-          <section className="rounded-[18px] border border-white/10 bg-ink p-5" data-testid="admin-live">
+          <section className="flex flex-col rounded-[18px] border border-white/10 bg-ink p-5" data-testid="admin-live">
             <div className="flex items-center gap-2">
               <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-coral shadow-[0_0_10px_rgba(255,107,69,0.9)]" : "bg-on-dark3"}`} />
               <b className="text-[17px] text-white">{live ? live.name : "진행 중인 레이드 없음"}</b>
@@ -182,10 +182,10 @@ export default function AdminView() {
                 </p>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <Tile v={`${live.target_cells.length - live.cleared}`} unit="칸" label="남은 칸" coral />
-                  <Tile v={`${live.crews}`} unit="팀" label="참여 크루" />
+                  <Tile v={`${live.crews}`} unit="명" label="참여" />
                   <Tile v={`${live.pickups}`} unit="개" label="줍기" />
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
                   <Link
                     href={`/stage/${live.id}`}
                     target="_blank"
@@ -259,13 +259,13 @@ export default function AdminView() {
         <section className="mt-4 rounded-[18px] border border-white/10 bg-ink p-5" data-testid="admin-raids">
           <b className="text-[17px] text-white">최근 레이드</b>
           <div className="overflow-x-auto">
-          <table className="mt-3 w-full min-w-[560px] text-left text-[14px]">
+          <table className="mt-3 w-full text-left text-[14px] sm:min-w-[560px]">
             <thead className="text-on-dark3">
               <tr>
                 <th className="py-1 font-bold">이름</th>
                 <th className="font-bold">상태</th>
-                <th className="font-bold">시작</th>
-                <th className="font-bold">크루 · 줍기 · 정화</th>
+                <th className="hidden font-bold sm:table-cell">시작</th>
+                <th className="hidden font-bold sm:table-cell">참여 · 줍기 · 정화</th>
                 <th />
               </tr>
             </thead>
@@ -275,14 +275,14 @@ export default function AdminView() {
                 return (
                   <tr key={r.id} className="border-t border-white/8" data-raid-id={r.id} data-phase={ph}>
                     <td className="py-2 pr-2 font-bold text-white">{r.name}</td>
-                    <td>
+                    <td className="pr-2">
                       <span className={`chip h-6 text-[12px] ${ph === "live" ? "chip-lime" : ph === "ended" ? "chip-coral" : "chip-od"}`}>
                         {ph === "live" ? "진행 중" : ph === "ended" ? "종료" : "대기"}
                       </span>
                     </td>
-                    <td className="font-num text-on-dark2">{hhmm(r.starts_at)}</td>
-                    <td className="text-on-dark2">
-                      {r.crews}팀 · {r.pickups}개 · {r.cleared}/{r.target_cells.length}칸
+                    <td className="font-num hidden text-on-dark2 sm:table-cell">{hhmm(r.starts_at)}</td>
+                    <td className="hidden text-on-dark2 sm:table-cell">
+                      {r.crews}명 · {r.pickups}개 · {r.cleared}/{r.target_cells.length}칸
                     </td>
                     <td className="text-right whitespace-nowrap">
                       {ready.includes(r) && (

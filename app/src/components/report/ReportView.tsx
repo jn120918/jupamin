@@ -228,6 +228,7 @@ function View({ demo }: { demo: string }) {
   const r = data?.report ?? null;
   const live = p !== "all" && !(p.startsWith("raid:") && data?.raids.find((x) => `raid:${x.id}` === p)?.status === "ended") && !(data && Date.parse(data.period.to) < data.now); // 낮의 지난밤은 끝난 기간
   const now = data?.now ?? 0;
+  const stale = !!data && data.period.key !== p; // 기간을 바꾼 뒤 새 숫자가 오기 전(옛 숫자를 흐리게)
 
   return (
     <main
@@ -346,7 +347,12 @@ function View({ demo }: { demo: string }) {
       )}
 
       {/* 기업이 받는 리포트 */}
-      <article className="mx-auto mt-5 max-w-[1360px] rounded-[24px] bg-paper p-4 text-text sm:p-8 print:mt-0 print:max-w-none print:rounded-none print:p-0">
+      {/* 인쇄: A3 한 쪽에 맞게 줄인다(전체·이번 달 PDF가 1쪽인지 재서 정한 값) */}
+      <article
+        className={`mx-auto mt-5 max-w-[1360px] rounded-[24px] bg-paper p-4 text-text transition-opacity sm:p-8 print:mt-0 print:max-w-none print:rounded-none print:p-0 print:[zoom:0.84] ${stale ? "opacity-60" : ""}`}
+        aria-busy={stale}
+        data-stale={stale ? "1" : "0"}
+      >
         {!data ? (
           <div className="h-[520px] animate-pulse rounded-[14px] bg-white/60" />
         ) : !r ? (
@@ -417,7 +423,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
             <span className="h-2 w-2 animate-pulse rounded-full bg-lime-d" /> 실시간
           </span>
         )}
-        <span className="ml-auto text-[15px] text-muted" data-testid="report-period">
+        <span className="text-[15px] text-muted sm:ml-auto" data-testid="report-period">
           {d.period.label}, {areas.length ? areas.map((a) => AREAS[a].label).join("·") : AREAS.kondae.label}
           {pv && (
             <span className="block text-[13px]" data-testid="report-compare">
@@ -434,10 +440,10 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
         </button>
         <button
           onClick={() => window.print()}
-          className="hidden h-11 items-center gap-1.5 rounded-[12px] border border-line bg-white px-4 text-[15px] font-bold text-text sm:flex print:hidden"
-          aria-label="인쇄·PDF 저장"
+          className="flex h-11 items-center gap-1.5 rounded-[12px] border border-line bg-white px-4 text-[15px] font-bold text-text print:hidden"
+          title="인쇄하거나 PDF로 저장"
         >
-          <Printer className="h-4 w-4" /> PDF
+          <Printer className="h-4 w-4" /> 인쇄·PDF
         </button>
       </header>
 
@@ -507,7 +513,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
         )}
       </div>
 
-      {code && <AskPanel key={`${d.period.key}-${co.id}`} kind="brand" code={code} facts={brandFacts(d, r)} fallback={(p) => brandFallback(p, d, r)} hint="예: 캔과 병 중 무엇이 더 많아요?" />}
+      {code && r.count > 0 && <AskPanel key={`${d.period.key}-${co.id}`} kind="brand" code={code} facts={brandFacts(d, r)} fallback={(p) => brandFallback(p, d, r)} hint="예: 캔과 병 중 무엇이 더 많아요?" />}
 
       <Tabs
         items={[
@@ -522,8 +528,14 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
       {/* 회수 현황: 어디서 | 언제 · 무엇이 · 최근 회수 */}
       <TabPanel show={tab === "now"} test="report-panel-now">
         <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1fr] print:grid-cols-[1fr_1fr]">
-          <div className="grid content-start gap-5">
-            <Panel title="어디서 주웠나" sub="건대 골목 구역(40m)별 개수">
+          <div className={`grid gap-5 ${r.count ? "" : "content-start"}`}>
+            <Panel title="어디서 주웠나" sub="건대 골목 구역(40m)별 개수" full={r.count > 0}>
+              {!r.count ? (
+                <p className="rounded-[12px] bg-paper px-4 py-3.5 text-[15px] text-muted" data-testid="report-map-nodata">
+                  {noData}
+                </p>
+              ) : (
+              <>
               <HexMap cells={r.cells} area={area} />
               <ol className="mt-4 divide-y divide-line text-[15px]">
                 {r.cells.slice(0, 4).map((c, i) => (
@@ -538,6 +550,8 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
                   </li>
                 ))}
               </ol>
+              </>
+              )}
             </Panel>
           </div>
           <div className="grid content-start gap-5">
@@ -642,7 +656,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       {/* 다음 캠페인: 추천 퀘스트 · 그 기업이 이미 하는 일 · 줍파민이 더하는 것 */}
       <TabPanel show={tab === "next"} test="report-panel-next">
-        <section className="mt-6 rounded-[20px] bg-ink p-6 text-white sm:p-8" data-testid="report-quest">
+        <section className="mt-6 rounded-[20px] bg-ink p-6 text-white sm:p-8 print:break-inside-avoid" data-testid="report-quest">
             <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-extrabold text-lime">
               <Sparkles className="h-5 w-5" /> 다음 달 추천 퀘스트 <span className="font-medium text-on-dark2">우리 제품 줍기 이벤트</span>
             </p>
@@ -666,7 +680,7 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
         {/* 그 기업이 이미 하는 일과 이어지는 점 — 공개 자료로 확인한 것만, 날짜·출처와 함께 */}
         {co.facts.length > 0 && (
-          <section className="mt-5 grid gap-6 rounded-[20px] bg-white p-6 sm:p-7 lg:grid-cols-[1.5fr_1fr] print:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
+          <section className="mt-5 grid gap-6 rounded-[20px] bg-white p-6 sm:p-7 lg:grid-cols-[1.5fr_1fr] print:break-inside-avoid print:grid-cols-[1.5fr_1fr]" data-testid="report-partner">
             <div>
               <p className="mb-4 flex flex-wrap items-baseline gap-x-2 text-[18px] font-extrabold">
                 {co.name}
@@ -715,19 +729,24 @@ function ReportBody({ d, r, live, now, flash, logos, code }: { d: ReportData; r:
 
       <p className="mt-6 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
         시연용 리포트예요. {FICTION_NOTE}.
+        <span className="ml-1 inline-flex items-center gap-1 whitespace-nowrap print:hidden">
+        숫자 기준
         <InfoTip label="숫자 기준" title="숫자 기준" className="text-muted" test="report-basis">
           <span className="block">회수: 청년이 줍고 수거함 QR로 확인까지 끝낸 것</span>
           <span className="block">브랜드: AI가 상표 글자·로고를 읽은 것. 길거리 쓰레기는 절반 정도 브랜드를 알아볼 수 없어요. 국내 제조·수입·유통사 기준으로 기업에 묶어요.</span>
           <span className="block">무게: 품목별 빈 용기 평균 무게로 추정</span>
           <span className="block">구역: 음식점 인허가(OA-23056, OA-23059, {FOOD_AT} 내려받음)로 만든 한 변 40m 육각형</span>
         </InfoTip>
-        <span className="ml-2">데이터 공개 범위</span>
+        </span>
+        <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap print:hidden">
+        데이터 공개 범위
         <InfoTip label="데이터 공개 범위" title="데이터 공개 범위" className="text-muted" test="report-scope">
           <span className="block">모두에게: 품목·재질 지도만 공개</span>
           <span className="block">참여 기업만: 자사 브랜드 수치(이 리포트)</span>
           <span className="block">저장 안 함: 사진·얼굴·개인 위치(위치는 40m 구역까지만)</span>
           <span className="block">배지: 참여 기업에 &lsquo;클린 파트너&rsquo; 인증</span>
         </InfoTip>
+        </span>
       </p>
       <p className="mt-1 hidden text-[10.5px] leading-relaxed text-muted print:block">
         회수는 청년이 줍고 수거함 QR로 확인까지 끝낸 것, 브랜드는 AI가 상표를 읽은 것(국내 제조·수입·유통사 기준), 무게는 품목별 빈 용기 평균 무게로 추정, 구역은 음식점 인허가({FOOD_AT} 내려받음)로 만든 한 변 40m 육각형이에요.
@@ -764,19 +783,19 @@ function Kpi({ v, unit, label, test, pulse, delta }: { v: string; unit: string; 
       data-testid={test}
       data-value={v}
     >
-      <p className="font-num text-[34px] leading-none sm:text-[44px]">
+      <p className="text-[14px] font-bold text-muted">{label}</p>
+      <p className="font-num mt-2 text-[34px] leading-none sm:text-[40px]">
         {v}
-        <small className="ml-0.5 font-sans text-[17px] font-extrabold">{unit}</small>
+        <small className="ml-0.5 font-sans text-[0.42em] font-extrabold">{unit}</small>
       </p>
-      <p className="mt-2.5 text-[14.5px] text-muted">{label}</p>
       {delta}
     </div>
   );
 }
 
-function Panel({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+function Panel({ title, sub, children, full }: { title: string; sub: string; children: ReactNode; full?: boolean }) {
   return (
-    <section className="rounded-[20px] bg-white p-5 sm:p-6">
+    <section className={`rounded-[20px] bg-white p-5 sm:p-6 print:break-inside-avoid ${full ? "h-full" : ""}`}>
       <p className="mb-4 flex flex-wrap items-baseline gap-x-2 text-[18px] font-extrabold">
         {title}
         <span className="text-[13.5px] font-medium text-muted">{sub}</span>

@@ -119,7 +119,7 @@ export default function ShopView() {
     <main className="min-h-dvh bg-ink2 px-4 pt-3 pb-10" data-testid="shop-page" data-auth="1" data-shop={sid} data-stats={stats?.shop ?? ""} data-used={stats?.month.used ?? 0}>
       <div className="mx-auto max-w-[560px]">
         <header className="flex items-center gap-2">
-          <Link href="/admin" className="flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
+          <Link href="/admin" className="flex h-11 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
             <ArrowLeft className="h-4 w-4" /> 운영 콘솔
           </Link>
           <h1 className="font-head text-[22px] text-white">상인 화면</h1>
@@ -129,7 +129,7 @@ export default function ShopView() {
               sessionStorage.removeItem(KEY);
               setCode(null);
             }}
-            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            className="ml-auto flex h-11 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
           >
             <LogOut className="h-4 w-4" /> 잠그기
           </button>
@@ -197,7 +197,7 @@ export default function ShopView() {
                 autoCapitalize="characters"
                 autoComplete="off"
                 placeholder="6자리"
-                className="font-num h-14 min-w-0 flex-1 rounded-[12px] border border-white/20 bg-ink2 px-4 text-[26px] tracking-[0.2em] text-white outline-none focus:border-lime"
+                className="font-num h-14 min-w-0 flex-1 rounded-[12px] border border-white/20 bg-ink2 px-4 text-[26px] tracking-[0.2em] text-white outline-none placeholder:font-sans placeholder:tracking-normal focus:border-lime"
                 data-testid="shop-input"
               />
               <button
@@ -224,7 +224,7 @@ export default function ShopView() {
 
         {/* 이번 달 */}
         <section className="mt-3 grid grid-cols-3 gap-2" data-testid="shop-stats">
-          <Tile k="이번 달 줍파민 손님" v={`${stats?.month.guests ?? 0}`} u="명" />
+          <Tile k="이번 달 손님" v={`${stats?.month.guests ?? 0}`} u="명" />
           <Tile k="쓴 쿠폰" v={`${stats?.month.used ?? 0}`} u="장" />
           <Tile
             k={
@@ -262,7 +262,7 @@ export default function ShopView() {
 
 function Tile({ k, v, u, lime }: { k: ReactNode; v: string; u: string; lime?: boolean }) {
   return (
-    <div className="rounded-[14px] border border-white/10 bg-ink px-3 py-2.5">
+    <div className="flex flex-col justify-between rounded-[14px] border border-white/10 bg-ink px-3 py-2.5">
       <div className="text-[12px] font-bold text-on-dark2">{k}</div>
       <p className={`font-num mt-0.5 text-[24px] leading-tight ${lime ? "text-lime" : "text-white"}`}>
         {v}

@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Flashlight, FlashlightOff, ImagePlus } from "lucide-react";
+import { Camera, ChevronRight, Flashlight, FlashlightOff, ImagePlus } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
 import ItemIcon from "@/components/app/ItemIcon";
 import InfoTip from "@/components/InfoTip";
@@ -400,8 +400,8 @@ export default function ScanView() {
               </b>
               <span className="mt-0.5 block text-[12.5px] text-on-dark2">
                 {pending && n === 0 ? (
-                  <Link href="/capture" className="font-bold text-lime underline underline-offset-2">
-                    줍기 촬영부터 →
+                  <Link href="/capture" className="-my-3 inline-flex h-11 items-center font-bold text-lime underline underline-offset-2">
+                    줍기 촬영부터 <ChevronRight className="h-4 w-4" aria-hidden />
                   </Link>
                 ) : (
                   "수거함에 넣고 QR 한 번이면 모두 정화돼요"

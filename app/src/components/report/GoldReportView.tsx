@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Printer, UserRound } from "lucide-react";
 import CompanyNav from "@/components/report/CompanyNav";
 import { LogoMark } from "@/components/report/Logo";
+import NumUnit from "@/components/report/NumUnit";
 import { accountName, demoAccount } from "@/lib/accounts";
 import { GOLD, bonusSoFar, goldTop, wonKo, type GoldState } from "@/lib/gold";
 import { FICTION_NOTE, PARTNER_BY_ID } from "@/lib/partners";
@@ -68,8 +69,12 @@ export default function GoldReportView() {
               <UserRound className="h-3.5 w-3.5" /> {accountName(demo)} 시연 계정
             </span>
           )}
-          <button onClick={() => window.print()} className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2">
-            <Printer className="h-4 w-4" /> 인쇄
+          <button
+            onClick={() => window.print()}
+            className="ml-auto flex h-9 items-center gap-1.5 rounded-[9px] border border-white/20 px-2.5 text-[13px] font-bold text-on-dark2"
+            aria-label="인쇄·PDF"
+          >
+            <Printer className="h-4 w-4" /> <span className="hidden min-[380px]:inline">인쇄·PDF</span>
           </button>
         </div>
         <CompanyNav id={demo || g?.sponsorId || GOLD.sponsorId} demo={!!demo} on="gold" />
@@ -89,13 +94,13 @@ export default function GoldReportView() {
                   참가자 화면 이름 &lsquo;금 나와라 뚝딱&rsquo; · {when(g.startsAt)}~{hm(g.endsAt)} · 받는 곳 {g.cause}(예시, 협의 전)
                 </p>
               </div>
-              <span className="ml-auto flex flex-wrap gap-1.5">
+              <span className="flex flex-wrap gap-1.5 sm:ml-auto">
                 <span className="chip chip-coral h-7 text-[12.5px]" data-testid="gold-report-example" title={FICTION_NOTE}>가상 기업 예시, 실제 기부 아님</span>
                 <span className={`chip h-7 text-[12.5px] ${g.state === "live" ? "chip-lime" : "chip-od"}`}>{status}</span>
               </span>
             </header>
 
-            <section className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4" data-testid="gold-report-kpi">
+            <section className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="gold-report-kpi">
               <Kpi label="정화(미션 셈)" value={`${g.n}/${top}마리`} note={`한 사람 ${g.perPerson}마리까지 셈${g.detail?.capped ? `. 넘친 ${g.detail.capped}건은 빼고 셈` : ""}`} bar={g.n / top} />
               <Kpi label="참여한 사람" value={`${g.people}명`} note="서로 다른 계정 수(익명 포함)" />
               <Kpi label="약속한 기부" value={wonKo(g.pledgeWon)} note="목표와 상관없이 꼭 전달(예시)" />
@@ -118,7 +123,7 @@ export default function GoldReportView() {
               </ol>
             </section>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
               <section className="rounded-[18px] border border-white/10 bg-ink p-5 print:border-ink/20 print:bg-white" data-testid="gold-report-items">
                 <h2 className="text-[17px] font-extrabold text-white print:text-ink">무엇을 정화했나</h2>
                 {g.detail?.byItem.length ? (
@@ -178,15 +183,17 @@ export default function GoldReportView() {
 
 function Kpi({ label, value, note, bar }: { label: string; value: string; note: string; bar?: number }) {
   return (
-    <div className="rounded-[16px] border border-white/10 bg-ink p-3.5 print:border-ink/20 print:bg-white">
-      <p className="text-[12.5px] font-bold text-on-dark2 print:text-ink/70">{label}</p>
-      <p className="font-num mt-1 text-[24px] leading-none text-white print:text-ink">{value}</p>
+    <div className="rounded-[16px] border border-white/10 bg-ink p-3.5 print:break-inside-avoid print:border-ink/20 print:bg-white">
+      <p className="text-[13.5px] font-bold text-on-dark2 print:text-ink/70">{label}</p>
+      <p className="font-num mt-1.5 text-[28px] leading-none whitespace-nowrap text-white sm:text-[30px] print:text-ink">
+        <NumUnit s={value} />
+      </p>
       {bar !== undefined && (
-        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10 print:bg-ink/10">
           <span className="block h-full rounded-full bg-[#f2c14e]" style={{ width: `${Math.min(100, Math.max(2, bar * 100))}%` }} />
         </span>
       )}
-      <p className="mt-1.5 text-[12px] leading-snug text-on-dark3 print:text-ink/60">{note}</p>
+      <p className="mt-1.5 text-[13px] leading-snug text-on-dark3 print:text-ink/60">{note}</p>
     </div>
   );
 }

@@ -146,9 +146,9 @@ export default function StageView() {
         {/* 머리 */}
         <header className="absolute top-[38px] right-[56px] left-[56px] flex items-center gap-4">
           <span className={`h-4 w-4 rounded-full ${phase === "live" ? "bg-coral shadow-[0_0_18px_rgba(255,107,69,0.9)]" : "bg-on-dark3"}`} />
-          <h1 className="font-head text-[46px] leading-none text-white">클린 레이드</h1>
+          <h1 className="font-head text-[46px] leading-none text-white">{raid?.name.includes("클린 레이드") ? raid.name : "클린 레이드"}</h1>
           <span className="text-[24px] font-bold text-on-dark2" data-testid="stage-name">
-            {raid?.name ?? "레이드"} · 건대맛의거리
+            {raid?.name.includes("클린 레이드") ? "" : `${raid?.name ?? "레이드"} · `}건대맛의거리
           </span>
           <span
             className={`chip h-9 px-4 text-[18px] ${phase === "live" ? "chip-lime" : phase === "ended" ? "chip-coral" : "chip-od"}`}
@@ -178,7 +178,7 @@ export default function StageView() {
               setSfxOff(false);
               unlock("stage");
             }}
-            className={`relative z-30 ml-auto flex h-11 items-center gap-2 rounded-full px-4 text-[18px] font-bold ${audio ? "text-on-dark3" : "bg-lime text-ink"}`}
+            className={`relative z-30 ml-auto flex h-11 items-center gap-2 rounded-full px-4 text-[18px] font-bold ${audio ? "text-on-dark3" : "bg-lime text-ink"} ${phase === "ended" ? "invisible" : ""}`}
             data-testid="stage-sound"
             data-on={audio ? "1" : "0"}
           >
@@ -205,14 +205,7 @@ export default function StageView() {
             </div>
             {alleys.length > 0 && (
               <div className="mb-2 ml-auto flex items-end gap-4" data-testid="stage-alleys" data-clean={cleanN} data-level={level}>
-                <div className="text-right leading-tight">
-                  <p className="text-[18px] font-bold text-on-dark2">골목 정화</p>
-                  <p className="font-num text-[40px] leading-none text-lime">
-                    {cleanN}
-                    <small className="text-[24px] text-on-dark2">/{alleys.length}</small>
-                  </p>
-                  <p className="mt-1.5 text-[14px] font-bold text-on-dark3">골목 사진(연출)</p>
-                </div>
+                <p className="text-right text-[16px] leading-tight font-bold text-on-dark3">골목 사진(연출)</p>
                 <AlleyPhoto
                   level={level}
                   tag={false}
@@ -227,8 +220,8 @@ export default function StageView() {
                 className="font-num inline-flex h-[64px] items-center rounded-[14px] border-[2.5px] border-lime px-6 text-[38px] text-lime"
                 data-testid="stage-remaining"
               >
-                <span className="font-sans mr-3 text-[26px] font-extrabold">남은 칸</span>
-                {remaining}/{targets.length}
+                <span className="font-sans mr-3 text-[26px] font-extrabold">정화 칸</span>
+                {cleared.length}/{targets.length}
               </span>
             </div>
           </div>
@@ -273,9 +266,9 @@ export default function StageView() {
           <div className="flex items-center gap-3">
             <span className="h-3 w-3 rounded-full bg-coral" />
             <b className="font-head text-[30px] text-white">실시간 순위</b>
-            <span className="ml-auto flex gap-8 pr-2 text-[18px] font-bold text-on-dark2">
-              <span>정화 칸</span>
-              <span>점수</span>
+            <span className="ml-auto flex gap-4 pr-5 text-[18px] font-bold text-on-dark2">
+              <span className="w-[88px] text-right">정화 칸</span>
+              <span className="w-[96px] text-right">점수</span>
             </span>
           </div>
           <ol className="mt-4 flex flex-col gap-1.5">
@@ -293,8 +286,10 @@ export default function StageView() {
         {/* ③ 최근 줍기 */}
         <section className="glass absolute top-[622px] left-[1228px] h-[298px] w-[380px] rounded-[24px] px-6 py-5" data-testid="stage-feed">
           <b className="font-head text-[24px] text-white">최근 줍기</b>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {events.length === 0 && <li className="text-[18px] text-on-dark3">아직 조용해요…</li>}
+          <ul className="mt-2 flex flex-col gap-1">
+            {events.length === 0 && (
+              <li className="mt-2 rounded-[14px] border border-dashed border-white/20 px-4 py-8 text-center text-[22px] text-on-dark2">QR 찍고 첫 칸 차지!</li>
+            )}
             {events.slice(0, 4).map((e) => {
               const it = CATALOG_BY_ID[e.item] ?? CATALOG_BY_ID.other;
               const kb = KKAEBI[e.item];
@@ -309,13 +304,13 @@ export default function StageView() {
                   </span>
                   <div className="min-w-0 flex-1 leading-tight">
                     <p className="truncate text-[18px] font-extrabold text-white">{e.crew_name ?? "참여자"}</p>
-                    <p className="truncate text-[15px] text-on-dark2">
+                    <p className="truncate text-[18px] text-on-dark2">
                       {kb ? (e.evolved ? <b className="text-lime">{kb.evo} 진화!</b> : `${kb.name} 정화`) : it.name} · {e.road ?? "골목"}
                     </p>
                   </div>
                   <div className="flex flex-none flex-col items-end leading-tight">
                     <b className={e.points ? "font-num text-[24px] text-lime" : "text-[15px] text-on-dark3"}>{e.points ? `+${e.points}` : "기록"}</b>
-                    <span className="text-[13px] font-bold text-on-dark3" data-testid="stage-feed-ago">
+                    <span className="text-[16px] font-bold text-on-dark3" data-testid="stage-feed-ago">
                       {ago(now - Date.parse(e.created_at))}
                     </span>
                   </div>
@@ -333,7 +328,7 @@ export default function StageView() {
             <QrCode className="h-[150px] w-[150px] text-ink" />
           )}
           <p className="mt-2 text-[19px] leading-tight font-extrabold text-ink">QR 찍고 바로 참여</p>
-          <p className="text-[14px] font-bold text-muted">설치 없이 바로!</p>
+          <p className="text-[17px] font-bold text-muted">설치 없이 바로!</p>
         </section>
 
         {/* 결론 띠 */}
@@ -345,7 +340,7 @@ export default function StageView() {
               <small className="font-sans ml-1 text-[24px] font-extrabold">개</small>
             </span>
             <span className="text-[26px] font-extrabold text-white">줍고, 찍고, 수거함에 쏙! 치운 칸이 반딧불처럼 켜져요</span>
-            <span className="ml-auto text-[18px] text-on-dark3">참여 {board.length}명 · 정화 칸 {cleared.length}/{targets.length}</span>
+            <span className="ml-auto text-[22px] text-on-dark3">참여 {board.length}명</span>
           </div>
         </footer>
 

@@ -106,7 +106,7 @@ export function GoldLine() {
       >
         <Guide className="h-9 w-8 flex-none" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13.5px] leading-tight">
+          <span className="line-clamp-2 text-[13.5px] leading-tight">
             <b className="text-[#f7d774]">{t.head}</b> <span className="text-on-dark2">· {t.tail}</span>
           </span>
           {g.state !== "soon" && <GoldBar g={g} className="mt-1.5" />}
@@ -230,7 +230,7 @@ export function GoldSheet({ g, onClose }: { g: GoldState; onClose: () => void })
             </div>
           )}
         </dl>
-        <div className="mt-2.5 flex items-center justify-between gap-2 text-[12.5px] text-muted">
+        <div className="mt-2.5 flex items-center gap-1 text-[12.5px] text-muted">
           <span>내 점수·쿠폰과는 따로 세요</span>
           <InfoTip label="금 나와라 뚝딱 규칙" title="어떻게 세나요" test="gold-info">
             수거함에 넣어 점수를 받은 정화만 세요(보상 시간, 하룻밤 상한, 같은 사진 막기를 그대로 거쳐요). 혼자 다 채우지 않게 한 사람 {g.perPerson}마리까지 세요. 약속한 금은

@@ -34,7 +34,7 @@ export default function CompanyNav({ id, demo, on, width = "max-w-[1360px]" }: {
             }`}
             data-testid={`company-nav-${t.k}`}
           >
-            {tag && <span className={`rounded-[6px] px-1.5 py-px text-[11.5px] ${t.k === on ? "bg-ink text-lime" : "bg-white/10 text-[#f2c14e]"}`}>{tag}</span>}
+            {tag && <span className={`rounded-[6px] px-1.5 py-px text-[13px] ${t.k === on ? "bg-ink text-lime" : "bg-white/10 text-[#f2c14e]"}`}>{tag}</span>}
             <span className="sm:hidden">{t.short}</span>
             <span className="hidden sm:inline">{t.label}</span>
           </Link>
