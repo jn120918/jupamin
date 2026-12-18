@@ -7,12 +7,11 @@
 // 줍기는 넣은 수거함의 칸에 기록되므로, 수거함이 없는 칸의 깨비는 늘 '정체불명'이고 '여기서 잡아 어느 수거함에 넣으면 어느 칸이 켜지는지'를 알려 준다.
 // 소굴 서열은 아직 안 치운 소굴끼리만 센다(densOf) — 맵 퀘스트의 '제일 지저분한 골목'이 여기서도 1위. 켜진 칸은 서열 대신 정화 기록, 도깨비불은 다 꺼짐.
 // 출동 · 쿠폰 단추는 창 아래에 늘 붙어 있다(Sheet footer) — 수배서가 길어도 내리지 않고 누른다.
-// 본가에서 붙인 방(docs/22): 상인 방 아래에, 깨비의 본가(브랜드)가 "길 잃은 우리 집 깨비를 데려와 주시오" 하고 사례금을 건 방(/api/bounty)
+// 본가에서 붙인 방(docs/22, 깨비의 본가(브랜드)가 사례금을 건 방)은 여기 두지 않는다. 지도 칸 창의 '참여 기업 (N)' 단추가 본가 방 창을 연다(CellActions).
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Flame, Store, Swords } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
-import { HouseLink } from "@/components/app/HouseBoard";
 import Sheet from "@/components/app/Sheet";
 import { KKAEBI, kkaebiSrc } from "@/lib/kkaebi";
 import { loadCellItems, type CellItem, type LitCell } from "@/lib/me";
@@ -293,8 +292,6 @@ export default function WantedSheet({ f, all, rank, of, lit, hour, rewards, mult
             </Link>
           ))}
         </div>
-
-        <HouseLink onOpen={onClose} />
 
         <p className="mt-4 flex items-center justify-center gap-1 text-[12px] font-semibold opacity-70">
           도깨비불은 가게 수와 밤 인파로 셌어요

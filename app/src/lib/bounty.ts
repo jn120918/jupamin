@@ -27,7 +27,7 @@ export const isQuietHouse = (c: { partnerId: string }) => quietRank(c.partnerId)
 /** 새 본가 방 알림(DB 없이 이 휴대폰에만): 열어 본 방 id 를 담아 두고, 없는 id 가 새 방 */
 export const SEEN_KEY = "jupamin.seenHouses";
 export const SEEN_EVENT = "jupamin:houses-seen";
-export const BOARD_EVENT = "jupamin:house-board"; // 본가 방 창 열기(종 · 지도 띠 · 수배서 한 줄)
+export const BOARD_EVENT = "jupamin:house-board"; // 본가 방 창 열기(종 · 지도 띠 · 지도 칸 창의 참여 기업 단추)
 export const seenHouses = (raw: string | null) => new Set<string>((raw ?? "").split(",").filter(Boolean));
 export function markHousesSeen(ids: string[]) {
   try {

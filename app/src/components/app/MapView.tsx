@@ -1,17 +1,19 @@
 "use client";
 // 참여자 반딧불 맵 — 위험 칸(코랄) 위에 치운 칸(연두)이 켜진다. 덱 12장 ① 반딧불 맵 · ④ 크루 리그 시안.
 // 칸을 누르면 아래에 골목 한 줄(도깨비불 · 소굴 서열)이 뜨고, '수배서 펼치기'를 누르면 골목 수배서(WantedSheet)가 아래에서 올라온다.
+// 그 옆 '참여 기업 (N)'은 본가 방 창을 연다(CellActions, 열린 본가 방이 없으면 수배서 단추 하나만).
 // 퀘스트의 '제일 지저분한 골목'과 소굴 서열은 같은 줄(densOf: 아직 안 치운 소굴)을 쓴다 — 퀘스트 골목을 누르면 '제일 큰 소굴'.
 // 왼쪽 아래 알약(내 순위)을 누르면 리그(10등까지)가 아래에서 올라온다.
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronUp, Flag, Pointer, ScrollText, Swords, Timer, Trophy, X } from "lucide-react";
+import { ChevronUp, Flag, Pointer, Swords, Timer, Trophy, X } from "lucide-react";
 import AppShell from "@/components/app/AppShell";
+import CellActions from "@/components/app/CellActions";
 import InfoTip from "@/components/InfoTip";
 import Sheet from "@/components/app/Sheet";
 import { GoldLine } from "@/components/app/GoldPot";
-import { HouseBanner } from "@/components/app/HouseBoard";
+import { HouseBanner, useHouses } from "@/components/app/HouseBoard";
 import WantedSheet, { Flames, denText, densOf, flamesOf } from "@/components/app/WantedSheet";
 import { CONGEST_COLOR, CROWD_MULT, LIVE_SOURCE, fmtPop, hhmm, hourOf } from "@/lib/live";
 import { hhOf } from "@/lib/rules";
@@ -132,6 +134,7 @@ export default function MapView() {
   const liveK = live?.areas.kondae;
   const mult = liveK ? CROWD_MULT[liveK.now.level] : 1;
   const rewards = useRewards(); // 지금 점수를 주는 때인가
+  const { list: houses } = useHouses(); // 열린 본가 방 → 칸 창의 '참여 기업 (N)'
   // 위 카드의 실제 높이 → 지도 여백
   const wrapRef = useRef<HTMLDivElement>(null);
   const questRef = useRef<HTMLElement>(null);
@@ -373,7 +376,7 @@ export default function MapView() {
         )}
       </section>
 
-      {/* 누른 칸: 골목 한 줄 → 수배서 펼치기 */}
+      {/* 누른 칸: 골목 한 줄 → 수배서 펼치기 | 참여 기업 (N) */}
       {cell ? (
         <section className="pointer-events-none absolute inset-x-0 bottom-2 z-10 px-3">
           <div className="glass pointer-events-auto rounded-[18px] p-3 pl-4" data-testid="cell-peek" data-cell={cell.f.properties.id} data-lit={cell.lit ? "1" : "0"}>
@@ -402,15 +405,7 @@ export default function MapView() {
                 </>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setSheet("wanted")}
-              className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-[13px] bg-[#efe3c8] text-[15.5px] font-extrabold text-[#2b1d10]"
-              data-testid="cell-open"
-            >
-              <ScrollText className="h-5 w-5 text-[#b3261e]" aria-hidden /> {cell.lit ? "정화 기록 펼치기" : "수배서 펼치기"}
-              <ChevronUp className="h-4 w-4" aria-hidden />
-            </button>
+            <CellActions lit={cell.lit !== null} houses={houses.length} onOpen={() => setSheet("wanted")} />
           </div>
         </section>
       ) : (

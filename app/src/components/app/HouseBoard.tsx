@@ -1,11 +1,11 @@
 "use client";
 // 본가 방 — 본가(만든 회사)들이 붙인 방을 한 창에 모은다(docs/22). 건대 골목 어디서 잡아도 되니 칸마다 뜨는 골목 수배서와 따로 둔다.
-// 들어가는 길: 머리띠 오른쪽 위 종(새 방이 열리면 빨간 점), 지도에서 뜨는 띠, 골목 수배서 아래 한 줄. 모두 BOARD_EVENT 로 이 창을 연다.
+// 들어가는 길: 머리띠 오른쪽 위 종(새 방이 열리면 빨간 점), 지도에서 뜨는 띠, 지도 칸 창의 '참여 기업 (N)' 단추(CellActions). 모두 BOARD_EVENT 로 이 창을 연다.
 // 새 방 = 이 휴대폰에서 아직 열어 보지 않은 방(localStorage). 술·담배 본가는 점·띠로 알리지 않고 목록 맨 뒤에만 둔다.
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Bell, BookOpen, ChevronRight, X } from "lucide-react";
+import { Bell, BookOpen, X } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import Hopae from "@/components/app/Hopae";
 import Sheet from "@/components/app/Sheet";
@@ -30,8 +30,8 @@ const readSeen = () => {
   }
 };
 
-/** 열린 본가 방과 아직 안 본 방(술·담배 빼고). 서버 그림에서는 새 방이 없다(빨간 점은 휴대폰에서만) */
-function useHouses() {
+/** 열린 본가 방과 아직 안 본 방(술·담배 빼고). 서버 그림에서는 새 방이 없다(빨간 점은 휴대폰에서만). 지도 칸 창의 '참여 기업 (N)'도 이 수를 쓴다 */
+export function useHouses() {
   const [list, setList] = useState<BountyCampaign[]>([]);
   useEffect(() => {
     let alive = true;
@@ -104,38 +104,6 @@ export function HouseBanner() {
         <X className="h-4 w-4" />
       </button>
     </div>
-  );
-}
-
-/** 골목 수배서 아래 한 줄: 본가 로고 + "본가 N곳도 사례금을 걸었소" → 본가 방 창 */
-export function HouseLink({ onOpen }: { onOpen: () => void }) {
-  const { list } = useHouses();
-  if (!list.length) return null;
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        onOpen();
-        openHouseBoard();
-      }}
-      className="mt-4 flex w-full items-center gap-2 rounded-[12px] border border-dashed border-[#b3261e]/45 bg-[#fffaf0]/55 px-3 py-2.5 text-left"
-      data-testid="wanted-houses"
-      data-count={list.length}
-    >
-      <span className="flex flex-none -space-x-1.5">
-        {list.slice(0, 4).map((c) => {
-          const logo = partnerOf(c.partnerId)?.logo;
-          return (
-            <span key={c.id} className="grid h-7 w-7 place-items-center overflow-hidden rounded-full border border-[#2b1d10]/20 bg-[#fffdf7]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 로고 */}
-              {logo ? <img src={logo.src} alt="" className="max-h-3.5 w-5 object-contain" /> : <b className="text-[8px]">{c.house.slice(0, 2)}</b>}
-            </span>
-          );
-        })}
-      </span>
-      <span className="min-w-0 flex-1 text-[13.5px] font-extrabold">본가 {list.length}곳도 사례금을 걸었소</span>
-      <ChevronRight className="h-4 w-4 flex-none opacity-60" aria-hidden />
-    </button>
   );
 }
 
